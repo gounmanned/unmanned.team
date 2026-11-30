@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-surface="web" class="no-js">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unmanned / Compliance / CMMC 3.6.1</title>
+<meta name="description" content="VEX detects, investigates and can contain. Preparing the plan and recovering are yours.">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="https://cdn.unmanned.team/img/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.unmanned.team/img/logo.png">
+<!-- shared:head --><link rel="preload" href="../../../static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-icons.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-components.css">
+<script src="https://cdn.unmanned.team/pulse/v1/pulse.js" defer></script>
+<link rel="stylesheet" href="../../../static/site.css"><!-- /shared:head -->
+<style>
+  /* shared:basecss */ /* Base, class bar and header rules the main pages keep in their own <style> (API and detections style these
+     their own way, so they are not in site.css). */
+  @layer reset{h1,h2,h3,h4,p{margin:0;}}   /* below Pulse, so Pulse parts keep their spacing */
+  img{display:block;}
+  .wrap{width:min(1100px,calc(100% - 2 * var(--gutter)));margin:0 auto;} /* the design's 900px content column */
+  @media (max-width:700px){:root{--gutter:16px;}}
+
+  /* ---------- CLASSIFICATION BAR ---------- */
+  .classbar{
+    position:fixed;top:0;left:0;right:0;z-index:60;background:var(--color-surface-contrast);color:var(--color-neutral-300);
+    font-size:9.5px;line-height:1.5;letter-spacing:0.16em;text-transform:uppercase;text-align:center;padding:6px 0;
+  }
+
+  /* ---------- STICKY HEADER (same as the homepage and VEX MDR) ---------- */
+  .site-header{background:var(--color-surface-page);border-bottom:1px solid var(--color-border-default);}
+  .site-top .site-header{box-shadow:0 4px 8px -4px rgba(11,12,13,0.1);}
+  .brand{display:flex;align-items:center;gap:4px;font-size:20px;font-weight:800;line-height:24px;letter-spacing:0.01em;text-decoration:none;color:var(--color-text-primary);}
+
+  /* ---------- HIDE ON SCROLL ---------- */
+  .classbar{transition:transform 0.4s cubic-bezier(0.49,0.025,0.685,1), opacity 0.4s cubic-bezier(0.49,0.025,0.685,1);}
+  html.header-hidden .classbar{transform:translateY(-100%);opacity:0;}
+
+  @media (max-width:700px){
+    :root{--classbar-h:24px;}
+    .classbar{font-size:8px;}
+  }
+  /* /shared:basecss */
+
+  /* ---------- COMPLIANCE ---------- */
+  h1,h2,h3,h4{text-wrap:balance;} p,li{text-wrap:pretty;}
+  .page{padding:var(--space-64) 0 var(--space-96);}
+  .page h1{margin:var(--space-12) 0 var(--space-16);font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);font-weight:600;letter-spacing:-0.02em;color:var(--color-text-primary);}   /* as the Privacy page */
+  .page h2{margin:0;font-size:var(--type-heading-card-size);line-height:var(--type-heading-card-line-height);font-weight:600;letter-spacing:-0.01em;color:var(--color-text-primary);}
+  .lede{max-width:720px;margin:0 0 var(--space-32);font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
+  .crumbs{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-8);margin:0 0 var(--space-24);padding:0;list-style:none;font-size:14px;color:var(--color-text-tertiary);}
+  .crumbs a{color:var(--color-text-secondary);text-decoration:none;} .crumbs a:hover{color:var(--color-text-accent);text-decoration:underline;}
+  .crumbs li + li::before{content:"/";margin-right:var(--space-8);}
+
+  /* statuses */
+  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--space-16);margin:0 0 var(--space-48);padding:0;list-style:none;}
+  .legend li{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8);padding:var(--space-16);border:1px solid var(--color-border-default);border-radius:var(--radius-container);font-size:15px;line-height:1.5;color:var(--color-text-secondary);}
+  .legend p{margin:0;}
+
+  /* the front door */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--space-24);margin:0 0 var(--space-48);padding:0;list-style:none;}
+  .card{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-12);height:100%;box-sizing:border-box;padding:var(--space-24);border:1px solid var(--color-border-default);border-radius:var(--radius-container);}
+  .card h2{font-size:var(--type-heading-subsection-size);line-height:var(--type-heading-subsection-line-height);}
+  .card p{margin:0;color:var(--color-text-secondary);line-height:1.55;}
+  .card .counts{display:flex;flex-wrap:wrap;gap:var(--space-8);margin-top:auto;padding-top:var(--space-8);}
+  .card--soon{border-style:dashed;color:var(--color-text-tertiary);}
+  .note{max-width:720px;margin:0;font-size:15px;line-height:1.6;color:var(--color-text-secondary);}
+
+  /* the checklist */
+  .tools{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-16);margin:0 0 var(--space-8);}
+  .tools .pulse-field{width:min(100%,360px);} .tools .pulse-input{width:100%;box-sizing:border-box;}
+  .chips{display:flex;flex-wrap:wrap;gap:var(--space-8);}
+  .count-line{min-height:24px;margin:var(--space-8) 0 var(--space-24);font-size:14px;color:var(--color-text-tertiary);}
+  .no-js .tools,.no-js .count-line{display:none;}
+  .family{margin:0 0 var(--space-48);}
+  .family > h2{display:flex;align-items:baseline;gap:var(--space-12);margin:0 0 var(--space-8);padding-bottom:var(--space-12);border-bottom:1px solid var(--color-neutral-900);}
+  .family > h2 span{font-size:14px;font-weight:400;color:var(--color-text-tertiary);}
+  .rows{margin:0;padding:0;list-style:none;}
+  .row{display:grid;grid-template-columns:64px minmax(0,1fr) 168px;gap:var(--space-4) var(--space-16);align-items:start;padding:var(--space-16) 0;border-bottom:1px solid var(--color-border-default);}
+  .row[hidden]{display:none;}
+  .row .rid{grid-row:span 2;padding-top:2px;}
+  .row .rt{margin:0;font-size:17px;line-height:1.4;font-weight:600;}
+  .row .rt a{color:var(--color-text-primary);text-decoration:none;} .row .rt a:hover{color:var(--color-text-accent);text-decoration:underline;text-underline-offset:3px;}
+  .row .rs{grid-column:2;margin:0;font-size:15px;line-height:1.55;color:var(--color-text-secondary);}
+  .row .rb{grid-column:3;grid-row:1 / span 2;justify-self:end;}
+  .prows{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-neutral-900);}
+  .prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-4) var(--space-16);align-items:start;padding:var(--space-20) 0;border-bottom:1px solid var(--color-border-default);}
+  .prow[hidden]{display:none;}
+  .prow .rt{margin:0;font-size:19px;line-height:1.4;font-weight:600;} .prow .rt a{color:var(--color-text-primary);text-decoration:none;} .prow .rt a:hover{color:var(--color-text-accent);text-decoration:underline;text-underline-offset:3px;}
+  .prow .rb{display:flex;flex-wrap:wrap;gap:var(--space-8);justify-content:flex-end;}
+  .prow .rs,.prow .rv{grid-column:1 / -1;margin:0;font-size:15px;line-height:1.55;color:var(--color-text-secondary);} 
+  @media (max-width:700px){.prow{grid-template-columns:minmax(0,1fr);} .prow .rb{justify-content:flex-start;order:-1;}}
+  .empty{margin:var(--space-32) 0;color:var(--color-text-secondary);}
+  @media (max-width:700px){
+    .page{padding:var(--space-40) 0 var(--space-64);}
+    .row{grid-template-columns:minmax(0,1fr);gap:var(--space-8);}
+    .row .rid,.row .rt,.row .rs,.row .rb{grid-column:1;grid-row:auto;justify-self:start;padding-top:0;}
+    .row .rb{order:-1;}
+  }
+
+  /* one practice */
+  .doc{max-width:720px;}
+  .doc .meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8) var(--space-12);margin:0 0 var(--space-32);}
+  .doc h2{margin:var(--space-48) 0 var(--space-12);}
+  .doc p:not(.lede):not(.pulse-eyebrow),.doc li{font-size:16px;line-height:1.65;color:var(--color-neutral-700);}
+  .doc p:not(.lede):not(.pulse-eyebrow){margin:0 0 var(--space-16);}
+  .doc ul{margin:0 0 var(--space-16);padding-left:var(--space-24);} .doc li{margin-bottom:var(--space-8);}
+  .doc li::marker{color:var(--color-text-tertiary);}
+  .doc .none{color:var(--color-text-tertiary);}
+  .quote{margin:0 0 var(--space-16);padding:var(--space-16) var(--space-20);border-left:3px solid var(--color-border-strong);background:var(--color-surface-subtle);font-size:16px;line-height:1.6;color:var(--color-text-primary);}
+  .quote cite{display:block;margin-top:var(--space-8);font-size:13px;font-style:normal;color:var(--color-text-tertiary);}
+  .stages{margin:0 0 var(--space-16);padding:0;list-style:none;border-top:1px solid var(--color-border-default);}
+  .stages li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--space-4) var(--space-16);margin:0;padding:var(--space-16) 0;border-bottom:1px solid var(--color-border-default);}
+  .stages b{display:block;font-weight:600;color:var(--color-text-primary);}
+  .stages .who{display:block;margin-top:var(--space-4);font-family:var(--font-mono);font-size:12px;letter-spacing:0.04em;text-transform:uppercase;color:var(--color-text-tertiary);}
+  .stages p{margin:0;font-size:15px;}
+  @media (max-width:700px){.stages li{grid-template-columns:minmax(0,1fr);}}
+  .doc table{width:100%;margin:0 0 var(--space-24);border-collapse:collapse;font-size:15px;line-height:1.55;}
+  .doc th,.doc td{padding:var(--space-12) var(--space-16) var(--space-12) 0;border-bottom:1px solid var(--color-border-default);text-align:left;vertical-align:top;color:var(--color-neutral-700);}
+  .doc th{font-weight:600;color:var(--color-text-primary);border-bottom-color:var(--color-neutral-900);}
+  .doc td:first-child{font-weight:600;color:var(--color-text-primary);white-space:nowrap;}
+  @media (max-width:700px){.doc table{display:block;overflow-x:auto;font-size:14px;}}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--space-16) var(--space-24);margin:0 0 var(--space-32);padding:var(--space-16) 0;border-top:1px solid var(--color-neutral-900);border-bottom:1px solid var(--color-border-default);}
+  .facts div{min-width:0;} .facts dt{margin:0 0 var(--space-4);font-family:var(--font-mono);font-size:12px;letter-spacing:0.04em;text-transform:uppercase;color:var(--color-text-tertiary);}
+  .facts dd{margin:0;font-size:15px;line-height:1.5;color:var(--color-text-primary);}
+  .supports{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8);margin:0 0 var(--space-32);font-size:14px;color:var(--color-text-secondary);}
+  .related{margin:0 0 var(--space-16);padding:var(--space-16) var(--space-20);border:1px solid var(--color-border-default);border-radius:var(--radius-container);}
+  .related p{margin:0 0 var(--space-8);} .related p:last-child{margin:0;}
+  .pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-16);margin-top:var(--space-64);padding-top:var(--space-24);border-top:1px solid var(--color-border-default);}
+  .pager a{max-width:100%;}
+</style>
+</head>
+<body>
+  <!-- shared:classbar --><div class="classbar">UNMANNED · SIMPLY SECURE</div><!-- /shared:classbar -->
+  <!-- shared:header --><div class="site-top">
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <div class="header-left">
+          <a href="/" class="brand"><span class="status-dot"></span>VEX</a>
+          <span class="brand-tag">Don’t get hacked</span>
+        </div>
+        <nav class="header-links" aria-label="Main">
+          <div class="nav-drop"><button class="pulse-link pulse-link--quiet nav-drop-btn" type="button" aria-expanded="false" aria-controls="soc-menu">VEX AI SOC <i class="pulse-icon pulse-icon--caret-down" aria-hidden="true"></i></button><div class="pulse-dropdown pulse-dropdown--nav nav-drop-menu" id="soc-menu" hidden><a class="pulse-menu-item" href="/how-it-works/"><span class="pulse-menu-item__label">Meet VEX</span><span class="pulse-menu-item__desc">Good prevention starts with great detection.</span></a><a class="pulse-menu-item" href="/detections/"><span class="pulse-menu-item__label">What VEX detects</span><span class="pulse-menu-item__desc">Every alert type it can raise.</span></a><a class="pulse-menu-item" href="/api/"><span class="pulse-menu-item__label">The API</span><span class="pulse-menu-item__desc">Security engineer? This is for you.</span></a><a class="pulse-menu-item" href="/slack"><span class="pulse-menu-item__label">VEX in Slack</span><span class="pulse-menu-item__desc">Right where your team already works.</span></a></div></div>
+          <a class="pulse-link header-cta" href="https://calendar.proton.me/bookings#SWBVC_uaPiZQ5kexRfSKUatHJDu2RJOugwIb-_woXBM=" target="_blank" rel="noopener">Schedule a chat <i class="pulse-icon pulse-icon--arrow-right" aria-hidden="true"></i></a>
+        </nav>
+        <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon menu-btn" type="button" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false"><img src="../../../static/icon-menu.svg" width="24" height="24" alt=""></button>
+      </div>
+    </header>
+  </div>
+
+  <!-- ============================================================
+       NAV MENU (phones)
+       ============================================================ -->
+  <div class="nav-panel" id="site-nav">
+    <div class="site-header">
+      <div class="wrap header-inner">
+        <a href="/" class="brand"><span class="status-dot"></span>VEX</a>
+        <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon menu-btn menu-close" type="button" aria-label="Close menu"><i class="pulse-icon pulse-icon--x" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <nav class="wrap" aria-label="Menu">
+      <ul class="nav-list">
+        <li><a href="/"><span class="nav-link">Home</span><span class="nav-sub">One Dot protects one thing. VEX protects everything.</span></a></li>
+        <li class="nav-group"><span class="pulse-dropdown__label nav-group-label">VEX AI SOC</span><ul class="nav-sublist"><li><a href="/how-it-works/"><span class="nav-link">Meet VEX</span><span class="nav-sub">Good prevention starts with great detection.</span></a></li><li><a href="/detections/"><span class="nav-link">What VEX detects</span><span class="nav-sub">Every alert type it can raise.</span></a></li><li><a href="/api/"><span class="nav-link">The API</span><span class="nav-sub">Security engineer? This is for you.</span></a></li><li><a href="/slack"><span class="nav-link">VEX in Slack</span><span class="nav-sub">Right where your team already works.</span></a></li></ul></li>
+        <li><a href="https://calendar.proton.me/bookings#SWBVC_uaPiZQ5kexRfSKUatHJDu2RJOugwIb-_woXBM=" target="_blank" rel="noopener"><span class="nav-link">Schedule a chat</span></a></li>
+      </ul>
+    </nav>
+  </div><!-- /shared:header -->
+  <main class="page">
+    <div class="wrap">
+      <ul class="crumbs" aria-label="Breadcrumb"><li><a href="/compliance/">Compliance</a></li><li><a href="/compliance/cmmc/">CMMC</a></li><li aria-current="page">3.6.1</li></ul>
+      <article class="doc">
+        <p class="pulse-eyebrow">Incident response</p>
+        <h1>Handle incidents.</h1>
+        <div class="meta"><span class="pulse-badge pulse-badge--mono pulse-badge--outline">3.6.1</span><span class="pulse-badge pulse-badge--info">VEX helps</span></div>
+        <p class="lede" style="margin-bottom:0">An assessor wants to see that you can handle an incident from start to finish, not only that you have a plan. VEX does the detecting and the analysis and can help with containment. You write the plan and run recovery.</p>
+        <h2>What the practice says</h2>
+        <blockquote class="quote">Establish an operational incident-handling capability for organizational systems that includes preparation, detection, analysis, containment, recovery, and user response activities.<cite>CMMC Level 2 practice 3.6.1, from NIST SP 800-171 Rev. 2</cite></blockquote>
+        <h2>The stages</h2><ol class="stages"><li><div><b>Preparation</b><span class="who">You</span></div><p>Write your incident response plan, name who is in charge and how to reach them, and test it at least once a year. VEX’s findings and audit history give you real incidents to practice on.</p></li><li><div><b>Detection</b><span class="who">VEX</span></div><p>Reads alerts from the services you connect and raises the ones that matter. The list is on the detections page.</p></li><li><div><b>Analysis</b><span class="who">VEX</span></div><p>Investigates each signal, decides whether it is real and records why.</p></li><li><div><b>Containment</b><span class="who">VEX and you</span></div><p>VEX can contain an affected account or device when you have allowed it. Larger decisions, like taking a system offline, stay with you.</p></li><li><div><b>Recovery</b><span class="who">You</span></div><p>Restore systems, reset credentials and confirm everything works again. VEX shows what was affected so you know what to check.</p></li><li><div><b>User response</b><span class="who">You</span></div><p>Tell the people who need to know, including your customer or the government when your contract requires it.</p></li></ol>
+        <h2>What VEX does</h2>
+        <ul><li>Detects and analyzes (above), and keeps a record of each signal and what was done.</li><li>Contains an affected account or device, within the permissions you set.</li></ul>
+        <h2>What you do</h2>
+        <ul><li>Write and approve an incident response plan.</li><li>Test it, and keep a record of the test.</li><li>Run recovery and the notices your contract requires.</li></ul>
+        <h2>What an assessor asks to see</h2>
+        <ul><li>Your written incident response plan</li><li>A record of a plan test or tabletop exercise</li><li>Examples of handled incidents, with what was found and done (VEX’s record can supply these)</li></ul>
+        <h2>Related policy</h2><div class="related"><p>Unmanned’s own <a class="pulse-link" href="/compliance/policies/incident-response/">Incident response plan</a> covers this practice. Use it as a starting point for yours.</p></div><h3 style="margin:var(--space-24) 0 var(--space-8);font-size:18px;font-weight:600">Adapting it to your business</h3><ul><li>Replace the role names with your own people, and name a backup for each.</li><li>Set response times you can actually meet. A promise you miss is worse than a longer one you keep.</li><li>List who you must notify, including your prime contractor. If you handle CUI under DFARS 252.204-7012, you must report a cyber incident to the Department of Defense within 72 hours through DIBNet.</li><li>Keep a record of every test of the plan, and of every real incident. An assessor will ask for both.</li></ul>
+        <nav class="pager" aria-label="Other practices"><a class="pulse-link" href="/compliance/cmmc/3.4.1/">3.4.1 Keep an inventory of your systems</a><a class="pulse-link" href="/compliance/cmmc/3.9.1/">3.9.1 Screen people before giving access <i class="pulse-icon pulse-icon--arrow-right" aria-hidden="true"></i></a></nav>
+      </article>
+    </div>
+  </main>
+  <!-- shared:footer --><footer>
+    <span>© 2026 Unmanned, Inc.</span>
+    <nav class="flinks" aria-label="Company"><a href="/privacy/">Privacy</a><span aria-hidden="true">·</span><a href="/terms/">Terms of service</a><span aria-hidden="true">·</span><a href="/team/">About us</a><span aria-hidden="true">·</span><a class="fext" href="https://gounmanned.substack.com/" target="_blank" rel="noopener noreferrer">Our research</a></nav>
+  </footer><!-- /shared:footer -->
+  <!-- shared:scripts --><script src="../../../static/site.js" defer></script><!-- /shared:scripts -->
+
+</body>
+</html>

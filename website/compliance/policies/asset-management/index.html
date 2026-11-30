@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-surface="app" class="no-js">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unmanned / Policy / Asset management policy</title>
+<meta name="description" content="How Unmanned keeps track of its computers, accounts, cloud services and data stores, from the day they arrive to the day they are retired.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-fonts.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-icons.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-components.css">
+<style>
+  /* accent: Pulse's app theme keeps brand color in these steps only, so this is the one place a name or reseller color changes */
+  html[data-surface="app"]{
+    --color-brand-50:var(--color-neutral-50);--color-brand-100:var(--color-neutral-100);--color-brand-200:var(--color-neutral-200);
+    --color-brand-300:var(--color-neutral-300);--color-brand-400:var(--color-neutral-400);--color-brand-500:var(--color-neutral-900);
+    --color-brand-600:var(--color-neutral-900);--color-brand-700:var(--color-neutral-700);--color-brand-800:var(--color-neutral-800);
+    --color-brand-900:var(--color-neutral-900);--color-brand-950:var(--color-neutral-900);--color-brand-on:var(--color-neutral-0);
+  }
+
+  /* base */
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--color-surface-page);color:var(--color-text-primary);font:16px/1.6 var(--font-sans);-webkit-text-size-adjust:100%;}
+  @layer reset{h1,h2,h3,h4,p{margin:0;}}   /* below Pulse, so Pulse parts keep their spacing */
+  .wrap{max-width:768px;margin:0 auto;padding:0 24px;}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .doc a.pulse-link,.pager a.pulse-link{text-decoration:underline;text-underline-offset:3px;}   /* black links need the underline */
+  .foot{max-width:768px;margin:0 auto;padding:0 24px 32px;font-size:12px;color:var(--color-text-tertiary);}
+  .foot p{margin:0;padding-top:24px;border-top:1px solid var(--color-border-default);}
+  @media (max-width:700px){.wrap{padding:0 16px;} .foot{padding:0 16px 24px;}}
+
+  /* ---------- COMPLIANCE ---------- */
+  h1,h2,h3,h4{text-wrap:balance;} p,li{text-wrap:pretty;}
+  .page{padding:56px 0 40px;}
+  .page h1{margin:var(--space-12) 0 var(--space-16);font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);font-weight:600;letter-spacing:-0.02em;color:var(--color-text-primary);}
+  .page h2{margin:0;font-size:var(--type-heading-card-size);line-height:var(--type-heading-card-line-height);font-weight:600;letter-spacing:-0.01em;color:var(--color-text-primary);}
+  .lede{max-width:720px;margin:0 0 var(--space-32);font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
+  .crumbs{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-8);margin:0 0 var(--space-24);padding:0;list-style:none;font-size:14px;color:var(--color-text-tertiary);}
+  .crumbs a{color:var(--color-text-secondary);text-decoration:none;} .crumbs a:hover{color:var(--color-text-accent);text-decoration:underline;}
+  .crumbs li + li::before{content:"/";margin-right:var(--space-8);}
+
+  /* statuses */
+  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--space-16);margin:0 0 var(--space-48);padding:0;list-style:none;}
+  .legend li{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8);padding:var(--space-16);border:1px solid var(--color-border-default);border-radius:var(--radius-container);font-size:15px;line-height:1.5;color:var(--color-text-secondary);}
+  .legend p{margin:0;}
+
+  /* policy list */
+  .note{max-width:720px;margin:0;font-size:15px;line-height:1.6;color:var(--color-text-secondary);}
+
+  /* the checklist */
+  .tools{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-16);margin:0 0 var(--space-8);}
+  .tools .pulse-field{width:min(100%,360px);} .tools .pulse-input{width:100%;box-sizing:border-box;}
+  .chips{display:flex;flex-wrap:wrap;gap:var(--space-8);}
+  .count-line{min-height:24px;margin:var(--space-8) 0 var(--space-24);font-size:14px;color:var(--color-text-tertiary);}
+  .no-js .tools,.no-js .count-line{display:none;}
+  .family{margin:0 0 var(--space-48);}
+  .family > h2{display:flex;align-items:baseline;gap:var(--space-12);margin:0 0 var(--space-8);padding-bottom:var(--space-12);border-bottom:1px solid var(--color-neutral-900);}
+  .family > h2 span{font-size:14px;font-weight:400;color:var(--color-text-tertiary);}
+  .rows{margin:0;padding:0;list-style:none;}
+  .row{display:grid;grid-template-columns:64px minmax(0,1fr) 168px;gap:var(--space-4) var(--space-16);align-items:start;padding:var(--space-16) 0;border-bottom:1px solid var(--color-border-default);}
+  .row[hidden]{display:none;}
+  .row .rid{grid-row:span 2;padding-top:2px;}
+  .row .rt{margin:0;font-size:17px;line-height:1.4;font-weight:600;}
+  .row .rt a{color:var(--color-text-primary);text-decoration:none;} .row .rt a:hover{color:var(--color-text-accent);text-decoration:underline;text-underline-offset:3px;}
+  .row .rs{grid-column:2;margin:0;font-size:15px;line-height:1.55;color:var(--color-text-secondary);}
+  .row .rb{grid-column:3;grid-row:1 / span 2;justify-self:end;}
+  .prows{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-neutral-900);}
+  .prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-4) var(--space-16);align-items:start;padding:var(--space-20) 0;border-bottom:1px solid var(--color-border-default);}
+  .prow[hidden]{display:none;}
+  .prow .rt{margin:0;font-size:19px;line-height:1.4;font-weight:600;} .prow .rt a{color:var(--color-text-primary);text-decoration:none;} .prow .rt a:hover{color:var(--color-text-accent);text-decoration:underline;text-underline-offset:3px;}
+  .prow .rb{display:flex;flex-wrap:wrap;gap:var(--space-8);justify-content:flex-end;}
+  .prow .rs,.prow .rv{grid-column:1 / -1;margin:0;font-size:15px;line-height:1.55;color:var(--color-text-secondary);} 
+  @media (max-width:700px){.prow{grid-template-columns:minmax(0,1fr);} .prow .rb{justify-content:flex-start;order:-1;}}
+  .empty{margin:var(--space-32) 0;color:var(--color-text-secondary);}
+  @media (max-width:700px){
+    .page{padding:32px 0;}
+    .row{grid-template-columns:minmax(0,1fr);gap:var(--space-8);}
+    .row .rid,.row .rt,.row .rs,.row .rb{grid-column:1;grid-row:auto;justify-self:start;padding-top:0;}
+    .row .rb{order:-1;}
+  }
+
+  /* one practice */
+  .doc{max-width:720px;}
+  .doc .meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8) var(--space-12);margin:0 0 var(--space-32);}
+  .doc h2{margin:var(--space-48) 0 var(--space-12);}
+  .doc p:not(.lede):not(.pulse-eyebrow),.doc li{font-size:16px;line-height:1.65;color:var(--color-neutral-700);}
+  .doc p:not(.lede):not(.pulse-eyebrow){margin:0 0 var(--space-16);}
+  .doc ul{margin:0 0 var(--space-16);padding-left:var(--space-24);} .doc li{margin-bottom:var(--space-8);}
+  .doc li::marker{color:var(--color-text-tertiary);}
+  .doc .none{color:var(--color-text-tertiary);}
+  .quote{margin:0 0 var(--space-16);padding:var(--space-16) var(--space-20);border-left:3px solid var(--color-border-strong);background:var(--color-surface-subtle);font-size:16px;line-height:1.6;color:var(--color-text-primary);}
+  .quote cite{display:block;margin-top:var(--space-8);font-size:13px;font-style:normal;color:var(--color-text-tertiary);}
+  .stages{margin:0 0 var(--space-16);padding:0;list-style:none;border-top:1px solid var(--color-border-default);}
+  .stages li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--space-4) var(--space-16);margin:0;padding:var(--space-16) 0;border-bottom:1px solid var(--color-border-default);}
+  .stages b{display:block;font-weight:600;color:var(--color-text-primary);}
+  .stages .who{display:block;margin-top:var(--space-4);font-family:var(--font-mono);font-size:12px;letter-spacing:0.04em;text-transform:uppercase;color:var(--color-text-tertiary);}
+  .stages p{margin:0;font-size:15px;}
+  @media (max-width:700px){.stages li{grid-template-columns:minmax(0,1fr);}}
+  .doc table{width:100%;margin:0 0 var(--space-24);border-collapse:collapse;font-size:15px;line-height:1.55;}
+  .doc th,.doc td{padding:var(--space-12) var(--space-16) var(--space-12) 0;border-bottom:1px solid var(--color-border-default);text-align:left;vertical-align:top;color:var(--color-neutral-700);}
+  .doc th{font-weight:600;color:var(--color-text-primary);border-bottom-color:var(--color-neutral-900);}
+  .doc td:first-child{font-weight:600;color:var(--color-text-primary);white-space:nowrap;}
+  @media (max-width:700px){.doc table{display:block;overflow-x:auto;font-size:14px;}}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--space-16) var(--space-24);margin:0 0 var(--space-32);padding:var(--space-16) 0;border-top:1px solid var(--color-neutral-900);border-bottom:1px solid var(--color-border-default);}
+  .facts div{min-width:0;} .facts dt{margin:0 0 var(--space-4);font-family:var(--font-mono);font-size:12px;letter-spacing:0.04em;text-transform:uppercase;color:var(--color-text-tertiary);}
+  .facts dd{margin:0;font-size:15px;line-height:1.5;color:var(--color-text-primary);}
+  .supports{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8);margin:0 0 var(--space-12);font-size:14px;color:var(--color-text-secondary);}
+  .supports b{font-weight:700;color:var(--color-text-primary);}
+  .supports .pulse-badge{height:auto;white-space:normal;}
+  .doc ul.sources{margin:0 0 var(--space-32);padding:0;list-style:none;}
+  .doc .sources li{margin:0;font-size:14px;line-height:1.5;}
+  .doc .sources a{padding-block:var(--space-4);font-size:14px;line-height:1.5;}
+  .related{margin:0 0 var(--space-16);padding:var(--space-16) var(--space-20);border:1px solid var(--color-border-default);border-radius:var(--radius-container);}
+  .related p{margin:0 0 var(--space-8);} .related p:last-child{margin:0;}
+  .pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-16);margin-top:var(--space-64);padding-top:var(--space-24);border-top:1px solid var(--color-border-default);}
+  .pager a{max-width:100%;}
+</style>
+</head>
+<body>
+  <main class="page">
+    <div class="wrap">
+      <ul class="crumbs" aria-label="Breadcrumb"><li><a href="/compliance/">Compliance</a></li><li aria-current="page">Policies</li><li aria-current="page">Asset management policy</li></ul>
+      <article class="doc">
+        <p class="pulse-eyebrow">Policy</p>
+        <h1>Asset management policy</h1>
+        <p class="lede">How Unmanned keeps track of its computers, accounts, cloud services and data stores, from the day they arrive to the day they are retired.</p>
+        <dl class="facts"><div><dt>Version</dt><dd>1.0</dd></div><div><dt>Effective</dt><dd>TBD</dd></div><div><dt>Owner</dt><dd>Head of security</dd></div><div><dt>Approved by</dt><dd>TBD</dd></div><div><dt>Review</dt><dd>Every year</dd></div></dl>
+        <p class="supports"><span>Supports</span><span class="pulse-badge pulse-badge--mono pulse-badge--outline"><span><b>CMMC</b> 3.4.1</span></span><span class="pulse-badge pulse-badge--mono pulse-badge--outline"><span><b>SOC 2</b> CC6.1, CC6.5</span></span></p>
+        <ul class="sources" aria-label="Official sources"><li><a class="pulse-link" href="https://dodcio.defense.gov/cmmc/Resources-Documentation/" target="_blank" rel="noopener"><span>CMMC: US Department of Defense documentation<span class="visually-hidden"> (opens in a new tab)</span></span><i class="pulse-icon pulse-icon--arrow-square-out" aria-hidden="true"></i></a></li><li><a class="pulse-link" href="https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022" target="_blank" rel="noopener"><span>SOC 2: AICPA Trust Services Criteria<span class="visually-hidden"> (opens in a new tab)</span></span><i class="pulse-icon pulse-icon--arrow-square-out" aria-hidden="true"></i></a></li></ul>
+        <section id="purpose"><h2>Purpose</h2><p>This policy makes sure Unmanned knows what it has, who is responsible for it and what happens to it when it is no longer needed. Something nobody knows about cannot be protected.</p></section><section id="scope"><h2>Scope</h2><p>It covers company computers and phones, personal devices used for work, cloud services and accounts, source code repositories, domains, software and the places where company or customer data is stored.</p></section><section id="inventory"><h2>The inventory</h2><p>Unmanned keeps one inventory of its assets. Each entry records the following.</p><table><thead><tr><th scope="col">Field</th><th scope="col">What it records</th></tr></thead><tbody><tr><td>Name</td><td>What the asset is, with a serial number or ID where it has one.</td></tr><tr><td>Type</td><td>Device, cloud service, account, repository, domain, software or data store.</td></tr><tr><td>Owner</td><td>The person responsible for it.</td></tr><tr><td>Data</td><td>The most sensitive kind of data it holds or can reach.</td></tr><tr><td>Status</td><td>In use, in storage or retired.</td></tr></tbody></table></section><section id="ownership"><h2>Ownership</h2><p>Every asset has a named owner. The owner keeps its entry correct, makes sure it is protected and says when it is no longer needed. When an owner leaves or changes role, their assets get a new owner.</p></section><section id="lifecycle"><h2>Adding, changing and retiring assets</h2><table><thead><tr><th scope="col">When</th><th scope="col">What happens</th><th scope="col">Within</th></tr></thead><tbody><tr><td>Something new</td><td>It is added to the inventory with an owner before it is used for work.</td><td>Before first use</td></tr><tr><td>Something changes</td><td>Its entry is updated, including a new owner or new kinds of data.</td><td>5 business days</td></tr><tr><td>Something is retired</td><td>Access is removed, data is securely erased or the device destroyed, and the entry is marked retired.</td><td>10 business days</td></tr></tbody></table></section><section id="lost"><h2>Lost or stolen equipment</h2><p>Anyone who loses a device used for work reports it right away. It is handled under the incident response plan, and the device is locked or erased remotely where possible.</p></section><section id="baseline"><h2>Standard setup</h2><p>Each type of computer and server has a written standard setup, which includes disk encryption, a screen lock and automatic security updates. Differences from the standard are recorded with a reason.</p></section><section id="reviews"><h2>Inventory reviews</h2><p>Every quarter, owners check their entries against what is really in use. Anything found that is not in the inventory is added or removed from service. The review is recorded with the date, the reviewer and what changed.</p></section><section id="vex"><h2>How VEX supports this policy</h2><p>Unmanned runs VEX on its own systems. VEX lists the identities, domains and assets it finds through connected services and Dots, and shows the configuration settings and changes it can read. Owners compare that list with the inventory at each review. Items VEX cannot see, such as network equipment, printers and paper records, are added by hand.</p></section><section id="records"><h2>Records</h2><p>The inventory, review records and records of erasure or destruction are kept for at least three years.</p></section><section id="changes"><h2>Reviewing this policy</h2><p>The head of security reviews this policy every year. Changes are approved by the executive team and each version is recorded with its effective date.</p></section>
+      </article>
+    </div>
+  </main>
+  <footer class="foot"><p>© 2026 Unmanned, Inc.</p></footer>
+
+</body>
+</html>

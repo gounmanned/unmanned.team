@@ -8,6 +8,7 @@ class SignalSidebar {
 
     static RECOMMEND = [
         { status: "R4", label: "Get recommendation", primary: true, when: isOpen },
+        { status: "R3", label: "Run investigation", when: isOpen },
     ];
 
     static CLOSES = [

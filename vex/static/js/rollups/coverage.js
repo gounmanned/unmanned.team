@@ -20,6 +20,7 @@ const CONNECTABLE = {
     slack: 'Slack',
     square: 'Square',
     teams: 'Microsoft Teams',
+    jumpcloud: 'Jump Cloud',
 };
 
 // every source we can name, including ones that only arrive on assets

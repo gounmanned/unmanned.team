@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JumpCloud setup</title>
-<meta name="description" content="Create a JumpCloud service account and API key to monitor identities, audit logs, and security alerts.">
+<meta name="description" content="Connect JumpCloud to VEX using a dedicated read-only service account.">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-fonts.css">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
 <style>
@@ -57,23 +56,36 @@
 <body>
 <main class="doc">
   <h1>JumpCloud</h1>
-  <p class="lede">Creates a dedicated service account to monitor identities, authentication activity, audit logs, and security alerts across your JumpCloud organization.</p>
-  <p class="requires"><strong>Requires:</strong> an Administrator with Billing account and a subscription that includes Directory Insights.</p>
+  <p class="lede">Connect JumpCloud to VEX to continuously monitor identities, authentication activity, security alerts, audit logs, and security configuration.</p>
+  <p class="requires"><strong>Requires:</strong> an Administrator with Billing account, a direct JumpCloud organization, and a subscription that includes Directory Insights.</p>
 
   <ol class="steps">
-    <li><a href="https://console.jumpcloud.com/" target="_blank" rel="noopener">JumpCloud Admin Portal</a> → <strong>Settings</strong> → <strong>Features</strong> → <strong>Insights</strong>. Verify that <strong>Directory Insights</strong> is enabled.</li>
-
-    <li><strong>Settings</strong> → <strong>Service Accounts</strong> → <strong>New</strong>.</li>
-
-    <li>Name: <code>Security monitor</code>. Role: <strong>Read Only</strong>.</li>
-
-    <li>Key Type: <strong>API keys</strong>. Select a <strong>Secret Lifetime</strong> consistent with your organization's security policy → <strong>Activate</strong>.</li>
-
-    <li>Copy the <strong>API key</strong> (shown once) → <strong>Close</strong>.
-      <span class="alt">The key belongs to the service account, not your personal administrator account. Replace it before its expiration date to maintain continuous monitoring.</span>
+    <li>Sign in to your JumpCloud Admin Portal:
+      <a href="https://console.jumpcloud.com/" target="_blank" rel="noopener">US</a>,
+      <a href="https://console.eu.jumpcloud.com/" target="_blank" rel="noopener">EU</a>, or
+      <a href="https://console.in.jumpcloud.com/" target="_blank" rel="noopener">India</a>.
     </li>
 
-    <li>Fill in:
+    <li><strong>Settings</strong> &rarr; <strong>Features</strong> &rarr; <strong>Insights</strong>. Verify that <strong>Directory Insights</strong> is enabled.</li>
+
+    <li><strong>Settings</strong> &rarr; <strong>Service Accounts</strong> &rarr; <strong>New</strong>.</li>
+
+    <li>Configure the service account:
+      <table>
+        <tbody>
+          <tr><td>Name</td><td><code>VEX Security Monitor</code></td></tr>
+          <tr><td>Role</td><td><strong>Read Only</strong></td></tr>
+          <tr><td>Key Type</td><td><strong>API keys</strong></td></tr>
+          <tr><td>Secret Lifetime</td><td>Select an expiration date consistent with your security policy.</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>Click <strong>Activate</strong>. Copy the API key, then click <strong>Close</strong>.
+      <span class="alt">The key is displayed only once. Use this dedicated service account key, not your personal administrator API key.</span>
+    </li>
+
+    <li>Fill in the following JSON and submit it through the JumpCloud connection form in VEX:
 <pre class="paste"><code>{
   "api_key": "",
   "region": "us"
@@ -81,14 +93,23 @@
       <table>
         <thead><tr><th>Field</th><th>Where to find it</th></tr></thead>
         <tbody>
-          <tr><td><code>api_key</code></td><td>The API key from step 5</td></tr>
-          <tr><td><code>region</code></td><td>Your JumpCloud data region: <code>us</code>, <code>eu</code>, or <code>in</code></td></tr>
+          <tr><td><code>api_key</code></td><td>The service account API key from step 5.</td></tr>
+          <tr><td><code>region</code></td><td>Your JumpCloud region: <code>us</code>, <code>eu</code>, or <code>in</code>.</td></tr>
         </tbody>
       </table>
+      <span class="alt">VEX validates access to your directory and Directory Insights before establishing the connection.</span>
+    </li>
+
+    <li>Rotate your API key before it expires to maintain continuous monitoring.
+      <span class="alt">JumpCloud supports two API keys per service account. Create a replacement key, update your VEX connection, and remove the old key after confirming the new connection works.</span>
     </li>
   </ol>
+
+  <p class="alt">For additional information, see
+    <a href="https://jumpcloud.com/support/service-account-for-apis-direct-orgs" target="_blank" rel="noopener">JumpCloud service account documentation</a>.
+  </p>
 </main>
-<footer class="foot"><p>© 2026 Unmanned, Inc.</p></footer>
+<footer class="foot"><p>&copy; 2026 Unmanned, Inc.</p></footer>
 <script src="copy.js" defer></script>
 </body>
 </html>

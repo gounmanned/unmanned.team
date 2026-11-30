@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-surface="web" class="no-js">
+<html lang="en" data-theme="light" data-surface="app" class="no-js">
 <head>
 <meta charset="UTF-8">
 <script>document.documentElement.classList.replace('no-js','js');</script>
@@ -7,47 +7,34 @@
 <title>Unmanned / Policy / Access control policy</title>
 <meta name="description" content="Who at Unmanned can get into which systems, how that access is granted, checked and removed, and how VEX helps keep it honest.">
 <meta name="robots" content="noindex">
-<link rel="apple-touch-icon" href="https://cdn.unmanned.team/img/logo.png">
-<link rel="icon" type="image/png" href="https://cdn.unmanned.team/img/logo.png">
-<!-- shared:head --><link rel="preload" href="../../../static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-fonts.css">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-icons.css">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-components.css">
-<script src="https://cdn.unmanned.team/pulse/v1/pulse.js" defer></script>
-<link rel="stylesheet" href="../../../static/site.css"><!-- /shared:head -->
 <style>
-  /* shared:basecss */ /* Base, class bar and header rules the main pages keep in their own <style> (API and detections style these
-     their own way, so they are not in site.css). */
+  /* accent: Pulse's app theme keeps brand color in these steps only, so this is the one place a name or reseller color changes */
+  html[data-surface="app"]{
+    --color-brand-50:var(--color-neutral-50);--color-brand-100:var(--color-neutral-100);--color-brand-200:var(--color-neutral-200);
+    --color-brand-300:var(--color-neutral-300);--color-brand-400:var(--color-neutral-400);--color-brand-500:var(--color-neutral-900);
+    --color-brand-600:var(--color-neutral-900);--color-brand-700:var(--color-neutral-700);--color-brand-800:var(--color-neutral-800);
+    --color-brand-900:var(--color-neutral-900);--color-brand-950:var(--color-neutral-900);--color-brand-on:var(--color-neutral-0);
+  }
+
+  /* base */
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--color-surface-page);color:var(--color-text-primary);font:16px/1.6 var(--font-sans);-webkit-text-size-adjust:100%;}
   @layer reset{h1,h2,h3,h4,p{margin:0;}}   /* below Pulse, so Pulse parts keep their spacing */
-  img{display:block;}
-  .wrap{width:min(1100px,calc(100% - 2 * var(--gutter)));margin:0 auto;} /* the design's 900px content column */
-  @media (max-width:700px){:root{--gutter:16px;}}
-
-  /* ---------- CLASSIFICATION BAR ---------- */
-  .classbar{
-    position:fixed;top:0;left:0;right:0;z-index:60;background:var(--color-surface-contrast);color:var(--color-neutral-300);
-    font-size:9.5px;line-height:1.5;letter-spacing:0.16em;text-transform:uppercase;text-align:center;padding:6px 0;
-  }
-
-  /* ---------- STICKY HEADER (same as the homepage and VEX MDR) ---------- */
-  .site-header{background:var(--color-surface-page);border-bottom:1px solid var(--color-border-default);}
-  .site-top .site-header{box-shadow:0 4px 8px -4px rgba(11,12,13,0.1);}
-  .brand{display:flex;align-items:center;gap:4px;font-size:20px;font-weight:800;line-height:24px;letter-spacing:0.01em;text-decoration:none;color:var(--color-text-primary);}
-
-  /* ---------- HIDE ON SCROLL ---------- */
-  .classbar{transition:transform 0.4s cubic-bezier(0.49,0.025,0.685,1), opacity 0.4s cubic-bezier(0.49,0.025,0.685,1);}
-  html.header-hidden .classbar{transform:translateY(-100%);opacity:0;}
-
-  @media (max-width:700px){
-    :root{--classbar-h:24px;}
-    .classbar{font-size:8px;}
-  }
-  /* /shared:basecss */
+  .wrap{max-width:768px;margin:0 auto;padding:0 24px;}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .doc a.pulse-link,.pager a.pulse-link{text-decoration:underline;text-underline-offset:3px;}   /* black links need the underline */
+  .foot{max-width:768px;margin:0 auto;padding:0 24px 32px;font-size:12px;color:var(--color-text-tertiary);}
+  .foot p{margin:0;padding-top:24px;border-top:1px solid var(--color-border-default);}
+  @media (max-width:700px){.wrap{padding:0 16px;} .foot{padding:0 16px 24px;}}
 
   /* ---------- COMPLIANCE ---------- */
   h1,h2,h3,h4{text-wrap:balance;} p,li{text-wrap:pretty;}
-  .page{padding:var(--space-64) 0 var(--space-96);}
-  .page h1{margin:var(--space-12) 0 var(--space-16);font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);font-weight:600;letter-spacing:-0.02em;color:var(--color-text-primary);}   /* as the Privacy page */
+  .page{padding:56px 0 40px;}
+  .page h1{margin:var(--space-12) 0 var(--space-16);font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);font-weight:600;letter-spacing:-0.02em;color:var(--color-text-primary);}
   .page h2{margin:0;font-size:var(--type-heading-card-size);line-height:var(--type-heading-card-line-height);font-weight:600;letter-spacing:-0.01em;color:var(--color-text-primary);}
   .lede{max-width:720px;margin:0 0 var(--space-32);font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
   .crumbs{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-8);margin:0 0 var(--space-24);padding:0;list-style:none;font-size:14px;color:var(--color-text-tertiary);}
@@ -59,13 +46,7 @@
   .legend li{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8);padding:var(--space-16);border:1px solid var(--color-border-default);border-radius:var(--radius-container);font-size:15px;line-height:1.5;color:var(--color-text-secondary);}
   .legend p{margin:0;}
 
-  /* the front door */
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--space-24);margin:0 0 var(--space-48);padding:0;list-style:none;}
-  .card{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-12);height:100%;box-sizing:border-box;padding:var(--space-24);border:1px solid var(--color-border-default);border-radius:var(--radius-container);}
-  .card h2{font-size:var(--type-heading-subsection-size);line-height:var(--type-heading-subsection-line-height);}
-  .card p{margin:0;color:var(--color-text-secondary);line-height:1.55;}
-  .card .counts{display:flex;flex-wrap:wrap;gap:var(--space-8);margin-top:auto;padding-top:var(--space-8);}
-  .card--soon{border-style:dashed;color:var(--color-text-tertiary);}
+  /* policy list */
   .note{max-width:720px;margin:0;font-size:15px;line-height:1.6;color:var(--color-text-secondary);}
 
   /* the checklist */
@@ -94,7 +75,7 @@
   @media (max-width:700px){.prow{grid-template-columns:minmax(0,1fr);} .prow .rb{justify-content:flex-start;order:-1;}}
   .empty{margin:var(--space-32) 0;color:var(--color-text-secondary);}
   @media (max-width:700px){
-    .page{padding:var(--space-40) 0 var(--space-64);}
+    .page{padding:32px 0;}
     .row{grid-template-columns:minmax(0,1fr);gap:var(--space-8);}
     .row .rid,.row .rt,.row .rs,.row .rb{grid-column:1;grid-row:auto;justify-self:start;padding-top:0;}
     .row .rb{order:-1;}
@@ -125,7 +106,12 @@
   .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--space-16) var(--space-24);margin:0 0 var(--space-32);padding:var(--space-16) 0;border-top:1px solid var(--color-neutral-900);border-bottom:1px solid var(--color-border-default);}
   .facts div{min-width:0;} .facts dt{margin:0 0 var(--space-4);font-family:var(--font-mono);font-size:12px;letter-spacing:0.04em;text-transform:uppercase;color:var(--color-text-tertiary);}
   .facts dd{margin:0;font-size:15px;line-height:1.5;color:var(--color-text-primary);}
-  .supports{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8);margin:0 0 var(--space-32);font-size:14px;color:var(--color-text-secondary);}
+  .supports{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8);margin:0 0 var(--space-12);font-size:14px;color:var(--color-text-secondary);}
+  .supports b{font-weight:700;color:var(--color-text-primary);}
+  .supports .pulse-badge{height:auto;white-space:normal;}
+  .doc ul.sources{margin:0 0 var(--space-32);padding:0;list-style:none;}
+  .doc .sources li{margin:0;font-size:14px;line-height:1.5;}
+  .doc .sources a{padding-block:var(--space-4);font-size:14px;line-height:1.5;}
   .related{margin:0 0 var(--space-16);padding:var(--space-16) var(--space-20);border:1px solid var(--color-border-default);border-radius:var(--radius-container);}
   .related p{margin:0 0 var(--space-8);} .related p:last-child{margin:0;}
   .pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-16);margin-top:var(--space-64);padding-top:var(--space-24);border-top:1px solid var(--color-border-default);}
@@ -133,59 +119,21 @@
 </style>
 </head>
 <body>
-  <!-- shared:classbar --><div class="classbar">UNMANNED · SIMPLY SECURE</div><!-- /shared:classbar -->
-  <!-- shared:header --><div class="site-top">
-    <header class="site-header">
-      <div class="wrap header-inner">
-        <div class="header-left">
-          <a href="/" class="brand"><span class="status-dot"></span>VEX</a>
-          <span class="brand-tag">Don’t get hacked</span>
-        </div>
-        <nav class="header-links" aria-label="Main">
-          <div class="nav-drop"><button class="pulse-link pulse-link--quiet nav-drop-btn" type="button" aria-expanded="false" aria-controls="soc-menu">VEX AI SOC <i class="pulse-icon pulse-icon--caret-down" aria-hidden="true"></i></button><div class="pulse-dropdown pulse-dropdown--nav nav-drop-menu" id="soc-menu" hidden><a class="pulse-menu-item" href="/how-it-works/"><span class="pulse-menu-item__label">Meet VEX</span><span class="pulse-menu-item__desc">Good prevention starts with great detection.</span></a><a class="pulse-menu-item" href="/detections/"><span class="pulse-menu-item__label">What VEX detects</span><span class="pulse-menu-item__desc">Every alert type it can raise.</span></a><a class="pulse-menu-item" href="/api/"><span class="pulse-menu-item__label">The API</span><span class="pulse-menu-item__desc">Security engineer? This is for you.</span></a><a class="pulse-menu-item" href="/slack"><span class="pulse-menu-item__label">VEX in Slack</span><span class="pulse-menu-item__desc">Right where your team already works.</span></a></div></div>
-          <a class="pulse-link header-cta" href="https://calendar.proton.me/bookings#SWBVC_uaPiZQ5kexRfSKUatHJDu2RJOugwIb-_woXBM=" target="_blank" rel="noopener">Schedule a chat <i class="pulse-icon pulse-icon--arrow-right" aria-hidden="true"></i></a>
-        </nav>
-        <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon menu-btn" type="button" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false"><img src="../../../static/icon-menu.svg" width="24" height="24" alt=""></button>
-      </div>
-    </header>
-  </div>
-
-  <!-- ============================================================
-       NAV MENU (phones)
-       ============================================================ -->
-  <div class="nav-panel" id="site-nav">
-    <div class="site-header">
-      <div class="wrap header-inner">
-        <a href="/" class="brand"><span class="status-dot"></span>VEX</a>
-        <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon menu-btn menu-close" type="button" aria-label="Close menu"><i class="pulse-icon pulse-icon--x" aria-hidden="true"></i></button>
-      </div>
-    </div>
-    <nav class="wrap" aria-label="Menu">
-      <ul class="nav-list">
-        <li><a href="/"><span class="nav-link">Home</span><span class="nav-sub">One Dot protects one thing. VEX protects everything.</span></a></li>
-        <li class="nav-group"><span class="pulse-dropdown__label nav-group-label">VEX AI SOC</span><ul class="nav-sublist"><li><a href="/how-it-works/"><span class="nav-link">Meet VEX</span><span class="nav-sub">Good prevention starts with great detection.</span></a></li><li><a href="/detections/"><span class="nav-link">What VEX detects</span><span class="nav-sub">Every alert type it can raise.</span></a></li><li><a href="/api/"><span class="nav-link">The API</span><span class="nav-sub">Security engineer? This is for you.</span></a></li><li><a href="/slack"><span class="nav-link">VEX in Slack</span><span class="nav-sub">Right where your team already works.</span></a></li></ul></li>
-        <li><a href="https://calendar.proton.me/bookings#SWBVC_uaPiZQ5kexRfSKUatHJDu2RJOugwIb-_woXBM=" target="_blank" rel="noopener"><span class="nav-link">Schedule a chat</span></a></li>
-      </ul>
-    </nav>
-  </div><!-- /shared:header -->
   <main class="page">
     <div class="wrap">
       <ul class="crumbs" aria-label="Breadcrumb"><li><a href="/compliance/">Compliance</a></li><li aria-current="page">Policies</li><li aria-current="page">Access control policy</li></ul>
       <article class="doc">
         <p class="pulse-eyebrow">Policy</p>
-        <h1>Access control policy.</h1>
+        <h1>Access control policy</h1>
         <p class="lede">Who at Unmanned can get into which systems, how that access is granted, checked and removed, and how VEX helps keep it honest.</p>
         <dl class="facts"><div><dt>Version</dt><dd>1.0</dd></div><div><dt>Effective</dt><dd>TBD</dd></div><div><dt>Owner</dt><dd>Head of security</dd></div><div><dt>Approved by</dt><dd>TBD</dd></div><div><dt>Review</dt><dd>Every year</dd></div></dl>
-        <p class="supports"><span>Supports</span><a class="pulse-badge pulse-badge--mono pulse-badge--outline" href="/compliance/cmmc/3.1.1/">CMMC 3.1.1</a><span class="pulse-badge pulse-badge--mono pulse-badge--outline">SOC 2 CC6.1, CC6.2, CC6.3</span></p>
+        <p class="supports"><span>Supports</span><span class="pulse-badge pulse-badge--mono pulse-badge--outline"><span><b>CMMC</b> 3.1.1</span></span><span class="pulse-badge pulse-badge--mono pulse-badge--outline"><span><b>SOC 2</b> CC6.1, CC6.2, CC6.3</span></span></p>
+        <ul class="sources" aria-label="Official sources"><li><a class="pulse-link" href="https://dodcio.defense.gov/cmmc/Resources-Documentation/" target="_blank" rel="noopener"><span>CMMC: US Department of Defense documentation<span class="visually-hidden"> (opens in a new tab)</span></span><i class="pulse-icon pulse-icon--arrow-square-out" aria-hidden="true"></i></a></li><li><a class="pulse-link" href="https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022" target="_blank" rel="noopener"><span>SOC 2: AICPA Trust Services Criteria<span class="visually-hidden"> (opens in a new tab)</span></span><i class="pulse-icon pulse-icon--arrow-square-out" aria-hidden="true"></i></a></li></ul>
         <section id="purpose"><h2>Purpose</h2><p>This policy makes sure only the right people, and the right devices and programs, can reach Unmanned systems and customer data, and only as far as their job needs.</p></section><section id="scope"><h2>Scope</h2><p>It covers every system Unmanned owns or uses, including cloud accounts, source code, the VEX service and the tools staff use every day. It applies to employees, contractors and service accounts, including accounts used by AI agents.</p></section><section id="principles"><h2>Principles</h2><ul><li>Least privilege: each account gets the access its job needs and no more.</li><li>One person, one account. Shared accounts are not allowed. Service and agent accounts have a named owner.</li><li>Access is approved by someone other than the person receiving it, before it is granted.</li></ul></section><section id="lifecycle"><h2>Granting, changing and removing access</h2><table><thead><tr><th scope="col">When</th><th scope="col">What happens</th><th scope="col">Within</th></tr></thead><tbody><tr><td>Someone joins</td><td>Their manager requests the access their role needs. The security team grants it and records the approval.</td><td>Before the first day</td></tr><tr><td>Someone changes role</td><td>Access no longer needed is removed and new access is approved the same way.</td><td>5 business days</td></tr><tr><td>Someone leaves</td><td>All access is removed, including accounts on third-party services and any devices or keys they hold.</td><td>1 business day</td></tr></tbody></table></section><section id="authentication"><h2>Signing in</h2><ul><li>Multi-factor authentication is required on every account that supports it, and on every administrator account without exception.</li><li>Passwords are long, unique and kept in a password manager. They are never shared or written down.</li><li>Access from outside the company network uses managed devices only.</li></ul></section><section id="privileged"><h2>Administrator access</h2><p>Administrator rights are given to as few people as possible, are separate from a person’s everyday account and are reviewed every quarter. Each use of an administrator account is logged.</p></section><section id="reviews"><h2>Access reviews</h2><p>Every quarter the owner of each system checks who has access and confirms each person still needs it. Anything not confirmed is removed. The review is recorded with the date, the reviewer and what changed.</p></section><section id="vex"><h2>How VEX supports this policy</h2><p>Unmanned runs VEX on its own systems. VEX reads the accounts in each connected service, including people, services and AI agents, and flags accounts with no multi-factor authentication, accounts that have gone unused and administrators nobody expected. Its findings and the actions taken are kept in the VEX audit history, which is evidence for each access review.</p></section><section id="exceptions"><h2>Exceptions</h2><p>An exception needs a written reason and the approval of the head of security. It has an end date and is reviewed at each access review.</p></section><section id="changes"><h2>Reviewing this policy</h2><p>The head of security reviews this policy every year. Changes are approved by the executive team and each version is recorded with its effective date.</p></section>
       </article>
     </div>
   </main>
-  <!-- shared:footer --><footer>
-    <span>© 2026 Unmanned, Inc.</span>
-    <nav class="flinks" aria-label="Company"><a href="/privacy/">Privacy</a><span aria-hidden="true">·</span><a href="/terms/">Terms of service</a><span aria-hidden="true">·</span><a href="/team/">About us</a><span aria-hidden="true">·</span><a class="fext" href="https://gounmanned.substack.com/" target="_blank" rel="noopener noreferrer">Our research</a></nav>
-  </footer><!-- /shared:footer -->
-  <!-- shared:scripts --><script src="../../../static/site.js" defer></script><!-- /shared:scripts -->
+  <footer class="foot"><p>© 2026 Unmanned, Inc.</p></footer>
 
 </body>
 </html>

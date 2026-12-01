@@ -1,171 +1,96 @@
 #compliance-sidebar {
   --met: #2f9e5b;
+  --progress: #858b91;
   display: flex;
   flex-direction: column;
   height: 100%;
   background: var(--surface);
   container-type: inline-size;
-
-  /* ── Header: mirrors the tenant pulse ───────────────────────────── */
-
   .compliance-banner {
-    flex-shrink: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 14px 24px;
-    padding: 20px 22px 16px;
+    flex-shrink: 0; display: flex; align-items: center; gap: 10px;
+    padding: 14px 18px; border-bottom: 1px solid var(--line);
+    > .material-symbols-outlined { font-size: 20px; color: var(--progress); }
   }
-
-  .compliance-label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 8px;
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-faint);
-
-    .material-symbols-outlined { font-size: 15px; }
+  .banner-label { flex: 1; font-size: 14px; font-weight: 600; color: var(--text-body); }
+  .banner-count { font-size: 11px; color: var(--progress); }
+  .compliance-intro {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px;
+    padding: 18px; border-bottom: 1px solid var(--line);
+    .avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
+    .meta { display: flex; align-items: center; gap: 8px; height: 28px; }
+    .sender { font-size: 13px; font-weight: 600; color: var(--text-body); }
+    .intro-tag { font-size: 11px; color: var(--progress); }
+    h2 { margin: 4px 0 6px; font-size: 19px; font-weight: 600; color: var(--text-body); }
   }
-
-  .compliance-stats {
-    display: flex;
-    align-items: baseline;
-    gap: 24px;
-    font-size: 12px;
-    color: var(--text-faint);
-  }
-
-  #compliance-score {
-    font-size: 28px;
-    letter-spacing: -0.02em;
-    transition: color 0.3s;
-
-    &.complete { color: var(--met); }
-  }
-
-  /* ── Strip: one segment per family, sized by objective count ────── */
-
-  .compliance-strip {
-    flex-shrink: 0;
-    display: flex;
-    gap: 3px;
-    height: 6px;
-    margin: 0 22px;
-  }
-
-  .segment {
-    all: unset;
-    position: relative;
-    flex-basis: 0;
-    overflow: hidden;
-    border-radius: 2px;
-    background: var(--line);
-    cursor: pointer;
-    transition: transform 0.15s;
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: var(--pct, 0%);
-      background: var(--brand);
-      transition: width 0.3s, background 0.3s;
-    }
-
-    &.complete::after { background: var(--met); }
-    &:hover { transform: scaleY(1.6); }
-    &:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-  }
-
+  .compliance-strip { height: 6px; margin: 14px 0 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .compliance-strip::before { content: ''; display: block; width: var(--pct, 0%); height: 100%; background: var(--met); border-radius: inherit; transition: width .3s; }
+  .choice { height: 32px; padding: 0 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text-body); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+  .choice.is-primary { background: var(--text-body); color: var(--surface); border-color: var(--text-body); }
+  .choice:disabled { opacity: .45; cursor: default; }
+  .choice:focus-visible { outline: 2px solid var(--progress); outline-offset: 2px; }
+  #compliance-review { margin: 12px 0 4px; }
+  .compliance-toolbar { padding: 14px 18px 6px; }
+  .family-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; color: var(--text-body); }
+  .family-heading > span { font-size: 12px; color: var(--progress); }
   /* ── List ───────────────────────────────────────────────────────── */
-
   .container {
     position: relative;
     flex: 1;
     min-height: 0;
-    margin-top: 16px;
+    margin-top: 0;
     padding: 0;
-    border-top: 1px solid var(--line);
+    border-top: 0;
     overflow-y: auto;
   }
-
   .compliance-list {
-    padding: 8px 12px 28px;
+    padding: 4px 12px 28px;
   }
-
   .tally {
     font-size: 11.5px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     text-align: right;
-    color: var(--text-faint);
+    color: color-mix(in srgb, var(--text-body) 65%, var(--surface));
   }
-
   .meter {
     height: 4px;
     overflow: hidden;
     border-radius: 2px;
     background: var(--line);
-
     &::before {
       content: '';
       display: block;
       width: var(--pct, 0%);
       height: 100%;
       border-radius: inherit;
-      background: var(--brand);
+      background: var(--progress);
       transition: width 0.3s, background 0.3s;
     }
   }
-
   .complete > * > .meter::before { background: var(--met); }
   .complete > * > .tally { font-weight: 600; color: var(--met); }
-
   /* ── Family ─────────────────────────────────────────────────────── */
-
   .family-head {
     position: sticky;
-    top: -8px;
+    top: 0;
     z-index: 1;
     display: grid;
-    grid-template-columns: 34px minmax(0, 1fr) 56px 36px 18px;
+    grid-template-columns: 24px minmax(0, 1fr) 56px 48px 18px;
     align-items: center;
     gap: 12px;
-    padding: 9px 10px;
+    padding: 10px 6px;
     border-radius: 8px;
     background: var(--surface);
     list-style: none;
     cursor: pointer;
     transition: background 0.15s;
-
     &::-webkit-details-marker { display: none; }
     &:hover { background: var(--surface-alt); }
-    &:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--brand); }
+    &:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--progress); }
   }
-
-  .family-code {
-    display: grid;
-    place-items: center;
-    height: 22px;
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--text-faint) 12%, transparent);
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--text-body);
-    transition: background 0.3s, color 0.3s;
-  }
-
-  .family.complete .family-code {
-    background: color-mix(in srgb, var(--met) 14%, transparent);
-    color: var(--met);
-  }
-
+  .family-status { font-size: 20px; color: var(--progress); }
+  .family.complete .family-status { color: var(--met); }
+  .family-name small { display: block; font-size: 11px; font-weight: 400; color: var(--progress); margin-top: 2px; }
   .family-name {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -174,42 +99,33 @@
     font-weight: 500;
     color: var(--text-body);
   }
-
   .family-chevron {
     font-size: 18px;
-    color: var(--text-faint);
+    color: color-mix(in srgb, var(--text-body) 65%, var(--surface));
     transition: transform 0.15s, color 0.15s;
   }
-
-  .family-head:hover .family-chevron { color: var(--brand); }
+  .family-head:hover .family-chevron { color: var(--progress); }
   .family[open] .family-chevron { transform: rotate(180deg); }
-
   .practices { padding: 2px 0 14px 27px; }
-
   .family-ghost {
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 12px 13px;
   }
-
   /* ── Practice ───────────────────────────────────────────────────── */
-
   .practice {
     padding: 10px 0 6px 16px;
     border-left: 1px solid var(--line);
   }
-
   .practice-head {
     display: grid;
     grid-template-columns: auto 1fr 36px;
     align-items: center;
     gap: 6px 12px;
     padding: 0 10px 6px 0;
-
     .meter { justify-self: end; width: 40px; }
   }
-
   .practice-id {
     padding: 2px 7px;
     border: 1px solid var(--line);
@@ -219,41 +135,33 @@
     font-variant-numeric: tabular-nums;
     color: var(--text-body);
   }
-
   .practice.complete .practice-id {
     border-color: color-mix(in srgb, var(--met) 40%, transparent);
     color: var(--met);
   }
-
   .practice-text {
     grid-column: 1 / -1;
     margin: 0;
     font-size: 12.5px;
     line-height: 1.5;
-    color: var(--text-faint);
+    color: color-mix(in srgb, var(--text-body) 65%, var(--surface));
   }
-
   /* ── Objective ──────────────────────────────────────────────────── */
-
   .objectives {
     margin: 0 0 0 -10px;
     padding: 0;
     list-style: none;
   }
-
   .objective {
     display: grid;
     grid-template-columns: 20px minmax(0, 1fr);
     gap: 0 12px;
-    padding: 9px 10px;
+    padding: 10px 6px;
     border-radius: 8px;
     transition: background 0.15s;
-
     &:hover { background: var(--surface-alt); }
   }
-
   .objective-main { display: contents; }
-
   .objective-status {
     justify-self: center;
     align-self: center;
@@ -261,9 +169,7 @@
     color: color-mix(in srgb, var(--text-faint) 60%, transparent);
     transition: color 0.15s;
   }
-
   .objective.met .objective-status { color: var(--met); }
-
   .objective-id {
     grid-column: 2;
     align-self: center;
@@ -271,12 +177,10 @@
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
-    color: var(--text-faint);
+    color: color-mix(in srgb, var(--text-body) 65%, var(--surface));
     transition: color 0.15s;
   }
-
   .objective.met .objective-id { color: var(--met); }
-
   .objective-text {
     grid-column: 2;
     margin-top: 2px;
@@ -285,9 +189,7 @@
     color: var(--text-body);
     transition: color 0.15s;
   }
-
-  .objective.met .objective-text { color: var(--text-faint); }
-
+  .objective.met .objective-text { color: color-mix(in srgb, var(--text-body) 65%, var(--surface)); }
   .objective-fields {
     grid-column: 2;
     display: flex;
@@ -295,7 +197,6 @@
     gap: 6px;
     margin-top: 8px;
   }
-
   .field {
     flex: 1 1 180px;
     display: flex;
@@ -308,24 +209,19 @@
     border-radius: 6px;
     background: color-mix(in srgb, var(--text-faint) 7%, transparent);
     transition: border-color 0.15s, background 0.15s, opacity 0.15s, box-shadow 0.15s;
-
     &:has(input:placeholder-shown) { opacity: 0.6; }
-
     &:focus-within {
       opacity: 1;
-      border-color: var(--brand);
+      border-color: var(--progress);
       background: var(--surface);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--progress) 18%, transparent);
     }
-
-    &:has(input:user-invalid) { border-color: var(--risk-high, #dc2626); }
-
+    &:has(input:user-invalid) { border-color: var(--progress); }
     > .material-symbols-outlined {
       flex-shrink: 0;
       font-size: 15px;
-      color: var(--text-faint);
+      color: color-mix(in srgb, var(--text-body) 65%, var(--surface));
     }
-
     input {
       flex: 1;
       min-width: 0;
@@ -336,11 +232,9 @@
       font: inherit;
       font-size: 12px;
       color: var(--text-body);
-
-      &::placeholder { color: var(--text-faint); }
+      &::placeholder { color: color-mix(in srgb, var(--text-body) 65%, var(--surface)); }
     }
   }
-
   .objective-clear {
     flex-shrink: 0;
     display: grid;
@@ -352,65 +246,79 @@
     border-radius: 6px;
     background: none;
     font-size: 16px;
-    color: var(--text-faint);
+    color: color-mix(in srgb, var(--text-body) 65%, var(--surface));
     cursor: pointer;
     opacity: 0;
     transition: opacity 0.15s, color 0.15s, background 0.15s;
-
     &[hidden] { display: none; }
-
     &:hover {
-      color: var(--risk-high, #dc2626);
-      background: color-mix(in srgb, var(--risk-high, #dc2626) 10%, transparent);
+      color: var(--progress);
+      background: color-mix(in srgb, var(--progress) 10%, transparent);
     }
-
     &:focus-visible {
       opacity: 1;
-      outline: 2px solid var(--brand);
+      outline: 2px solid var(--progress);
       outline-offset: 1px;
     }
   }
-
   .objective:hover .objective-clear { opacity: 1; }
-
   @media (hover: none) {
     .objective-clear { opacity: 1; }
   }
-
   .objective:hover .field {
     opacity: 1;
     border-color: var(--line);
     background: var(--surface);
   }
-
   .evidence-open {
     flex-shrink: 0;
     font-size: 15px;
-    color: var(--brand);
+    color: var(--progress);
     text-decoration: none;
     transition: transform 0.15s;
-
     &:hover { transform: translate(1px, -1px); }
     &[hidden] { display: none; }
   }
-
   /* ── Filters ────────────────────────────────────────────────────── */
-
   [data-filter="open"] :is(.family.complete, .practice.complete, .objective.met),
   [data-filter="met"] :is(.family.untouched, .practice.untouched, .objective:not(.met)) {
     display: none;
   }
-
   /* ── Responsive / motion ────────────────────────────────────────── */
-
   @container (max-width: 520px) {
-    .compliance-stats { gap: 16px; }
-    .family-head { grid-template-columns: 34px minmax(0, 1fr) 36px 18px; }
+    .family-head { grid-template-columns: 24px minmax(0, 1fr) 48px 18px; }
     .family-head .meter { display: none; }
     .practices { padding-left: 8px; }
   }
-
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; }
   }
+
+  .compliance-guide { margin: 0; max-width: 75ch; font-size: 13.5px; line-height: 1.6; color: var(--text-body); }
+  .compliance-note { margin: 5px 0 0; font-size: 11px; color: color-mix(in srgb, var(--text-body) 65%, var(--surface)); }
+  #compliance-filter { flex-wrap: wrap; }
+  #compliance-filter button[aria-pressed="true"] { background: var(--surface-alt); color: var(--text-body); box-shadow: inset 0 0 0 1px var(--progress); }
+  .objective-fields .field { height: 32px; }
+  .objective.met .objective-text { color: var(--text-body); }
+  .objective-message { grid-column: 2; font-size: 11px; color: color-mix(in srgb, var(--text-body) 65%, var(--surface)); margin-top: 5px; }
+  .objective-clear { opacity: 1; }
+  .compliance-empty { padding: 24px 12px; color: color-mix(in srgb, var(--text-body) 65%, var(--surface)); font-size: 13px; }
+  .family-head { scroll-margin-top: 8px; }
+  .family-name { white-space: normal; }
+  .objective-source {
+    margin-left: 8px;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: normal;
+    color: color-mix(in srgb, var(--text-body) 65%, var(--surface));
+  }
+  .objective.met .objective-source { color: var(--met); }
+  .objective-actions { grid-column: 2; display: flex; align-items: center; gap: 14px; margin-top: 7px; font-size: 12px; }
+  .objective-actions a, .objective-actions button { color: var(--text-body); font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .objective-actions button { border: 0; padding: 0; background: none; cursor: pointer; }
+  .objective-fields .field { flex-basis: 100%; }
+  .objective-fields [type="submit"] { margin-left: auto; }
+  [hidden] { display: none !important; }
+  @container (max-width: 400px) { .banner-count { display: none; } }
+
 }

@@ -349,26 +349,31 @@
     </div>
 
     <header class="compliance-banner">
-      <div class="compliance-banner-text">
-        <span class="compliance-label">
-          <span class="material-symbols-outlined">verified_user</span>CMMC Level 2
-        </span>
-        <div class="compliance-stats">
-          <span class="stat"><b id="compliance-score">—</b>Ready</span>
-          <span class="stat"><b id="compliance-met">—</b>Met</span>
-          <span class="stat"><b id="compliance-open">—</b>Open</span>
-          <span class="stat"><b id="compliance-families">—</b>Families</span>
+      <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+      <span class="banner-label">CMMC Level 2</span>
+      <span class="banner-count" id="compliance-total"></span>
+    </header>
+    <div class="container" id="compliance-wrap">
+      <section class="compliance-intro">
+        <img class="avatar" id="compliance-avatar" alt="">
+        <div class="message">
+          <div class="meta"><span class="sender">vex</span><span class="intro-tag">Compliance</span></div>
+          <h2 id="compliance-headline">Your compliance head start</h2>
+          <p class="compliance-guide">Fill in the gaps VEX doesn't cover, or override our policies with your own wherever you prefer to take ownership.</p>
+          <div class="compliance-strip" id="compliance-bar" role="progressbar" aria-label="Documentation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+          <p class="compliance-note" id="compliance-progress" aria-live="polite"></p>
+          <button type="button" class="choice is-primary" id="compliance-review" disabled>Review remaining objectives</button>
+          <p class="compliance-note">Tracks policy documentation, not certification status.</p>
+        </div>
+      </section>
+      <div class="compliance-toolbar">
+        <div class="family-heading"><strong>Control families</strong><span><span id="compliance-families">—</span> complete</span></div>
+        <div class="segmented" id="compliance-filter" role="group" aria-label="Filter objectives">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="open" aria-pressed="false">Needs attention</button>
+          <button type="button" data-filter="met" aria-pressed="false">Complete</button>
         </div>
       </div>
-      <div class="segmented" id="compliance-filter" role="group" aria-label="Filter objectives">
-        <button type="button" data-filter="all" aria-pressed="true">All</button>
-        <button type="button" data-filter="open" aria-pressed="false">Open</button>
-        <button type="button" data-filter="met" aria-pressed="false">Met</button>
-      </div>
-    </header>
-    <div class="compliance-strip" id="compliance-bar"></div>
-
-    <div class="container" id="compliance-wrap">
       <div class="compliance-list" id="compliance-list" data-filter="all"></div>
     </div>
   </site-sidebar>

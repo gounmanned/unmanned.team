@@ -2,8 +2,8 @@ const isOpen = (status) => !status.startsWith("C");
 
 class SignalSidebar {
     static RECOMMEND = [
-        { status: "R4", label: "Get recommendation", primary: true, when: isOpen },
-        { status: "R3", label: "Run investigation", when: isOpen },
+        { status: "R1", label: "Get recommendation", primary: true, when: isOpen },
+        { status: "R2", label: "Run investigation", when: isOpen },
     ];
 
     static CLOSES = [

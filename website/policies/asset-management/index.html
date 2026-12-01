@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-surface="app" class="no-js">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asset management policy / Policies</title>
+<meta name="description" content="How to identify assets, assign responsibility for them, protect them and dispose of them, and how VEX helps.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-fonts.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-icons.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-components.css">
+<style>
+  /* accent: Pulse's app theme keeps brand color in these steps only, so this is the one place a name or reseller color changes */
+  html[data-surface="app"]{
+    --color-brand-50:var(--color-neutral-50);--color-brand-100:var(--color-neutral-100);--color-brand-200:var(--color-neutral-200);
+    --color-brand-300:var(--color-neutral-300);--color-brand-400:var(--color-neutral-400);--color-brand-500:var(--color-neutral-900);
+    --color-brand-600:var(--color-neutral-900);--color-brand-700:var(--color-neutral-700);--color-brand-800:var(--color-neutral-800);
+    --color-brand-900:var(--color-neutral-900);--color-brand-950:var(--color-neutral-900);--color-brand-on:var(--color-neutral-0);
+  }
+
+  /* base */
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--color-surface-page);color:var(--color-text-primary);font:16px/1.6 var(--font-sans);-webkit-text-size-adjust:100%;}
+  @layer reset{h1,h2,h3,h4,p{margin:0;}}   /* below Pulse, so Pulse parts keep their spacing */
+  .wrap{max-width:768px;margin:0 auto;padding:0 24px;}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .doc a.pulse-link{text-decoration:underline;text-underline-offset:3px;}   /* black links need the underline */
+  .foot{max-width:768px;margin:0 auto;padding:0 24px 32px;font-size:12px;color:var(--color-text-tertiary);}
+  .foot p{margin:0;padding-top:24px;border-top:1px solid var(--color-border-default);}
+  @media (max-width:700px){.wrap{padding:0 16px;} .foot{padding:0 16px 24px;}}
+
+  /* ---------- POLICIES ---------- */
+  h1,h2,h3,h4{text-wrap:balance;} p,li{text-wrap:pretty;}
+  .page{padding:56px 0 40px;}
+  .page h1{margin:var(--space-12) 0 var(--space-16);font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);font-weight:600;letter-spacing:-0.02em;color:var(--color-text-primary);}
+  .page h2{margin:0;font-size:var(--type-heading-card-size);line-height:var(--type-heading-card-line-height);font-weight:600;letter-spacing:-0.01em;color:var(--color-text-primary);}
+  .lede{max-width:720px;margin:0 0 var(--space-32);font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
+  .crumbs{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-8);margin:0 0 var(--space-24);padding:0;list-style:none;font-size:14px;color:var(--color-text-tertiary);}
+  .crumbs a{color:var(--color-text-secondary);text-decoration:none;} .crumbs a:hover{color:var(--color-text-accent);text-decoration:underline;}
+  .crumbs li + li::before{content:"/";margin-right:var(--space-8);}
+
+  /* policy list */
+  .note{max-width:720px;margin:0;font-size:15px;line-height:1.6;color:var(--color-text-secondary);}
+
+  .prows{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-neutral-900);}
+  .prow{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4) var(--space-16);align-items:start;padding:var(--space-20) 0;border-bottom:1px solid var(--color-border-default);}
+  .prow[hidden]{display:none;}
+  .prow .rt{margin:0;font-size:19px;line-height:1.4;font-weight:600;} .prow .rt a{color:var(--color-text-primary);text-decoration:none;} .prow .rt a:hover{color:var(--color-text-accent);text-decoration:underline;text-underline-offset:3px;}
+  .prow .rs,.prow .rv{margin:0;font-size:15px;line-height:1.55;color:var(--color-text-secondary);} 
+  .empty{margin:var(--space-32) 0;color:var(--color-text-secondary);}
+  @media (max-width:700px){.page{padding:32px 0;}}
+
+  /* search */
+  .tools{margin:0 0 var(--space-8);} .tools .pulse-field{width:min(100%,360px);} .tools .pulse-input{width:100%;box-sizing:border-box;}
+  .count-line{min-height:24px;margin:var(--space-8) 0 var(--space-24);font-size:14px;color:var(--color-text-tertiary);}
+  .no-js .tools,.no-js .count-line{display:none;}
+
+  /* one policy */
+  .doc{max-width:720px;}
+  .doc h2{margin:var(--space-48) 0 var(--space-12);}
+  .doc h3{margin:var(--space-32) 0 var(--space-12);font-size:18px;line-height:1.4;font-weight:600;color:var(--color-text-primary);}
+  .doc p:not(.lede):not(.pulse-eyebrow),.doc li{font-size:16px;line-height:1.65;color:var(--color-neutral-700);}
+  .doc p:not(.lede):not(.pulse-eyebrow){margin:0 0 var(--space-16);}
+  .doc h4{margin:var(--space-24) 0 var(--space-8);font-size:16px;line-height:1.5;font-weight:600;color:var(--color-text-primary);}
+  .doc p,.doc li{overflow-wrap:break-word;}
+  .doc ul,.doc ol:not(.stages){margin:0 0 var(--space-16);padding-left:var(--space-24);} .doc li{margin-bottom:var(--space-8);}
+  .doc ul.stages{padding:0;} .doc .stages > li{margin:0;} .stages > li > div{min-width:0;} .stages > li > div > :last-child{margin-bottom:0;}
+  .doc li::marker{color:var(--color-text-tertiary);}
+  .stages{margin:0 0 var(--space-16);padding:0;list-style:none;border-top:1px solid var(--color-border-default);}
+  .stages li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--space-4) var(--space-16);margin:0;padding:var(--space-16) 0;border-bottom:1px solid var(--color-border-default);}
+  .stages b{display:block;font-weight:600;color:var(--color-text-primary);}
+  .stages p{margin:0;font-size:15px;}
+  .doc .stages ul li{display:list-item;padding:0;border:0;font-size:15px;margin-bottom:var(--space-4);}
+  .doc .stages > li p:not(.lede){margin:0 0 var(--space-8);font-size:15px;}
+  .doc .stages > li > p:last-child,.doc .stages > li > div > p:last-child{margin-bottom:0;}
+  @media (max-width:700px){.stages li{grid-template-columns:minmax(0,1fr);}}
+  .doc table{width:100%;margin:0 0 var(--space-24);border-collapse:collapse;font-size:15px;line-height:1.55;}
+  .doc th,.doc td{padding:var(--space-12) var(--space-16) var(--space-12) 0;border-bottom:1px solid var(--color-border-default);text-align:left;vertical-align:top;color:var(--color-neutral-700);}
+  .doc th{font-weight:600;color:var(--color-text-primary);border-bottom-color:var(--color-neutral-900);}
+  .doc td:first-child{font-weight:600;color:var(--color-text-primary);white-space:nowrap;}
+  @media (max-width:700px){.doc table{display:block;overflow-x:auto;font-size:14px;}}
+  .updated{margin:0 0 var(--space-32);padding:var(--space-12) 0;border-top:1px solid var(--color-neutral-900);border-bottom:1px solid var(--color-border-default);}
+  .doc p.updated:not(.lede){font-size:14px;color:var(--color-text-tertiary);}
+</style>
+</head>
+<body>
+  <main class="page">
+    <div class="wrap">
+      <ul class="crumbs" aria-label="Breadcrumb"><li><a href="/policies/">Policies</a></li><li aria-current="page">Asset management policy</li></ul>
+      <article class="doc">
+        <p class="pulse-eyebrow">Policy</p>
+        <h1>Asset management policy</h1>
+        <p class="lede">How to identify assets, assign responsibility for them, protect them and dispose of them, and how VEX helps.</p>
+        <p class="updated">Last updated <time datetime="2026-11-30">November 30, 2026</time></p>
+        <section id="purpose"><h2>Purpose</h2><p>To identify organizational assets and define appropriate protection responsibilities. To ensure that information receives an appropriate level of protection in accordance with its importance to the organization. To prevent unauthorized disclosure, modification, removal, or destruction of information stored on media.</p></section><section id="scope"><h2>Scope</h2><p>This policy applies to all information systems the organization owns or manages.</p></section><section id="policy"><h2>Policy</h2></section><section id="inventory"><h3>Inventory of assets</h3><p>Assets associated with information and information processing facilities that store, process, or transmit classified information shall be identified and an inventory of these assets shall be created and maintained.</p></section><section id="ownership"><h3>Ownership of assets</h3><p>Assets maintained in the inventory shall be owned by a specific individual or group within the organization.</p></section><section id="acceptable-use"><h3>Acceptable use of assets</h3><p>Rules for the acceptable use of information, assets, and information processing facilities shall be identified and documented in the Information Security Policy.</p></section><section id="loss"><h3>Loss or theft of assets</h3><p>All personnel must immediately report the loss of any information system, including portable or laptop computers, smartphones, PDAs, authentication tokens (key fobs, one-time-password generators, or personally owned smartphones or devices with a company software authentication token installed), or other devices that can store, process, or help grant access to the organization’s data.</p></section><section id="return"><h3>Return of assets</h3><p>All employees and third-party users of company equipment shall return all organizational assets in their possession upon termination of their employment, contract, or agreement.</p></section><section id="handling"><h3>Handling of assets</h3><p>Employees and users who are issued or handle company equipment are expected to use reasonable judgment and exercise due care in protecting and maintaining the equipment.</p><p>Employees are responsible for ensuring that company equipment is secured and properly attended to whenever it is transported or stored outside of company facilities.</p><p>All mobile devices shall be handled in accordance with the Information Security Policy.</p><p>Except for employee-issued devices, no company computer equipment or devices may be moved or taken off-site without appropriate authorization from management.</p></section><section id="disposal"><h3>Asset disposal &amp; re-use</h3><p>Company devices and media that stored or processed confidential data shall be securely disposed of when no longer needed. Before disposal or reuse, data must be erased using an approved technology so that it cannot be recovered. Alternatively, a Certificate of Destruction (COD) must be obtained for devices destroyed by a third-party service.</p><p>Refer to NIST Special Publication 800-88 Revision 1 “Guidelines for Media Sanitization” to select appropriate methods.</p></section><section id="customer-return"><h3>Customer asset return</h3><p>Any physical assets owned by customers shall be promptly returned to the customer following service termination in accordance with the terms of the contract or service agreement.</p></section><section id="exceptions"><h2>Exceptions</h2><p>Requests for an exception to this policy must be submitted to the Head of Security for approval.</p></section><section id="violations"><h2>Violations &amp; enforcement</h2><p>Any known violations of this policy should be reported to the Head of Security. Violations of this policy can result in immediate withdrawal or suspension of system and network privileges and/or disciplinary action in accordance with company procedures up to and including termination of employment.</p></section><section id="vex"><h2>How VEX supports this policy</h2><p>VEX lists the identities, domains and assets it finds through connected services and Dots, and shows the configuration settings and changes it can read. Items VEX cannot see, such as network equipment, printers and paper records, are not in that list.</p></section>
+      </article>
+    </div>
+  </main>
+  <footer class="foot"><p>© 2026 Unmanned, Inc.</p></footer>
+
+</body>
+</html>

@@ -18,5 +18,5 @@ class SettingsSidebar {
         this.toggles.addEventListener('change', ({ target }) => {
             target.checked ? this.api.settings.enable(target.name) : this.api.settings.disable(target.name);
         });
-    }
+    }x
 }

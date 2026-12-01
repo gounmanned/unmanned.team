@@ -472,7 +472,7 @@ class CoverageRollup {
         const capabilities = [
             ['shield', 'Security alerts', 'Every 5 min'],
             ['receipt_long', 'Event logs', 'Every 10 min'],
-            ['monitor_heart', 'Service outages', 'Every 10 min'],
+            ['monitor_heart', 'Service outages', 'Every 15 min'],
             ['group', 'Identities', 'Hourly'],
             ['policy', 'Policy infringements', 'Hourly'],
             ['database', 'File backups', 'Daily'],

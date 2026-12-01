@@ -1,4 +1,5 @@
-// integrations a user can connect; each needs static/img/source/<key>.png
+const NOTIFICATION_SOURCES = new Set(['teams', 'slack', 'jira', 'rapid7']);
+
 const CONNECTABLE = {
     aws: 'AWS',
     azure: 'Azure',
@@ -348,10 +349,11 @@ class CoverageRollup {
             : this._assetView(this.items.get(key));
     }
 
-    _drawerHead(title, { sub = '', back = '', actions = '' } = {}) {
+    _drawerHead(title, { sub = '', back = '', actions = '', logo = '' } = {}) {
         return `
             <header class="cov-drawer-head">
                 ${back}
+                ${logo}
                 <div class="cov-drawer-title">
                     <h3>${title}</h3>
                     ${sub ? `<p>${sub}</p>` : ''}
@@ -375,7 +377,7 @@ class CoverageRollup {
             .sort((a, b) => this.vendors[a].name.localeCompare(this.vendors[b].name));
 
         return `
-            ${this._drawerHead('Sources', { sub: 'Sources stream security events and alerts into your SOC.' })}
+            ${this._drawerHead('Sources', { sub: 'Connect your infrastructure to your SOC.' })}
             <div class="cov-drawer-body cov-catalog">
                 <section>
                     <h4 class="cov-section-head">Connected <span>${conns.length + 1}</span></h4>
@@ -383,7 +385,6 @@ class CoverageRollup {
                         <li class="cov-item is-link" data-act="mailbox">
                             <span class="material-symbols-outlined cov-item-logo">alternate_email</span>
                             <span class="cov-item-name">SOC mailbox</span>
-                            <span class="material-symbols-outlined cov-conn-end cov-item-enter">arrow_forward</span>
                             <span class="cov-item-meta">Managed by your SOC</span>
                             <span class="material-symbols-outlined cov-conn-end">lock</span>
                         </li>
@@ -405,8 +406,18 @@ class CoverageRollup {
                     </section>` : ''}
             </div>`;
     }
+    
+    _available(vendor, notification = false) {
+        return `
+            <li class="cov-item is-link" data-connect="${vendor}">
+                ${this._logo(vendor, 'cov-item-logo')}
+                <span class="cov-item-name">${this.vendors[vendor].name}</span>
+                ${notification ? '<span class="cov-item-meta">Not connected</span>' : ''}
+                <span class="cov-item-go">Connect<span class="material-symbols-outlined">arrow_forward</span></span>
+            </li>`;
+    }
 
-    _conn(conn) {
+    _conn(conn, notification = false) {
         const end = conn.system
             ? '<span class="material-symbols-outlined cov-conn-end" title="Managed by your SOC">lock</span>'
             : this.confirming === conn.ref
@@ -417,7 +428,7 @@ class CoverageRollup {
             <li class="cov-item" data-ref="${conn.ref}">
                 ${this._logo(conn.vendor, 'cov-item-logo')}
                 <span class="cov-item-name">${this._sourceName(conn)}</span>
-                <span class="cov-item-meta">${conn.system ? 'Managed by your SOC' : ''}</span>
+                <span class="cov-item-meta">${conn.system ? 'Managed by your SOC' : notification ? 'Connected' : ''}</span>
                 ${end}
             </li>`;
     }
@@ -427,18 +438,60 @@ class CoverageRollup {
         const disabled = this.connecting ? 'disabled' : '';
 
         return `
-            ${this._drawerHead(`Connect ${name}`, { sub: `Collect ${name} security events and alerts.`, back: this._iconBtn('back', 'arrow_back', 'All sources') })}
+            ${this._drawerHead(`Connect ${name}`, { logo: this._logo(vendor, 'cov-header-logo'), back: this._iconBtn('back', 'arrow_back', 'All sources') })}
             <div class="cov-drawer-body cov-connect">
-                ${this._logo(vendor, 'cov-connect-logo')}
                 <div class="cov-field-head">
                     <label for="cov-cred">Credentials</label>
                     <a href="https://unmanned.team/docs/${vendor}" target="_blank" rel="noopener">Setup guide<span class="material-symbols-outlined">arrow_outward</span></a>
                 </div>
-                <textarea id="cov-cred" data-cred rows="5" spellcheck="false" ${disabled}
+                <textarea id="cov-cred" data-cred rows="4" spellcheck="false" ${disabled}
                           placeholder="Paste the JSON from the setup guide">${Workspace.esc(this.draft)}</textarea>
                 <p class="cov-field-hint${this.error ? ' is-error' : ''}">${this.error ?? "You won't be able to view it again after connecting."}</p>
+                ${this._capabilities(vendor)}
+            </div>
+            <footer class="cov-connect-footer">
+                ${NOTIFICATION_SOURCES.has(vendor) ? '' : `<p class="cov-collection-note">
+                    <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                    Telemetry may take up to an hour to appear after connecting.
+                </p>`}
                 <button type="button" class="cov-primary" data-submit ${disabled}>${this.connecting ? 'Connecting…' : `Connect ${name}`}</button>
-            </div>`;
+            </footer>`;
+    }
+
+    _capabilities(vendor) {
+        if (NOTIFICATION_SOURCES.has(vendor)) return `
+            <section class="cov-capabilities">
+                <h4>Notification capabilities</h4>
+                <p>Send new signals and updates on existing signals to your configured channel.</p>
+                <ul>
+                    <li><span class="material-symbols-outlined" aria-hidden="true">notifications</span>New signals</li>
+                    <li><span class="material-symbols-outlined" aria-hidden="true">sync</span>Updates to existing signals</li>
+                </ul>
+            </section>`;
+
+        const capabilities = [
+            ['shield', 'Security alerts', 'Every 5 min'],
+            ['receipt_long', 'Event logs', 'Every 10 min'],
+            ['monitor_heart', 'Service outages', 'Every 10 min'],
+            ['group', 'Identities', 'Hourly'],
+            ['policy', 'Policy infringements', 'Hourly'],
+            ['database', 'File backups', 'Daily'],
+            ['public', 'Public exposures', 'Daily'],
+        ];
+
+        return `
+            <section class="cov-capabilities">
+                <h4>Collection capabilities</h4>
+                <p>Attempted where supported by this source and its permissions.</p>
+                <ul>
+                    ${capabilities.map(([icon, label, frequency]) => `
+                        <li>
+                            <span class="material-symbols-outlined" aria-hidden="true">${icon}</span>
+                            <span>${label}</span>
+                            <small>${frequency}</small>
+                        </li>`).join('')}
+                </ul>
+            </section>`;
     }
 
     _mailbox() {

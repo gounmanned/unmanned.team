@@ -5,7 +5,7 @@
   height: 100%;
   background: var(--surface);
 
-  /* ── Header: same shape as the other sidebars ───────────────────── */
+  /* ── Header ─────────────────────────────────────────────────── */
 
   .settings-banner {
     flex-shrink: 0;
@@ -37,7 +37,7 @@
     color: var(--text-faint);
   }
 
-  /* ── Toggles ────────────────────────────────────────────────────── */
+  /* ── Layout ─────────────────────────────────────────────────── */
 
   .container {
     flex: 1;
@@ -57,20 +57,61 @@
     &:disabled { opacity: 0.5; }
   }
 
+  .settings-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 4px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-body);
+
+    &:first-child { margin-top: 14px; }
+
+    &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+  }
+
+  /* ── Settings ───────────────────────────────────────────────── */
+
   .setting {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 12px 0;
+    padding: 9px 0;
     cursor: pointer;
 
-    & + .setting { border-top: 1px solid var(--line); }
+    &:has(input[disabled]) {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
   }
 
-  .setting-text { display: grid; gap: 2px; }
-  .setting-name { font-size: 13px; font-weight: 500; color: var(--text-body); }
-  .setting-desc { font-size: 11.5px; line-height: 1.4; color: var(--text-faint); }
+  .setting-text {
+    display: grid;
+    gap: 2px;
+  }
+
+  .setting-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-body);
+  }
+
+  .setting-desc {
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--text-faint);
+  }
+
+  /* ── Toggles ────────────────────────────────────────────────── */
 
   .setting input {
     appearance: none;
@@ -97,12 +138,29 @@
       transition: transform 0.15s;
     }
 
-    &:checked { background: var(--brand); }
-    &:checked::before { transform: translateX(14px); }
-    &:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    &:checked {
+      background: var(--brand);
+    }
+
+    &:checked::before {
+      transform: translateX(14px);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
   }
 
+  /* ── Accessibility ──────────────────────────────────────────── */
+
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition: none !important; }
+    *, *::before, *::after {
+      transition: none !important;
+    }
   }
 }

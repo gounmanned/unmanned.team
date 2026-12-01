@@ -626,7 +626,7 @@ class CoverageRollup {
         const ok = await Pulse.confirm({
             title: 'Delete this device?',
             body: 'Its Dot stops reporting and the device leaves Coverage. You can’t undo it.',
-            resource: `${person.name} · ${device.asset?.id ?? device.key}`,
+            resource: `${person.name} · ${device.id ?? device.key}`,
             action: 'Delete device',
         });
         if (!ok) return;
@@ -800,6 +800,7 @@ class CoverageRollup {
 
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape' || !this.open || this.connecting || !this.screen.checkVisibility()) return;
+            if (document.querySelector('dialog:modal')) return; // a confirm on top takes Esc first
             e.preventDefault(); // closing the inner drawer wins over closing the panel
             ['connect', 'mailbox'].includes(this.open.kind) ? this._openDrawer('catalog') : this._close();
         });

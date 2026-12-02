@@ -95,6 +95,11 @@
   .legend .n{justify-self:end;font-size:20px;line-height:1.2;font-weight:600;color:var(--color-text-primary);font-variant-numeric:tabular-nums;}
   @media (max-width:700px){.legend{grid-template-columns:max-content minmax(0,1fr);}.legend .n{justify-self:start;}.doc .legend li span:last-child{grid-column:1 / -1;}}
   .doc .pulse-progress{max-width:480px;margin:var(--space-24) 0 var(--space-16);}
+  .sum{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8) var(--space-12);margin:var(--space-24) 0 var(--space-32);}
+  .doc .sum p.count-head:not(.lede):not(.pulse-eyebrow){margin:0 var(--space-4) 0 0;}
+  .tipkey{display:grid;gap:var(--space-12);}
+  .tipkey > div{display:grid;gap:var(--space-4);justify-items:start;}
+  .tipkey span:not(.pulse-badge){font-size:14px;line-height:1.5;color:var(--color-text-secondary);}
   .doc p.count-head:not(.lede):not(.pulse-eyebrow){margin:var(--space-24) 0 var(--space-12);font-size:16px;color:var(--color-text-secondary);} .doc p.count-head b{font-size:20px;color:var(--color-text-primary);}
   .doc ul.legend,.doc ul.prows{padding-left:0;}
   .counts{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-16);margin:0;}
@@ -105,26 +110,117 @@
   .doc p.counts b{color:var(--color-text-primary);font-weight:600;}
   .doc p.fine:not(.lede):not(.pulse-eyebrow){max-width:640px;margin:0 0 var(--space-12);}
   .doc a.xref{color:inherit;text-decoration:underline;text-underline-offset:3px;} .doc a.xref:hover{color:var(--color-text-accent);}
+  .pulse-badge.pulse-tooltip-host{cursor:default;}
+  .pulse-badge > .pulse-tooltip{font:400 14px/1.45 var(--font-sans);letter-spacing:0;text-transform:none;white-space:normal;width:max-content;max-width:240px;text-align:left;}
+
+  /* family pages: jump menu (Pulse vertical tabs, as on the API and detections pages) beside the sections */
+  .wrap--menu{max-width:1044px;}
+  .cmmc-body{display:grid;grid-template-columns:220px minmax(0,720px);column-gap:56px;align-items:start;}
+  .cmmc-body > .head{grid-column:2;grid-row:1;}
+  .cmmc-body > .jump{grid-column:1;grid-row:2;}
+  .cmmc-body > .rest{grid-column:2;grid-row:2;}
+  .jump{position:sticky;top:var(--space-24);}
+  .jump-toggle{display:none;}
+  .jump-scroll{max-height:calc(100vh - 48px);overflow-y:auto;}
+  .jump .pulse-tabs__label{margin-bottom:var(--space-12);}
+  .jump-link .pulse-tab__count{white-space:nowrap;}
+  .jump-link{text-decoration:none;}
+  .doc ul.crumbs{padding-left:0;}
+  .doc section[id]{scroll-margin-top:var(--space-24);}
+  /* the section a link points to: a light panel (a practice shows a rule beside its heading and requirement) */
+  .doc section.o:target{display:flow-root;margin:var(--space-24) -12px 0;padding:0 12px;background:var(--color-surface-subtle);border-radius:var(--radius-medium);}
+  .doc section.o:target .ohead{margin-top:var(--space-16);}
+  .doc section.p:target > h2,.doc section.p:target > p.req{margin-left:-14px;padding-left:12px;border-left:2px solid var(--color-neutral-900);}
+  @media (max-width:900px){
+    .wrap--menu{max-width:768px;}
+    .cmmc-body{display:block;}
+    .cmmc-body > .head,.cmmc-body > .jump,.cmmc-body > .rest{grid-column:auto;grid-row:auto;}
+    .doc section[id]{scroll-margin-top:72px;}
+    .jump{top:0;z-index:40;margin:0 -24px var(--space-16);background:var(--color-surface-subtle);border-bottom:1px solid var(--color-border-default);}
+    .jump .pulse-tabs__label{display:none;}
+    .jump-toggle{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);width:100%;padding:10px 24px;border:0;background:none;cursor:pointer;text-align:left;font:inherit;color:var(--color-text-primary);}
+    .jump-toggle-text{display:flex;flex-direction:column;min-width:0;}
+    .jump-toggle-label{font:400 var(--type-mono-eyebrow-size)/1.5 var(--font-mono);letter-spacing:0.08em;text-transform:uppercase;color:var(--color-text-tertiary);}
+    .jump-current{font-size:14px;font-weight:600;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .jump-toggle .pulse-icon{flex:none;transition:transform 0.2s ease;}
+    .jump.is-open .jump-toggle .pulse-icon{transform:rotate(180deg);}
+    .jump-scroll{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100vh - 96px);padding:var(--space-8) 24px var(--space-16);background:var(--color-surface-page);border-bottom:1px solid var(--color-border-default);box-shadow:0 12px 24px -12px rgba(11,12,13,0.18);overscroll-behavior:contain;}
+    .jump.is-open .jump-scroll{display:block;}
+    .no-js .jump{position:static;}
+    .no-js .jump-toggle{display:none;}
+    .no-js .jump-scroll{display:block;position:static;box-shadow:none;border:0;padding:var(--space-12) 24px;max-height:none;}
+  }
+  @media (max-width:700px){.jump{margin-inline:-16px;}.jump-toggle{padding-inline:16px;}.jump-scroll{padding-inline:16px;}}
+  @media (prefers-reduced-motion:reduce){.jump-toggle .pulse-icon{transition:none;}}
 </style>
 </head>
 <body>
   <main class="page">
-    <div class="wrap">
-      <ul class="crumbs" aria-label="Breadcrumb"><li><a href="/policies/">Policies</a></li><li><a href="/policies/cmmc/">CMMC</a></li><li aria-current="page">Personnel security</li></ul>
-      <article class="doc">
+    <div class="wrap wrap--menu">
+    <div class="cmmc-body">
+      <div class="doc head">
+        <ul class="crumbs" aria-label="Breadcrumb"><li><a href="/policies/">Policies</a></li><li><a href="/policies/cmmc/">CMMC</a></li><li aria-current="page">Personnel security</li></ul>
         <p class="pulse-eyebrow">CMMC Level 2 policy</p>
         <h1>Personnel security</h1>
         <p class="lede">How an organization screens people before they get access and protects its systems when people leave or change roles, with where VEX helps.</p>
         <p class="updated">Last updated <time datetime="2026-12-01">December 1, 2026</time></p>
+      </div>
+      <nav class="jump" id="jump" aria-label="On this page"><p class="pulse-tabs__label">On this page</p><button class="jump-toggle" type="button" aria-expanded="false" aria-controls="jump-scroll"><span class="jump-toggle-text"><span class="jump-toggle-label">On this page</span><span class="jump-current">Screen individuals</span></span><i class="pulse-icon pulse-icon--caret-down" aria-hidden="true"></i></button><div class="jump-scroll" id="jump-scroll"><ul class="pulse-tabs pulse-tabs--vertical"><li><a class="jump-link pulse-tab" href="#ps-l2-3-9-1"><span>Screen individuals</span><span class="pulse-tab__count">3.9.1</span></a></li><li><a class="jump-link pulse-tab" href="#ps-l2-3-9-2"><span>Personnel actions</span><span class="pulse-tab__count">3.9.2</span></a></li></ul></div></nav>
+      <div class="doc rest">
         <p>In these policies, “the organization” means the customer using VEX, and “VEX” means the managed security platform and service. Each policy answers one assessment objective for CMMC Level 2.</p>
-        <p class="callout">Only the requirements VEX supports are shown. These policies are general guidance, not legal advice. Adapt them to your organization and adopt them before you rely on them. A policy alone does not show that a control is working.</p>
-        <p class="count-head"><b>3</b> requirements on this page</p>
-        <ul class="legend"><li><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span><b class="n">3</b><span>VEX supplies data or flags a problem, and you act on it.</span></li></ul>
-        <section id="ps-l2-3-9-1"><h2>Screen individuals</h2><p class="req"><b>PS.L2-3.9.1</b> Screen individuals prior to authorizing access to organizational systems containing CUI.</p><section id="ps-l2-3-9-1-a"><div class="ohead"><h3>Individuals are screened before they get access</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>PS.L2-3.9.1[a]</b> Determine if individuals are screened prior to authorizing access to organizational systems containing CUI.</p><p>The organization screens every individual, including employees, contractors and temporary staff, before authorizing access to systems that contain CUI. Screening follows applicable law and includes at least identity verification and a background check appropriate to the role. Access is not granted until screening is complete.</p><p>VEX does not screen the organization’s people. VEX’s own staff who can reach the organization’s data are screened before they are given access. Its hourly list of identities across connected services lets the organization check that every account belongs to someone who has been screened and approved.</p><p>Human resources or the hiring manager records that screening was completed and tells the security lead before access is requested. The record is kept for the period the organization’s contracts require.</p></section></section><section id="ps-l2-3-9-2"><h2>Personnel actions</h2><p class="req"><b>PS.L2-3.9.2</b> Ensure that organizational systems containing CUI are protected during and after personnel actions such as terminations and transfers.</p><section id="ps-l2-3-9-2-b"><div class="ohead"><h3>Access and credentials are ended in line with personnel actions</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>PS.L2-3.9.2[b]</b> Determine if system access and credentials are terminated consistent with personnel actions such as termination or transfer.</p><p>The organization disables or removes a person’s accounts, tokens, keys and other credentials in line with the termination or transfer, and records when each was done. Accounts that remain active after the person has left are treated as a security issue and investigated.</p><p>VEX flags stale and inactive accounts in Google and Microsoft every hour, so a missed removal is caught. VEX does not itself remove access based on human resources events.</p><p>The security lead keeps a record of each removal and checks the list of accounts VEX flags against the list of departures.</p></section><section id="ps-l2-3-9-2-c"><div class="ohead"><h3>Systems are protected during and after personnel transfers</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>PS.L2-3.9.2[c]</b> Determine if the system is protected during and after personnel transfer actions.</p><p>When someone transfers to a new role, the organization reviews their access, removes access the new role does not need and grants new access only through the normal approval process. Access held for the old role is not kept as a convenience.</p><p>VEX shows administrator accounts and recent activity across connected services, and flags too many administrators, so an access that should have ended after a transfer is easier to see. Changes VEX is involved in are kept in its audit history.</p><p>The manager and the security lead confirm the access change in writing, and the access reviews in the access control policy check it again.</p></section></section>
-      </article>
+        <p class="callout">Only the objectives VEX supports are shown. These policies are general guidance, not legal advice. Adapt them to your organization and adopt them before you rely on them. A policy alone does not show that a control is working.</p>
+        <div class="sum"><p class="count-head"><b>3</b> objectives on this page</p><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX<b class="bn">3</b></span><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm" type="button" popovertarget="label-help" aria-controls="label-help" aria-expanded="false" aria-label="What the labels mean"><i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button></div>
+        <article>
+        <section class="p" id="ps-l2-3-9-1"><h2>Screen individuals</h2><p class="req"><b>PS.L2-3.9.1</b> Screen individuals prior to authorizing access to organizational systems containing CUI.</p><section class="o" id="ps-l2-3-9-1-a"><div class="ohead"><h3>Individuals are screened before they get access</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline pulse-tooltip-host" tabindex="0" aria-describedby="tip155">Shared with VEX<span class="pulse-tooltip pulse-tooltip--bottom pulse-tooltip--start" role="tooltip" id="tip155">VEX supplies data or flags a problem, and you act on it.</span></span></div><p class="obj"><b>PS.L2-3.9.1[a]</b> Determine if individuals are screened prior to authorizing access to organizational systems containing CUI.</p><p>The organization screens every individual, including employees, contractors and temporary staff, before authorizing access to systems that contain CUI. Screening follows applicable law and includes at least identity verification and a background check appropriate to the role. Access is not granted until screening is complete.</p><p>VEX does not screen the organization’s people. VEX’s own staff who can reach the organization’s data are screened before they are given access. Its hourly list of identities across connected services lets the organization check that every account belongs to someone who has been screened and approved.</p><p>Human resources or the hiring manager records that screening was completed and tells the security lead before access is requested. The record is kept for the period the organization’s contracts require.</p></section></section><section class="p" id="ps-l2-3-9-2"><h2>Personnel actions</h2><p class="req"><b>PS.L2-3.9.2</b> Ensure that organizational systems containing CUI are protected during and after personnel actions such as terminations and transfers.</p><section class="o" id="ps-l2-3-9-2-b"><div class="ohead"><h3>Access and credentials are ended in line with personnel actions</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline pulse-tooltip-host" tabindex="0" aria-describedby="tip156">Shared with VEX<span class="pulse-tooltip pulse-tooltip--bottom pulse-tooltip--start" role="tooltip" id="tip156">VEX supplies data or flags a problem, and you act on it.</span></span></div><p class="obj"><b>PS.L2-3.9.2[b]</b> Determine if system access and credentials are terminated consistent with personnel actions such as termination or transfer.</p><p>The organization disables or removes a person’s accounts, tokens, keys and other credentials in line with the termination or transfer, and records when each was done. Accounts that remain active after the person has left are treated as a security issue and investigated.</p><p>VEX flags stale and inactive accounts in Google and Microsoft every hour, so a missed removal is caught. VEX does not itself remove access based on human resources events.</p><p>The security lead keeps a record of each removal and checks the list of accounts VEX flags against the list of departures.</p></section><section class="o" id="ps-l2-3-9-2-c"><div class="ohead"><h3>Systems are protected during and after personnel transfers</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline pulse-tooltip-host" tabindex="0" aria-describedby="tip157">Shared with VEX<span class="pulse-tooltip pulse-tooltip--bottom pulse-tooltip--start" role="tooltip" id="tip157">VEX supplies data or flags a problem, and you act on it.</span></span></div><p class="obj"><b>PS.L2-3.9.2[c]</b> Determine if the system is protected during and after personnel transfer actions.</p><p>When someone transfers to a new role, the organization reviews their access, removes access the new role does not need and grants new access only through the normal approval process. Access held for the old role is not kept as a convenience.</p><p>VEX shows administrator accounts and recent activity across connected services, and flags too many administrators, so an access that should have ended after a transfer is easier to see. Changes VEX is involved in are kept in its audit history.</p><p>The manager and the security lead confirm the access change in writing, and the access reviews in the access control policy check it again.</p></section></section>
+        </article>
+      </div>
+    </div>
+    <div class="pulse-popover pulse-popover--bottom pulse-popover--start" id="label-help" popover role="dialog" aria-labelledby="label-help-title"><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-popover__close" type="button" popovertarget="label-help" popovertargetaction="hide" aria-label="Close"><i class="pulse-icon pulse-icon--x" aria-hidden="true"></i></button><div class="pulse-popover__content"><p class="pulse-popover__title" id="label-help-title">What the labels mean</p><div class="tipkey"><div><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span><span>VEX supplies data or flags a problem, and you act on it.</span></div></div></div></div>
     </div>
   </main>
   <footer class="foot"><p>© 2026 Unmanned, Inc.</p></footer>
-
+<script>
+(function(){
+  var open = null;
+  function close(){ if(open){ open.classList.remove('is-tip-hover'); open = null; } }
+  document.addEventListener('click', function(e){
+    var h = e.target.closest('.pulse-tooltip-host');
+    var same = h && h === open;
+    close();
+    if(h && !same){ h.classList.add('is-tip-hover'); open = h; }
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ close(); } });
+})();
+</script><script>
+(function(){
+  var nav = document.getElementById('jump');
+  if(!nav){ return; }
+  var toggle = nav.querySelector('.jump-toggle'), current = nav.querySelector('.jump-current');
+  var links = [].slice.call(nav.querySelectorAll('.jump-link'));
+  var targets = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); });
+  var narrow = window.matchMedia('(max-width:900px)'), ticking = false;
+  function spy(){
+    ticking = false;
+    var line = (narrow.matches ? nav.getBoundingClientRect().bottom : 0) + 96, active = 0;
+    targets.forEach(function(s, i){ if(s.getBoundingClientRect().top <= line){ active = i; } });
+    if(window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2){ active = targets.length - 1; }
+    links.forEach(function(a, i){ if(i === active){ a.setAttribute('aria-current', 'location'); } else { a.removeAttribute('aria-current'); } });
+    current.textContent = links[active].querySelector('span').textContent;
+    if(!narrow.matches){
+      var box = nav.querySelector('.jump-scroll'), a = links[active], top = a.offsetTop - box.offsetTop;
+      if(top < box.scrollTop){ box.scrollTop = top; } else if(top + a.offsetHeight > box.scrollTop + box.clientHeight){ box.scrollTop = top + a.offsetHeight - box.clientHeight; }
+    }
+  }
+  function setOpen(on){ nav.classList.toggle('is-open', on); toggle.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  window.addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(spy); } }, { passive: true });
+  window.addEventListener('resize', spy);
+  window.addEventListener('hashchange', spy);
+  toggle.addEventListener('click', function(){ setOpen(!nav.classList.contains('is-open')); });
+  nav.addEventListener('click', function(e){ if(e.target.closest('.jump-link')){ setOpen(false); } });
+  document.addEventListener('click', function(e){ if(!nav.contains(e.target)){ setOpen(false); } });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && nav.classList.contains('is-open')){ setOpen(false); toggle.focus(); } });
+  spy();
+})();
+</script><script src="https://cdn.unmanned.team/pulse/v1/pulse.js" defer></script>
 </body>
 </html>

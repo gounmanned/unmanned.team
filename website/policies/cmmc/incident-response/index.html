@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-surface="app" class="no-js">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Incident response / CMMC / Policies</title>
+<meta name="description" content="How an organization prepares for, detects, handles and reports security incidents, with how VEX supports each step.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-fonts.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-icons.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-components.css">
+<style>
+  /* accent: Pulse's app theme keeps brand color in these steps only, so this is the one place a name or reseller color changes */
+  html[data-surface="app"]{
+    --color-brand-50:var(--color-neutral-50);--color-brand-100:var(--color-neutral-100);--color-brand-200:var(--color-neutral-200);
+    --color-brand-300:var(--color-neutral-300);--color-brand-400:var(--color-neutral-400);--color-brand-500:var(--color-neutral-900);
+    --color-brand-600:var(--color-neutral-900);--color-brand-700:var(--color-neutral-700);--color-brand-800:var(--color-neutral-800);
+    --color-brand-900:var(--color-neutral-900);--color-brand-950:var(--color-neutral-900);--color-brand-on:var(--color-neutral-0);
+  }
+
+  /* base */
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--color-surface-page);color:var(--color-text-primary);font:16px/1.6 var(--font-sans);-webkit-text-size-adjust:100%;}
+  @layer reset{h1,h2,h3,h4,p{margin:0;}}   /* below Pulse, so Pulse parts keep their spacing */
+  .wrap{max-width:768px;margin:0 auto;padding:0 24px;}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .doc a.pulse-link{text-decoration:underline;text-underline-offset:3px;}   /* black links need the underline */
+  .foot{max-width:768px;margin:0 auto;padding:0 24px 32px;font-size:12px;color:var(--color-text-tertiary);}
+  .foot p{margin:0;padding-top:24px;border-top:1px solid var(--color-border-default);}
+  @media (max-width:700px){.wrap{padding:0 16px;} .foot{padding:0 16px 24px;}}
+
+  /* ---------- POLICIES ---------- */
+  h1,h2,h3,h4{text-wrap:balance;} p,li{text-wrap:pretty;}
+  .page{padding:56px 0 40px;}
+  .page h1{margin:var(--space-12) 0 var(--space-16);font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);font-weight:600;letter-spacing:-0.02em;color:var(--color-text-primary);}
+  .page h2{margin:0;font-size:var(--type-heading-card-size);line-height:var(--type-heading-card-line-height);font-weight:600;letter-spacing:-0.01em;color:var(--color-text-primary);}
+  .lede{max-width:720px;margin:0 0 var(--space-32);font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
+  .crumbs{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-8);margin:0 0 var(--space-24);padding:0;list-style:none;font-size:14px;color:var(--color-text-tertiary);}
+  .crumbs a{color:var(--color-text-secondary);text-decoration:none;} .crumbs a:hover{color:var(--color-text-accent);text-decoration:underline;}
+  .crumbs li + li::before{content:"/";margin-right:var(--space-8);}
+
+  /* policy list */
+  .note{max-width:720px;margin:0;font-size:15px;line-height:1.6;color:var(--color-text-secondary);}
+
+  .prows{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-neutral-900);}
+  .prow{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4) var(--space-16);align-items:start;padding:var(--space-20) 0;border-bottom:1px solid var(--color-border-default);}
+  .prow[hidden]{display:none;}
+  .prow .rt{margin:0;font-size:19px;line-height:1.4;font-weight:600;} .prow .rt a{color:var(--color-text-primary);text-decoration:none;} .prow .rt a:hover{color:var(--color-text-accent);text-decoration:underline;text-underline-offset:3px;}
+  .prow .rs,.prow .rv{margin:0;font-size:15px;line-height:1.55;color:var(--color-text-secondary);} 
+  .empty{margin:var(--space-32) 0;color:var(--color-text-secondary);}
+  @media (max-width:700px){.page{padding:32px 0;}}
+
+  /* search */
+  .tools{margin:0 0 var(--space-8);} .tools .pulse-field{width:min(100%,360px);} .tools .pulse-input{width:100%;box-sizing:border-box;}
+  .count-line{min-height:24px;margin:var(--space-8) 0 var(--space-24);font-size:14px;color:var(--color-text-tertiary);}
+  .no-js .tools,.no-js .count-line{display:none;}
+
+  /* one policy */
+  .doc{max-width:720px;}
+  .doc h2{margin:var(--space-48) 0 var(--space-12);}
+  .doc h3{margin:var(--space-32) 0 var(--space-12);font-size:18px;line-height:1.4;font-weight:600;color:var(--color-text-primary);}
+  .doc p:not(.lede):not(.pulse-eyebrow),.doc li{font-size:16px;line-height:1.65;color:var(--color-neutral-700);}
+  .doc p:not(.lede):not(.pulse-eyebrow){margin:0 0 var(--space-16);}
+  .doc h4{margin:var(--space-24) 0 var(--space-8);font-size:16px;line-height:1.5;font-weight:600;color:var(--color-text-primary);}
+  .doc p,.doc li{overflow-wrap:break-word;}
+  .doc ul,.doc ol:not(.stages){margin:0 0 var(--space-16);padding-left:var(--space-24);} .doc li{margin-bottom:var(--space-8);}
+  .doc ul.stages{padding:0;} .doc .stages > li{margin:0;} .stages > li > div{min-width:0;} .stages > li > div > :last-child{margin-bottom:0;}
+  .doc li::marker{color:var(--color-text-tertiary);}
+  .stages{margin:0 0 var(--space-16);padding:0;list-style:none;border-top:1px solid var(--color-border-default);}
+  .stages li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--space-4) var(--space-16);margin:0;padding:var(--space-16) 0;border-bottom:1px solid var(--color-border-default);}
+  .stages b{display:block;font-weight:600;color:var(--color-text-primary);}
+  .stages p{margin:0;font-size:15px;}
+  .doc .stages ul li{display:list-item;padding:0;border:0;font-size:15px;margin-bottom:var(--space-4);}
+  .doc .stages > li p:not(.lede){margin:0 0 var(--space-8);font-size:15px;}
+  .doc .stages > li > p:last-child,.doc .stages > li > div > p:last-child{margin-bottom:0;}
+  @media (max-width:700px){.stages li{grid-template-columns:minmax(0,1fr);}}
+  .doc table{width:100%;margin:0 0 var(--space-24);border-collapse:collapse;font-size:15px;line-height:1.55;}
+  .doc th,.doc td{padding:var(--space-12) var(--space-16) var(--space-12) 0;border-bottom:1px solid var(--color-border-default);text-align:left;vertical-align:top;color:var(--color-neutral-700);}
+  .doc th{font-weight:600;color:var(--color-text-primary);border-bottom-color:var(--color-neutral-900);}
+  .doc td:first-child{font-weight:600;color:var(--color-text-primary);white-space:nowrap;}
+  @media (max-width:700px){.doc table{display:block;overflow-x:auto;font-size:14px;}}
+  .updated{margin:0 0 var(--space-32);padding:var(--space-12) 0;border-top:1px solid var(--color-neutral-900);border-bottom:1px solid var(--color-border-default);}
+  .doc p.updated:not(.lede){font-size:14px;color:var(--color-text-tertiary);}
+  .doc p.req:not(.lede){margin:0 0 var(--space-8);color:var(--color-text-secondary);}
+  .doc p.obj:not(.lede){margin:0 0 var(--space-16);padding-left:var(--space-12);border-left:2px solid var(--color-neutral-900);font-size:15px;color:var(--color-text-secondary);}
+  .doc p.obj b{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--color-text-primary);}
+  .doc h2 + p.req{margin-top:0;}
+  .ohead{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:var(--space-8);margin:var(--space-40) 0 var(--space-12);}
+  .doc .ohead h3{margin:0;}
+  .tagsum{margin:0 0 var(--space-16);}
+  .legend{margin:0 0 var(--space-32);padding:0;list-style:none;display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:var(--space-8) var(--space-12);justify-items:start;}
+  .doc .legend li{display:grid;grid-column:1 / -1;grid-template-columns:subgrid;align-items:center;margin:0;font-size:15px;}
+  .legend .n{justify-self:end;font-size:20px;line-height:1.2;font-weight:600;color:var(--color-text-primary);font-variant-numeric:tabular-nums;}
+  @media (max-width:700px){.legend{grid-template-columns:max-content minmax(0,1fr);}.legend .n{justify-self:start;}.doc .legend li span:last-child{grid-column:1 / -1;}}
+  .doc .pulse-progress{max-width:480px;margin:var(--space-24) 0 var(--space-16);}
+  .doc p.count-head:not(.lede):not(.pulse-eyebrow){margin:var(--space-24) 0 var(--space-12);font-size:16px;color:var(--color-text-secondary);} .doc p.count-head b{font-size:20px;color:var(--color-text-primary);}
+  .doc ul.legend,.doc ul.prows{padding-left:0;}
+  .counts{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-16);margin:0;}
+  .doc p.counts:not(.lede):not(.pulse-eyebrow),.doc p.fine:not(.lede):not(.pulse-eyebrow){font-size:14px;line-height:1.5;color:var(--color-text-secondary);}
+  .doc p.callout:not(.lede):not(.pulse-eyebrow){max-width:640px;margin:0 0 var(--space-32);padding:var(--space-12) var(--space-16);border-radius:var(--radius-medium);background:var(--color-surface-subtle);font-size:14px;line-height:1.5;color:var(--color-text-secondary);}
+  .counts{align-items:center;} .counts .cnt{display:inline-flex;align-items:center;}
+  .pulse-badge .bn{margin-inline-start:var(--space-4);padding-inline-start:var(--space-8);border-inline-start:1px solid currentColor;border-inline-start-color:color-mix(in srgb,currentColor 45%,transparent);font-weight:700;color:inherit !important;}
+  .doc p.counts b{color:var(--color-text-primary);font-weight:600;}
+  .doc p.fine:not(.lede):not(.pulse-eyebrow){max-width:640px;margin:0 0 var(--space-12);}
+  .doc a.xref{color:inherit;text-decoration:underline;text-underline-offset:3px;} .doc a.xref:hover{color:var(--color-text-accent);}
+</style>
+</head>
+<body>
+  <main class="page">
+    <div class="wrap">
+      <ul class="crumbs" aria-label="Breadcrumb"><li><a href="/policies/">Policies</a></li><li><a href="/policies/cmmc/">CMMC</a></li><li aria-current="page">Incident response</li></ul>
+      <article class="doc">
+        <p class="pulse-eyebrow">CMMC Level 2 policy</p>
+        <h1>Incident response</h1>
+        <p class="lede">How an organization prepares for, detects, handles and reports security incidents, with how VEX supports each step.</p>
+        <p class="updated">Last updated <time datetime="2026-12-01">December 1, 2026</time></p>
+        <p>In these policies, “the organization” means the customer using VEX, and “VEX” means the managed security platform and service. Each policy answers one assessment objective for CMMC Level 2.</p>
+        <p class="callout">Only the requirements VEX supports are shown. These policies are general guidance, not legal advice. Adapt them to your organization and adopt them before you rely on them. A policy alone does not show that a control is working.</p>
+        <p class="count-head"><b>13</b> requirements on this page</p>
+        <ul class="legend"><li><span class="pulse-badge pulse-badge--nodot pulse-badge--solid">Covered by VEX</span><b class="n">2</b><span>VEX does the work for you.</span></li><li><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span><b class="n">11</b><span>VEX supplies data or flags a problem, and you act on it.</span></li></ul>
+        <section id="ir-l2-3-6-1"><h2>Incident handling</h2><p class="req"><b>IR.L2-3.6.1</b> Establish an operational incident-handling capability for organizational systems that includes preparation, detection, analysis, containment, recovery, and user response activities.</p><section id="ir-l2-3-6-1-a"><div class="ohead"><h3>An operational incident-handling capability is established</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IR.L2-3.6.1[a]</b> Determine if an operational incident-handling capability is established.</p><p>The organization establishes an incident-handling capability: a written incident response plan, named roles, a way for anyone to report an incident and the tools and training needed to respond. The plan applies to every system that handles CUI.</p><p>VEX provides much of the capability. Its US-based security operations center works signals around the clock with people and AI, and every signal is triaged immediately. The response times are 1 hour for critical items and 24 hours for high and medium items. The organization can turn individual VEX responses on or off in settings, and each change is recorded in the audit history.</p><p>The organization names its own incident lead and keeps the contact details current. The incident response plan in this set describes the organization’s part.</p></section><section id="ir-l2-3-6-1-b"><div class="ohead"><h3>The incident-handling capability includes preparation</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IR.L2-3.6.1[b]</b> Determine if the operational incident-handling capability includes preparation.</p><p>The organization prepares for incidents. It keeps the incident plan and contact list current, trains the people who have a role, keeps the tools it needs ready and makes sure logs are available when needed.</p><p>VEX is prepared on the organization’s behalf: it collects alerts every 5 minutes and event logs every 10 minutes, keeps an audit history for 90 days by default and, if the optional backup is on, holds copies of its Google and Microsoft files.</p></section><section id="ir-l2-3-6-1-c"><div class="ohead"><h3>The incident-handling capability includes detection</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--solid">Covered by VEX</span></div><p class="obj"><b>IR.L2-3.6.1[c]</b> Determine if the operational incident-handling capability includes detection.</p><p>The organization detects incidents through monitoring, alerts and reports from people. Anyone who sees something suspicious reports it right away.</p><p>VEX detects continuously. It collects security alerts every 5 minutes, reviews the last 15 minutes of activity every 15 minutes for clear signs of a breach and scans public exposures every 24 hours.</p></section><section id="ir-l2-3-6-1-d"><div class="ohead"><h3>The incident-handling capability includes analysis</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--solid">Covered by VEX</span></div><p class="obj"><b>IR.L2-3.6.1[d]</b> Determine if the operational incident-handling capability includes analysis.</p><p>The organization analyzes each suspected incident to decide whether it is real, how serious it is and what it affects, and records the result.</p><p>VEX investigates signals that need it. The investigation is read-only: it searches the last 12 hours of audit and event logs, queries the organization’s connected services and records each finding on the signal. VEX then estimates how likely it is that the activity is a real threat. A signal that looks likely to be real stays open with a due time for people in the security operations center. One that looks unlikely is closed by VEX and stays on the record. Duplicate signals are recognized and not worked twice.</p></section><section id="ir-l2-3-6-1-e"><div class="ohead"><h3>The incident-handling capability includes containment</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IR.L2-3.6.1[e]</b> Determine if the operational incident-handling capability includes containment.</p><p>The organization contains an incident to limit the damage, for example by disabling an account, isolating a device or blocking an address, and records what was done and when.</p><p>VEX recommends containment steps for the organization to review, and records its recommendations on the signal. The organization carries out containment in its own systems.</p></section><section id="ir-l2-3-6-1-f"><div class="ohead"><h3>The incident-handling capability includes recovery</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IR.L2-3.6.1[f]</b> Determine if the operational incident-handling capability includes recovery.</p><p>The organization recovers from an incident by removing the cause, restoring systems and data and confirming that they work normally. Recovery is checked before systems return to service.</p><p>If the organization turns on the optional backup, VEX takes backups of its Google and Microsoft files every day at 5:30 PM EST, kept for 90 days by default and encrypted at rest, which supports restoring files. Only admins on the organization’s account can reach them, only through VEX.</p></section><section id="ir-l2-3-6-1-g"><div class="ohead"><h3>The incident-handling capability includes user response activities</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IR.L2-3.6.1[g]</b> Determine if the operational incident-handling capability includes user response activities.</p><p>The organization includes the people affected in the response: telling users what happened and what to do, helping them recover and learning from what they report.</p><p>VEX sends each signal and its updates to the notification channels the organization has connected, such as Slack, Microsoft Teams or Jira, and a Dot can show a notice on a user’s computer.</p></section></section><section id="ir-l2-3-6-2"><h2>Incident reporting</h2><p class="req"><b>IR.L2-3.6.2</b> Track, document, and report incidents to designated officials and/or authorities both internal and external to the organization.</p><section id="ir-l2-3-6-2-a"><div class="ohead"><h3>Incidents are tracked</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IR.L2-3.6.2[a]</b> Determine if incidents are tracked.</p><p>The organization tracks every incident from the time it is reported until it is closed, using a ticket or incident record with an owner and a status.</p><p>VEX tracks each signal with its status and due time, and its monthly report lists what is resolved, accepted as a risk and outstanding. Notices can also be sent to Jira.</p></section><section id="ir-l2-3-6-2-b"><div class="ohead"><h3>Incidents are documented</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IR.L2-3.6.2[b]</b> Determine if incidents are documented.</p><p>The organization documents each incident: what happened, how it was found, what was affected, what was done and what was learned. A written record is kept for at least one (1) year, or longer if contracts require.</p><p>VEX records each step of an investigation on the signal and writes its actions to the audit history, which is kept for 90 days by default.</p></section><section id="ir-l2-3-6-2-d"><div class="ohead"><h3>Organizational officials to whom incidents are to be reported are identified</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IR.L2-3.6.2[d]</b> Determine if organizational officials to whom incidents are to be reported are identified.</p><p>The organization identifies the officials who must be told of an incident and in what order, including the security lead, executive management and legal counsel.</p><p>VEX sends its notices to the channels the organization has connected, so the right people are told.</p></section><section id="ir-l2-3-6-2-e"><div class="ohead"><h3>Identified authorities are notified of incidents</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IR.L2-3.6.2[e]</b> Determine if identified authorities are notified of incidents.</p><p>The organization notifies the identified authorities of an incident within the time required, and records when and how.</p><p>VEX’s audit history, signals and monthly report give the organization the facts it needs for a report. The organization makes the report.</p></section><section id="ir-l2-3-6-2-f"><div class="ohead"><h3>Identified organizational officials are notified of incidents</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IR.L2-3.6.2[f]</b> Determine if identified organizational officials are notified of incidents.</p><p>The organization notifies the identified officials of an incident on the schedule in the incident response plan, and records that it was done.</p><p>VEX raises critical items with a 1-hour due time and high and medium items with a 24-hour due time, so officials can be told quickly.</p></section></section><section id="ir-l2-3-6-3"><h2>Incident response testing</h2><p class="req"><b>IR.L2-3.6.3</b> Test the organizational incident response capability.</p><section id="ir-l2-3-6-3-a"><div class="ohead"><h3>The incident response capability is tested</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IR.L2-3.6.3[a]</b> Determine if the incident response capability is tested.</p><p>The organization tests its incident response capability at least once every twelve (12) months, for example with a tabletop exercise, and records the results and improvements.</p><p>VEX’s security operations center works real signals every day, and VEX can supply real examples from the audit history and signals for an exercise.</p></section></section>
+      </article>
+    </div>
+  </main>
+  <footer class="foot"><p>© 2026 Unmanned, Inc.</p></footer>
+
+</body>
+</html>

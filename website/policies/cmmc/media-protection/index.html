@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-surface="app" class="no-js">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Media protection / CMMC / Policies</title>
+<meta name="description" content="How an organization protects, marks, moves and disposes of media that hold CUI, with how VEX protects the data it stores.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-fonts.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-icons.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-components.css">
+<style>
+  /* accent: Pulse's app theme keeps brand color in these steps only, so this is the one place a name or reseller color changes */
+  html[data-surface="app"]{
+    --color-brand-50:var(--color-neutral-50);--color-brand-100:var(--color-neutral-100);--color-brand-200:var(--color-neutral-200);
+    --color-brand-300:var(--color-neutral-300);--color-brand-400:var(--color-neutral-400);--color-brand-500:var(--color-neutral-900);
+    --color-brand-600:var(--color-neutral-900);--color-brand-700:var(--color-neutral-700);--color-brand-800:var(--color-neutral-800);
+    --color-brand-900:var(--color-neutral-900);--color-brand-950:var(--color-neutral-900);--color-brand-on:var(--color-neutral-0);
+  }
+
+  /* base */
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--color-surface-page);color:var(--color-text-primary);font:16px/1.6 var(--font-sans);-webkit-text-size-adjust:100%;}
+  @layer reset{h1,h2,h3,h4,p{margin:0;}}   /* below Pulse, so Pulse parts keep their spacing */
+  .wrap{max-width:768px;margin:0 auto;padding:0 24px;}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .doc a.pulse-link{text-decoration:underline;text-underline-offset:3px;}   /* black links need the underline */
+  .foot{max-width:768px;margin:0 auto;padding:0 24px 32px;font-size:12px;color:var(--color-text-tertiary);}
+  .foot p{margin:0;padding-top:24px;border-top:1px solid var(--color-border-default);}
+  @media (max-width:700px){.wrap{padding:0 16px;} .foot{padding:0 16px 24px;}}
+
+  /* ---------- POLICIES ---------- */
+  h1,h2,h3,h4{text-wrap:balance;} p,li{text-wrap:pretty;}
+  .page{padding:56px 0 40px;}
+  .page h1{margin:var(--space-12) 0 var(--space-16);font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);font-weight:600;letter-spacing:-0.02em;color:var(--color-text-primary);}
+  .page h2{margin:0;font-size:var(--type-heading-card-size);line-height:var(--type-heading-card-line-height);font-weight:600;letter-spacing:-0.01em;color:var(--color-text-primary);}
+  .lede{max-width:720px;margin:0 0 var(--space-32);font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
+  .crumbs{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-8);margin:0 0 var(--space-24);padding:0;list-style:none;font-size:14px;color:var(--color-text-tertiary);}
+  .crumbs a{color:var(--color-text-secondary);text-decoration:none;} .crumbs a:hover{color:var(--color-text-accent);text-decoration:underline;}
+  .crumbs li + li::before{content:"/";margin-right:var(--space-8);}
+
+  /* policy list */
+  .note{max-width:720px;margin:0;font-size:15px;line-height:1.6;color:var(--color-text-secondary);}
+
+  .prows{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-neutral-900);}
+  .prow{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4) var(--space-16);align-items:start;padding:var(--space-20) 0;border-bottom:1px solid var(--color-border-default);}
+  .prow[hidden]{display:none;}
+  .prow .rt{margin:0;font-size:19px;line-height:1.4;font-weight:600;} .prow .rt a{color:var(--color-text-primary);text-decoration:none;} .prow .rt a:hover{color:var(--color-text-accent);text-decoration:underline;text-underline-offset:3px;}
+  .prow .rs,.prow .rv{margin:0;font-size:15px;line-height:1.55;color:var(--color-text-secondary);} 
+  .empty{margin:var(--space-32) 0;color:var(--color-text-secondary);}
+  @media (max-width:700px){.page{padding:32px 0;}}
+
+  /* search */
+  .tools{margin:0 0 var(--space-8);} .tools .pulse-field{width:min(100%,360px);} .tools .pulse-input{width:100%;box-sizing:border-box;}
+  .count-line{min-height:24px;margin:var(--space-8) 0 var(--space-24);font-size:14px;color:var(--color-text-tertiary);}
+  .no-js .tools,.no-js .count-line{display:none;}
+
+  /* one policy */
+  .doc{max-width:720px;}
+  .doc h2{margin:var(--space-48) 0 var(--space-12);}
+  .doc h3{margin:var(--space-32) 0 var(--space-12);font-size:18px;line-height:1.4;font-weight:600;color:var(--color-text-primary);}
+  .doc p:not(.lede):not(.pulse-eyebrow),.doc li{font-size:16px;line-height:1.65;color:var(--color-neutral-700);}
+  .doc p:not(.lede):not(.pulse-eyebrow){margin:0 0 var(--space-16);}
+  .doc h4{margin:var(--space-24) 0 var(--space-8);font-size:16px;line-height:1.5;font-weight:600;color:var(--color-text-primary);}
+  .doc p,.doc li{overflow-wrap:break-word;}
+  .doc ul,.doc ol:not(.stages){margin:0 0 var(--space-16);padding-left:var(--space-24);} .doc li{margin-bottom:var(--space-8);}
+  .doc ul.stages{padding:0;} .doc .stages > li{margin:0;} .stages > li > div{min-width:0;} .stages > li > div > :last-child{margin-bottom:0;}
+  .doc li::marker{color:var(--color-text-tertiary);}
+  .stages{margin:0 0 var(--space-16);padding:0;list-style:none;border-top:1px solid var(--color-border-default);}
+  .stages li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--space-4) var(--space-16);margin:0;padding:var(--space-16) 0;border-bottom:1px solid var(--color-border-default);}
+  .stages b{display:block;font-weight:600;color:var(--color-text-primary);}
+  .stages p{margin:0;font-size:15px;}
+  .doc .stages ul li{display:list-item;padding:0;border:0;font-size:15px;margin-bottom:var(--space-4);}
+  .doc .stages > li p:not(.lede){margin:0 0 var(--space-8);font-size:15px;}
+  .doc .stages > li > p:last-child,.doc .stages > li > div > p:last-child{margin-bottom:0;}
+  @media (max-width:700px){.stages li{grid-template-columns:minmax(0,1fr);}}
+  .doc table{width:100%;margin:0 0 var(--space-24);border-collapse:collapse;font-size:15px;line-height:1.55;}
+  .doc th,.doc td{padding:var(--space-12) var(--space-16) var(--space-12) 0;border-bottom:1px solid var(--color-border-default);text-align:left;vertical-align:top;color:var(--color-neutral-700);}
+  .doc th{font-weight:600;color:var(--color-text-primary);border-bottom-color:var(--color-neutral-900);}
+  .doc td:first-child{font-weight:600;color:var(--color-text-primary);white-space:nowrap;}
+  @media (max-width:700px){.doc table{display:block;overflow-x:auto;font-size:14px;}}
+  .updated{margin:0 0 var(--space-32);padding:var(--space-12) 0;border-top:1px solid var(--color-neutral-900);border-bottom:1px solid var(--color-border-default);}
+  .doc p.updated:not(.lede){font-size:14px;color:var(--color-text-tertiary);}
+  .doc p.req:not(.lede){margin:0 0 var(--space-8);color:var(--color-text-secondary);}
+  .doc p.obj:not(.lede){margin:0 0 var(--space-16);padding-left:var(--space-12);border-left:2px solid var(--color-neutral-900);font-size:15px;color:var(--color-text-secondary);}
+  .doc p.obj b{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--color-text-primary);}
+  .doc h2 + p.req{margin-top:0;}
+  .ohead{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:var(--space-8);margin:var(--space-40) 0 var(--space-12);}
+  .doc .ohead h3{margin:0;}
+  .tagsum{margin:0 0 var(--space-16);}
+  .legend{margin:0 0 var(--space-32);padding:0;list-style:none;display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:var(--space-8) var(--space-12);justify-items:start;}
+  .doc .legend li{display:grid;grid-column:1 / -1;grid-template-columns:subgrid;align-items:center;margin:0;font-size:15px;}
+  .legend .n{justify-self:end;font-size:20px;line-height:1.2;font-weight:600;color:var(--color-text-primary);font-variant-numeric:tabular-nums;}
+  @media (max-width:700px){.legend{grid-template-columns:max-content minmax(0,1fr);}.legend .n{justify-self:start;}.doc .legend li span:last-child{grid-column:1 / -1;}}
+  .doc .pulse-progress{max-width:480px;margin:var(--space-24) 0 var(--space-16);}
+  .doc p.count-head:not(.lede):not(.pulse-eyebrow){margin:var(--space-24) 0 var(--space-12);font-size:16px;color:var(--color-text-secondary);} .doc p.count-head b{font-size:20px;color:var(--color-text-primary);}
+  .doc ul.legend,.doc ul.prows{padding-left:0;}
+  .counts{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-16);margin:0;}
+  .doc p.counts:not(.lede):not(.pulse-eyebrow),.doc p.fine:not(.lede):not(.pulse-eyebrow){font-size:14px;line-height:1.5;color:var(--color-text-secondary);}
+  .doc p.callout:not(.lede):not(.pulse-eyebrow){max-width:640px;margin:0 0 var(--space-32);padding:var(--space-12) var(--space-16);border-radius:var(--radius-medium);background:var(--color-surface-subtle);font-size:14px;line-height:1.5;color:var(--color-text-secondary);}
+  .counts{align-items:center;} .counts .cnt{display:inline-flex;align-items:center;}
+  .pulse-badge .bn{margin-inline-start:var(--space-4);padding-inline-start:var(--space-8);border-inline-start:1px solid currentColor;border-inline-start-color:color-mix(in srgb,currentColor 45%,transparent);font-weight:700;color:inherit !important;}
+  .doc p.counts b{color:var(--color-text-primary);font-weight:600;}
+  .doc p.fine:not(.lede):not(.pulse-eyebrow){max-width:640px;margin:0 0 var(--space-12);}
+  .doc a.xref{color:inherit;text-decoration:underline;text-underline-offset:3px;} .doc a.xref:hover{color:var(--color-text-accent);}
+</style>
+</head>
+<body>
+  <main class="page">
+    <div class="wrap">
+      <ul class="crumbs" aria-label="Breadcrumb"><li><a href="/policies/">Policies</a></li><li><a href="/policies/cmmc/">CMMC</a></li><li aria-current="page">Media protection</li></ul>
+      <article class="doc">
+        <p class="pulse-eyebrow">CMMC Level 2 policy</p>
+        <h1>Media protection</h1>
+        <p class="lede">How an organization protects, marks, moves and disposes of media that hold CUI, with how VEX protects the data it stores.</p>
+        <p class="updated">Last updated <time datetime="2026-12-01">December 1, 2026</time></p>
+        <p>In these policies, “the organization” means the customer using VEX, and “VEX” means the managed security platform and service. Each policy answers one assessment objective for CMMC Level 2.</p>
+        <p class="callout">Only the requirements VEX supports are shown. These policies are general guidance, not legal advice. Adapt them to your organization and adopt them before you rely on them. A policy alone does not show that a control is working.</p>
+        <p class="count-head"><b>7</b> requirements on this page</p>
+        <ul class="legend"><li><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span><b class="n">7</b><span>VEX supplies data or flags a problem, and you act on it.</span></li></ul>
+        <section id="mp-l2-3-8-1"><h2>Media protection</h2><p class="req"><b>MP.L2-3.8.1</b> Protect (i.e., physically control and securely store) system media containing CUI, both paper and digital.</p><section id="mp-l2-3-8-1-b"><div class="ohead"><h3>Digital media containing CUI is physically controlled</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MP.L2-3.8.1[b]</b> Determine if digital media containing CUI is physically controlled.</p><p>The organization keeps digital media that contain CUI, such as drives, tapes, discs and laptops, under physical control and does not leave them unattended in public places.</p><p>VEX’s hourly list of devices helps the organization keep track of computers that may hold CUI.</p></section><section id="mp-l2-3-8-1-d"><div class="ohead"><h3>Digital media containing CUI is securely stored</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MP.L2-3.8.1[d]</b> Determine if digital media containing CUI is securely stored.</p><p>The organization stores digital media that contain CUI securely: encrypted where possible, in locked areas and with access limited to authorized people.</p><p>VEX stores the data it holds for the organization encrypted at rest. Optional backups are kept encrypted in Amazon S3, and only admins on the organization’s account can reach them, only through VEX.</p></section></section><section id="mp-l2-3-8-2"><h2>Media access</h2><p class="req"><b>MP.L2-3.8.2</b> Limit access to CUI on system media to authorized users.</p><section id="mp-l2-3-8-2-a"><div class="ohead"><h3>Access to CUI on system media is limited to authorized users</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MP.L2-3.8.2[a]</b> Determine if access to CUI on system media is limited to authorized users.</p><p>The organization limits access to CUI on media to the people who are authorized for it. Access is based on role and is removed when it is no longer needed.</p><p>Files that VEX stores for the organization can be reached only by admins on the organization’s account and only through VEX, and every download is audited.</p></section></section><section id="mp-l2-3-8-5"><h2>Media accountability</h2><p class="req"><b>MP.L2-3.8.5</b> Control access to media containing CUI and maintain accountability for media during transport outside of controlled areas.</p><section id="mp-l2-3-8-5-a"><div class="ohead"><h3>Access to media containing CUI is controlled</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MP.L2-3.8.5[a]</b> Determine if access to media containing CUI is controlled.</p><p>The organization controls who can handle and move media that contain CUI. A person must be authorized, and movement is recorded.</p><p>VEX controls access to the files it stores. Only admins on the organization’s account can reach them.</p></section><section id="mp-l2-3-8-5-b"><div class="ohead"><h3>Accountability for media containing CUI is maintained during transport outside controlled areas</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MP.L2-3.8.5[b]</b> Determine if accountability for media containing CUI is maintained during transport outside of controlled areas.</p><p>The organization keeps track of media that contain CUI while they are moved outside controlled areas, using a record of who has them, where they went and when they arrived.</p><p>VEX audits downloads of the files it stores. For the organization’s own media, the organization keeps the transport record.</p></section></section><section id="mp-l2-3-8-6"><h2>Portable storage encryption</h2><p class="req"><b>MP.L2-3.8.6</b> Implement cryptographic mechanisms to protect the confidentiality of CUI stored on digital media during transport unless otherwise protected by alternative physical safeguards.</p><section id="mp-l2-3-8-6-a"><div class="ohead"><h3>The confidentiality of CUI on digital media is protected during transport</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MP.L2-3.8.6[a]</b> Determine if the confidentiality of CUI stored on digital media is protected during transport using cryptographic mechanisms or alternative physical safeguards.</p><p>The organization protects CUI on digital media in transport with encryption, or with physical safeguards such as a locked case and a trusted courier when encryption is not possible.</p><p>On Macs, VEX reports whether disk encryption (FileVault) is on, so the organization can see which laptops are not encrypted. VEX encrypts data in transit.</p></section></section><section id="mp-l2-3-8-9"><h2>Protect backups</h2><p class="req"><b>MP.L2-3.8.9</b> Protect the confidentiality of backup CUI at storage locations.</p><section id="mp-l2-3-8-9-a"><div class="ohead"><h3>The confidentiality of backup CUI is protected at storage locations</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MP.L2-3.8.9[a]</b> Determine if the confidentiality of backup CUI is protected at storage locations.</p><p>The organization protects the confidentiality of backups that contain CUI. Backups are encrypted, kept in a separate location from the data they protect, and available only to the people who need them. Restores are tested at least once every twelve (12) months.</p><p>If the organization turns on the optional backup, VEX backs up its Google and Microsoft files every day at 5:30 PM EST. Backups are encrypted at rest in Amazon S3 and kept for 90 days by default. Only admins on the organization’s account can reach them, and only through VEX. Every download is audited. The organization can ask for a different retention period.</p></section></section>
+      </article>
+    </div>
+  </main>
+  <footer class="foot"><p>© 2026 Unmanned, Inc.</p></footer>
+
+</body>
+</html>

@@ -1,7 +1,6 @@
 const APP = Object.freeze({
     name: "Habit",
     logo: "https://cycurion.com/logo-square.png",
-    favicon: "https://cycurion.com/logo-square.png",
     theme: Object.freeze({
         "surface": "#ffffff",
         "surface-alt": "#f2f2f2",
@@ -27,6 +26,6 @@ document.addEventListener("DOMContentLoaded", () => {
         el.alt = APP.name;
     });
     document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(el => {
-        el.href = APP.favicon;
+        el.href = APP.logo;
     });
 });

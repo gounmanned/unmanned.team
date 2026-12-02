@@ -102,16 +102,12 @@ class SignalSidebar {
             <div class="message">
                 <div class="meta">
                     <span class="sender"></span>
-                    <span class="tag">AI analyst</span>
                     <time class="timestamp"></time>
                 </div>
                 <div class="body markdown"></div>
             </div>`;
 
-        li.querySelector(".tag").hidden = source !== "vex";
-
         const avatar = li.querySelector(".avatar");
-        avatar.onerror = () => { avatar.onerror = null; avatar.src = "static/img/source/vex.png"; };
         avatar.src = Workspace.avatar(source);
 
         const timestamp = li.querySelector(".timestamp");
@@ -188,7 +184,7 @@ class SignalSidebar {
         thinking.innerHTML = `
             <img class="avatar" src="${Workspace.avatar("vex")}" alt="">
             <div class="message">
-                <div class="meta"><span class="sender">admin</span><span class="tag">AI analyst</span></div>
+                <div class="meta"><span class="sender">vex</span></div>
                 <div class="body thinking">${SiteSpinner.inline} Thinking…</div>
             </div>`;
         document.getElementById("updates").append(thinking);

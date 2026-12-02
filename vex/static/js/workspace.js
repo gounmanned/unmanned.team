@@ -128,10 +128,6 @@ class Workspace {
     }
 
     static avatar(s) {
-        if (s == "vex") {
-            return "https://cdn.unmanned.team/img/logo.png";
-        }
-
         if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) {
             return `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(s)}`;
         }

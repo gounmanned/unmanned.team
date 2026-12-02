@@ -161,7 +161,7 @@ class ComplianceSidebar {
             const provided = ComplianceSidebar.provided(row);
             item.classList.toggle('met', met);
             item.classList.toggle('provided', provided);
-            item.querySelector('.objective-source').textContent = provided ? 'Provided by VEX' : met ? 'Managed by you' : 'Needs attention';
+            item.querySelector('.objective-source').textContent = provided ? 'Provided for you' : met ? 'Managed by you' : 'Needs attention';
             status.textContent = met ? 'check_circle' : 'pending';
             status.title = met ? 'Owner and evidence documented' : 'Needs attention';
             status.setAttribute('aria-label', status.title);

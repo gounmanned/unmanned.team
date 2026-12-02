@@ -169,7 +169,7 @@ class CoverageRollup {
                 key,
                 name: (found ?? members[0]).name,
                 ref: found && this._parse(sourceOf(found)).ref,
-                origin: members.map(a => a.source).find(s => s && s !== 'vex') ?? members.find(a => a.source === 'vex')?.source,   // the asset's own source, when it isn't a connection
+                origin: members[0]?.source,
                 devices,
                 get top() { return [...this.devices].sort(CoverageRollup.byState)[0]; },   // most active device
                 get state() { return this.top.state; },

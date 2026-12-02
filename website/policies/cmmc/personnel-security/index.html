@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-surface="app" class="no-js">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personnel security / CMMC / Policies</title>
+<meta name="description" content="How an organization screens people before they get access and protects its systems when people leave or change roles, with where VEX helps.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-fonts.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-icons.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-components.css">
+<style>
+  /* accent: Pulse's app theme keeps brand color in these steps only, so this is the one place a name or reseller color changes */
+  html[data-surface="app"]{
+    --color-brand-50:var(--color-neutral-50);--color-brand-100:var(--color-neutral-100);--color-brand-200:var(--color-neutral-200);
+    --color-brand-300:var(--color-neutral-300);--color-brand-400:var(--color-neutral-400);--color-brand-500:var(--color-neutral-900);
+    --color-brand-600:var(--color-neutral-900);--color-brand-700:var(--color-neutral-700);--color-brand-800:var(--color-neutral-800);
+    --color-brand-900:var(--color-neutral-900);--color-brand-950:var(--color-neutral-900);--color-brand-on:var(--color-neutral-0);
+  }
+
+  /* base */
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--color-surface-page);color:var(--color-text-primary);font:16px/1.6 var(--font-sans);-webkit-text-size-adjust:100%;}
+  @layer reset{h1,h2,h3,h4,p{margin:0;}}   /* below Pulse, so Pulse parts keep their spacing */
+  .wrap{max-width:768px;margin:0 auto;padding:0 24px;}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .doc a.pulse-link{text-decoration:underline;text-underline-offset:3px;}   /* black links need the underline */
+  .foot{max-width:768px;margin:0 auto;padding:0 24px 32px;font-size:12px;color:var(--color-text-tertiary);}
+  .foot p{margin:0;padding-top:24px;border-top:1px solid var(--color-border-default);}
+  @media (max-width:700px){.wrap{padding:0 16px;} .foot{padding:0 16px 24px;}}
+
+  /* ---------- POLICIES ---------- */
+  h1,h2,h3,h4{text-wrap:balance;} p,li{text-wrap:pretty;}
+  .page{padding:56px 0 40px;}
+  .page h1{margin:var(--space-12) 0 var(--space-16);font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);font-weight:600;letter-spacing:-0.02em;color:var(--color-text-primary);}
+  .page h2{margin:0;font-size:var(--type-heading-card-size);line-height:var(--type-heading-card-line-height);font-weight:600;letter-spacing:-0.01em;color:var(--color-text-primary);}
+  .lede{max-width:720px;margin:0 0 var(--space-32);font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
+  .crumbs{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-8);margin:0 0 var(--space-24);padding:0;list-style:none;font-size:14px;color:var(--color-text-tertiary);}
+  .crumbs a{color:var(--color-text-secondary);text-decoration:none;} .crumbs a:hover{color:var(--color-text-accent);text-decoration:underline;}
+  .crumbs li + li::before{content:"/";margin-right:var(--space-8);}
+
+  /* policy list */
+  .note{max-width:720px;margin:0;font-size:15px;line-height:1.6;color:var(--color-text-secondary);}
+
+  .prows{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-neutral-900);}
+  .prow{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4) var(--space-16);align-items:start;padding:var(--space-20) 0;border-bottom:1px solid var(--color-border-default);}
+  .prow[hidden]{display:none;}
+  .prow .rt{margin:0;font-size:19px;line-height:1.4;font-weight:600;} .prow .rt a{color:var(--color-text-primary);text-decoration:none;} .prow .rt a:hover{color:var(--color-text-accent);text-decoration:underline;text-underline-offset:3px;}
+  .prow .rs,.prow .rv{margin:0;font-size:15px;line-height:1.55;color:var(--color-text-secondary);} 
+  .empty{margin:var(--space-32) 0;color:var(--color-text-secondary);}
+  @media (max-width:700px){.page{padding:32px 0;}}
+
+  /* search */
+  .tools{margin:0 0 var(--space-8);} .tools .pulse-field{width:min(100%,360px);} .tools .pulse-input{width:100%;box-sizing:border-box;}
+  .count-line{min-height:24px;margin:var(--space-8) 0 var(--space-24);font-size:14px;color:var(--color-text-tertiary);}
+  .no-js .tools,.no-js .count-line{display:none;}
+
+  /* one policy */
+  .doc{max-width:720px;}
+  .doc h2{margin:var(--space-48) 0 var(--space-12);}
+  .doc h3{margin:var(--space-32) 0 var(--space-12);font-size:18px;line-height:1.4;font-weight:600;color:var(--color-text-primary);}
+  .doc p:not(.lede):not(.pulse-eyebrow),.doc li{font-size:16px;line-height:1.65;color:var(--color-neutral-700);}
+  .doc p:not(.lede):not(.pulse-eyebrow){margin:0 0 var(--space-16);}
+  .doc h4{margin:var(--space-24) 0 var(--space-8);font-size:16px;line-height:1.5;font-weight:600;color:var(--color-text-primary);}
+  .doc p,.doc li{overflow-wrap:break-word;}
+  .doc ul,.doc ol:not(.stages){margin:0 0 var(--space-16);padding-left:var(--space-24);} .doc li{margin-bottom:var(--space-8);}
+  .doc ul.stages{padding:0;} .doc .stages > li{margin:0;} .stages > li > div{min-width:0;} .stages > li > div > :last-child{margin-bottom:0;}
+  .doc li::marker{color:var(--color-text-tertiary);}
+  .stages{margin:0 0 var(--space-16);padding:0;list-style:none;border-top:1px solid var(--color-border-default);}
+  .stages li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--space-4) var(--space-16);margin:0;padding:var(--space-16) 0;border-bottom:1px solid var(--color-border-default);}
+  .stages b{display:block;font-weight:600;color:var(--color-text-primary);}
+  .stages p{margin:0;font-size:15px;}
+  .doc .stages ul li{display:list-item;padding:0;border:0;font-size:15px;margin-bottom:var(--space-4);}
+  .doc .stages > li p:not(.lede){margin:0 0 var(--space-8);font-size:15px;}
+  .doc .stages > li > p:last-child,.doc .stages > li > div > p:last-child{margin-bottom:0;}
+  @media (max-width:700px){.stages li{grid-template-columns:minmax(0,1fr);}}
+  .doc table{width:100%;margin:0 0 var(--space-24);border-collapse:collapse;font-size:15px;line-height:1.55;}
+  .doc th,.doc td{padding:var(--space-12) var(--space-16) var(--space-12) 0;border-bottom:1px solid var(--color-border-default);text-align:left;vertical-align:top;color:var(--color-neutral-700);}
+  .doc th{font-weight:600;color:var(--color-text-primary);border-bottom-color:var(--color-neutral-900);}
+  .doc td:first-child{font-weight:600;color:var(--color-text-primary);white-space:nowrap;}
+  @media (max-width:700px){.doc table{display:block;overflow-x:auto;font-size:14px;}}
+  .updated{margin:0 0 var(--space-32);padding:var(--space-12) 0;border-top:1px solid var(--color-neutral-900);border-bottom:1px solid var(--color-border-default);}
+  .doc p.updated:not(.lede){font-size:14px;color:var(--color-text-tertiary);}
+  .doc p.req:not(.lede){margin:0 0 var(--space-8);color:var(--color-text-secondary);}
+  .doc p.obj:not(.lede){margin:0 0 var(--space-16);padding-left:var(--space-12);border-left:2px solid var(--color-neutral-900);font-size:15px;color:var(--color-text-secondary);}
+  .doc p.obj b{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--color-text-primary);}
+  .doc h2 + p.req{margin-top:0;}
+  .ohead{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:var(--space-8);margin:var(--space-40) 0 var(--space-12);}
+  .doc .ohead h3{margin:0;}
+  .tagsum{margin:0 0 var(--space-16);}
+  .legend{margin:0 0 var(--space-32);padding:0;list-style:none;display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:var(--space-8) var(--space-12);justify-items:start;}
+  .doc .legend li{display:grid;grid-column:1 / -1;grid-template-columns:subgrid;align-items:center;margin:0;font-size:15px;}
+  .legend .n{justify-self:end;font-size:20px;line-height:1.2;font-weight:600;color:var(--color-text-primary);font-variant-numeric:tabular-nums;}
+  @media (max-width:700px){.legend{grid-template-columns:max-content minmax(0,1fr);}.legend .n{justify-self:start;}.doc .legend li span:last-child{grid-column:1 / -1;}}
+  .doc .pulse-progress{max-width:480px;margin:var(--space-24) 0 var(--space-16);}
+  .doc p.count-head:not(.lede):not(.pulse-eyebrow){margin:var(--space-24) 0 var(--space-12);font-size:16px;color:var(--color-text-secondary);} .doc p.count-head b{font-size:20px;color:var(--color-text-primary);}
+  .doc ul.legend,.doc ul.prows{padding-left:0;}
+  .counts{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-16);margin:0;}
+  .doc p.counts:not(.lede):not(.pulse-eyebrow),.doc p.fine:not(.lede):not(.pulse-eyebrow){font-size:14px;line-height:1.5;color:var(--color-text-secondary);}
+  .doc p.callout:not(.lede):not(.pulse-eyebrow){max-width:640px;margin:0 0 var(--space-32);padding:var(--space-12) var(--space-16);border-radius:var(--radius-medium);background:var(--color-surface-subtle);font-size:14px;line-height:1.5;color:var(--color-text-secondary);}
+  .counts{align-items:center;} .counts .cnt{display:inline-flex;align-items:center;}
+  .pulse-badge .bn{margin-inline-start:var(--space-4);padding-inline-start:var(--space-8);border-inline-start:1px solid currentColor;border-inline-start-color:color-mix(in srgb,currentColor 45%,transparent);font-weight:700;color:inherit !important;}
+  .doc p.counts b{color:var(--color-text-primary);font-weight:600;}
+  .doc p.fine:not(.lede):not(.pulse-eyebrow){max-width:640px;margin:0 0 var(--space-12);}
+  .doc a.xref{color:inherit;text-decoration:underline;text-underline-offset:3px;} .doc a.xref:hover{color:var(--color-text-accent);}
+</style>
+</head>
+<body>
+  <main class="page">
+    <div class="wrap">
+      <ul class="crumbs" aria-label="Breadcrumb"><li><a href="/policies/">Policies</a></li><li><a href="/policies/cmmc/">CMMC</a></li><li aria-current="page">Personnel security</li></ul>
+      <article class="doc">
+        <p class="pulse-eyebrow">CMMC Level 2 policy</p>
+        <h1>Personnel security</h1>
+        <p class="lede">How an organization screens people before they get access and protects its systems when people leave or change roles, with where VEX helps.</p>
+        <p class="updated">Last updated <time datetime="2026-12-01">December 1, 2026</time></p>
+        <p>In these policies, “the organization” means the customer using VEX, and “VEX” means the managed security platform and service. Each policy answers one assessment objective for CMMC Level 2.</p>
+        <p class="callout">Only the requirements VEX supports are shown. These policies are general guidance, not legal advice. Adapt them to your organization and adopt them before you rely on them. A policy alone does not show that a control is working.</p>
+        <p class="count-head"><b>3</b> requirements on this page</p>
+        <ul class="legend"><li><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span><b class="n">3</b><span>VEX supplies data or flags a problem, and you act on it.</span></li></ul>
+        <section id="ps-l2-3-9-1"><h2>Screen individuals</h2><p class="req"><b>PS.L2-3.9.1</b> Screen individuals prior to authorizing access to organizational systems containing CUI.</p><section id="ps-l2-3-9-1-a"><div class="ohead"><h3>Individuals are screened before they get access</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>PS.L2-3.9.1[a]</b> Determine if individuals are screened prior to authorizing access to organizational systems containing CUI.</p><p>The organization screens every individual, including employees, contractors and temporary staff, before authorizing access to systems that contain CUI. Screening follows applicable law and includes at least identity verification and a background check appropriate to the role. Access is not granted until screening is complete.</p><p>VEX does not screen the organization’s people. VEX’s own staff who can reach the organization’s data are screened before they are given access. Its hourly list of identities across connected services lets the organization check that every account belongs to someone who has been screened and approved.</p><p>Human resources or the hiring manager records that screening was completed and tells the security lead before access is requested. The record is kept for the period the organization’s contracts require.</p></section></section><section id="ps-l2-3-9-2"><h2>Personnel actions</h2><p class="req"><b>PS.L2-3.9.2</b> Ensure that organizational systems containing CUI are protected during and after personnel actions such as terminations and transfers.</p><section id="ps-l2-3-9-2-b"><div class="ohead"><h3>Access and credentials are ended in line with personnel actions</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>PS.L2-3.9.2[b]</b> Determine if system access and credentials are terminated consistent with personnel actions such as termination or transfer.</p><p>The organization disables or removes a person’s accounts, tokens, keys and other credentials in line with the termination or transfer, and records when each was done. Accounts that remain active after the person has left are treated as a security issue and investigated.</p><p>VEX flags stale and inactive accounts in Google and Microsoft every hour, so a missed removal is caught. VEX does not itself remove access based on human resources events.</p><p>The security lead keeps a record of each removal and checks the list of accounts VEX flags against the list of departures.</p></section><section id="ps-l2-3-9-2-c"><div class="ohead"><h3>Systems are protected during and after personnel transfers</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>PS.L2-3.9.2[c]</b> Determine if the system is protected during and after personnel transfer actions.</p><p>When someone transfers to a new role, the organization reviews their access, removes access the new role does not need and grants new access only through the normal approval process. Access held for the old role is not kept as a convenience.</p><p>VEX shows administrator accounts and recent activity across connected services, and flags too many administrators, so an access that should have ended after a transfer is easier to see. Changes VEX is involved in are kept in its audit history.</p><p>The manager and the security lead confirm the access change in writing, and the access reviews in the access control policy check it again.</p></section></section>
+      </article>
+    </div>
+  </main>
+  <footer class="foot"><p>© 2026 Unmanned, Inc.</p></footer>
+
+</body>
+</html>

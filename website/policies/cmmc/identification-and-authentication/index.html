@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-surface="app" class="no-js">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Identification and authentication / CMMC / Policies</title>
+<meta name="description" content="How an organization identifies and verifies users, processes and devices, and manages passwords, with where VEX helps.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-fonts.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-icons.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-components.css">
+<style>
+  /* accent: Pulse's app theme keeps brand color in these steps only, so this is the one place a name or reseller color changes */
+  html[data-surface="app"]{
+    --color-brand-50:var(--color-neutral-50);--color-brand-100:var(--color-neutral-100);--color-brand-200:var(--color-neutral-200);
+    --color-brand-300:var(--color-neutral-300);--color-brand-400:var(--color-neutral-400);--color-brand-500:var(--color-neutral-900);
+    --color-brand-600:var(--color-neutral-900);--color-brand-700:var(--color-neutral-700);--color-brand-800:var(--color-neutral-800);
+    --color-brand-900:var(--color-neutral-900);--color-brand-950:var(--color-neutral-900);--color-brand-on:var(--color-neutral-0);
+  }
+
+  /* base */
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--color-surface-page);color:var(--color-text-primary);font:16px/1.6 var(--font-sans);-webkit-text-size-adjust:100%;}
+  @layer reset{h1,h2,h3,h4,p{margin:0;}}   /* below Pulse, so Pulse parts keep their spacing */
+  .wrap{max-width:768px;margin:0 auto;padding:0 24px;}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .doc a.pulse-link{text-decoration:underline;text-underline-offset:3px;}   /* black links need the underline */
+  .foot{max-width:768px;margin:0 auto;padding:0 24px 32px;font-size:12px;color:var(--color-text-tertiary);}
+  .foot p{margin:0;padding-top:24px;border-top:1px solid var(--color-border-default);}
+  @media (max-width:700px){.wrap{padding:0 16px;} .foot{padding:0 16px 24px;}}
+
+  /* ---------- POLICIES ---------- */
+  h1,h2,h3,h4{text-wrap:balance;} p,li{text-wrap:pretty;}
+  .page{padding:56px 0 40px;}
+  .page h1{margin:var(--space-12) 0 var(--space-16);font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);font-weight:600;letter-spacing:-0.02em;color:var(--color-text-primary);}
+  .page h2{margin:0;font-size:var(--type-heading-card-size);line-height:var(--type-heading-card-line-height);font-weight:600;letter-spacing:-0.01em;color:var(--color-text-primary);}
+  .lede{max-width:720px;margin:0 0 var(--space-32);font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
+  .crumbs{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-8);margin:0 0 var(--space-24);padding:0;list-style:none;font-size:14px;color:var(--color-text-tertiary);}
+  .crumbs a{color:var(--color-text-secondary);text-decoration:none;} .crumbs a:hover{color:var(--color-text-accent);text-decoration:underline;}
+  .crumbs li + li::before{content:"/";margin-right:var(--space-8);}
+
+  /* policy list */
+  .note{max-width:720px;margin:0;font-size:15px;line-height:1.6;color:var(--color-text-secondary);}
+
+  .prows{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-neutral-900);}
+  .prow{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4) var(--space-16);align-items:start;padding:var(--space-20) 0;border-bottom:1px solid var(--color-border-default);}
+  .prow[hidden]{display:none;}
+  .prow .rt{margin:0;font-size:19px;line-height:1.4;font-weight:600;} .prow .rt a{color:var(--color-text-primary);text-decoration:none;} .prow .rt a:hover{color:var(--color-text-accent);text-decoration:underline;text-underline-offset:3px;}
+  .prow .rs,.prow .rv{margin:0;font-size:15px;line-height:1.55;color:var(--color-text-secondary);} 
+  .empty{margin:var(--space-32) 0;color:var(--color-text-secondary);}
+  @media (max-width:700px){.page{padding:32px 0;}}
+
+  /* search */
+  .tools{margin:0 0 var(--space-8);} .tools .pulse-field{width:min(100%,360px);} .tools .pulse-input{width:100%;box-sizing:border-box;}
+  .count-line{min-height:24px;margin:var(--space-8) 0 var(--space-24);font-size:14px;color:var(--color-text-tertiary);}
+  .no-js .tools,.no-js .count-line{display:none;}
+
+  /* one policy */
+  .doc{max-width:720px;}
+  .doc h2{margin:var(--space-48) 0 var(--space-12);}
+  .doc h3{margin:var(--space-32) 0 var(--space-12);font-size:18px;line-height:1.4;font-weight:600;color:var(--color-text-primary);}
+  .doc p:not(.lede):not(.pulse-eyebrow),.doc li{font-size:16px;line-height:1.65;color:var(--color-neutral-700);}
+  .doc p:not(.lede):not(.pulse-eyebrow){margin:0 0 var(--space-16);}
+  .doc h4{margin:var(--space-24) 0 var(--space-8);font-size:16px;line-height:1.5;font-weight:600;color:var(--color-text-primary);}
+  .doc p,.doc li{overflow-wrap:break-word;}
+  .doc ul,.doc ol:not(.stages){margin:0 0 var(--space-16);padding-left:var(--space-24);} .doc li{margin-bottom:var(--space-8);}
+  .doc ul.stages{padding:0;} .doc .stages > li{margin:0;} .stages > li > div{min-width:0;} .stages > li > div > :last-child{margin-bottom:0;}
+  .doc li::marker{color:var(--color-text-tertiary);}
+  .stages{margin:0 0 var(--space-16);padding:0;list-style:none;border-top:1px solid var(--color-border-default);}
+  .stages li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--space-4) var(--space-16);margin:0;padding:var(--space-16) 0;border-bottom:1px solid var(--color-border-default);}
+  .stages b{display:block;font-weight:600;color:var(--color-text-primary);}
+  .stages p{margin:0;font-size:15px;}
+  .doc .stages ul li{display:list-item;padding:0;border:0;font-size:15px;margin-bottom:var(--space-4);}
+  .doc .stages > li p:not(.lede){margin:0 0 var(--space-8);font-size:15px;}
+  .doc .stages > li > p:last-child,.doc .stages > li > div > p:last-child{margin-bottom:0;}
+  @media (max-width:700px){.stages li{grid-template-columns:minmax(0,1fr);}}
+  .doc table{width:100%;margin:0 0 var(--space-24);border-collapse:collapse;font-size:15px;line-height:1.55;}
+  .doc th,.doc td{padding:var(--space-12) var(--space-16) var(--space-12) 0;border-bottom:1px solid var(--color-border-default);text-align:left;vertical-align:top;color:var(--color-neutral-700);}
+  .doc th{font-weight:600;color:var(--color-text-primary);border-bottom-color:var(--color-neutral-900);}
+  .doc td:first-child{font-weight:600;color:var(--color-text-primary);white-space:nowrap;}
+  @media (max-width:700px){.doc table{display:block;overflow-x:auto;font-size:14px;}}
+  .updated{margin:0 0 var(--space-32);padding:var(--space-12) 0;border-top:1px solid var(--color-neutral-900);border-bottom:1px solid var(--color-border-default);}
+  .doc p.updated:not(.lede){font-size:14px;color:var(--color-text-tertiary);}
+  .doc p.req:not(.lede){margin:0 0 var(--space-8);color:var(--color-text-secondary);}
+  .doc p.obj:not(.lede){margin:0 0 var(--space-16);padding-left:var(--space-12);border-left:2px solid var(--color-neutral-900);font-size:15px;color:var(--color-text-secondary);}
+  .doc p.obj b{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--color-text-primary);}
+  .doc h2 + p.req{margin-top:0;}
+  .ohead{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:var(--space-8);margin:var(--space-40) 0 var(--space-12);}
+  .doc .ohead h3{margin:0;}
+  .tagsum{margin:0 0 var(--space-16);}
+  .legend{margin:0 0 var(--space-32);padding:0;list-style:none;display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:var(--space-8) var(--space-12);justify-items:start;}
+  .doc .legend li{display:grid;grid-column:1 / -1;grid-template-columns:subgrid;align-items:center;margin:0;font-size:15px;}
+  .legend .n{justify-self:end;font-size:20px;line-height:1.2;font-weight:600;color:var(--color-text-primary);font-variant-numeric:tabular-nums;}
+  @media (max-width:700px){.legend{grid-template-columns:max-content minmax(0,1fr);}.legend .n{justify-self:start;}.doc .legend li span:last-child{grid-column:1 / -1;}}
+  .doc .pulse-progress{max-width:480px;margin:var(--space-24) 0 var(--space-16);}
+  .doc p.count-head:not(.lede):not(.pulse-eyebrow){margin:var(--space-24) 0 var(--space-12);font-size:16px;color:var(--color-text-secondary);} .doc p.count-head b{font-size:20px;color:var(--color-text-primary);}
+  .doc ul.legend,.doc ul.prows{padding-left:0;}
+  .counts{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-16);margin:0;}
+  .doc p.counts:not(.lede):not(.pulse-eyebrow),.doc p.fine:not(.lede):not(.pulse-eyebrow){font-size:14px;line-height:1.5;color:var(--color-text-secondary);}
+  .doc p.callout:not(.lede):not(.pulse-eyebrow){max-width:640px;margin:0 0 var(--space-32);padding:var(--space-12) var(--space-16);border-radius:var(--radius-medium);background:var(--color-surface-subtle);font-size:14px;line-height:1.5;color:var(--color-text-secondary);}
+  .counts{align-items:center;} .counts .cnt{display:inline-flex;align-items:center;}
+  .pulse-badge .bn{margin-inline-start:var(--space-4);padding-inline-start:var(--space-8);border-inline-start:1px solid currentColor;border-inline-start-color:color-mix(in srgb,currentColor 45%,transparent);font-weight:700;color:inherit !important;}
+  .doc p.counts b{color:var(--color-text-primary);font-weight:600;}
+  .doc p.fine:not(.lede):not(.pulse-eyebrow){max-width:640px;margin:0 0 var(--space-12);}
+  .doc a.xref{color:inherit;text-decoration:underline;text-underline-offset:3px;} .doc a.xref:hover{color:var(--color-text-accent);}
+</style>
+</head>
+<body>
+  <main class="page">
+    <div class="wrap">
+      <ul class="crumbs" aria-label="Breadcrumb"><li><a href="/policies/">Policies</a></li><li><a href="/policies/cmmc/">CMMC</a></li><li aria-current="page">Identification and authentication</li></ul>
+      <article class="doc">
+        <p class="pulse-eyebrow">CMMC Level 2 policy</p>
+        <h1>Identification and authentication</h1>
+        <p class="lede">How an organization identifies and verifies users, processes and devices, and manages passwords, with where VEX helps.</p>
+        <p class="updated">Last updated <time datetime="2026-12-01">December 1, 2026</time></p>
+        <p>In these policies, “the organization” means the customer using VEX, and “VEX” means the managed security platform and service. Each policy answers one assessment objective for CMMC Level 2.</p>
+        <p class="callout">Only the requirements VEX supports are shown. These policies are general guidance, not legal advice. Adapt them to your organization and adopt them before you rely on them. A policy alone does not show that a control is working.</p>
+        <p class="count-head"><b>16</b> requirements on this page</p>
+        <ul class="legend"><li><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span><b class="n">16</b><span>VEX supplies data or flags a problem, and you act on it.</span></li></ul>
+        <section id="ia-l2-3-5-1"><h2>Identification</h2><p class="req"><b>IA.L2-3.5.1</b> Identify system users, processes acting on behalf of users, and devices.</p><section id="ia-l2-3-5-1-a"><div class="ohead"><h3>System users are identified</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.1[a]</b> Determine if system users are identified.</p><p>The organization gives every user a unique identifier, such as an account name tied to one named person, and does not allow shared or anonymous accounts for access to systems that hold CUI.</p><p>VEX lists the user accounts in Google, Microsoft and JumpCloud every hour, so the organization can compare them with the people it has authorized and spot accounts nobody expected.</p></section><section id="ia-l2-3-5-1-b"><div class="ohead"><h3>Processes acting on behalf of users are identified</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.1[b]</b> Determine if processes acting on behalf of users are identified.</p><p>The organization gives each process that acts for users, such as a service account, an integration or an automation, its own identifier with a named owner and a purpose.</p><p>VEX’s list of identities covers the user accounts that Google, Microsoft and JumpCloud report. It flags privileged directory binding accounts in JumpCloud, which are used by systems and not by people.</p></section><section id="ia-l2-3-5-1-c"><div class="ohead"><h3>Devices accessing the system are identified</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.1[c]</b> Determine if devices accessing the system are identified.</p><p>The organization gives each device that connects to its systems an identifier and keeps an inventory, so that every connection can be tied to a known device.</p><p>VEX lists the devices that its connected services and Dots report every hour. Each Dot reports under its own token, which identifies the device to VEX.</p></section></section><section id="ia-l2-3-5-2"><h2>Authentication</h2><p class="req"><b>IA.L2-3.5.2</b> Authenticate (or verify) the identities of users, processes, or devices, as a prerequisite to allowing access to organizational systems.</p><section id="ia-l2-3-5-2-a"><div class="ohead"><h3>The identity of each user is authenticated before access</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.2[a]</b> Determine if the identity of each user is authenticated or verified as a prerequisite to system access.</p><p>The organization verifies the identity of every user before allowing access to its systems. A user proves who they are with at least a password and, for the systems described in this policy, a second factor.</p><p>Sign-in to the VEX app is handled by a managed sign-in service, and the organization’s identity services are monitored by VEX for audit events and weak settings, and for sign-in events where a source provides them.</p></section><section id="ia-l2-3-5-2-b"><div class="ohead"><h3>The identity of each process acting for a user is authenticated</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.2[b]</b> Determine if the identity of each process acting on behalf of a user is authenticated or verified as a prerequisite to system access.</p><p>The organization requires every process that acts for a user to authenticate with its own credential, such as a key, certificate or token, before it gets access.</p><p>VEX connects to the organization’s services with credentials that the organization grants for a defined purpose, and it uses just-in-time credentials whenever it pulls data.</p></section><section id="ia-l2-3-5-2-c"><div class="ohead"><h3>The identity of each device is authenticated before it connects</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.2[c]</b> Determine if the identity of each device accessing or connecting to the system is authenticated or verified as a prerequisite to system access.</p><p>The organization authenticates each device before it connects, for example with a certificate, an enrolled-device check or a device token.</p><p>Each Dot identifies itself to VEX with its own token, so VEX can tell which device is reporting and which device an action is for.</p></section></section><section id="ia-l2-3-5-3"><h2>Multifactor authentication</h2><p class="req"><b>IA.L2-3.5.3</b> Use multifactor authentication for local and network access to privileged accounts and for network access to non-privileged accounts.</p><section id="ia-l2-3-5-3-a"><div class="ohead"><h3>Privileged accounts are identified</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.3[a]</b> Determine if privileged accounts are identified.</p><p>The organization identifies its privileged accounts so that stronger authentication can be applied to them.</p><p>VEX finds privileged accounts in Microsoft, Google and JumpCloud every hour and flags too many global or super administrators.</p></section><section id="ia-l2-3-5-3-b"><div class="ohead"><h3>Multifactor authentication is implemented for local access to privileged accounts</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.3[b]</b> Determine if multifactor authentication is implemented for local access to privileged accounts.</p><p>The organization requires multifactor authentication for privileged accounts that sign in at a device, such as an administrator signing in at a server console.</p><p>VEX flags missing multifactor authentication as a recommendation for the organization to review. The organization turns it on in its own systems.</p></section><section id="ia-l2-3-5-3-c"><div class="ohead"><h3>Multifactor authentication is implemented for network access to privileged accounts</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.3[c]</b> Determine if multifactor authentication is implemented for network access to privileged accounts.</p><p>The organization requires multifactor authentication whenever a privileged account signs in over a network, including remote and cloud administration.</p><p>VEX flags tenants where multifactor authentication is not enforced for everyone (Microsoft and Google) and users excluded from it (JumpCloud).</p></section><section id="ia-l2-3-5-3-d"><div class="ohead"><h3>Multifactor authentication is implemented for network access to non-privileged accounts</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.3[d]</b> Determine if multifactor authentication is implemented for network access to non-privileged accounts.</p><p>The organization requires multifactor authentication for every user who signs in over a network, not only for administrators.</p><p>VEX flags tenants where multifactor authentication is not enforced for all users in Microsoft, Google and JumpCloud. Sign-in to the VEX app also uses multifactor authentication.</p></section></section><section id="ia-l2-3-5-4"><h2>Replay-resistant authentication</h2><p class="req"><b>IA.L2-3.5.4</b> Employ replay-resistant authentication mechanisms for network access to privileged and non-privileged accounts.</p><section id="ia-l2-3-5-4-a"><div class="ohead"><h3>Replay-resistant authentication is implemented for network access</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.4[a]</b> Determine if replay-resistant authentication mechanisms are implemented for network account access to privileged and non-privileged accounts.</p><p>The organization uses authentication that cannot be replayed by an attacker who has captured it, such as modern token-based sign-in, time-based one-time codes or hardware security keys, for network access by every account.</p><p>In Microsoft, VEX flags tenants that do not block legacy authentication, which is more open to replay. The organization enforces replay-resistant methods in its own identity services.</p></section></section><section id="ia-l2-3-5-6"><h2>Identifier handling</h2><p class="req"><b>IA.L2-3.5.6</b> Disable identifiers after a defined period of inactivity.</p><section id="ia-l2-3-5-6-a"><div class="ohead"><h3>A period of inactivity after which an identifier is disabled is defined</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.6[a]</b> Determine if a period of inactivity after which an identifier is disabled is defined.</p><p>The organization defines the period of inactivity after which an identifier is disabled. The period is ninety (90) days for user accounts, and shorter for accounts with privileged access.</p><p>VEX treats a Google or Microsoft account as stale after 90 days without a sign-in, and a Microsoft account as inactive if it has never signed in and is more than 90 days old, and flags both.</p></section><section id="ia-l2-3-5-6-b"><div class="ohead"><h3>Identifiers are disabled after the defined period of inactivity</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.6[b]</b> Determine if identifiers are disabled after the defined period of inactivity.</p><p>The organization disables identifiers that have been inactive for the defined period, and records when this was done.</p><p>VEX flags stale and inactive accounts in Google and Microsoft every hour, and the organization acts on the recommendation.</p></section></section><section id="ia-l2-3-5-7"><h2>Password complexity</h2><p class="req"><b>IA.L2-3.5.7</b> Enforce a minimum password complexity and change of characters when new passwords are created.</p><section id="ia-l2-3-5-7-c"><div class="ohead"><h3>Minimum password complexity is enforced when new passwords are created</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.7[c]</b> Determine if minimum password complexity requirements as defined are enforced when new passwords are created.</p><p>The organization enforces the minimum rules in its identity services and systems wherever it can, so that a weak password cannot be set.</p><p>In JumpCloud, VEX flags accounts that are exempt from password expiration.</p></section></section><section id="ia-l2-3-5-10"><h2>Cryptographically protected passwords</h2><p class="req"><b>IA.L2-3.5.10</b> Store and transmit only cryptographically-protected passwords.</p><section id="ia-l2-3-5-10-a"><div class="ohead"><h3>Passwords are cryptographically protected in storage</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.10[a]</b> Determine if passwords are cryptographically protected in storage.</p><p>The organization stores passwords only as salted hashes made with an approved algorithm, and never in plain text.</p><p>Sign-in to the VEX app is handled by a managed sign-in service, so VEX does not store users’ passwords itself. Data that VEX stores is encrypted at rest.</p></section><section id="ia-l2-3-5-10-b"><div class="ohead"><h3>Passwords are cryptographically protected in transit</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>IA.L2-3.5.10[b]</b> Determine if passwords are cryptographically protected in transit.</p><p>The organization sends passwords only over encrypted connections and does not send them in email or chat.</p><p>VEX’s connections are encrypted in transit.</p></section></section>
+      </article>
+    </div>
+  </main>
+  <footer class="foot"><p>© 2026 Unmanned, Inc.</p></footer>
+
+</body>
+</html>

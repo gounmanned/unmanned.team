@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-surface="app" class="no-js">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maintenance / CMMC / Policies</title>
+<meta name="description" content="How an organization keeps its systems maintained and controls the tools, methods and people that do it, with where VEX helps.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-fonts.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-icons.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-components.css">
+<style>
+  /* accent: Pulse's app theme keeps brand color in these steps only, so this is the one place a name or reseller color changes */
+  html[data-surface="app"]{
+    --color-brand-50:var(--color-neutral-50);--color-brand-100:var(--color-neutral-100);--color-brand-200:var(--color-neutral-200);
+    --color-brand-300:var(--color-neutral-300);--color-brand-400:var(--color-neutral-400);--color-brand-500:var(--color-neutral-900);
+    --color-brand-600:var(--color-neutral-900);--color-brand-700:var(--color-neutral-700);--color-brand-800:var(--color-neutral-800);
+    --color-brand-900:var(--color-neutral-900);--color-brand-950:var(--color-neutral-900);--color-brand-on:var(--color-neutral-0);
+  }
+
+  /* base */
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--color-surface-page);color:var(--color-text-primary);font:16px/1.6 var(--font-sans);-webkit-text-size-adjust:100%;}
+  @layer reset{h1,h2,h3,h4,p{margin:0;}}   /* below Pulse, so Pulse parts keep their spacing */
+  .wrap{max-width:768px;margin:0 auto;padding:0 24px;}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .doc a.pulse-link{text-decoration:underline;text-underline-offset:3px;}   /* black links need the underline */
+  .foot{max-width:768px;margin:0 auto;padding:0 24px 32px;font-size:12px;color:var(--color-text-tertiary);}
+  .foot p{margin:0;padding-top:24px;border-top:1px solid var(--color-border-default);}
+  @media (max-width:700px){.wrap{padding:0 16px;} .foot{padding:0 16px 24px;}}
+
+  /* ---------- POLICIES ---------- */
+  h1,h2,h3,h4{text-wrap:balance;} p,li{text-wrap:pretty;}
+  .page{padding:56px 0 40px;}
+  .page h1{margin:var(--space-12) 0 var(--space-16);font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);font-weight:600;letter-spacing:-0.02em;color:var(--color-text-primary);}
+  .page h2{margin:0;font-size:var(--type-heading-card-size);line-height:var(--type-heading-card-line-height);font-weight:600;letter-spacing:-0.01em;color:var(--color-text-primary);}
+  .lede{max-width:720px;margin:0 0 var(--space-32);font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
+  .crumbs{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-8);margin:0 0 var(--space-24);padding:0;list-style:none;font-size:14px;color:var(--color-text-tertiary);}
+  .crumbs a{color:var(--color-text-secondary);text-decoration:none;} .crumbs a:hover{color:var(--color-text-accent);text-decoration:underline;}
+  .crumbs li + li::before{content:"/";margin-right:var(--space-8);}
+
+  /* policy list */
+  .note{max-width:720px;margin:0;font-size:15px;line-height:1.6;color:var(--color-text-secondary);}
+
+  .prows{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-neutral-900);}
+  .prow{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4) var(--space-16);align-items:start;padding:var(--space-20) 0;border-bottom:1px solid var(--color-border-default);}
+  .prow[hidden]{display:none;}
+  .prow .rt{margin:0;font-size:19px;line-height:1.4;font-weight:600;} .prow .rt a{color:var(--color-text-primary);text-decoration:none;} .prow .rt a:hover{color:var(--color-text-accent);text-decoration:underline;text-underline-offset:3px;}
+  .prow .rs,.prow .rv{margin:0;font-size:15px;line-height:1.55;color:var(--color-text-secondary);} 
+  .empty{margin:var(--space-32) 0;color:var(--color-text-secondary);}
+  @media (max-width:700px){.page{padding:32px 0;}}
+
+  /* search */
+  .tools{margin:0 0 var(--space-8);} .tools .pulse-field{width:min(100%,360px);} .tools .pulse-input{width:100%;box-sizing:border-box;}
+  .count-line{min-height:24px;margin:var(--space-8) 0 var(--space-24);font-size:14px;color:var(--color-text-tertiary);}
+  .no-js .tools,.no-js .count-line{display:none;}
+
+  /* one policy */
+  .doc{max-width:720px;}
+  .doc h2{margin:var(--space-48) 0 var(--space-12);}
+  .doc h3{margin:var(--space-32) 0 var(--space-12);font-size:18px;line-height:1.4;font-weight:600;color:var(--color-text-primary);}
+  .doc p:not(.lede):not(.pulse-eyebrow),.doc li{font-size:16px;line-height:1.65;color:var(--color-neutral-700);}
+  .doc p:not(.lede):not(.pulse-eyebrow){margin:0 0 var(--space-16);}
+  .doc h4{margin:var(--space-24) 0 var(--space-8);font-size:16px;line-height:1.5;font-weight:600;color:var(--color-text-primary);}
+  .doc p,.doc li{overflow-wrap:break-word;}
+  .doc ul,.doc ol:not(.stages){margin:0 0 var(--space-16);padding-left:var(--space-24);} .doc li{margin-bottom:var(--space-8);}
+  .doc ul.stages{padding:0;} .doc .stages > li{margin:0;} .stages > li > div{min-width:0;} .stages > li > div > :last-child{margin-bottom:0;}
+  .doc li::marker{color:var(--color-text-tertiary);}
+  .stages{margin:0 0 var(--space-16);padding:0;list-style:none;border-top:1px solid var(--color-border-default);}
+  .stages li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--space-4) var(--space-16);margin:0;padding:var(--space-16) 0;border-bottom:1px solid var(--color-border-default);}
+  .stages b{display:block;font-weight:600;color:var(--color-text-primary);}
+  .stages p{margin:0;font-size:15px;}
+  .doc .stages ul li{display:list-item;padding:0;border:0;font-size:15px;margin-bottom:var(--space-4);}
+  .doc .stages > li p:not(.lede){margin:0 0 var(--space-8);font-size:15px;}
+  .doc .stages > li > p:last-child,.doc .stages > li > div > p:last-child{margin-bottom:0;}
+  @media (max-width:700px){.stages li{grid-template-columns:minmax(0,1fr);}}
+  .doc table{width:100%;margin:0 0 var(--space-24);border-collapse:collapse;font-size:15px;line-height:1.55;}
+  .doc th,.doc td{padding:var(--space-12) var(--space-16) var(--space-12) 0;border-bottom:1px solid var(--color-border-default);text-align:left;vertical-align:top;color:var(--color-neutral-700);}
+  .doc th{font-weight:600;color:var(--color-text-primary);border-bottom-color:var(--color-neutral-900);}
+  .doc td:first-child{font-weight:600;color:var(--color-text-primary);white-space:nowrap;}
+  @media (max-width:700px){.doc table{display:block;overflow-x:auto;font-size:14px;}}
+  .updated{margin:0 0 var(--space-32);padding:var(--space-12) 0;border-top:1px solid var(--color-neutral-900);border-bottom:1px solid var(--color-border-default);}
+  .doc p.updated:not(.lede){font-size:14px;color:var(--color-text-tertiary);}
+  .doc p.req:not(.lede){margin:0 0 var(--space-8);color:var(--color-text-secondary);}
+  .doc p.obj:not(.lede){margin:0 0 var(--space-16);padding-left:var(--space-12);border-left:2px solid var(--color-neutral-900);font-size:15px;color:var(--color-text-secondary);}
+  .doc p.obj b{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--color-text-primary);}
+  .doc h2 + p.req{margin-top:0;}
+  .ohead{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:var(--space-8);margin:var(--space-40) 0 var(--space-12);}
+  .doc .ohead h3{margin:0;}
+  .tagsum{margin:0 0 var(--space-16);}
+  .legend{margin:0 0 var(--space-32);padding:0;list-style:none;display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:var(--space-8) var(--space-12);justify-items:start;}
+  .doc .legend li{display:grid;grid-column:1 / -1;grid-template-columns:subgrid;align-items:center;margin:0;font-size:15px;}
+  .legend .n{justify-self:end;font-size:20px;line-height:1.2;font-weight:600;color:var(--color-text-primary);font-variant-numeric:tabular-nums;}
+  @media (max-width:700px){.legend{grid-template-columns:max-content minmax(0,1fr);}.legend .n{justify-self:start;}.doc .legend li span:last-child{grid-column:1 / -1;}}
+  .doc .pulse-progress{max-width:480px;margin:var(--space-24) 0 var(--space-16);}
+  .doc p.count-head:not(.lede):not(.pulse-eyebrow){margin:var(--space-24) 0 var(--space-12);font-size:16px;color:var(--color-text-secondary);} .doc p.count-head b{font-size:20px;color:var(--color-text-primary);}
+  .doc ul.legend,.doc ul.prows{padding-left:0;}
+  .counts{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-16);margin:0;}
+  .doc p.counts:not(.lede):not(.pulse-eyebrow),.doc p.fine:not(.lede):not(.pulse-eyebrow){font-size:14px;line-height:1.5;color:var(--color-text-secondary);}
+  .doc p.callout:not(.lede):not(.pulse-eyebrow){max-width:640px;margin:0 0 var(--space-32);padding:var(--space-12) var(--space-16);border-radius:var(--radius-medium);background:var(--color-surface-subtle);font-size:14px;line-height:1.5;color:var(--color-text-secondary);}
+  .counts{align-items:center;} .counts .cnt{display:inline-flex;align-items:center;}
+  .pulse-badge .bn{margin-inline-start:var(--space-4);padding-inline-start:var(--space-8);border-inline-start:1px solid currentColor;border-inline-start-color:color-mix(in srgb,currentColor 45%,transparent);font-weight:700;color:inherit !important;}
+  .doc p.counts b{color:var(--color-text-primary);font-weight:600;}
+  .doc p.fine:not(.lede):not(.pulse-eyebrow){max-width:640px;margin:0 0 var(--space-12);}
+  .doc a.xref{color:inherit;text-decoration:underline;text-underline-offset:3px;} .doc a.xref:hover{color:var(--color-text-accent);}
+</style>
+</head>
+<body>
+  <main class="page">
+    <div class="wrap">
+      <ul class="crumbs" aria-label="Breadcrumb"><li><a href="/policies/">Policies</a></li><li><a href="/policies/cmmc/">CMMC</a></li><li aria-current="page">Maintenance</li></ul>
+      <article class="doc">
+        <p class="pulse-eyebrow">CMMC Level 2 policy</p>
+        <h1>Maintenance</h1>
+        <p class="lede">How an organization keeps its systems maintained and controls the tools, methods and people that do it, with where VEX helps.</p>
+        <p class="updated">Last updated <time datetime="2026-12-01">December 1, 2026</time></p>
+        <p>In these policies, “the organization” means the customer using VEX, and “VEX” means the managed security platform and service. Each policy answers one assessment objective for CMMC Level 2.</p>
+        <p class="callout">Only the requirements VEX supports are shown. These policies are general guidance, not legal advice. Adapt them to your organization and adopt them before you rely on them. A policy alone does not show that a control is working.</p>
+        <p class="count-head"><b>9</b> requirements on this page</p>
+        <ul class="legend"><li><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span><b class="n">9</b><span>VEX supplies data or flags a problem, and you act on it.</span></li></ul>
+        <section id="ma-l2-3-7-1"><h2>Perform maintenance</h2><p class="req"><b>MA.L2-3.7.1</b> Perform maintenance on organizational systems.</p><section id="ma-l2-3-7-1-a"><div class="ohead"><h3>System maintenance is performed</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MA.L2-3.7.1[a]</b> Determine if system maintenance is performed.</p><p>The organization performs maintenance on its systems on a defined schedule and when something fails. Maintenance includes installing operating system and application updates, repairing faults, checking storage and hardware health and restarting systems that have been running too long. Changes made during maintenance follow the organization’s change management process.</p><p>VEX performs routine maintenance on computers that run a Dot, including servers: weekly operating system and third-party updates, a weekly disk space check, a monthly battery health check and a daily check for whether a restart is needed. When a computer has run for seven (7) days, the user is asked to restart it. An optional pack adds system file repair and disk cleanup. Each action and its result is kept in the VEX audit history.</p><p>The organization’s security lead reviews maintenance results, follows up on failures and keeps the VEX history as evidence that maintenance took place.</p></section></section><section id="ma-l2-3-7-2"><h2>System maintenance control</h2><p class="req"><b>MA.L2-3.7.2</b> Provide controls on the tools, techniques, mechanisms, and personnel used to conduct system maintenance.</p><section id="ma-l2-3-7-2-a"><div class="ohead"><h3>Maintenance tools are controlled</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MA.L2-3.7.2[a]</b> Determine if tools used to conduct system maintenance are controlled.</p><p>The organization allows only approved tools to be used for maintenance. New maintenance tools, scripts and software are reviewed and approved by the security lead before use, and unapproved tools are removed.</p><p>Standard maintenance actions that VEX runs through Dots come from a defined set of scripts that VEX manages, so the same tools are used on every computer. A person in the VEX security operations center signs off on scripts, including any written for a specific computer, before they run. VEX records each action it runs.</p><p>The organization keeps a list of approved maintenance tools and reviews it at least once every twelve (12) months.</p></section><section id="ma-l2-3-7-2-b"><div class="ohead"><h3>Maintenance techniques are controlled</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MA.L2-3.7.2[b]</b> Determine if techniques used to conduct system maintenance are controlled.</p><p>The organization defines the techniques that may be used for maintenance, such as automated updates, remote support sessions and on-site repair, and states when each is allowed and who must approve it. Maintenance that could affect CUI is planned, approved and recorded before it is carried out.</p><p>VEX maintenance actions run on a fixed schedule, so the technique and timing are predictable. A restart is requested from the user and is not forced while someone is signed in.</p><p>Maintenance outside the standard schedule is approved by the system owner and recorded in a ticket or change record.</p></section><section id="ma-l2-3-7-2-c"><div class="ohead"><h3>Maintenance mechanisms are controlled</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MA.L2-3.7.2[c]</b> Determine if mechanisms used to conduct system maintenance are controlled.</p><p>The organization controls the mechanisms used to perform maintenance, such as remote management agents, administrative consoles and service accounts. Only approved mechanisms are installed, each is tied to an owner and each is removed when it is no longer needed.</p><p>On computers, the mechanism VEX uses is the Dot. Each Dot reports to VEX with its own token, so VEX can tell which device an action is for. Connections to cloud services use credentials the organization grants, and the organization can remove them at any time.</p><p>The security lead reviews the list of maintenance mechanisms at least once every twelve (12) months.</p></section><section id="ma-l2-3-7-2-d"><div class="ohead"><h3>Maintenance personnel are controlled</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MA.L2-3.7.2[d]</b> Determine if personnel used to conduct system maintenance are controlled.</p><p>The organization keeps a list of the people and companies authorized to perform maintenance on its systems, with the access each needs. Anyone not on the list may not perform maintenance, and the list is updated when people join, leave or change roles.</p><p>People at VEX who support the organization’s systems are part of that list. They are US-based, screened and trained, and what they do through VEX is recorded in the VEX audit history.</p><p>The security lead approves each addition and reviews the list at least once every twelve (12) months.</p></section></section><section id="ma-l2-3-7-3"><h2>Equipment sanitization</h2><p class="req"><b>MA.L2-3.7.3</b> Ensure equipment removed for off-site maintenance is sanitized of any CUI.</p><section id="ma-l2-3-7-3-a"><div class="ohead"><h3>Equipment removed for off-site maintenance is sanitized of CUI</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MA.L2-3.7.3[a]</b> Determine if equipment to be removed from organizational spaces for off-site maintenance is sanitized of any CUI.</p><p>Before any equipment leaves the organization’s control for repair, the organization removes CUI from it. It removes or securely erases storage devices, or keeps the storage device and sends only the other parts. The action is recorded with the equipment’s identifier and the date.</p><p>VEX does not erase devices. Its inventory of computers shows which device is being sent for repair, which helps the organization track it.</p><p>The security lead confirms sanitization before the equipment is released and keeps the record for at least one (1) year.</p></section></section><section id="ma-l2-3-7-4"><h2>Media inspection</h2><p class="req"><b>MA.L2-3.7.4</b> Check media containing diagnostic and test programs for malicious code before the media are used in organizational systems.</p><section id="ma-l2-3-7-4-a"><div class="ohead"><h3>Diagnostic and test media are checked for malicious code</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MA.L2-3.7.4[a]</b> Determine if media containing diagnostic and test programs are checked for malicious code before being used in organizational systems that process, store, or transmit CUI.</p><p>The organization checks any media that holds diagnostic or test programs, such as USB drives or discs from a repair provider, for malicious code before it is used in a system that processes, stores or transmits CUI. Media that cannot be checked is not used.</p><p>VEX does not inspect removable media. Dots run a weekly threat scan on computers, which can find malicious code that reaches a machine.</p><p>The person who uses the media records the check, and the security lead reviews exceptions.</p></section></section><section id="ma-l2-3-7-5"><h2>Nonlocal maintenance</h2><p class="req"><b>MA.L2-3.7.5</b> Require multifactor authentication to establish nonlocal maintenance sessions via external network connections and terminate such connections when nonlocal maintenance is complete.</p><section id="ma-l2-3-7-5-a"><div class="ohead"><h3>Multifactor authentication is used for nonlocal maintenance</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MA.L2-3.7.5[a]</b> Determine if multifactor authentication is used to establish nonlocal maintenance sessions via external network connections.</p><p>The organization requires multifactor authentication for any maintenance session that starts from outside the organization’s network, including sessions by service providers. Sessions that cannot use multifactor authentication are not allowed.</p><p>People at VEX who connect to the organization’s systems for maintenance or support do so with approval and multifactor authentication, and their access is logged. When VEX pulls data from connected systems, it uses just-in-time credentials. Maintenance on computers is delivered by the Dot and is not an interactive remote session.</p><p>The security lead reviews the remote access methods in use at least once every twelve (12) months.</p></section><section id="ma-l2-3-7-5-b"><div class="ohead"><h3>Nonlocal maintenance sessions are ended when maintenance is complete</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>MA.L2-3.7.5[b]</b> Determine if nonlocal maintenance sessions established via external network connections are terminated when nonlocal maintenance is complete.</p><p>The organization ends each nonlocal maintenance session when the work is finished, and closes the network connection and any temporary access that was opened for it. Sessions that stay open without activity end automatically.</p><p>Each maintenance action VEX runs on a computer runs to completion and ends, and the result is recorded in the VEX audit history. Access for VEX staff ends when the work is complete. Credentials VEX uses to pull data from connected systems are issued just in time, when the data is pulled.</p><p>The security lead reviews open remote sessions and temporary accounts at least once every month.</p></section></section>
+      </article>
+    </div>
+  </main>
+  <footer class="foot"><p>© 2026 Unmanned, Inc.</p></footer>
+
+</body>
+</html>

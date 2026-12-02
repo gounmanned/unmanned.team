@@ -110,6 +110,15 @@
   .doc p.counts b{color:var(--color-text-primary);font-weight:600;}
   .doc p.fine:not(.lede):not(.pulse-eyebrow){max-width:640px;margin:0 0 var(--space-12);}
   .doc a.xref{color:inherit;text-decoration:underline;text-underline-offset:3px;} .doc a.xref:hover{color:var(--color-text-accent);}
+  .hits{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-neutral-900);}
+  .hits[hidden]{display:none;}
+  .doc ul.hits{padding-left:0;}
+  .doc .hits li.hit,.hits li.hit{display:block;margin:0;padding:var(--space-16) 0;border-bottom:1px solid var(--color-border-default);}
+  .hit a{font-size:17px;line-height:1.4;font-weight:600;color:var(--color-text-primary);text-decoration:none;}
+  .hit a:hover{color:var(--color-text-accent);text-decoration:underline;text-underline-offset:3px;}
+  .hit .hit-f{display:block;margin-top:var(--space-4);font:400 var(--type-mono-label-size)/1.5 var(--font-mono);letter-spacing:0.04em;color:var(--color-text-tertiary);}
+  .hit .hit-s{display:block;margin-top:var(--space-8);font-size:15px;line-height:1.55;color:var(--color-text-secondary);}
+  .hit mark{background:var(--color-surface-highlight);color:inherit;border-radius:2px;}
   .pulse-badge.pulse-tooltip-host{cursor:default;}
   .pulse-badge > .pulse-tooltip{font:400 14px/1.45 var(--font-sans);letter-spacing:0;text-transform:none;white-space:normal;width:max-content;max-width:240px;text-align:left;}
 
@@ -165,23 +174,65 @@
       <p class="count-line" id="count" aria-live="polite"></p>
       <h2 class="visually-hidden">All policies</h2>
       <ul class="prows"><li class="prow" data-text="incident response plan how to report, rate, respond to and communicate security incidents, and how vex helps. vex detects, investigates and can contain, and keeps a record of what it did."><h3 class="rt"><a href="/policies/incident-response/">Incident response plan</a></h3><p class="rs">How to report, rate, respond to and communicate security incidents, and how VEX helps.</p><p class="rv">VEX detects, investigates and can contain, and keeps a record of what it did.</p></li><li class="prow" data-text="access control policy who can get into which systems, how that access is granted, checked and removed, and how vex helps keep it honest. vex reads the accounts in your connected services and flags missing multi-factor authentication, stale accounts and unexpected admins."><h3 class="rt"><a href="/policies/access-control/">Access control policy</a></h3><p class="rs">Who can get into which systems, how that access is granted, checked and removed, and how VEX helps keep it honest.</p><p class="rv">VEX reads the accounts in your connected services and flags missing multi-factor authentication, stale accounts and unexpected admins.</p></li><li class="prow" data-text="operations security policy how to run systems safely day to day: changes, logging, malware protection, backups and fixing weaknesses. vex reads alerts from your connected services, scans the systems you connect and tracks each finding until it is fixed."><h3 class="rt"><a href="/policies/operations-security/">Operations security policy</a></h3><p class="rs">How to run systems safely day to day: changes, logging, malware protection, backups and fixing weaknesses.</p><p class="rv">VEX reads alerts from your connected services, scans the systems you connect and tracks each finding until it is fixed.</p></li><li class="prow" data-text="asset management policy how to identify assets, assign responsibility for them, protect them and dispose of them, and how vex helps. vex builds an inventory of the accounts, computers and cloud services it can see."><h3 class="rt"><a href="/policies/asset-management/">Asset management policy</a></h3><p class="rs">How to identify assets, assign responsibility for them, protect them and dispose of them, and how VEX helps.</p><p class="rv">VEX builds an inventory of the accounts, computers and cloud services it can see.</p></li><li class="prow" data-text="code of conduct the behavior expected from all staff, and what happens when it isn’t met. "><h3 class="rt"><a href="/policies/code-of-conduct/">Code of conduct</a></h3><p class="rs">The behavior expected from all staff, and what happens when it isn’t met.</p></li></ul>
-      <p class="empty" id="none" hidden>No policy matches. Try fewer words.</p>
+      <ul class="hits" id="hits" hidden></ul>
+      <p class="empty" id="none" hidden>Nothing matches. Try fewer words.</p>
       <p class="note" style="margin-top:var(--space-48)">These policies are general guidance, not legal advice. Adapt them to your organization before you use them.</p>
     </div>
   </main>
   <footer class="foot"><p>© 2026 Unmanned, Inc.</p></footer>
 <script>
 (function(){
+  var URL='/policies/search.json', NOUN='policies';
   var q=document.getElementById('q'),rows=[].slice.call(document.querySelectorAll('.prow')),
-      count=document.getElementById('count'),none=document.getElementById('none');
-  function run(){
-    var words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),shown=0;
+      list=document.querySelector('.prows'),hits=document.getElementById('hits'),
+      count=document.getElementById('count'),none=document.getElementById('none'),idx=null,MAX=40;
+  function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function rx(w){return w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+  function mark(t,words){
+    var out=esc(t);
+    words.forEach(function(w){out=out.replace(new RegExp('('+rx(esc(w))+')','gi'),'<mark>$1</mark>');});
+    return out;
+  }
+  function load(done){
+    if(idx!==null){done();return;}
+    idx=false;
+    fetch(URL).then(function(r){return r.json();}).then(function(d){
+      d.forEach(function(e){e.tl=e.t.toLowerCase();e.h=(e.t+' '+(e.k||'')+' '+e.x).toLowerCase();});
+      idx=d;done();
+    }).catch(function(){done();});
+  }
+  function titles(words){
+    var shown=0;
     rows.forEach(function(r){
       var ok=words.every(function(w){return r.dataset.text.indexOf(w)>-1;});
       r.hidden=!ok; if(ok)shown++;
     });
-    count.textContent=shown===rows.length?rows.length+' policies':shown+' of '+rows.length+' policies';
-    none.hidden=shown>0;
+    return shown;
+  }
+  function run(){
+    var words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),shown=titles(words);
+    if(!words.length){list.hidden=false;hits.hidden=true;count.textContent='';none.hidden=true;return;}
+    list.hidden=shown===0;
+    if(idx===null){load(run);return;}
+    if(idx===false){hits.hidden=true;count.textContent=shown+' of '+rows.length+' '+NOUN;none.hidden=shown>0;return;}
+    var found=idx.filter(function(e){return words.every(function(w){return e.h.indexOf(w)>-1;});});
+    found.sort(function(a,b){
+      var ta=words.every(function(w){return a.tl.indexOf(w)>-1;}),tb=words.every(function(w){return b.tl.indexOf(w)>-1;});
+      return ta===tb?0:ta?-1:1;
+    });
+    var pages={};found.forEach(function(e){pages[e.f]=1;});
+    hits.hidden=found.length===0;none.hidden=found.length>0||shown>0;
+    count.textContent=found.length?found.length+(found.length===1?' match':' matches')+' in '+Object.keys(pages).length+' '+NOUN+(found.length>MAX?', showing the first '+MAX:''):(shown?shown+' of '+rows.length+' '+NOUN:'');
+    hits.innerHTML=found.slice(0,MAX).map(function(e){
+      var i=-1;words.forEach(function(w){var j=e.x.toLowerCase().indexOf(w);if(j>-1&&(i<0||j<i))i=j;});
+      var a=Math.max(0,i-70),z=i+130,snip='';
+      if(i>-1){
+        if(a>0){a=e.x.indexOf(' ',a)+1||a;}
+        if(z<e.x.length){z=e.x.lastIndexOf(' ',z)>i?e.x.lastIndexOf(' ',z):z;}
+        snip=(a>0?'… ':'')+e.x.slice(a,z)+(z<e.x.length?' …':'');
+      }
+      return '<li class="hit"><a href="'+esc(e.u)+'">'+mark(e.t,words)+'</a><span class="hit-f">'+esc(e.f)+'</span>'+(snip?'<span class="hit-s">'+mark(snip,words)+'</span>':'')+'</li>';
+    }).join('');
   }
   q.addEventListener('input',run);
   run();

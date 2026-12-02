@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-surface="app" class="no-js">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System and information integrity / CMMC / Policies</title>
+<meta name="description" content="How an organization finds and fixes flaws, protects against malicious code and monitors for attacks, with how VEX supports each step.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-fonts.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-icons.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-components.css">
+<style>
+  /* accent: Pulse's app theme keeps brand color in these steps only, so this is the one place a name or reseller color changes */
+  html[data-surface="app"]{
+    --color-brand-50:var(--color-neutral-50);--color-brand-100:var(--color-neutral-100);--color-brand-200:var(--color-neutral-200);
+    --color-brand-300:var(--color-neutral-300);--color-brand-400:var(--color-neutral-400);--color-brand-500:var(--color-neutral-900);
+    --color-brand-600:var(--color-neutral-900);--color-brand-700:var(--color-neutral-700);--color-brand-800:var(--color-neutral-800);
+    --color-brand-900:var(--color-neutral-900);--color-brand-950:var(--color-neutral-900);--color-brand-on:var(--color-neutral-0);
+  }
+
+  /* base */
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--color-surface-page);color:var(--color-text-primary);font:16px/1.6 var(--font-sans);-webkit-text-size-adjust:100%;}
+  @layer reset{h1,h2,h3,h4,p{margin:0;}}   /* below Pulse, so Pulse parts keep their spacing */
+  .wrap{max-width:768px;margin:0 auto;padding:0 24px;}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .doc a.pulse-link{text-decoration:underline;text-underline-offset:3px;}   /* black links need the underline */
+  .foot{max-width:768px;margin:0 auto;padding:0 24px 32px;font-size:12px;color:var(--color-text-tertiary);}
+  .foot p{margin:0;padding-top:24px;border-top:1px solid var(--color-border-default);}
+  @media (max-width:700px){.wrap{padding:0 16px;} .foot{padding:0 16px 24px;}}
+
+  /* ---------- POLICIES ---------- */
+  h1,h2,h3,h4{text-wrap:balance;} p,li{text-wrap:pretty;}
+  .page{padding:56px 0 40px;}
+  .page h1{margin:var(--space-12) 0 var(--space-16);font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);font-weight:600;letter-spacing:-0.02em;color:var(--color-text-primary);}
+  .page h2{margin:0;font-size:var(--type-heading-card-size);line-height:var(--type-heading-card-line-height);font-weight:600;letter-spacing:-0.01em;color:var(--color-text-primary);}
+  .lede{max-width:720px;margin:0 0 var(--space-32);font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
+  .crumbs{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-8);margin:0 0 var(--space-24);padding:0;list-style:none;font-size:14px;color:var(--color-text-tertiary);}
+  .crumbs a{color:var(--color-text-secondary);text-decoration:none;} .crumbs a:hover{color:var(--color-text-accent);text-decoration:underline;}
+  .crumbs li + li::before{content:"/";margin-right:var(--space-8);}
+
+  /* policy list */
+  .note{max-width:720px;margin:0;font-size:15px;line-height:1.6;color:var(--color-text-secondary);}
+
+  .prows{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-neutral-900);}
+  .prow{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4) var(--space-16);align-items:start;padding:var(--space-20) 0;border-bottom:1px solid var(--color-border-default);}
+  .prow[hidden]{display:none;}
+  .prow .rt{margin:0;font-size:19px;line-height:1.4;font-weight:600;} .prow .rt a{color:var(--color-text-primary);text-decoration:none;} .prow .rt a:hover{color:var(--color-text-accent);text-decoration:underline;text-underline-offset:3px;}
+  .prow .rs,.prow .rv{margin:0;font-size:15px;line-height:1.55;color:var(--color-text-secondary);} 
+  .empty{margin:var(--space-32) 0;color:var(--color-text-secondary);}
+  @media (max-width:700px){.page{padding:32px 0;}}
+
+  /* search */
+  .tools{margin:0 0 var(--space-8);} .tools .pulse-field{width:min(100%,360px);} .tools .pulse-input{width:100%;box-sizing:border-box;}
+  .count-line{min-height:24px;margin:var(--space-8) 0 var(--space-24);font-size:14px;color:var(--color-text-tertiary);}
+  .no-js .tools,.no-js .count-line{display:none;}
+
+  /* one policy */
+  .doc{max-width:720px;}
+  .doc h2{margin:var(--space-48) 0 var(--space-12);}
+  .doc h3{margin:var(--space-32) 0 var(--space-12);font-size:18px;line-height:1.4;font-weight:600;color:var(--color-text-primary);}
+  .doc p:not(.lede):not(.pulse-eyebrow),.doc li{font-size:16px;line-height:1.65;color:var(--color-neutral-700);}
+  .doc p:not(.lede):not(.pulse-eyebrow){margin:0 0 var(--space-16);}
+  .doc h4{margin:var(--space-24) 0 var(--space-8);font-size:16px;line-height:1.5;font-weight:600;color:var(--color-text-primary);}
+  .doc p,.doc li{overflow-wrap:break-word;}
+  .doc ul,.doc ol:not(.stages){margin:0 0 var(--space-16);padding-left:var(--space-24);} .doc li{margin-bottom:var(--space-8);}
+  .doc ul.stages{padding:0;} .doc .stages > li{margin:0;} .stages > li > div{min-width:0;} .stages > li > div > :last-child{margin-bottom:0;}
+  .doc li::marker{color:var(--color-text-tertiary);}
+  .stages{margin:0 0 var(--space-16);padding:0;list-style:none;border-top:1px solid var(--color-border-default);}
+  .stages li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--space-4) var(--space-16);margin:0;padding:var(--space-16) 0;border-bottom:1px solid var(--color-border-default);}
+  .stages b{display:block;font-weight:600;color:var(--color-text-primary);}
+  .stages p{margin:0;font-size:15px;}
+  .doc .stages ul li{display:list-item;padding:0;border:0;font-size:15px;margin-bottom:var(--space-4);}
+  .doc .stages > li p:not(.lede){margin:0 0 var(--space-8);font-size:15px;}
+  .doc .stages > li > p:last-child,.doc .stages > li > div > p:last-child{margin-bottom:0;}
+  @media (max-width:700px){.stages li{grid-template-columns:minmax(0,1fr);}}
+  .doc table{width:100%;margin:0 0 var(--space-24);border-collapse:collapse;font-size:15px;line-height:1.55;}
+  .doc th,.doc td{padding:var(--space-12) var(--space-16) var(--space-12) 0;border-bottom:1px solid var(--color-border-default);text-align:left;vertical-align:top;color:var(--color-neutral-700);}
+  .doc th{font-weight:600;color:var(--color-text-primary);border-bottom-color:var(--color-neutral-900);}
+  .doc td:first-child{font-weight:600;color:var(--color-text-primary);white-space:nowrap;}
+  @media (max-width:700px){.doc table{display:block;overflow-x:auto;font-size:14px;}}
+  .updated{margin:0 0 var(--space-32);padding:var(--space-12) 0;border-top:1px solid var(--color-neutral-900);border-bottom:1px solid var(--color-border-default);}
+  .doc p.updated:not(.lede){font-size:14px;color:var(--color-text-tertiary);}
+  .doc p.req:not(.lede){margin:0 0 var(--space-8);color:var(--color-text-secondary);}
+  .doc p.obj:not(.lede){margin:0 0 var(--space-16);padding-left:var(--space-12);border-left:2px solid var(--color-neutral-900);font-size:15px;color:var(--color-text-secondary);}
+  .doc p.obj b{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--color-text-primary);}
+  .doc h2 + p.req{margin-top:0;}
+  .ohead{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:var(--space-8);margin:var(--space-40) 0 var(--space-12);}
+  .doc .ohead h3{margin:0;}
+  .tagsum{margin:0 0 var(--space-16);}
+  .legend{margin:0 0 var(--space-32);padding:0;list-style:none;display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:var(--space-8) var(--space-12);justify-items:start;}
+  .doc .legend li{display:grid;grid-column:1 / -1;grid-template-columns:subgrid;align-items:center;margin:0;font-size:15px;}
+  .legend .n{justify-self:end;font-size:20px;line-height:1.2;font-weight:600;color:var(--color-text-primary);font-variant-numeric:tabular-nums;}
+  @media (max-width:700px){.legend{grid-template-columns:max-content minmax(0,1fr);}.legend .n{justify-self:start;}.doc .legend li span:last-child{grid-column:1 / -1;}}
+  .doc .pulse-progress{max-width:480px;margin:var(--space-24) 0 var(--space-16);}
+  .doc p.count-head:not(.lede):not(.pulse-eyebrow){margin:var(--space-24) 0 var(--space-12);font-size:16px;color:var(--color-text-secondary);} .doc p.count-head b{font-size:20px;color:var(--color-text-primary);}
+  .doc ul.legend,.doc ul.prows{padding-left:0;}
+  .counts{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-16);margin:0;}
+  .doc p.counts:not(.lede):not(.pulse-eyebrow),.doc p.fine:not(.lede):not(.pulse-eyebrow){font-size:14px;line-height:1.5;color:var(--color-text-secondary);}
+  .doc p.callout:not(.lede):not(.pulse-eyebrow){max-width:640px;margin:0 0 var(--space-32);padding:var(--space-12) var(--space-16);border-radius:var(--radius-medium);background:var(--color-surface-subtle);font-size:14px;line-height:1.5;color:var(--color-text-secondary);}
+  .counts{align-items:center;} .counts .cnt{display:inline-flex;align-items:center;}
+  .pulse-badge .bn{margin-inline-start:var(--space-4);padding-inline-start:var(--space-8);border-inline-start:1px solid currentColor;border-inline-start-color:color-mix(in srgb,currentColor 45%,transparent);font-weight:700;color:inherit !important;}
+  .doc p.counts b{color:var(--color-text-primary);font-weight:600;}
+  .doc p.fine:not(.lede):not(.pulse-eyebrow){max-width:640px;margin:0 0 var(--space-12);}
+  .doc a.xref{color:inherit;text-decoration:underline;text-underline-offset:3px;} .doc a.xref:hover{color:var(--color-text-accent);}
+</style>
+</head>
+<body>
+  <main class="page">
+    <div class="wrap">
+      <ul class="crumbs" aria-label="Breadcrumb"><li><a href="/policies/">Policies</a></li><li><a href="/policies/cmmc/">CMMC</a></li><li aria-current="page">System and information integrity</li></ul>
+      <article class="doc">
+        <p class="pulse-eyebrow">CMMC Level 2 policy</p>
+        <h1>System and information integrity</h1>
+        <p class="lede">How an organization finds and fixes flaws, protects against malicious code and monitors for attacks, with how VEX supports each step.</p>
+        <p class="updated">Last updated <time datetime="2026-12-01">December 1, 2026</time></p>
+        <p>In these policies, “the organization” means the customer using VEX, and “VEX” means the managed security platform and service. Each policy answers one assessment objective for CMMC Level 2.</p>
+        <p class="callout">Only the requirements VEX supports are shown. These policies are general guidance, not legal advice. Adapt them to your organization and adopt them before you rely on them. A policy alone does not show that a control is working.</p>
+        <p class="count-head"><b>20</b> requirements on this page</p>
+        <ul class="legend"><li><span class="pulse-badge pulse-badge--nodot pulse-badge--solid">Covered by VEX</span><b class="n">4</b><span>VEX does the work for you.</span></li><li><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span><b class="n">16</b><span>VEX supplies data or flags a problem, and you act on it.</span></li></ul>
+        <section id="si-l2-3-14-1"><h2>Flaw remediation</h2><p class="req"><b>SI.L2-3.14.1</b> Identify, report, and correct system flaws in a timely manner.</p><section id="si-l2-3-14-1-a"><div class="ohead"><h3>The time within which to identify system flaws is specified</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.1[a]</b> Determine if the time within which to identify system flaws is specified.</p><p>The organization specifies how quickly it must identify system flaws: public-facing systems are checked at least every twenty-four (24) hours, and security alerts and configuration findings are collected at least every hour.</p><p>VEX scans public exposures every 24 hours, collects security alerts every 5 minutes and checks policy and configuration findings every hour, which meets this time.</p></section><section id="si-l2-3-14-1-b"><div class="ohead"><h3>System flaws are identified within the specified time frame</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--solid">Covered by VEX</span></div><p class="obj"><b>SI.L2-3.14.1[b]</b> Determine if system flaws are identified within the specified time frame.</p><p>The organization identifies flaws within the specified time, and treats a gap in coverage as a finding of its own.</p><p>VEX runs the scans and checks on the schedule above and records each finding as a signal with its date.</p></section><section id="si-l2-3-14-1-c"><div class="ohead"><h3>The time within which to report system flaws is specified</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.1[c]</b> Determine if the time within which to report system flaws is specified.</p><p>The organization specifies how quickly flaws are reported to the people who own the affected systems: critical within one (1) hour and high and medium within twenty-four (24) hours.</p><p>These are VEX’s response times. A person in the VEX security operations center and AI triage signals as they arrive.</p></section><section id="si-l2-3-14-1-d"><div class="ohead"><h3>System flaws are reported within the specified time frame</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--solid">Covered by VEX</span></div><p class="obj"><b>SI.L2-3.14.1[d]</b> Determine if system flaws are reported within the specified time frame.</p><p>The organization reports flaws to system owners within the specified time and records when it did.</p><p>VEX gives each signal a due time and sends notices to the organization’s configured channel, such as Slack, Microsoft Teams or Jira.</p></section><section id="si-l2-3-14-1-e"><div class="ohead"><h3>The time within which to correct system flaws is specified</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.1[e]</b> Determine if the time within which to correct system flaws is specified.</p><p>The organization specifies that every flaw is resolved within thirty (30) days: remediated, accepted as a risk by its leadership or closed because it no longer applies.</p><p>This is the VEX rule. Every finding is resolved within 30 days in one of those ways.</p></section><section id="si-l2-3-14-1-f"><div class="ohead"><h3>System flaws are corrected within the specified time frame</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.1[f]</b> Determine if system flaws are corrected within the specified time frame.</p><p>The organization corrects flaws within the specified time, and escalates any that will miss it so that a risk decision is made.</p><p>Dots patch workstations and servers, and VEX’s monthly report lists what is resolved, accepted and still outstanding.</p></section></section><section id="si-l2-3-14-2"><h2>Malicious code protection</h2><p class="req"><b>SI.L2-3.14.2</b> Provide protection from malicious code at designated locations within organizational systems.</p><section id="si-l2-3-14-2-a"><div class="ohead"><h3>Designated locations for malicious code protection are identified</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.2[a]</b> Determine if designated locations for malicious code protection are identified.</p><p>The organization identifies where malicious code protection is needed: endpoints, servers, email, web gateways and cloud storage.</p><p>VEX covers computers that run a Dot, which include workstations and servers, and collects alerts from connected security services.</p></section><section id="si-l2-3-14-2-b"><div class="ohead"><h3>Protection from malicious code is provided at designated locations</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.2[b]</b> Determine if protection from malicious code at designated locations is provided.</p><p>The organization provides malicious code protection at the designated locations, and does not allow it to be turned off without approval.</p><p>VEX enforces a security baseline on computers that run a Dot once a month, which relies on the operating system’s built-in protection and removes conflicting third-party antivirus, and it runs a threat scan weekly.</p></section></section><section id="si-l2-3-14-3"><h2>Security alerts and advisories</h2><p class="req"><b>SI.L2-3.14.3</b> Monitor system security alerts and advisories and take action in response.</p><section id="si-l2-3-14-3-a"><div class="ohead"><h3>Response actions to security alerts and advisories are identified</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.3[a]</b> Determine if response actions to system security alerts and advisories are identified.</p><p>The organization identifies what it does when a security alert or advisory arrives: who reviews it, how it is assessed and what actions may follow, such as patching, blocking or monitoring.</p><p>VEX’s response is to triage each signal, investigate where needed and recommend actions for the organization to review.</p></section><section id="si-l2-3-14-3-b"><div class="ohead"><h3>Security alerts and advisories are monitored</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--solid">Covered by VEX</span></div><p class="obj"><b>SI.L2-3.14.3[b]</b> Determine if system security alerts and advisories are monitored.</p><p>The organization monitors security alerts and advisories from its vendors and from government and industry sources, and assigns someone to review them.</p><p>VEX collects security alerts from connected services every 5 minutes, and its security operations center works them around the clock.</p></section><section id="si-l2-3-14-3-c"><div class="ohead"><h3>Actions in response to security alerts and advisories are taken</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.3[c]</b> Determine if actions in response to system security alerts and advisories are taken.</p><p>The organization takes the identified actions and records them, and checks that they worked.</p><p>VEX records each step on the signal and in the audit history, and the response times are 1 hour for critical items and 24 hours for high and medium.</p></section></section><section id="si-l2-3-14-4"><h2>Update malicious code protection</h2><p class="req"><b>SI.L2-3.14.4</b> Update malicious code protection mechanisms when new releases are available.</p><section id="si-l2-3-14-4-a"><div class="ohead"><h3>Malicious code protection mechanisms are updated when new releases are available</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.4[a]</b> Determine if malicious code protection mechanisms are updated when new releases are available.</p><p>The organization keeps malicious code protection current. Updates and definitions install automatically, and systems that fall behind are corrected.</p><p>VEX applies operating system and third-party updates through Dots weekly on computers, and the built-in protection that the operating system provides updates with it.</p></section></section><section id="si-l2-3-14-5"><h2>System and file scanning</h2><p class="req"><b>SI.L2-3.14.5</b> Perform periodic scans of organizational systems and real-time scans of files from external sources as files are downloaded, opened, or executed.</p><section id="si-l2-3-14-5-a"><div class="ohead"><h3>The frequency for malicious code scans is defined</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.5[a]</b> Determine if the frequency for malicious code scans is defined.</p><p>The organization defines how often it scans systems for malicious code: a full scan at least once every week, and files scanned continuously as they are opened, downloaded or run.</p><p>VEX runs a threat scan on computers that run a Dot weekly.</p></section><section id="si-l2-3-14-5-b"><div class="ohead"><h3>Malicious code scans are performed with the defined frequency</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.5[b]</b> Determine if malicious code scans are performed with the defined frequency.</p><p>The organization runs the scans on the defined schedule and acts on what they find.</p><p>The weekly scan is run by VEX through the Dot, and what it finds is raised as a signal that a person reviews.</p></section><section id="si-l2-3-14-5-c"><div class="ohead"><h3>Real-time scans of files from external sources are performed</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.5[c]</b> Determine if real-time malicious code scans of files from external sources as files are downloaded, opened, or executed are performed.</p><p>The organization scans files from external sources in real time as they are downloaded, opened or run.</p><p>On computers, this is provided by the operating system’s built-in protection, which VEX keeps turned on through its monthly baseline.</p></section></section><section id="si-l2-3-14-6"><h2>Monitor communications for attacks</h2><p class="req"><b>SI.L2-3.14.6</b> Monitor organizational systems, including inbound and outbound communications traffic, to detect attacks and indicators of potential attacks.</p><section id="si-l2-3-14-6-a"><div class="ohead"><h3>The system is monitored to detect attacks and indicators of potential attacks</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--solid">Covered by VEX</span></div><p class="obj"><b>SI.L2-3.14.6[a]</b> Determine if the system is monitored to detect attacks and indicators of potential attacks.</p><p>The organization monitors its systems to detect attacks and signs of them, through logs, alerts and the review of unusual activity.</p><p>VEX monitors continuously. It collects alerts every 5 minutes, event logs every 10 minutes and endpoint events every 5 minutes, reviews the last 15 minutes of activity every 15 minutes for clear signs of a breach and scans public exposures every 24 hours.</p></section><section id="si-l2-3-14-6-b"><div class="ohead"><h3>Inbound communications traffic is monitored</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.6[b]</b> Determine if inbound communications traffic is monitored to detect attacks and indicators of potential attacks.</p><p>The organization monitors inbound traffic for signs of attack, using firewall and intrusion detection logs.</p><p>VEX collects events from Cloudflare, AWS and other connected services. It does not capture network traffic itself.</p></section><section id="si-l2-3-14-6-c"><div class="ohead"><h3>Outbound communications traffic is monitored</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.6[c]</b> Determine if outbound communications traffic is monitored to detect attacks and indicators of potential attacks.</p><p>The organization monitors outbound traffic for signs of attack, such as unusual destinations and data leaving.</p><p>VEX collects events from connected services and does not capture network traffic itself.</p></section></section><section id="si-l2-3-14-7"><h2>Identify unauthorized use</h2><p class="req"><b>SI.L2-3.14.7</b> Identify unauthorized use of organizational systems.</p><section id="si-l2-3-14-7-a"><div class="ohead"><h3>Authorized use of the system is defined</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.7[a]</b> Determine if authorized use of the system is defined.</p><p>The organization defines what counts as authorized use of its systems, in an acceptable use policy that every user acknowledges.</p><p>VEX flags settings that weaken authorized use, such as accounts without multifactor authentication and accounts that are no longer used.</p></section><section id="si-l2-3-14-7-b"><div class="ohead"><h3>Unauthorized use of the system is identified</h3><span class="pulse-badge pulse-badge--nodot pulse-badge--outline">Shared with VEX</span></div><p class="obj"><b>SI.L2-3.14.7[b]</b> Determine if unauthorized use of the system is identified.</p><p>The organization identifies unauthorized use by reviewing activity against authorized use, and investigates anything that does not fit.</p><p>VEX’s automated review of the last 15 minutes of activity looks for clear signs of a breach, and its security operations center investigates signals around the clock.</p></section></section>
+      </article>
+    </div>
+  </main>
+  <footer class="foot"><p>© 2026 Unmanned, Inc.</p></footer>
+
+</body>
+</html>

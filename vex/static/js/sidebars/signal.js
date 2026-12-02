@@ -58,10 +58,7 @@ class SignalSidebar {
         threat.hidden = !risk;
         threat.textContent = risk ? `${risk.pct}% likely malicious` : "";
 
-        document.getElementById("response").placeholder = isNew
-            ? "What happened, where, and what needs to be done?"
-            : "Add context for VEX";
-
+        document.getElementById("response").placeholder = isNew ? "What happened, where, and what needs to be done?" : "Add context";
         this.renderTurn();
     }
 
@@ -171,7 +168,7 @@ class SignalSidebar {
 
     async decide(status) {
         await this.note();
-        if (status.startsWith("R")) return this.askVex(status);
+        if (status.startsWith("R")) return this.ask(status);
 
         await SiteSpinner.withLoading(async () => {
             const signal = await this.api.signals.patch(this.signal.id, { status });
@@ -183,7 +180,7 @@ class SignalSidebar {
         if (!isOpen(status)) document.querySelector("site-overlay").click();
     }
 
-    async askVex(status) {
+    async ask(status) {
         const sidebar = document.getElementById("signal-sidebar");
         sidebar.classList.add("is-busy");
 

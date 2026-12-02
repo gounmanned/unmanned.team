@@ -8,10 +8,10 @@ class ComplianceSidebar {
         SI: 'System and Information Integrity',
     };
 
-    static VEX_OWNER = 'security@vex.unmanned.team';
+    static OWNER = 'security@vex.unmanned.team';
 
     static provided(row) {
-        return this.met(row) && row.owner.trim().toLowerCase() === this.VEX_OWNER;
+        return this.met(row) && row.owner.trim().toLowerCase() === this.OWNER;
     }
 
     static url(value) {

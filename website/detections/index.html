@@ -36,8 +36,8 @@
   /* fixed top stack around the class bar. JS keeps --classbar-h equal to the stack's height. */
   .topstack{position:fixed;top:0;left:0;right:0;z-index:60;}
   .classbar{
-    background:var(--color-surface-contrast);color:var(--color-neutral-300);
-    font-size:9.5px;line-height:1.5;letter-spacing:0.16em;text-transform:uppercase;text-align:center;padding:6px 0;
+    background:var(--color-surface-contrast);color:var(--color-neutral-350);
+    display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;line-height:16px;padding:6px 0;
   }
 
   /* ---------- STICKY HEADER (same as the API page) ---------- */
@@ -49,8 +49,6 @@
   html.header-hidden .topstack{transform:translateY(-100%);opacity:0;}
 
   @media (max-width:700px){
-    :root{--classbar-h:24px;}
-    .classbar{font-size:8px;}
     .wrap{width:calc(100% - 32px);} /* 16px phone gutters */
   }
 
@@ -204,7 +202,7 @@
 <body>
 
   <div class="topstack" id="topstack">
-    <!-- shared:classbar --><div class="classbar">UNMANNED · SIMPLY SECURE</div><!-- /shared:classbar -->
+    <!-- shared:classbar --><div class="classbar"><span class="classbar-logo" role="img" aria-label="Unmanned"></span><span aria-hidden="true">·</span><span>Simply secure</span></div><!-- /shared:classbar -->
   </div>
 
   <!-- shared:header --><div class="site-top">

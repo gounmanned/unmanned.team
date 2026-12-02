@@ -11,7 +11,7 @@
   @font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/anton-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 
   /* ---------- TOKENS ---------- */
-  :root{--classbar-h:26px;--gutter:24px;--slack:'Lato',system-ui,sans-serif;}
+  :root{--classbar-h:28px;--gutter:24px;--slack:'Lato',system-ui,sans-serif;}
 
 
   /* ---------- COLOR SETS NOT IN PULSE (yet) ---------- */
@@ -40,6 +40,8 @@
   .brand .status-dot{width:10px;height:10px;animation-iteration-count:2;}
 
   /* ---------- CLASS BAR AND STICKY HEADER ---------- */
+  .classbar-logo{flex:none;width:91px;height:16px;background:currentColor;-webkit-mask:url(unmanned-logo.svg) no-repeat left center/contain;mask:url(unmanned-logo.svg) no-repeat left center/contain;}   /* the logo file, in the bar's gray */
+  .classbar-logo + span{font-size:11px;}
   .site-top{position:sticky;top:var(--classbar-h);z-index:50;}
   .header-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0;}
   .header-left{display:flex;align-items:center;gap:16px;min-width:0;}
@@ -195,7 +197,6 @@
   /* ---------- SMALLER SCREENS AND REDUCED MOTION ---------- */
   @media (max-width:700px){
     .site-top .menu-btn{display:flex;}
-    .classbar{font-size:8px;}
     .header-links{display:none;}
     .nav-link{font-size:20px;}
     .close-band{padding:64px 0;}

@@ -114,8 +114,8 @@ class SiteHeader extends HTMLElement {
       <div class="header-container">
         <div class="logo-area">
           <a class="brand" href="/">
-            <img class="brand-logo" src="https://cdn.unmanned.team/img/logo.png" alt="Unmanned">
-            <span class="brand-name">VEX</span>
+            <img class="brand-logo" src="${APP.logo}" alt="${APP.name}">
+            <span class="brand-name">${APP.name}</span>
           </a>
           <span class="divider"></span>
           <span class="account-group">
@@ -141,7 +141,7 @@ class SiteHeader extends HTMLElement {
 
 class SiteSpinner extends HTMLElement {
     static inline = '<site-spinner inline></site-spinner>';
-    static #pending = 0;
+    static pending = 0;
 
     constructor() {
         super();
@@ -211,7 +211,7 @@ class SiteSpinner extends HTMLElement {
         const spinner = document.querySelector('site-spinner:not([inline], [cover])');
         let ok = false;
 
-        SiteSpinner.#pending++;
+        SiteSpinner.pending++;
         spinner.show();
 
         try {
@@ -219,7 +219,7 @@ class SiteSpinner extends HTMLElement {
             ok = true;
             return result;
         } finally {
-            if (--SiteSpinner.#pending === 0) spinner.hide(ok);
+            if (--SiteSpinner.pending === 0) spinner.hide(ok);
         }
     }
 
@@ -322,7 +322,7 @@ class SiteModal extends HTMLElement {
         pointer-events: none;
         padding: 2rem;
         border-radius: 8px;
-        box-shadow: 0 0 20px rgba(224, 18, 128, 0.5), 0 0 40px rgba(224, 18, 128, 0.2);
+        box-shadow: 0 0 20px color-mix(in srgb, var(--brand) 50%, transparent), 0 0 40px color-mix(in srgb, var(--brand) 20%, transparent);
         overflow: hidden;
         color: var(--text-body);
       }
@@ -389,7 +389,7 @@ class SiteSidebar extends HTMLElement {
         justify-content: center;
         flex-direction: column;
         background-color: var(--surface);
-        box-shadow: 0 0 5px rgba(224, 18, 128, 0.5), 0 0 40px rgba(224, 18, 128, 0.2);
+        box-shadow: 0 0 5px color-mix(in srgb, var(--brand) 50%, transparent), 0 0 40px color-mix(in srgb, var(--brand) 20%, transparent);
         z-index: 1001;
         visibility: hidden;
         transform: translateX(100%);
@@ -455,7 +455,7 @@ class SiteRollup extends HTMLElement {
           flex-direction: column;
           background-color: var(--surface);
           border-top: 1px solid var(--line);
-          box-shadow: 0 0 5px rgba(224, 18, 128, 0.5), 0 0 40px rgba(224, 18, 128, 0.2);
+          box-shadow: 0 0 5px color-mix(in srgb, var(--brand) 50%, transparent), 0 0 40px color-mix(in srgb, var(--brand) 20%, transparent);
           z-index: 1000;
           visibility: hidden;
           transform: translateY(100%);

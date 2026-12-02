@@ -6,13 +6,14 @@
   <style id="auth-gate">
     html { visibility: hidden; }
   </style>
-  <link rel="apple-touch-icon" href="https://cdn.unmanned.team/img/logo.png">
-  <link rel="icon" type="image/png" href="https://cdn.unmanned.team/img/logo.png">
+  <link rel="apple-touch-icon">
+  <link rel="icon" type="image/png">
   <link href="https://cdn.unmanned.team/css/global.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
   <script>const v = Date.now();</script>
   <script>
     document.write(`
+      <script src="whitelabel.js?v=${v}"><\/script>
       <link rel="stylesheet" href="static/system/markdown.css?v=${v}">
       <link rel="stylesheet" href="static/css/managed.css?v=${v}">
       <link rel="stylesheet" href="static/css/tenant.css?v=${v}">
@@ -123,8 +124,8 @@
   <site-rollup id="managed-screen">
     <header class="managed-head">
       <div class="managed-brand">
-        <img src="https://cdn.unmanned.team/img/logo.png" alt="">
-        <span>VEX</span>
+        <img data-brand-logo alt="">
+        <span data-brand-name></span>
       </div>
 
       <span class="managed-divider"></span>
@@ -204,9 +205,9 @@
       <ol class="updates" id="updates"></ol>
 
       <div class="next-turn" id="next-turn">
-        <img class="avatar" id="next-turn-avatar" alt="">
+        <img class="avatar" data-brand-logo alt="">
         <div class="message">
-          <div class="meta"><span class="sender"></span></div>
+          <div class="meta"><span class="sender" data-brand-name></span></div>
           <p class="prompt" id="next-turn-prompt"></p>
           <div class="choices" id="next-turn-choices"></div>
           <p class="closes" id="next-turn-closes"></p>
@@ -355,9 +356,9 @@
     </header>
     <div class="container" id="compliance-wrap">
       <section class="compliance-intro">
-        <img class="avatar" id="compliance-avatar" alt="">
+        <img class="avatar" data-brand-logo alt="">
         <div class="message">
-          <div class="meta"><span class="sender">vex</span><span class="intro-tag">Compliance</span></div>
+          <div class="meta"><span class="sender" data-brand-name></span><span class="intro-tag">Compliance</span></div>
           <h2 id="compliance-headline">Your compliance head start</h2>
           <p class="compliance-guide">Every policy needs an owner and evidence. Our built-in security protections and response policies give you a foundation to build on.</p>
           <div class="compliance-strip" id="compliance-bar" role="progressbar" aria-label="Documentation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>

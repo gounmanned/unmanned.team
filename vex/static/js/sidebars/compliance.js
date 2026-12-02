@@ -240,7 +240,7 @@ class ComplianceSidebar {
         const families = [...this.list.querySelectorAll('.family')];
         const pct = total ? Math.floor(done / total * 100) : 0;
         const provided = this.rows.filter(row => ComplianceSidebar.provided(row)).length;
-        this.headline.textContent = !total ? 'No objectives available yet' : `${pct}% of your objectives documented`;
+        this.headline.textContent = !total ? 'No objectives available yet' : `${pct}% of the way there!`;
         this.total.textContent = `${total} assessment objectives`;
         this.families.textContent = `${families.filter(f => f.matches('.complete')).length}/${families.length}`;
         this.strip.style.setProperty('--pct', `${pct}%`);

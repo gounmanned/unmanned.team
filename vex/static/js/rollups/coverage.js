@@ -28,7 +28,6 @@ const CONNECTABLE = {
 const SOURCE_NAMES = {
     ...CONNECTABLE,
     stripe: 'Stripe',
-    vex: 'VEX',
 };
 
 class CoverageRollup {

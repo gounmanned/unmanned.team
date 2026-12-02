@@ -94,7 +94,7 @@ class SignalSidebar {
     }
 
     add(update, when = update.updated) {
-        const source = update.source || this.signal.source;
+        const source = update.source;
 
         const li = document.createElement("li");
         li.innerHTML = `
@@ -111,7 +111,7 @@ class SignalSidebar {
         li.querySelector(".tag").hidden = source !== "vex";
 
         const avatar = li.querySelector(".avatar");
-        avatar.onerror = () => { avatar.onerror = null; avatar.src = "static/img/source/slack.png"; };
+        avatar.onerror = () => { avatar.onerror = null; avatar.src = "static/img/source/vex.png"; };
         avatar.src = Workspace.avatar(source);
 
         const timestamp = li.querySelector(".timestamp");
@@ -188,7 +188,7 @@ class SignalSidebar {
         thinking.innerHTML = `
             <img class="avatar" src="${Workspace.avatar("vex")}" alt="">
             <div class="message">
-                <div class="meta"><span class="sender">vex</span><span class="tag">AI analyst</span></div>
+                <div class="meta"><span class="sender">admin</span><span class="tag">AI analyst</span></div>
                 <div class="body thinking">${SiteSpinner.inline} Thinking…</div>
             </div>`;
         document.getElementById("updates").append(thinking);

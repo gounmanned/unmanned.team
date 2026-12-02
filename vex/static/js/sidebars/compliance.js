@@ -205,7 +205,7 @@ class ComplianceSidebar {
             if (e.key === 'Enter') { e.preventDefault(); save(); }
         }));
         reset.addEventListener('click', async () => {
-            if (busy || !confirm('Remove the saved policy override? VEX defaults will return where available.')) return;
+            if (busy || !confirm('Remove the saved policy override? Defaults will return where available.')) return;
             lock(true);
             notify('Resetting…');
             try {
@@ -245,7 +245,7 @@ class ComplianceSidebar {
         this.families.textContent = `${families.filter(f => f.matches('.complete')).length}/${families.length}`;
         this.strip.style.setProperty('--pct', `${pct}%`);
         this.strip.setAttribute('aria-valuenow', String(pct));
-        this.progress.textContent = `${provided} provided by VEX · ${done - provided} managed by you · ${remaining} remaining`;
+        this.progress.textContent = `${provided} provided · ${done - provided} managed by you · ${remaining} remaining`;
         this.review.disabled = !remaining;
         this.review.hidden = total > 0 && !remaining;
         this.empty();

@@ -35,7 +35,6 @@ class ComplianceSidebar {
         this.total = document.getElementById('compliance-total');
         this.families = document.getElementById('compliance-families');
         this.review = document.getElementById('compliance-review');
-        document.getElementById('compliance-avatar').src = Workspace.avatar('vex');
         this.filter.addEventListener('click', e => this.show(e.target.closest('[data-filter]')));
         this.review.addEventListener('click', () => {
             this.show(this.filter.querySelector('[data-filter="open"]'));

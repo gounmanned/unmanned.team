@@ -17,7 +17,6 @@ class SignalSidebar {
     constructor(state) {
         this.state = state;
         this.api = state.api;
-        document.getElementById("next-turn-avatar").src = Workspace.avatar("vex");
         this.listen();
     }
 
@@ -182,9 +181,9 @@ class SignalSidebar {
 
         const thinking = document.createElement("li");
         thinking.innerHTML = `
-            <img class="avatar" src="${Workspace.avatar("vex")}" alt="">
+            <img class="avatar" src="${Workspace.avatar(APP.name)}" alt="">
             <div class="message">
-                <div class="meta"><span class="sender">vex</span></div>
+                <div class="meta"><span class="sender">${APP.name}</span></div>
                 <div class="body thinking">${SiteSpinner.inline} Thinking…</div>
             </div>`;
         document.getElementById("updates").append(thinking);

@@ -637,7 +637,7 @@ class CoverageRollup {
         const person = this.items.get(this.open.key);
         const before = new Set(person.devices.map(d => d.key));
 
-        await SiteSpinner.withLoading(() => this.api.inventory.create({ asset: this._device().asset.asset, source: 'vex' }));
+        await SiteSpinner.withLoading(() => this.api.inventory.create({ asset: this._device().asset.asset, source: APP.name }));
         await this._load();
         this._render();
 

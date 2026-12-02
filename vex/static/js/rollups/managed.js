@@ -220,7 +220,7 @@ class ManagedRollup {
                 `${plural(soc, 'signal')} across ${plural(needs.length, 'account')}`,
                 overdue && `<span class="is-overdue">${fmt(overdue)} past SLA</span>`,
             ].filter(Boolean).join(' · ')
-            : 'Accounts with active security threats.';
+            : 'Accounts with security threats.';
 
         const body = needs.length
             ? needs.map(([domain, s]) => this._needsRow(domain, s)).join('')
@@ -228,7 +228,7 @@ class ManagedRollup {
                 <li class="acct-clear" data-flip="clear">
                     <span class="material-symbols-outlined">verified_user</span>
                     <h3>Nothing urgent</h3>
-                    <p>Every account is clear of active security threats.</p>
+                    <p>Every account is clear of security threats.</p>
                 </li>`;
 
         return `
@@ -246,7 +246,7 @@ class ManagedRollup {
             <header class="lane-head lane-head-quiet" data-flip="calm-head">
                 <div class="lane-title">
                     <h2>Everything else <span class="lane-count">${fmt(calm.length)}</span></h2>
-                    <p>No active security threats. Below are your recommendations.</p>
+                    <p>No security threats. Below are your recommendations.</p>
                 </div>
             </header>
             <ol class="acct-list acct-calm">

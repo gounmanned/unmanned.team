@@ -1951,7 +1951,7 @@ Built from pieces that live elsewhere: reply buttons are buttons (https://cdn.un
 
 ## Popover
 
-A small card that opens on click next to its trigger: an explanation, or a short form. For a hint on hover, use a tooltip.
+A small card that opens on click next to its trigger (a bottom sheet on phones): an explanation, or a short form. For a hint on hover, use a tooltip.
 
 Figma component: Popover.
 
@@ -2004,6 +2004,10 @@ Anything inside `pulse-popover__content`: a form, a list. `--no-caret` drops the
 
 The browser’s popover attribute opens and closes it: the trigger’s `popovertarget` names the popover’s `id`; Esc and a click outside close it and focus goes back. pulse.js places it beside the trigger, points the caret at it, flips it when there’s no room and keeps `aria-expanded` up to date.
 
+### On phones
+
+Under 768px wide, or 520px tall (a phone on its side), a popover opens as a bottom sheet: full width along the bottom of the screen (640px at most, centered), the page dimmed behind it and held still, with no caret. It slides up and back down, starting and ending gently; with reduced motion it just appears. Same markup and the same ways to close it: the X, a button inside, Esc or a tap on the dimmed page. Long content scrolls inside the sheet, which stops at 85% of the screen’s height.
+
 ### Options
 
 | Class | What it does |
@@ -2011,6 +2015,7 @@ The browser’s popover attribute opens and closes it: the trigger’s `popovert
 | `pulse-popover--top`, `--right`, `--bottom`, `--left` | The side of the trigger it sits on. |
 | `pulse-popover--start`, `--end` | Lines the caret up near a corner instead of the middle. |
 | `pulse-popover--no-caret` | No pointer. |
+| `--pulse-popover-width` | Its width beside the trigger, 320px by default (for example `style="--pulse-popover-width: 480px"`, or the same in your CSS). Set this, never `width`: on phones the bottom sheet ignores it and still spans the screen. |
 | `popovertargetaction="hide"` | On a button inside, closes it. |
 
 ### Accessibility

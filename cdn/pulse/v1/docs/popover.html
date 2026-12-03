@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Popover · Pulse docs</title>
-<meta name="description" content="A small card that opens on click next to its trigger: an explanation, or a short form. For a hint on hover, use a tooltip.">
+<meta name="description" content="A small card that opens on click next to its trigger (a bottom sheet on phones): an explanation, or a short form. For a hint on hover, use a tooltip.">
 <link rel="stylesheet" href="../pulse-fonts.css">
 <link rel="stylesheet" href="../pulse-tokens.css">
 <link rel="stylesheet" href="../pulse-icons.css">
@@ -108,7 +108,7 @@
   <main class="docs-main">
     <details class="docs-menu"><summary>All pages</summary><div class="docs-menu__list"><p class="pulse-tabs__label">Start</p><nav class="pulse-tabs pulse-tabs--vertical" aria-label="Start"><a class="pulse-tab" href="index.html">Getting started</a><a class="pulse-tab" href="starter.html">Starter page</a><a class="pulse-tab" href="foundations.html">Foundations</a><a class="pulse-tab" href="patterns.html">Patterns</a><a class="pulse-tab" href="white-labeling.html">White labeling</a></nav><p class="pulse-tabs__label">Components</p><nav class="pulse-tabs pulse-tabs--vertical" aria-label="Components"><a class="pulse-tab" href="alert-toast.html">Alert and toast</a><a class="pulse-tab" href="app-header.html">App header</a><a class="pulse-tab" href="avatar.html">Avatar</a><a class="pulse-tab" href="badge.html">Badge</a><a class="pulse-tab" href="breadcrumb.html">Breadcrumb</a><a class="pulse-tab" href="button.html">Button</a><a class="pulse-tab" href="checkbox-radio-toggle.html">Checkbox, radio and toggle</a><a class="pulse-tab" href="chip.html">Chip</a><a class="pulse-tab" href="code-panel.html">Code panel</a><a class="pulse-tab" href="table.html">Data table</a><a class="pulse-tab" href="dialog.html">Dialog</a><a class="pulse-tab" href="disclosure.html">Disclosure and accordion</a><a class="pulse-tab" href="drawer.html">Drawer</a><a class="pulse-tab" href="dropdown.html">Menu and dropdown</a><a class="pulse-tab" href="empty-state.html">Empty state</a><a class="pulse-tab" href="eyebrow.html">Eyebrow</a><a class="pulse-tab" href="fields.html">Fields</a><a class="pulse-tab" href="link.html">Link</a><a class="pulse-tab" href="list.html">List</a><a class="pulse-tab" href="log.html">Log list</a><a class="pulse-tab" href="conversation.html">Message</a><a class="pulse-tab" href="popover.html" aria-current="page">Popover</a><a class="pulse-tab" href="progress.html">Progress</a><a class="pulse-tab" href="segmented.html">Segmented control</a><a class="pulse-tab" href="loading.html">Skeleton and spinner</a><a class="pulse-tab" href="slider.html">Slider</a><a class="pulse-tab" href="stat.html">Stat and status dot</a><a class="pulse-tab" href="step-number.html">Step number</a><a class="pulse-tab" href="tabs.html">Tabs</a><a class="pulse-tab" href="tooltip.html">Tooltip</a></nav></div></details>
     <h1>Popover</h1>
-    <p class="docs-lede">A small card that opens on click next to its trigger: an explanation, or a short form. For a hint on hover, use a tooltip.</p>
+    <p class="docs-lede">A small card that opens on click next to its trigger (a bottom sheet on phones): an explanation, or a short form. For a hint on hover, use a tooltip.</p>
     <div class="docs-meta"><span class="pulse-badge pulse-badge--mono pulse-badge--outline">Figma: Popover</span><button class="pulse-btn pulse-btn--ghost pulse-btn--sm docs-states-open" type="button" data-pulse-open="states">See every state</button></div>
     <h2>With a title and actions</h2>
 <div class="docs-example"><div class="docs-live docs-live--tall"><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm" type="button"
@@ -179,11 +179,14 @@
 &lt;/<span class="pulse-code__kw">div</span>&gt;</code></pre></div></div>
 <h2>How it works</h2>
 <p>The browser’s popover attribute opens and closes it: the trigger’s <code>popovertarget</code> names the popover’s <code>id</code>; Esc and a click outside close it and focus goes back. pulse.js places it beside the trigger, points the caret at it, flips it when there’s no room and keeps <code>aria-expanded</code> up to date.</p>
+<h2>On phones</h2>
+<p>Under 768px wide, or 520px tall (a phone on its side), a popover opens as a bottom sheet: full width along the bottom of the screen (640px at most, centered), the page dimmed behind it and held still, with no caret. It slides up and back down, starting and ending gently; with reduced motion it just appears. Same markup and the same ways to close it: the X, a button inside, Esc or a tap on the dimmed page. Long content scrolls inside the sheet, which stops at 85% of the screen’s height.</p>
 <h2>Options</h2>
 <div class="docs-table"><table><thead><tr><th>Class</th><th>What it does</th></tr></thead><tbody>
 <tr><td><code>pulse-popover--top</code>, <code>--right</code>, <code>--bottom</code>, <code>--left</code></td><td>The side of the trigger it sits on.</td></tr>
 <tr><td><code>pulse-popover--start</code>, <code>--end</code></td><td>Lines the caret up near a corner instead of the middle.</td></tr>
 <tr><td><code>pulse-popover--no-caret</code></td><td>No pointer.</td></tr>
+<tr><td><code>--pulse-popover-width</code></td><td>Its width beside the trigger, 320px by default (for example <code>style="--pulse-popover-width: 480px"</code>, or the same in your CSS). Set this, never <code>width</code>: on phones the bottom sheet ignores it and still spans the screen.</td></tr>
 <tr><td><code>popovertargetaction="hide"</code></td><td>On a button inside, closes it.</td></tr>
 </tbody></table></div>
 <h2>Accessibility</h2>

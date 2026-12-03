@@ -274,41 +274,48 @@ class TenantScreen {
     }
 }
 
-// ── ekg: live sweep of real-time audit events, one wall-clock minute per pass ──
+// ── ekg: continuous rolling event activity ──────────────────────
 
 class Ekg {
     static WINDOW = 60;
+    static POLL = 60000;
     static PAD = { t: 8, b: 16 };
-    static POLL = 2000;
-    static MINUTE = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+    static MINUTE = new Intl.DateTimeFormat(undefined, {
+        hour: 'numeric',
+        minute: '2-digit',
+    });
 
     constructor(api, onMinute) {
         this.api = api;
         this.onMinute = onMinute;
         this.run = 0;
         this.timer = null;
-        this.events = [];
+        this.slots = new Map();
         this.size = { W: 0, H: 0 };
         this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         this.counter = document.getElementById('events-count');
         this.svg = document.getElementById('ekg-svg');
         this.svg.innerHTML = `
-            <line class="ekg-ahead"/>
+            <defs>
+                <linearGradient id="ekg-gradient" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="var(--brand)" stop-opacity=".2"/>
+                    <stop offset="35%" stop-color="var(--brand)" stop-opacity=".7"/>
+                    <stop offset="100%" stop-color="var(--brand)"/>
+                </linearGradient>
+            </defs>
             <g class="ekg-axis">
-                <text class="ekg-from" text-anchor="start"/>
-                <text class="ekg-next" text-anchor="end"/>
-                <text class="ekg-now" text-anchor="middle">live</text>
+                <text text-anchor="start"/>
+                <text text-anchor="end"/>
             </g>
             <path class="ekg-trace"/>
-            <line class="ekg-scan" y1="0"/>
-            <circle class="ekg-halo" r="3"/>
-            <circle class="ekg-head" r="3"/>
+            <circle class="ekg-halo" r="4.5"/>
+            <circle class="ekg-head" r="4.5"/>
         `;
+
         this.trace = this.svg.querySelector('.ekg-trace');
-        this.ahead = this.svg.querySelector('.ekg-ahead');
-        [this.fromLabel, this.nextLabel, this.nowLabel] = this.svg.querySelectorAll('.ekg-axis text');
-        this.scan = this.svg.querySelector('.ekg-scan');
+        this.gradient = this.svg.querySelector('#ekg-gradient');
+        this.labels = this.svg.querySelectorAll('.ekg-axis text');
         this.dots = this.svg.querySelectorAll('circle');
 
         new ResizeObserver(() => this.resize()).observe(this.svg);
@@ -320,18 +327,20 @@ class Ekg {
         this.primed = false;
         this.minute = null;
         this.count = null;
-        this.from = new Date(Math.floor(Date.now() / 60000) * 60000);   // only this minute matters
+        this.slots.clear();
 
-        this.poll();
+        this.trace.removeAttribute('d');
+
         this.timer = setInterval(() => this.poll(), Ekg.POLL);
-        if (!this.still) this.loop();
+        this.poll();
+        this.loop();
     }
 
     stop() {
         this.run++;
         clearInterval(this.timer);
-        this.timer = null;
         cancelAnimationFrame(this.frame);
+        this.timer = null;
     }
 
     get running() {
@@ -339,95 +348,141 @@ class Ekg {
     }
 
     loop = () => {
+        if (!this.running) return;
+
         this.render();
         this.frame = requestAnimationFrame(this.loop);
     };
 
     async poll() {
         const run = this.run;
-        const start = this.from;
-        const end = this.from = new Date();
+        const end = Math.floor(Date.now() / 1000) * 1000;
+        const start = end - Ekg.POLL * 2;
 
-        const logs = await this.api.audit.search('', start.toISOString(), end.toISOString()) ?? [];
-        if (run !== this.run) return;
+        try {
+            const logs = await this.api.audit.search(
+                '',
+                new Date(start).toISOString(),
+                new Date(end).toISOString(),
+            ) ?? [];
 
-        const times = logs.map(log => Date.parse(log.timestamp));
-        if (this.primed) this.events.push(...times);
-        else {
-            this.events = times;
-            this.primed = true;
-            this.ready();
+            if (run !== this.run) return;
+
+            const slots = new Map();
+
+            for (const log of logs) {
+                const t = Date.parse(log.timestamp);
+                if (!Number.isFinite(t) || t < start || t >= end) continue;
+
+                const second = Math.floor(t / 1000);
+                slots.set(second, (slots.get(second) ?? 0) + 1);
+            }
+
+            const cursor = Math.floor((Date.now() - Ekg.POLL) / 1000);
+
+            for (let t = start / 1000; t < end / 1000; t++) {
+                if (!this.primed || t >= cursor || !this.slots.has(t)) {
+                    this.slots.set(t, slots.get(t) ?? 0);
+                }
+            }
+
+            for (const t of this.slots.keys()) {
+                if (t < cursor - Ekg.WINDOW - 2) {
+                    this.slots.delete(t);
+                }
+            }
+
+            if (!this.primed) {
+                this.primed = true;
+                this.ready?.();
+            }
+
+            this.render();
+        } catch (err) {
+            if (run === this.run) {
+                console.error('audit polling failed', err);
+            }
         }
-        this.render();
     }
 
     resize() {
-        const W = this.svg.clientWidth, H = this.svg.clientHeight;
+        const W = this.svg.clientWidth;
+        const H = this.svg.clientHeight;
         const base = H - Ekg.PAD.b;
-        this.size = { W, H, base };
+        const right = Math.max(0, W - 14);
+
+        this.size = { W: right, H, base };
         this.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
-        Object.entries({ x2: W, y1: base, y2: base }).forEach(([k, v]) => this.ahead.setAttribute(k, v));
-        this.scan.setAttribute('y2', base);
-        [this.fromLabel, this.nextLabel, this.nowLabel].forEach(t => t.setAttribute('y', H - 3));
-        this.nextLabel.setAttribute('x', W);
+        this.gradient.setAttribute('x1', 0);
+        this.gradient.setAttribute('x2', right);
+
+        this.labels.forEach((label, i) => {
+            label.setAttribute('x', i ? right : 0);
+            label.setAttribute('y', H - 3);
+        });
+
+        this.dots.forEach(dot => {
+            dot.setAttribute('cx', right);
+            dot.setAttribute('cy', base);
+        });
+
         this.render();
     }
 
     render(now = Date.now()) {
-        const { WINDOW, PAD } = Ekg;
-        const minute = Math.floor(now / 60000) * 60000;
+        if (!this.primed) return;
+
+        const { WINDOW, POLL, PAD, MINUTE } = Ekg;
+        const { W, base } = this.size;
+
+        const playback = (now - POLL) / 1000;
+        const cursor = this.still ? Math.floor(playback) : playback;
+        const start = cursor - WINDOW;
+        const minute = Math.floor(now / POLL) * POLL;
 
         if (minute !== this.minute) {
-            if (this.minute) this.onMinute();
+            const previous = this.minute;
             this.minute = minute;
-            this.fromLabel.textContent = Ekg.MINUTE.format(minute);
-            this.nextLabel.textContent = `${Ekg.MINUTE.format(minute + 60000)} →`;
+
+            this.labels[0].textContent = MINUTE.format(minute - POLL);
+            this.labels[1].textContent = MINUTE.format(minute);
+
+            if (previous !== null) this.onMinute();
         }
 
-        this.events = this.events.filter(t => t >= minute);
-        const slots = new Array(WINDOW).fill(0);
-        this.events.filter(t => t < minute + 60000).forEach(t => slots[Math.floor((t - minute) / 1000)]++);
+        let count = 0;
 
-        const head = (now - minute) / 1000;
-        const drawn = Math.floor(head);
-        const count = slots.slice(0, drawn).reduce((a, b) => a + b, 0);
-        if (this.primed && count !== this.count) {
+        for (let t = Math.floor(start); t < Math.floor(cursor); t++) {
+            count += this.slots.get(t) ?? 0;
+        }
+
+        if (count !== this.count) {
             this.count = count;
             this.counter.textContent = count.toLocaleString();
         }
 
-        const { W, base } = this.size;
         if (!W) return;
 
         const w = W / WINDOW;
-        const amp = base - PAD.t;
-        const max = Math.max(3, ...slots);
-        const pt = (x, y) => `${x.toFixed(1)},${y.toFixed(1)}`;
+        const amp = Math.max(0, base - PAD.t);
+        const pt = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`;
 
-        let d = `M0,${base}`;
-        for (let i = 0; i < drawn; i++) {
-            const x = i * w, c = slots[i];
-            if (!c) continue;
-            const h = amp * Math.max(0.3, c / max);
-            d += ` L${pt(x + w * .3, base)} L${pt(x + w * .45, base - h)}`
-                + ` L${pt(x + w * .6, base + Math.min(h * .4, 5))} L${pt(x + w * .75, base)}`;
+        let d = `M${pt(-w * 2, base)}`;
+
+        for (let t = Math.floor(start) - 1; t <= Math.floor(cursor); t++) {
+            const c = this.slots.get(t) ?? 0;
+            if (!c || t + .75 > cursor) continue;
+
+            const x = (t - start) * w;
+            const h = amp * Math.max(.3, Math.min(1, c / 3));
+
+            d += ` L${pt(x + w * .3, base)}`
+                + ` L${pt(x + w * .45, base - h)}`
+                + ` L${pt(x + w * .6, base + Math.min(h * .4, 5))}`
+                + ` L${pt(x + w * .75, base)}`;
         }
 
-        const hx = head * w;
-        const hy = base;
-        this.trace.setAttribute('d', `${d} L${pt(hx, hy)}`);
-        this.ahead.setAttribute('x1', hx);
-        this.scan.setAttribute('x1', hx);
-        this.scan.setAttribute('x2', hx);
-        this.dots.forEach(c => { c.setAttribute('cx', hx); c.setAttribute('cy', hy); });
-        this.place(hx, W);
-    }
-
-    place(hx, W) {
-        const room = 44;   // keep "now" from colliding with the end labels
-        this.nowLabel.setAttribute('x', Math.min(Math.max(hx, room / 2), W - room / 2));
-        this.fromLabel.classList.toggle('hidden', hx < room + 24);
-        this.nextLabel.classList.toggle('hidden', hx > W - room - 40);
+        this.trace.setAttribute('d', `${d} L${pt(W, base)}`);
     }
 }

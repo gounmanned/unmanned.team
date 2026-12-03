@@ -173,7 +173,7 @@ class ComplianceApi extends Gateway {
 class Auth {
     static async init(code) {
         const backend = "us.unmanned.team";
-        const client = "2314edi18c3o3t8sroh2u2hucf";
+        const client = APP.client;
         const domain = "lock-unmanned.auth.us-east-2.amazoncognito.com";
         const redirect = window.location.origin; 
 

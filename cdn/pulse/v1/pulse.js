@@ -7,6 +7,8 @@
    The browser's Popover API opens and closes it (click the trigger, Esc, click outside, focus returns to the trigger).
    This file places it next to the trigger, points the caret at the trigger, flips it to the other side when there is no
    room, and keeps aria-expanded in step. Browsers without the Popover API get a small fallback that does the same.
+   On phones and in short landscape (under 768px wide, or 520px tall) CSS shows it as a bottom sheet instead; this file leaves it
+   unplaced and stops the page behind from scrolling while it's open.
    Content inside a shadow root: call Pulse.attach(shadowRoot) once for that root (Pulse.popover.attach still works).
 
    Tooltip
@@ -103,7 +105,20 @@
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
+  // On phones and in short landscape CSS shows a popover as a bottom sheet, so it isn't placed beside its trigger.
+  // Keep this query the same as the one in pulse-components.css.
+  var sheetQuery = window.matchMedia ? window.matchMedia('(max-width: 767px), (max-height: 520px)') : null;
+  function isSheet() { return !!(sheetQuery && sheetQuery.matches); }
+  function syncSheetLock() {
+    var on = isSheet() && openList.length > 0;
+    document.documentElement.classList.toggle('pulse-sheet-lock', on);
+  }
+
   function place(pop, trigger) {
+    if (isSheet()) {
+      pop.style.removeProperty('top'); pop.style.removeProperty('left'); pop.style.removeProperty('--along');
+      return;
+    }
     if (!trigger) return;
     var pref = pop._pulsePref || (pop._pulsePref = readPref(pop));
     var noCaret = pop.classList.contains('pulse-popover--no-caret');
@@ -152,12 +167,13 @@
     } else {
       var i = openList.indexOf(pop); if (i >= 0) openList.splice(i, 1);
     }
+    syncSheetLock();
   }
 
   var queued = false;
   function reposition() {
     if (queued) return; queued = true;
-    requestAnimationFrame(function () { queued = false; openList.forEach(function (p) { place(p, p._pulseTrigger); }); });
+    requestAnimationFrame(function () { queued = false; openList.forEach(function (p) { place(p, p._pulseTrigger); }); syncSheetLock(); });
   }
   window.addEventListener('resize', reposition);
   window.addEventListener('scroll', reposition, true);

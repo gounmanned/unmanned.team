@@ -110,7 +110,8 @@
 .pulse-eyebrow { display: block; margin: 0; font: 400 var(--type-mono-eyebrow-size) / var(--type-mono-eyebrow-line-height) var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-tertiary); }
 .pulse-eyebrow--accent { color: var(--color-text-accent); }
 .pulse-eyebrow--dot { display: flex; align-items: center; gap: var(--space-12); }
-.pulse-eyebrow--dot::before { content: ""; flex: none; width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--color-accent-default); animation: pulse-dot 2.2s infinite; }
+/* The dot pulses twice and then rests: motion that runs over 5 seconds would need a way to stop it (WCAG 2.2.2). */
+.pulse-eyebrow--dot::before { content: ""; flex: none; width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--color-accent-default); animation: pulse-dot 2.2s 2; }
 @keyframes pulse-dot { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent-default) 50%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 
 /* ---------- Step number ---------- */
@@ -883,6 +884,27 @@ button.pulse-stat .pulse-stat__value::after, a.pulse-stat .pulse-stat__value::af
 .pulse-accordion { border-top: var(--border-width-1) solid var(--color-border-default); }
 .pulse-accordion > .pulse-disclosure { border-bottom: var(--border-width-1) solid var(--color-border-default); }
 .pulse-accordion > .pulse-disclosure > .pulse-disclosure__summary { padding: var(--space-12) 0; }
+/* Large: for questions on a page (an FAQ). The title is body-lg semibold with 20px above and below, the caret 20px, the answer
+   body-md in the secondary color, and a line under each. On one disclosure, or on the accordion for all of them (no line on top). */
+:is(.pulse-disclosure--lg, .pulse-accordion--lg > .pulse-disclosure) > .pulse-disclosure__summary { gap: var(--space-12);
+  font: 600 var(--type-body-lg-size) / var(--type-body-lg-line-height) var(--font-sans); }
+.pulse-disclosure--lg > .pulse-disclosure__summary, .pulse-accordion > .pulse-disclosure--lg > .pulse-disclosure__summary,
+.pulse-accordion--lg > .pulse-disclosure > .pulse-disclosure__summary { padding: var(--space-20) 0; }
+:is(.pulse-disclosure--lg, .pulse-accordion--lg > .pulse-disclosure) > .pulse-disclosure__summary::before { width: var(--size-icon-20); height: var(--size-icon-20); }
+:is(.pulse-disclosure--lg, .pulse-accordion--lg > .pulse-disclosure) > .pulse-disclosure__body { padding-top: var(--space-8); padding-bottom: var(--space-20);
+  font: 400 var(--type-body-md-size) / var(--type-body-md-line-height) var(--font-sans); color: var(--color-text-secondary); }
+:is(.pulse-disclosure--lg, .pulse-accordion--lg > .pulse-disclosure):not(.pulse-disclosure--section) > .pulse-disclosure__body { padding-inline-start: calc(var(--size-icon-20) + var(--space-12)); }
+.pulse-disclosure--lg, .pulse-accordion--lg > .pulse-disclosure { border-bottom: var(--border-width-1) solid var(--color-border-default); }
+.pulse-accordion--lg { border-top: 0; }
+
+/* ---------- Checklist ---------- */
+/* What something includes, one item per row with a check: a feature list on a page. Not a status and not interactive.
+   Use <ul class="pulse-checklist" role="list"> (the role keeps it a list in Safari once the bullets are gone). */
+.pulse-checklist { margin: 0; padding: 0; list-style: none; font: 400 var(--type-body-lg-size) / var(--type-body-lg-line-height) var(--font-sans); color: var(--color-text-primary); }
+.pulse-checklist > li { display: flex; gap: var(--space-12); padding: var(--space-20) 0; border-bottom: var(--border-width-1) solid var(--color-border-default); }
+.pulse-checklist > li::before { content: ""; flex: none; width: var(--size-icon-20); height: var(--size-icon-20); margin-top: calc((var(--type-body-lg-line-height) - var(--size-icon-20)) / 2);
+  background-color: var(--color-indicator-success);
+  -webkit-mask: var(--pulse-i-check-regular) center / contain no-repeat; mask: var(--pulse-i-check-regular) center / contain no-repeat; }
 
 /* ---------- Conversation ---------- */
 /* Messages in a thread: an avatar, a head (sender, an optional badge, time), the body. Inside .pulse-timeline a line joins them. */

@@ -1203,6 +1203,27 @@ Stack disclosures in a `pulse-accordion` for an FAQ or a settings list. Add `pul
 </div>
 ```
 
+### Large, for page FAQs
+
+Add `pulse-accordion--lg` for questions on a page. Titles are body-lg semibold (18px, 16px on phones) with 20px above and below, answers 16px in the secondary color, and there is a line under each item and none on top. Use it with `pulse-disclosure--section` so the caret sits at the end. A single fold can take `pulse-disclosure--lg`.
+
+```html
+<div class="pulse-accordion pulse-accordion--lg" style="width: 100%; max-width: 760px">
+  <details class="pulse-disclosure pulse-disclosure--section" name="faq-lg" open>
+    <summary class="pulse-disclosure__summary">What does VEX need from me to start?</summary>
+    <div class="pulse-disclosure__body">Connect the services you already use. VEX reads them and starts looking for gaps.</div>
+  </details>
+  <details class="pulse-disclosure pulse-disclosure--section" name="faq-lg">
+    <summary class="pulse-disclosure__summary">Do people watch my alerts, or only AI?</summary>
+    <div class="pulse-disclosure__body">Both. Human analysts work alongside VEX around the clock.</div>
+  </details>
+  <details class="pulse-disclosure pulse-disclosure--section" name="faq-lg">
+    <summary class="pulse-disclosure__summary">Can I cancel any time?</summary>
+    <div class="pulse-disclosure__body">Yes.</div>
+  </details>
+</div>
+```
+
 ### Accessibility
 
 - It’s a native `<details>`: the keyboard, screen readers and Find in page all work. Remembering whether it was open is the page’s script.
@@ -1509,13 +1530,13 @@ With the dot:
 | Class | What it does |
 |---|---|
 | `pulse-eyebrow--accent` | Pink. |
-| `pulse-eyebrow--dot` | Adds the pulsing pink status dot. Only in the hero and the closing band. |
+| `pulse-eyebrow--dot` | Adds the pink status dot. It pulses twice and then rests. Only in the hero and the closing band. |
 
 On a dark section it follows `data-theme="dark"`; there is no separate dark version.
 
 ### Accessibility
 
-- Screen readers read the words as written, not in caps. The dot is decoration and holds still for people who turn off motion.
+- Screen readers read the words as written, not in caps. The dot is decoration. It stops after two pulses, so it never runs past 5 seconds (WCAG 2.2.2), and holds still for people who turn off motion.
 
 ## Fields
 
@@ -1770,7 +1791,7 @@ Gray, pink on hover, never underlined: header and footer links. The page or sect
 
 ## List
 
-Rows with a mark, a title and a line of detail, and actions at the end. A row can be the control itself.
+Rows with a mark, a title and a line of detail, and actions at the end. A row can be the control itself. A checklist lists what something includes.
 
 Figma component: List row.
 
@@ -1856,7 +1877,21 @@ Density comes from the row height, not smaller text: titles stay 14px and detail
 | `__title`, `__meta` | The name, and one line of detail (tertiary, tabular numbers). Both cut off with an ellipsis. |
 | `__trail` | Badges, numbers or buttons at the end. |
 
+### Checklist
+
+For what something includes, such as a feature list on a page: `<ul class="pulse-checklist" role="list">` with plain `<li>` items. Body-lg text (18px, 16px on phones), a green check, 20px above and below, a line under each. It isn’t a status and nothing in it is clickable; for rows people act on use the list above.
+
+```html
+<ul class="pulse-checklist" role="list" style="width: 100%; max-width: 760px">
+  <li>Continuous testing of your defenses</li>
+  <li>Backups kept for 30 days</li>
+  <li>Human analysts on call around the clock</li>
+</ul>
+```
+
 ### Accessibility
+
+- Keep `role="list"` on a checklist: without bullets, Safari stops announcing it as a list. The checks are decoration.
 
 - Don’t put buttons inside a row that is itself a link or button; use a plain row instead.
 

@@ -181,11 +181,14 @@ class SignalSidebar {
 
         const thinking = document.createElement("li");
         thinking.innerHTML = `
-            <img class="avatar" src="${Workspace.avatar(APP.name)}" alt="">
+            <img class="avatar" alt="">
             <div class="message">
-                <div class="meta"><span class="sender">${APP.name}</span></div>
+                <div class="meta"><span class="sender"></span></div>
                 <div class="body thinking">${SiteSpinner.inline} Thinking…</div>
             </div>`;
+
+        thinking.querySelector(".avatar").src = APP.logo;
+        thinking.querySelector(".sender").textContent = APP.name;
         document.getElementById("updates").append(thinking);
         thinking.scrollIntoView({ block: "nearest" });
 

@@ -59,9 +59,6 @@
   /* Header links are Pulse links: pulse-link--quiet for navigation (current = aria-current, or is-current on the menu
      button), the regular pink pulse-link for the one action (Schedule a chat). The VEX AI SOC menu is pulse-dropdown--nav;
      here only its place: it lines up with the end of the header links, so it never runs off the screen. */
-  .nav-drop{position:static;}
-  .nav-drop-menu{position:absolute;top:calc(100% + 14px);right:-16px;z-index:5;}
-  .nav-drop-menu[hidden]{display:none;}
   /* The campaign pages' Dots header (exp/) still uses the old link look. */
   .header-link{display:inline-flex;align-items:center;gap:4px;font-weight:500;font-size:15px;line-height:1.5;color:var(--color-text-tertiary);text-decoration:none;transition:color 0.2s ease;}
   .header-link--cta,.header-link--cta:hover{color:var(--color-text-accent);}
@@ -80,9 +77,6 @@
   .nav-sub{font-size:13.5px;line-height:1.5;color:var(--color-text-tertiary);}
   .nav-list a:hover .nav-link{color:var(--color-text-accent);}
   .nav-list a[aria-current="page"] .nav-link{font-weight:600;color:var(--color-text-primary);}
-  .nav-group-label{display:block;margin-bottom:8px;padding:0;}
-  .nav-sublist{list-style:none;margin:0;padding:0 0 0 12px;display:flex;flex-direction:column;gap:16px;}
-  .nav-list .nav-sublist li{padding:0;border:0;}
   .nav-list{gap:16px;}
   .nav-list > li{padding-bottom:16px;border-bottom-color:var(--color-border-default);}
   .nav-list a{gap:2px;}
@@ -156,27 +150,21 @@
   .to-top-icon{transform:rotate(180deg);}
 
   /* ---------- FOOTER ---------- */
-  footer{border-top:1px solid var(--color-border-default);padding:28px 56px 40px;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;line-height:1.5;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.08em;}
-  footer a{text-decoration:none;}
-  footer a:hover{color:var(--color-text-primary);}
-  footer .flinks{display:flex;align-items:center;gap:10px;}
-  footer a[aria-current="page"]{color:var(--color-text-primary);}
+  /* The Unmanned logo over the links (Pulse quiet xs) on the left; the feedback thumbs (feedback.js adds them) over the
+     copyright on the right. Links run in two groups: product, then company and legal. Same 1100px column as the header. */
+  footer{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"main fb" "main copy";column-gap:24px;row-gap:12px;align-items:start;
+    border-top:1px solid var(--color-border-default);padding:24px max(var(--gutter),calc((100% - 1100px) / 2)) 40px;
+    font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-tertiary);}
+  .foot-main{grid-area:main;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding-top:8px;min-width:0;}
+  .foot-logo img{width:131px;height:24px;}
+  footer .flinks,footer .fgroup{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;}
+  footer .fcopy{grid-area:copy;justify-self:end;}
+  footer .fb{grid-area:fb;justify-self:end;}
   footer .fext{display:inline-flex;align-items:center;gap:4px;}
   footer .fext::after{content:'';width:12px;height:12px;background:currentColor;-webkit-mask:url(icon-arrow-square-out.svg) center/contain no-repeat;mask:url(icon-arrow-square-out.svg) center/contain no-repeat;}
 
   /* ---------- FOOTER FEEDBACK (feedback.js adds it, so pages without JS show no dead buttons) ---------- */
   /* Figma 2675:63257. A 400px popover above the thumb; a bottom sheet on phones and short screens (same query as isSheet() in feedback.js). */
-  footer.has-fb > span:first-child,footer.has-fb .flinks{flex:1 1 0;min-width:0;}
-  footer.has-fb .flinks{justify-content:flex-end;}
-  /* Layout (Chad, 2026-11-10): copyright over the links on the left, feedback on the right. Under 700px the links stack,
-     one per line; under 480px the feedback drops below them. Overrides the flex rules above. */
-  footer{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"copy fb" "links .";column-gap:24px;row-gap:8px;align-items:baseline;}
-  /* lines up with the header: the same 1100px column (.wrap) and gutters */
-  footer{padding-left:max(var(--gutter),calc((100% - 1100px) / 2));padding-right:max(var(--gutter),calc((100% - 1100px) / 2));}
-  footer{font-size:12px;line-height:16px;letter-spacing:0;text-transform:none;}   /* sentence case, the size of "What do you think?" */
-  footer > span:first-child{grid-area:copy;}
-  footer .flinks,footer.has-fb .flinks{grid-area:links;flex-wrap:wrap;justify-content:flex-start;gap:4px 12px;}
-  footer .fb{grid-area:fb;}
   .fb{display:flex;align-items:center;gap:12px;font-size:var(--type-label-xs-size);font-weight:500;line-height:var(--type-label-xs-line-height);letter-spacing:0;text-transform:none;}   /* Pulse label-xs */
   .fb-btns{display:flex;gap:4px;}
   /* feedback popup = Pulse parts; feedback.js keeps the behavior (Pulse to take over the phone sheet later) */
@@ -197,6 +185,7 @@
   /* ---------- SMALLER SCREENS AND REDUCED MOTION ---------- */
   @media (max-width:700px){
     .site-top .menu-btn{display:flex;}
+    .header-inner:has(.menu-btn){padding:8px 0;}   /* phones: 56px, a 40px menu button with 8px above and below (the campaign header has no menu button and keeps its height) */
     .header-links{display:none;}
     .nav-link{font-size:20px;}
     .close-band{padding:64px 0;}
@@ -204,15 +193,13 @@
     .close-row p{text-align:center;}
     .drawer-head{padding:20px 16px 16px;}
     .to-top{right:16px;bottom:16px;}
-    footer{padding:22px 20px 36px;flex-direction:column;gap:10px;text-align:center;}
-    footer{grid-template-areas:"copy fb" "links links";row-gap:4px;text-align:left;padding-left:var(--gutter);padding-right:var(--gutter);}
-    footer .flinks,footer.has-fb .flinks{flex-direction:column;align-items:flex-start;gap:0;}
-    footer .flinks > span[aria-hidden]{display:none;}
-    footer .flinks a{padding:7px 0;}   /* a 30px row each, easy to tap */
-  }
-  @media (max-width:480px){
-    footer{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "links" "fb";}
-    footer .fb{margin-top:12px;}
+    footer{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "fb" "copy";padding:22px var(--gutter) 36px;row-gap:12px;}
+    .foot-main{padding-bottom:16px;border-bottom:1px solid var(--color-border-default);align-self:stretch;}
+    footer .flinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start;width:100%;}
+    footer .fgroup{flex-direction:column;align-items:flex-start;gap:4px;}
+    footer .fgroup a{padding:6px 0;}   /* a 28px row each, easier to tap */
+    footer .fgroup > span[aria-hidden],footer .fsep{display:none;}
+    footer .fb,footer .fcopy{justify-self:start;}
   }
   @media (max-width:700px),(max-height:520px){
     .fb-btn{width:44px;height:44px;}

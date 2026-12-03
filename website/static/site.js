@@ -60,22 +60,3 @@
   function onWide(){ if(wide.matches && panel.classList.contains('is-open')){ closeNav(false); } }
   if(wide.addEventListener){ wide.addEventListener('change', onWide); } else { wide.addListener(onWide); }
 })();
-  
-(function(){
-  // VEX AI SOC menu: opens on click; closes on a click outside, Escape, leaving it with Tab, or the header hiding
-  var drop = document.querySelector('.nav-drop'); if(!drop){ return; }
-  var btn = drop.querySelector('.nav-drop-btn'), menu = drop.querySelector('.nav-drop-menu');
-  function set(open, focusBtn){
-    btn.setAttribute('aria-expanded', String(open)); menu.hidden = !open;
-    if(!open && focusBtn){ btn.focus({ preventScroll:true }); }
-  }
-  btn.addEventListener('click', function(){ set(menu.hidden); });
-  document.addEventListener('click', function(e){ if(!menu.hidden && !drop.contains(e.target)){ set(false); } });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !menu.hidden){ set(false, true); } });
-  drop.addEventListener('focusout', function(e){ if(!menu.hidden && e.relatedTarget && !drop.contains(e.relatedTarget)){ set(false); } });
-  window.addEventListener('scroll', function(){ if(!menu.hidden && document.documentElement.classList.contains('header-hidden')){ set(false); } }, { passive:true });
-  // closed again when you come back: close on following a link, and when the browser restores the page from its
-  // back/forward cache (which keeps the menu as it was)
-  menu.addEventListener('click', function(e){ if(e.target.closest('a')){ set(false); } });
-  window.addEventListener('pageshow', function(e){ if(e.persisted){ set(false); } });
-})();

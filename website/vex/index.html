@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-surface="web">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unmanned / Meet VEX</title>
+<meta name="description" content="VEX brings what your Dots and your existing tools see into one system, connects the evidence and acts on what matters.">
+<link rel="apple-touch-icon" href="https://cdn.unmanned.team/img/logo.png">
+<meta property="og:title" content="VEX. Everything protected." />
+<meta property="og:description" content="VEX brings what your Dots and your existing tools see into one system, connects the evidence and acts on what matters." />
+<meta property="og:url" content="https://unmanned.team/vex/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Unmanned" />
+<meta property="og:image" content="https://unmanned.team/static/og/default.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="VEX: Don’t get hacked" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="https://cdn.unmanned.team/img/logo.png">
+<!-- shared:head --><link rel="preload" href="../static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-icons.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-components.css">
+<script src="https://cdn.unmanned.team/pulse/v1/pulse.js" defer></script>
+<link rel="stylesheet" href="../static/site.css"><!-- /shared:head -->
+<style>
+  /* shared:basecss */ /* Base, class bar and header rules the main pages keep in their own <style> (API and detections style these
+     their own way, so they are not in site.css). */
+  @layer reset{h1,h2,h3,h4,p{margin:0;}}   /* below Pulse, so Pulse parts keep their spacing */
+  img{display:block;}
+  .wrap{width:min(1100px,calc(100% - 2 * var(--gutter)));margin:0 auto;} /* the design's 900px content column */
+  @media (max-width:700px){:root{--gutter:16px;}}
+
+  /* ---------- CLASSIFICATION BAR ---------- */
+  .classbar{
+    position:fixed;top:0;left:0;right:0;z-index:60;background:var(--color-surface-contrast);color:var(--color-neutral-350);
+    display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;line-height:16px;padding:6px 0;
+  }
+
+  /* ---------- STICKY HEADER (same as the homepage and VEX MDR) ---------- */
+  .site-header{background:var(--color-surface-page);border-bottom:1px solid var(--color-border-default);}
+  .site-top .site-header{box-shadow:0 4px 8px -4px rgba(11,12,13,0.1);}
+  .brand{display:flex;align-items:center;gap:4px;font-size:20px;font-weight:800;line-height:24px;letter-spacing:0.01em;text-decoration:none;color:var(--color-text-primary);}
+
+  /* ---------- HIDE ON SCROLL ---------- */
+  .classbar{transition:transform 0.4s cubic-bezier(0.49,0.025,0.685,1), opacity 0.4s cubic-bezier(0.49,0.025,0.685,1);}
+  html.header-hidden .classbar{transform:translateY(-100%);opacity:0;}
+  /* /shared:basecss */
+
+  /* ---------- MEET VEX ---------- */
+  h1,h2,h3,h4{text-wrap:balance;} p,li{text-wrap:pretty;}
+  .vx-head{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;}
+  .vx-head h2,.vx-faq h2,.vx-loop h2{font-weight:600;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-primary);}
+
+  /* hero: copy, the in > VEX > out picture on a dot grid (drawn in the canvas), then the three callouts overlapping its foot */
+  .vx-hero{position:relative;background:var(--color-surface-band);overflow:hidden;}
+  .vx-hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+  .vx-hero .wrap{position:relative;display:flex;flex-direction:column;align-items:center;padding:64px 0 152px;}
+  .vx-copy{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;}
+  .vx-copy h1{font-weight:600;font-size:var(--type-display-size);line-height:var(--type-display-line-height);letter-spacing:-0.02em;color:var(--color-text-primary);}
+  .vx-copy p:last-child{max-width:720px;font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
+  .vx-fig{position:relative;width:min(950px,100%);aspect-ratio:1200/560;margin-top:32px;}
+  .vx-fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+  /* pause / play for each animation: pause while it runs, play once it has stopped (paused or settled on its own) */
+  .vx-play{position:absolute;right:0;bottom:0;z-index:2;color:var(--color-text-tertiary);}
+
+  /* the picture: Pulse colors where it's interface, Dot and vendor colors only on Dots and logos */
+  .vx-fig text{font-family:var(--font-sans);}
+  .vx-fig .in{fill:none;stroke:var(--color-border-mid);stroke-width:1.5;stroke-dasharray:2 5;stroke-linecap:round;}
+  .vx-fig .out{fill:none;stroke:var(--color-accent-default);stroke-width:1.5;opacity:.55;}
+  .vx-fig .src .bg{fill:var(--color-surface-page);stroke:var(--color-border-default);}
+  .vx-fig .lbl{font-weight:500;fill:var(--color-text-secondary);}
+  .vx-fig .sig rect{fill:var(--color-surface-page);stroke:var(--color-border-default);transition:stroke .4s;}
+  .vx-fig .sig.lit rect{stroke:var(--color-accent-default);}
+  .vx-fig .sig .d{fill:var(--color-accent-default);}
+  .vx-fig .sig text,.vx-fig .sig-measure{font-weight:500;fill:var(--color-text-primary);}
+  .vx-fig .sig text{transition:fill .25s ease,opacity .25s ease;}
+  .vx-fig .sig text.fading{fill:var(--color-text-tertiary);opacity:.15;}
+  .vx-fig .vx-core{fill:var(--color-accent-default);}
+  .vx-fig .vx-halo{fill:none;stroke:var(--color-pink-100);}
+  .vx-fig .vx-name{font-weight:700;fill:var(--color-text-on-accent);}
+  .vx-fig .rip{fill:none;stroke:var(--color-accent-default);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:vx-rip 2.8s ease-out infinite;}
+  .vx-fig .rip.b{animation-delay:1.4s;}
+  .vx-fig.is-still .rip{animation:none;opacity:0;}   /* paused or settled: the rings rest too */
+  @keyframes vx-rip{from{transform:scale(1);opacity:.45;}to{transform:scale(1.9);opacity:0;}}
+  /* intro: everything starts hidden and the ripple switches it on */
+  .vx-fig .src,.vx-fig .sig{transform-box:fill-box;transform-origin:center;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.9,.3,1.25);}
+  .vx-fig .vx,.vx-fig .in,.vx-fig .out{transition:opacity .35s ease;}
+  .vx-fig .h{opacity:0 !important;}
+  .vx-fig .src.h,.vx-fig .sig.h{transform:scale(.4);}
+
+  /* the three callouts: one card overlapping the hero's foot */
+  .vx-calls{position:relative;z-index:1;margin-top:-120px;}
+  .vx-card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:24px;background:var(--color-surface-page);border:1px solid var(--color-border-mid);border-radius:var(--radius-sm);box-shadow:var(--shadow-elevation-offset-offset-chunk-md);}
+  .vx-call{display:flex;flex-direction:column;gap:24px;}
+  .vx-call .pulse-eyebrow{padding-bottom:12px;border-bottom:1px solid var(--color-border-mid);color:var(--color-text-primary);}
+  .vx-call h3{font-weight:600;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-primary);}
+  .vx-call p{margin-top:4px;font-size:var(--type-body-sm-size);line-height:var(--type-body-sm-line-height);color:var(--color-text-secondary);}
+
+  /* "View all": a Pulse popover with the sources VEX reads */
+  .vx-more{font:inherit;}
+  .vx-sources{--pulse-popover-width:480px;}
+  .vx-sources ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 4px;}
+  .vx-sources li{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-secondary);}
+  .vx-sources li span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--color-surface-page);border:1px solid var(--color-border-default);}
+  .vx-sources li img{width:22px;height:22px;object-fit:contain;}
+
+  /* the loop */
+  .vx-loop{overflow-x:clip;}
+  .vx-loop .wrap{padding:64px 0;}
+  .vx-loop-top{display:grid;grid-template-columns:minmax(0,515px) minmax(0,1fr);gap:32px;align-items:center;}
+  .vx-loop-copy p{margin-top:18px;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
+  .vx-loop-copy p + p{margin-top:28px;}
+  /* the loop: a close-up of VEX on a tilted orbit, on the hero's dot grid */
+  .vx-fig.vx-ring{width:100%;max-width:600px;aspect-ratio:680/400;margin:0;justify-self:center;}
+  .vx-ring::before{content:"";position:absolute;inset:-24px;opacity:.25;pointer-events:none;
+    background:radial-gradient(circle,var(--color-border-default) 1.5px,transparent 1.6px) center / 24px 24px;
+    -webkit-mask:radial-gradient(closest-side,#000 55%,transparent);mask:radial-gradient(closest-side,#000 55%,transparent);}
+  .vx-ring .vx-marble{position:absolute;pointer-events:none;}
+  .vx-ring .track{fill:none;stroke:var(--color-border-default);stroke-width:1.5;}
+  .vx-ring .chev{fill:none;stroke:var(--color-border-mid);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+  .vx-ring .head{fill:var(--color-accent-default);}
+  .vx-ring .rip-out{fill:none;stroke:var(--color-accent-default);stroke-width:1.5;}
+  .vx-ring .card-shadow{fill:var(--color-shadow-offset);}
+  .vx-ring .card-face{fill:var(--color-surface-page);stroke:var(--color-border-mid);stroke-width:1;}
+  .vx-ring .card-label{font-weight:600;fill:var(--color-text-primary);}
+  .vx-ring .card .d,.vx-ring .card .ic{fill:var(--color-neutral-400);transition:fill .3s;}
+  .vx-ring .card.lit .d,.vx-ring .card.lit .ic{fill:var(--color-accent-default);}
+  .vx-ring .card.lit .card-face{stroke:var(--color-accent-default);}
+  .vx-loop-list{list-style:none;margin:41px 0 0;padding:24px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;border-top:1px solid var(--color-border-default);}
+  .vx-loop-list p{font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
+  .vx-loop-list b{font-weight:600;}
+
+  /* what VEX comes with */
+  .vx-prepared{background:var(--color-surface-subtle);}
+  .vx-prepared .wrap{display:flex;flex-direction:column;align-items:center;gap:56px;padding:96px 0;}
+  .vx-prepared .pulse-checklist{width:min(760px,100%);}
+
+  /* FAQ */
+  .vx-faq .wrap{display:flex;flex-direction:column;align-items:center;gap:56px;padding:96px 0;}
+  .vx-faq .pulse-accordion{width:min(760px,100%);}
+  .vx-faq h2{text-align:center;}
+  .vx-ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
+
+  /* closing band: a dark-theme section */
+  .vx-close{background:var(--color-surface-page);}
+  .vx-close .wrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding:112px 0;text-align:center;}
+  .vx-close-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 24px;}
+  .vx-close-row h2{font-weight:600;font-size:var(--type-heading-subsection-size);line-height:var(--type-heading-subsection-line-height);letter-spacing:-0.01em;color:var(--color-text-primary);}
+  .vx-close-alt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;margin-top:8px;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-primary);}
+
+  @media (max-width:900px){
+    .vx-card{grid-template-columns:minmax(0,1fr);}
+    .vx-loop-top{grid-template-columns:minmax(0,1fr);gap:48px;}
+  }
+  @media (max-width:700px){
+    .vx-fig{aspect-ratio:600/770;width:min(480px,100%);}
+    .vx-hero .wrap{padding:48px 0 136px;}
+    .vx-loop-list{grid-template-columns:minmax(0,1fr);gap:20px;}
+    .vx-loop-list p{font-size:16px;line-height:24px;}
+    .vx-prepared .wrap,.vx-faq .wrap{gap:40px;padding:64px 0;}
+    .vx-close .wrap{padding:64px 0;}
+  }
+  @media (prefers-reduced-motion:reduce){.vx-fig .rip{animation:none;opacity:0;}}
+</style>
+</head>
+<body>
+
+  <!-- shared:classbar --><div class="classbar"><span class="classbar-logo" role="img" aria-label="Unmanned"></span><span aria-hidden="true">·</span><span>Simply secure</span></div><!-- /shared:classbar -->
+
+  <!-- ============================================================
+       HEADER (sticky)
+       ============================================================ -->
+  <!-- shared:header --><div class="site-top">
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <div class="header-left">
+          <a href="/" class="brand"><span class="status-dot"></span>VEX</a>
+          <span class="brand-tag">Don’t get hacked</span>
+        </div>
+        <nav class="header-links" aria-label="Main">
+          <a class="pulse-link pulse-link--quiet" href="/vex/" aria-current="page">VEX AI SOC</a>
+          <a class="pulse-link pulse-link--quiet" href="/team/">About us</a>
+          <a class="pulse-link header-cta" href="https://calendar.proton.me/bookings#SWBVC_uaPiZQ5kexRfSKUatHJDu2RJOugwIb-_woXBM=" target="_blank" rel="noopener">Schedule a chat <i class="pulse-icon pulse-icon--arrow-right" aria-hidden="true"></i></a>
+        </nav>
+        <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon menu-btn" type="button" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false"><img src="../static/icon-menu.svg" width="24" height="24" alt=""></button>
+      </div>
+    </header>
+  </div>
+
+  <!-- ============================================================
+       NAV MENU (phones)
+       ============================================================ -->
+  <div class="nav-panel" id="site-nav">
+    <div class="site-header">
+      <div class="wrap header-inner">
+        <a href="/" class="brand"><span class="status-dot"></span>VEX</a>
+        <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon menu-btn menu-close" type="button" aria-label="Close menu"><i class="pulse-icon pulse-icon--x" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <nav class="wrap" aria-label="Menu">
+      <ul class="nav-list">
+        <li><a href="/"><span class="nav-link">Home</span><span class="nav-sub">One Dot protects one thing. VEX protects everything.</span></a></li>
+        <li><a href="/vex/" aria-current="page"><span class="nav-link">VEX AI SOC</span><span class="nav-sub">An integrated SOC for your entire business.</span></a></li>
+        <li><a href="/team/"><span class="nav-link">About us</span><span class="nav-sub">Hackers make better defenders.</span></a></li>
+        <li><a href="https://calendar.proton.me/bookings#SWBVC_uaPiZQ5kexRfSKUatHJDu2RJOugwIb-_woXBM=" target="_blank" rel="noopener"><span class="nav-link">Schedule a chat</span></a></li>
+      </ul>
+    </nav>
+  </div><!-- /shared:header -->
+
+
+  <main>
+
+  <section class="vx-hero" aria-labelledby="vx-title">
+    <canvas id="vx-grid" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="vx-copy">
+        <p class="pulse-eyebrow pulse-eyebrow--dot">Many Dots, one system</p>
+        <h1 id="vx-title">VEX. Everything protected.</h1>
+        <p>An Integrated Security Operations Center covering your entire business.</p>
+      </div>
+      <div class="vx-fig"><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm vx-play" type="button" aria-label="Pause animation" hidden><i class="pulse-icon pulse-icon--pause" aria-hidden="true"></i></button><svg id="vx-svg" role="img" aria-label="Dots and connected sources such as Microsoft 365, Google Workspace, AWS, Cloudflare and GitHub feed into VEX. VEX sends out signals such as impossible travel, brute-force attack and MFA not enforced."></svg></div>
+    </div>
+  </section>
+
+  <section class="vx-calls" aria-label="What goes in and what comes out">
+    <div class="wrap">
+      <div class="vx-card">
+        <div class="vx-call">
+          <p class="pulse-eyebrow">Dots</p>
+          <div><h3>Harden and test every device</h3><p>On laptops, servers, websites and code, Dots are tiny security engineers. They fix what’s weak, then attack it to prove it holds.</p></div>
+        </div>
+        <div class="vx-call">
+          <p class="pulse-eyebrow">Sources</p>
+          <div><h3>Watch every platform</h3><p>VEX reads your platforms: Microsoft 365, Google Workspace, AWS, Cloudflare, anything your business connects to. <button class="pulse-link pulse-link--inline vx-more" type="button" popovertarget="vx-sources" aria-controls="vx-sources" aria-expanded="false">View all</button></p></div>
+        </div>
+        <div class="vx-call">
+          <p class="pulse-eyebrow">Signals</p>
+          <div><h3>What’s important, no noise</h3><p>VEX analyzes everything coming in and sends signals: threats to act on now and recommendations from continuous testing.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="pulse-popover pulse-popover--bottom pulse-popover--start vx-sources" id="vx-sources" popover role="dialog" aria-labelledby="vx-sources-title">
+      <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-popover__close" type="button" popovertarget="vx-sources" popovertargetaction="hide" aria-label="Close"><i class="pulse-icon pulse-icon--x" aria-hidden="true"></i></button>
+      <div class="pulse-popover__content">
+        <h3 class="pulse-popover__title" id="vx-sources-title">Sources VEX reads</h3>
+        <ul>
+          <li><span><img src="static/logos/google.svg" width="22" height="22" alt=""></span>Google Workspace</li>
+          <li><span><img src="static/logos/microsoft.png" width="22" height="22" alt=""></span>Microsoft 365</li>
+          <li><span><img src="static/logos/aws.svg" width="22" height="22" alt=""></span>AWS</li>
+          <li><span><img src="static/logos/cloudflare.svg" width="22" height="22" alt=""></span>Cloudflare</li>
+          <li><span><img src="static/logos/github.svg" width="22" height="22" alt=""></span>GitHub</li>
+          <li><span><img src="static/logos/azure.png" width="22" height="22" alt=""></span>Azure</li>
+          <li><span><img src="static/logos/constant-contact.png" width="22" height="22" alt=""></span>Constant Contact</li>
+          <li><span><img src="static/logos/godaddy.png" width="22" height="22" alt=""></span>GoDaddy</li>
+          <li><span><img src="static/logos/hubspot.png" width="22" height="22" alt=""></span>HubSpot</li>
+          <li><span><img src="static/logos/jira.png" width="22" height="22" alt=""></span>Jira</li>
+          <li><span><img src="static/logos/jumpcloud.png" width="22" height="22" alt=""></span>JumpCloud</li>
+          <li><span><img src="static/logos/level.png" width="22" height="22" alt=""></span>Level</li>
+          <li><span><img src="static/logos/microsoft-teams.png" width="22" height="22" alt=""></span>Microsoft Teams</li>
+          <li><span><img src="static/logos/okta.png" width="22" height="22" alt=""></span>Okta</li>
+          <li><span><img src="static/logos/ramp.png" width="22" height="22" alt=""></span>Ramp</li>
+          <li><span><img src="static/logos/rapid7.png" width="22" height="22" alt=""></span>Rapid7</li>
+          <li><span><img src="static/logos/shopify.png" width="22" height="22" alt=""></span>Shopify</li>
+          <li><span><img src="static/logos/slack.png" width="22" height="22" alt=""></span>Slack</li>
+          <li><span><img src="static/logos/square.png" width="22" height="22" alt=""></span>Square</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="vx-loop" aria-labelledby="vx-loop-title">
+    <div class="wrap">
+      <div class="vx-loop-top">
+        <div class="vx-loop-copy">
+          <h2 id="vx-loop-title">The VEX loop</h2>
+          <p>Inside VEX, every piece of evidence goes through the same four stages: collect, triage, detect and update.</p>
+          <p>Then it does it again, continually learning and improving.</p>
+        </div>
+        <div class="vx-fig vx-ring"><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm vx-play" type="button" aria-label="Pause animation" hidden><i class="pulse-icon pulse-icon--pause" aria-hidden="true"></i></button><svg id="vx-ring" role="img" aria-label="Inside VEX, every piece of evidence goes round the same loop: collect, triage, detect and update, then round again."></svg></div>
+      </div>
+      <ul class="vx-loop-list">
+        <li><p><b>Collect</b><br>Gathers what your Dots and tools see.</p></li>
+        <li><p><b>Triage</b><br>Checks what was affected and how much it matters.</p></li>
+        <li><p><b>Detect</b><br>Decides whether it’s an attack, then double-checks itself.</p></li>
+        <li><p><b>Update</b><br>Learns from each case, so the next check is sharper.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="vx-prepared" aria-labelledby="vx-prepared-title">
+    <div class="wrap">
+      <div class="vx-head">
+        <p class="pulse-eyebrow">Features that set us apart</p>
+        <h2 id="vx-prepared-title">VEX comes prepared</h2>
+      </div>
+      <ul class="pulse-checklist" role="list">
+        <li>US-based team · 24/7 analyst support</li>
+        <li>Built by hackers who know how attacks work</li>
+        <li>Continuous security testing from VEX’s AI red team</li>
+        <li>No security team required</li>
+        <li>Backups of all critical data</li>
+        <li>Compliance with standard frameworks (SOC 2, CMMC)</li>
+        <li>No third-party dependencies: no outside code can threaten VEX</li>
+        <li>Replaces your EDR, SIEM and MSSP</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="vx-faq" aria-labelledby="vx-faq-title">
+    <div class="wrap">
+      <h2 id="vx-faq-title">Good questions, plain answers.</h2>
+      <div class="pulse-accordion pulse-accordion--lg">
+        <details class="pulse-disclosure pulse-disclosure--section" name="faq">
+          <summary class="pulse-disclosure__summary">How is your platform integrated? Was it built that way?</summary>
+          <div class="pulse-disclosure__body">Yes. VEX was built as one system from the start. The same engine collects, triages, detects and responds, so evidence never has to cross between separate tools.</div>
+        </details>
+        <details class="pulse-disclosure pulse-disclosure--section" name="faq">
+          <summary class="pulse-disclosure__summary">What if our email provider has an outage or gets hacked?</summary>
+          <div class="pulse-disclosure__body">VEX backs up your email and files outside your provider. If your provider goes down or gets hacked, we help you get back the information you need to keep working while you wait for it to come back.</div>
+        </details>
+        <details class="pulse-disclosure pulse-disclosure--section" name="faq">
+          <summary class="pulse-disclosure__summary">Can it protect my company from AI cyber attacks?</summary>
+          <div class="pulse-disclosure__body">Yes. VEX looks at what an attack does, not who or what wrote it, so a fast, AI-driven attack trips the same detections. Its AI red team also tests your defenses the way an automated attacker would.</div>
+        </details>
+        <details class="pulse-disclosure pulse-disclosure--section" name="faq">
+          <summary class="pulse-disclosure__summary">Will we get buried in alerts?</summary>
+          <div class="pulse-disclosure__body">No. VEX investigates first and has its own conclusion checked. It only messages you when something needs you, and tells you what to do.</div>
+        </details>
+        <details class="pulse-disclosure pulse-disclosure--section" name="faq">
+          <summary class="pulse-disclosure__summary">Do we have to replace the tools we already use?</summary>
+          <div class="pulse-disclosure__body">No. VEX runs right alongside the security tools you already have, like your antivirus or EDR. Keep them as long as you like, or let VEX take over their job when you’re ready.</div>
+        </details>
+        <details class="pulse-disclosure pulse-disclosure--section" name="faq">
+          <summary class="pulse-disclosure__summary">What if something gets deleted or encrypted?</summary>
+          <div class="pulse-disclosure__body">VEX keeps 30 days of backups as standard, and you can keep them longer.</div>
+        </details>
+        <details class="pulse-disclosure pulse-disclosure--section" name="faq">
+          <summary class="pulse-disclosure__summary">I have to reach CMMC compliance. Will it help?</summary>
+          <div class="pulse-disclosure__body">Yes. VEX covers many of the monitoring and response requirements, gathers the evidence assessors ask for, and comes with ready-made policies for the rest.</div>
+        </details>
+        <details class="pulse-disclosure pulse-disclosure--section" name="faq">
+          <summary class="pulse-disclosure__summary">How fast can I get started?</summary>
+          <div class="pulse-disclosure__body">Connect your first source in minutes with a step-by-step guide. You don’t need a demo.</div>
+        </details>
+      </div>
+      <p class="vx-ask">More questions? Ask a person. <a class="pulse-link pulse-link--lg" href="mailto:security@vex.unmanned.team"><i class="pulse-icon pulse-icon--envelope" aria-hidden="true"></i>Send us a message</a></p>
+    </div>
+  </section>
+
+  <section class="vx-close" data-theme="dark" aria-labelledby="vx-close-title">
+    <div class="wrap">
+      <p class="pulse-eyebrow pulse-eyebrow--dot">Get started</p>
+      <div class="vx-close-row"><h2 id="vx-close-title">Ready to get secure? Like, really secure?</h2><a class="pulse-btn pulse-btn--primary pulse-btn--lg" href="https://calendar.proton.me/bookings#SWBVC_uaPiZQ5kexRfSKUatHJDu2RJOugwIb-_woXBM=" target="_blank" rel="noopener">Schedule a chat</a></div>
+      <p class="vx-close-alt">Prefer to get going on your own? Create an account and start running. <a class="pulse-link pulse-link--lg" href="https://vex.unmanned.team/">Sign up <i class="pulse-icon pulse-icon--arrow-right" aria-hidden="true"></i></a></p>
+    </div>
+  </section>
+
+  </main>
+
+
+  <script>
+  // A pause / play button for an animation. Each animation runs a while, then settles on its own; scrolling back to it
+  // plays it again unless someone paused it.
+  function playButton(fig,{play,stop}){const b=fig.querySelector('.vx-play');let mode='play';
+   const show=m=>{mode=m;const i=b.querySelector('.pulse-icon');i.classList.toggle('pulse-icon--pause',m==='play');i.classList.toggle('pulse-icon--play',m!=='play');fig.classList.toggle('is-still',m!=='play');b.setAttribute('aria-label',m==='play'?'Pause animation':'Play animation')};
+   b.onclick=()=>{if(mode==='play'){stop();show('paused')}else{show('play');play()}};
+   return {show,get mode(){return mode},reveal(){b.hidden=false}}}
+
+  // Hero picture: Dots and sources feed VEX, VEX sends signals out. Drawn into the SVG from the layouts below (wide, and tall
+  // for phones), over a dot grid drawn in the canvas. Once per visit an intro plays: a cluster of pink grid dots, colored
+  // data drains into it, then a green ripple switches each part of the picture on as it passes and VEX becomes one solid dot.
+  // Reduced motion skips the intro and all motion. Without JS the picture is empty; the copy and callouts still read.
+  (function(){
+  const s=document.getElementById('vx-svg'),NS='http://www.w3.org/2000/svg';
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const DC={g:css('--illo-dot-green'),p:css('--illo-dot-purple'),a:css('--illo-dot-yellow'),c:css('--illo-dot-cyan')};
+  const LOGO={microsoft:'microsoft.png',google:'google.svg',aws:'aws.svg',cloudflare:'cloudflare.svg',github:'github.svg'};
+  const NAME={microsoft:'Microsoft 365',google:'Google Workspace',aws:'AWS',cloudflare:'Cloudflare',github:'GitHub'};
+  const ICON={laptop:'M232,156h-4V72a28,28,0,0,0-28-28H56A28,28,0,0,0,28,72v84H24a12,12,0,0,0-12,12v24a28,28,0,0,0,28,28H216a28,28,0,0,0,28-28V168A12,12,0,0,0,232,156ZM52,72a4,4,0,0,1,4-4H200a4,4,0,0,1,4,4v84H52ZM220,192a4,4,0,0,1-4,4H40a4,4,0,0,1-4-4V180H220ZM156,96a12,12,0,0,1-12,12H112a12,12,0,0,1,0-24h32A12,12,0,0,1,156,96Z',
+   server:'M208,36H48A20,20,0,0,0,28,56V200a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V56A20,20,0,0,0,208,36Zm-4,24v56H52V60ZM52,196V140H204v56ZM160,88a16,16,0,1,1,16,16A16,16,0,0,1,160,88Zm32,80a16,16,0,1,1-16-16A16,16,0,0,1,192,168Z',
+   browser:'M216,36H40A20,20,0,0,0,20,56V200a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V56A20,20,0,0,0,216,36Zm-4,24V84H44V60ZM44,196V108H212v88Z',
+   code:'M71.68,97.22,34.74,128l36.94,30.78a12,12,0,1,1-15.36,18.44l-48-40a12,12,0,0,1,0-18.44l48-40A12,12,0,0,1,71.68,97.22Zm176,21.56-48-40a12,12,0,1,0-15.36,18.44L221.26,128l-36.94,30.78a12,12,0,1,0,15.36,18.44l48-40a12,12,0,0,0,0-18.44ZM164.1,28.72a12,12,0,0,0-15.38,7.18l-64,176a12,12,0,0,0,7.18,15.37A11.79,11.79,0,0,0,96,228a12,12,0,0,0,11.28-7.9l64-176A12,12,0,0,0,164.1,28.72Z'};
+  const MORE=['Inactive user account','Patching failing','Low security score','User excluded from MFA','Azure CLI sign-in','Passwordless sudo enabled'];
+  const SIG=[['Impossible travel',870,70],['Brute-force attack',1000,140],['MFA not enforced',850,205],['Probable token replay',1030,265],['Stale user account',860,330],['Traffic spike detected',1020,400],['End-of-life device',850,470]];
+  // [kind, x, y]: a source logo, or a Dot as d:color:icon
+  const LAY={
+   wide:{W:1200,H:560,vex:[600,270],f:1,items:[['microsoft',150,92],['google',330,150],['aws',118,300],['cloudflare',330,352],['github',196,470],
+     ['d:g:laptop',262,52],['d:a:server',430,250],['d:c:browser',222,234],['d:p:code',56,186],['d:p:laptop',436,446],['d:g:server',56,404],['d:a:browser',300,478]]},
+   tall:{W:600,H:770,vex:[300,452],f:1.4,items:[['microsoft',120,84],['google',474,84],['aws',300,196],['cloudflare',504,288],['github',96,288],
+     ['d:g:laptop',300,56],['d:a:server',566,216],['d:c:browser',198,206],['d:p:code',404,206],['d:p:laptop',36,214],['d:g:server',404,326],['d:a:browser',196,334]]}};
+  const NAMES=[...SIG.map(x=>x[0]),...MORE];
+  const layout=()=>innerWidth<=700?'tall':'wide';
+  let cur,curW=0,raf=0,scene,introRaf=0,introOn=false,waiting=false,vis=true,running=false,ctl=null;
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||s).appendChild(e);return e};
+
+  function build(){
+   const k=layout(),g=LAY[k],f=g.f,[vx,vy]=g.vex;cur=k;
+   s.setAttribute('viewBox',`0 0 ${g.W} ${g.H}`);s.textContent='';
+   // labels never render under 11px: font sizes are in drawing units, so divide by the drawing's scale on screen
+   curW=s.getBoundingClientRect().width;const MIN=11*g.W/(curW||g.W),lfs=Math.max(13*f,MIN),fs=Math.max(15*f,MIN);
+   const defs=el('defs',{});
+   const sh=el('filter',{id:'vx-sh',x:'-30%',y:'-30%',width:'160%',height:'160%'},defs);
+   el('feDropShadow',{dx:0,dy:2,stdDeviation:3,'flood-color':css('--color-neutral-900'),'flood-opacity':'.08'},sh);
+   for(const n in ICON)el('path',{d:ICON[n]},el('symbol',{id:'vx-ic-'+n,viewBox:'0 0 256 256'},defs));
+   const lines=el('g',{}),movers=el('g',{}),items=el('g',{}),ins=[],outs=[],srcs=[];
+   for(const [kind,x,y] of g.items){
+    // a gentle curve into VEX
+    const mx=k==='wide'?(x+vx)/2:x+(vx-x)*.15,my=k==='wide'?y+(vy-y)*.15:(y+vy)/2;
+    ins.push(el('path',{class:'in',d:`M${x} ${y} Q${mx} ${my} ${vx} ${vy}`},lines));
+    const it=el('g',{class:'src'},items);srcs.push(it);
+    if(kind.startsWith('d:')){const [,c,ic]=kind.split(':'),r=20*f;
+     el('circle',{cx:x,cy:y,r,fill:DC[c]},it);el('use',{href:'#vx-ic-'+ic,x:x-r*.55,y:y-r*.55,width:r*1.1,height:r*1.1,fill:'#fff'},it);
+    }else{const r=30*f,ls=kind==='microsoft'?r*1.5:r*1.05;
+     el('circle',{class:'bg',cx:x,cy:y,r,filter:'url(#vx-sh)'},it);
+     el('image',{href:'static/logos/'+LOGO[kind],x:x-ls/2,y:y-ls/2,width:ls,height:ls,preserveAspectRatio:'xMidYMid meet'},it);
+     el('text',{class:'lbl',x,y:y+r+lfs*1.4,'text-anchor':'middle','font-size':lfs},it).textContent=NAME[kind];}
+   }
+   // VEX
+   const R=56*f,vg=el('g',{class:'vx'});el('circle',{class:'rip',cx:vx,cy:vy,r:R},vg);el('circle',{class:'rip b',cx:vx,cy:vy,r:R},vg);
+   el('circle',{class:'vx-halo',cx:vx,cy:vy,r:R+14*f,'stroke-width':6*f},vg);
+   el('circle',{class:'vx-core',cx:vx,cy:vy,r:R},vg);
+   el('text',{class:'vx-name',x:vx,y:vy+9*f,'text-anchor':'middle','font-size':26*f},vg).textContent='VEX';
+   // signals, a live tally: each time a dot reaches a pill, a new signal pops in. Wide: seven pills staggered on the
+   // right, each swapping in place. Phones: two slots under VEX; the new signal takes the top one and pushes the last
+   // one down and out (three pills, reused)
+   const sg=el('g',{}),pills=[],pts=[],h=fs*2.6,meas=el('text',{class:'sig-measure','font-size':fs,visibility:'hidden'});
+   const pw=t=>{meas.textContent=t;return fs*2.1+meas.getComputedTextLength()+fs*.95};
+   const pill=(t,px,py,w)=>{const x0=px-w/2,p=el('g',{class:'sig'},sg);
+    el('rect',{x:x0,y:py-h/2,width:w,height:h,rx:h/2},p);
+    el('circle',{class:'d',cx:x0+fs*1.25,cy:py,r:fs*.3},p);
+    el('text',{x:x0+fs*2.1,y:py+fs*.36,'font-size':fs},p).textContent=t;return [p,x0]};
+   let tally=null;
+   if(k==='wide')SIG.forEach(([t,px,py])=>{const [p,x0]=pill(t,px,py,pw(t));pills.push(p);pts.push([x0,py]);
+    outs.push(el('path',{class:'out',d:`M${vx} ${vy} Q${(vx+x0)/2} ${py} ${x0} ${py}`},lines))});
+   else{const y1=vy+R+90,gap=h+16;
+    const pool=[0,1,2].map(i=>pill(SIG[i][0],vx,y1,pw(SIG[i][0]))[0]);
+    pool[1].style.transform=`translate(0px,${gap}px)`;pool[2].style.opacity=0;
+    pills.push(pool[0],pool[1]);pts.push([vx,y1],[vx,y1+gap]);
+    outs.push(el('path',{class:'out',d:`M${vx} ${vy+R} L${vx} ${y1-h/2}`},lines));
+    tally={pool,order:[...pool],gap};}
+   scene={vx,vy,R,items:g.items,vg,srcs,pills,pts,ins,outs,tally,movers,pw,next:k==='wide'?SIG.length:2,lit:null,fs};
+   if(waiting)hideAll();                  // the intro hasn't played yet: stay hidden until it does
+   else if(!ctl||ctl.mode==='play')animate();   // a paused or settled picture stays still when it's rebuilt
+  }
+
+  // ambient motion: activity flows in, signals flow out and light up in turn
+  function animate(){
+   cancelAnimationFrame(raf);running=false;s.querySelectorAll('.mv').forEach(n=>n.remove());
+   if(reduce.matches||introOn)return;
+   const {ins,outs,pills}=scene,dots=el('g',{class:'mv'},scene.movers),gray=css('--color-neutral-500'),pink=css('--color-accent-default');
+   const inM=ins.map((p,i)=>({p,L:p.getTotalLength(),o:i*.37%1,c:el('circle',{r:3.5,fill:gray},dots)}));
+   const outM=outs.map((p,i)=>({p,L:p.getTotalLength(),o:(i*3%7)/7,c:el('circle',{r:3.5,fill:pink},dots)}));
+   const move=(m,u)=>{const pt=m.p.getPointAtLength(u*m.L);m.c.setAttribute('cx',pt.x);m.c.setAttribute('cy',pt.y);m.c.setAttribute('opacity',Math.min(1,u*6,(1-u)*6))};
+   const t0=performance.now();
+   const T=scene.tally,last=outM.map(()=>0);
+   const tick=now=>{if(!vis){running=false;return}const t=(now-t0)/1000;
+    if(t>20){settle();return}
+    for(const m of inM)move(m,(t*.32+m.o)%1);
+    if(T){const u=(t*.45)%1;move(outM[0],u);if(u<last[0])arrive(T);last[0]=u}
+    else outM.forEach((m,i)=>{let u=(t*.15-m.o)%1;if(u<0)u+=1;move(m,u);if(u<last[i])swap(pills[i]);last[i]=u});
+    raf=requestAnimationFrame(tick)};
+   raf=requestAnimationFrame(tick);running=true;if(ctl)ctl.show('play');
+  }
+  // stop on a still frame: the moving dots go, the pills and lines stay
+  function settle(m){cancelAnimationFrame(raf);running=false;s.querySelectorAll('.mv').forEach(n=>n.remove());ctl.show(m||'settled')}
+
+  // the next signal to show: the names take turns, skipping any already on screen
+  function nextName(){const on=new Set(scene.pills.map(p=>p.querySelector('text').textContent));
+   for(let i=0;i<NAMES.length;i++){const n=NAMES[scene.next++%NAMES.length];if(!on.has(n))return n}return NAMES[0]}
+  const place=(n,y,sc,o)=>{n.style.transform=`translate(0px,${y}px) scale(${sc})`;n.style.opacity=o};
+  // phones: a pill sized to its own words, centered under VEX
+  function fit(p,name){const w=scene.pw(name),x0=scene.vx-w/2,fs=scene.fs;
+   p.querySelector('rect').setAttribute('x',x0);p.querySelector('rect').setAttribute('width',w);
+   p.querySelector('circle').setAttribute('cx',x0+fs*1.25);p.querySelector('text').setAttribute('x',x0+fs*2.1)}
+  function pop(p,y,name){p.style.transition='none';place(p,y,.4,0);p.querySelector('text').textContent=name;fit(p,name);
+   p.getBoundingClientRect();p.style.transition='';place(p,y,1,1);light(p)}
+  function light(p){if(scene.lit)scene.lit.classList.remove('lit');p.classList.add('lit');scene.lit=p}
+  // wide: the pill the dot reached takes the pink outline and its words fade to gray and back as the new signal. While
+  // they're faded, the pill eases to its new width, to the right of where its line ends.
+  function swap(p){const n=nextName(),t=p.querySelector('text'),r=p.querySelector('rect'),w0=+r.getAttribute('width'),w1=scene.pw(n);
+   light(p);t.classList.add('fading');
+   const t0=performance.now(),grow=now=>{const u=Math.min(1,(now-t0)/250);r.setAttribute('width',w0+(w1-w0)*ease(u));if(u<1)requestAnimationFrame(grow)};
+   requestAnimationFrame(grow);
+   setTimeout(()=>{t.textContent=n;t.classList.remove('fading')},250)}
+  // phones: the new signal pops into the top slot, the top one moves down, the bottom one drops out
+  function arrive(T){
+   const [a,b,c]=T.order;place(b,T.gap*1.6,1,0);place(a,T.gap,1,1);
+   const n=nextName();T.order=[c,a,b];scene.pills=[c,a];pop(c,0,n);
+  }
+
+  // the dot grid behind the hero
+  const cv=document.getElementById('vx-grid'),cx=cv.getContext('2d'),hero=cv.parentElement,P=24,GR=1.5;
+  const GC=css('--color-border-default'),PINK=css('--color-accent-default'),RIP=css('--illo-dot-green');
+  const COLS=[DC.g,DC.p,DC.a,DC.c,css('--illo-dot-blue')];
+  let CW=0,CH=0;
+  function sizeCanvas(){const d=devicePixelRatio||1;CW=hero.clientWidth;CH=hero.clientHeight;cv.width=CW*d;cv.height=CH*d;cx.setTransform(d,0,0,d,0,0)}
+  function toHero(x,y){const m=s.getScreenCTM(),h=hero.getBoundingClientRect();return[m.a*x+m.e-h.left,m.d*y+m.f-h.top,m.a]}
+  // the grid is full strength during the intro; the green ripple settles each dot it passes to half (dots beyond its
+  // reach ease down over the same time)
+  let gridA=.5;
+  function grid(over,rip){cx.clearRect(0,0,CW,CH);cx.fillStyle=GC;
+   for(let y=P/2;y<CH;y+=P)for(let x=P/2;x<CW;x+=P){const o=over&&over(x,y);
+    if(o){cx.fillStyle=o[1];cx.globalAlpha=o[2]??1;cx.beginPath();cx.arc(x,y,o[0],0,7);cx.fill();cx.fillStyle=GC}
+    else{cx.globalAlpha=rip?1-.5*Math.max(rip[3],Math.min(1,Math.max(0,(rip[2]-Math.hypot(x-rip[0],y-rip[1]))/(P*3)))):gridA;cx.beginPath();cx.arc(x,y,GR,0,7);cx.fill()}}
+   cx.globalAlpha=1}
+  const snap=v=>Math.round((v-P/2)/P)*P+P/2,ease=u=>u<0?0:u>1?1:u*u*(3-2*u),easeIn=u=>u<0?0:u>1?1:u*u*u;
+  function hideAll(){const sc=scene,ns=[sc.vg,...sc.srcs,...sc.pills,...sc.ins,...sc.outs];
+   ns.forEach(n=>{n.style.transition='none';n.classList.add('h')});s.getBoundingClientRect();ns.forEach(n=>n.style.transition='')}
+
+  function intro(){
+   cancelAnimationFrame(introRaf);cancelAnimationFrame(raf);s.querySelectorAll('.mv').forEach(n=>n.remove());waiting=false;
+   const sc=scene;if(reduce.matches)return;
+   introOn=true;gridA=1;hideAll();
+   const [cxv,cyv,k]=toHero(sc.vx,sc.vy),Rv=sc.R*k;
+   let seed=5;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+   // data from all over the grid, drained into VEX
+   const drain=[];
+   for(let j=0;j<30;j++){const a=rnd()*Math.PI*2,d=Rv*2.2+rnd()*Math.max(CW,CH)*.45;
+    const x=snap(Math.min(CW-P,Math.max(P,cxv+Math.cos(a)*d))),y=snap(Math.min(CH-P,Math.max(P,cyv+Math.sin(a)*d*.7)));
+    drain.push({x,y,c:COLS[j%COLS.length],t0:.35+rnd()*.55,d:.55+rnd()*.2})}
+   // what the ripple switches on, by distance from VEX
+   const hits=[];
+   sc.items.forEach(([,x,y],i)=>{const [hx,hy]=toHero(x,y);hits.push({d:Math.hypot(hx-cxv,hy-cyv),on:()=>{sc.srcs[i].classList.remove('h');sc.ins[i].classList.remove('h')}})});
+   sc.pts.forEach(([x,y],i)=>{const [hx,hy]=toHero(x,y);hits.push({d:Math.hypot(hx-cxv,hy-cyv),on:()=>{sc.pills[i].classList.remove('h');(sc.outs[i]||sc.outs[0]).classList.remove('h')}})});
+   const reach=Math.max(...hits.map(h=>h.d))+P*4,RIP0=1.45,RIPD=1.15;
+   const t0=performance.now();let vexOn=false;
+   const step=now=>{const t=(now-t0)/1000,m=new Map();
+    // 1. VEX as a cluster of grid dots; it hands over to the solid dot as the ripple leaves
+    const cl=t<RIP0+.1?1:Math.max(0,1-(t-RIP0-.1)/.3);
+    // 2. the drain: each data dot steps along the grid into VEX with a short trail
+    for(const q of drain){const u=(t-q.t0)/q.d;if(u<0||u>1)continue;const e=easeIn(u);
+     const x=snap(q.x+(cxv-q.x)*e),y=snap(q.y+(cyv-q.y)*e);if(Math.hypot(x-cxv,y-cyv)<Rv)continue;
+     const e2=easeIn(Math.max(0,u-.12)),x2=snap(q.x+(cxv-q.x)*e2),y2=snap(q.y+(cyv-q.y)*e2);
+     const pop=Math.min(1,u/.12);if(x2!==x||y2!==y)m.set(x2+','+y2,[3*pop,q.c,.55]);m.set(x+','+y,[GR+(6-GR)*pop,q.c])}
+    // 3. the green ripple
+    const ru=(t-RIP0)/RIPD;let rip=null;
+    if(ru>0&&ru<1){const rr=Rv+(reach-Rv)*(1-(1-ru)**2),a=1-ru;
+     for(let y=snap(cyv-rr-P);y<=cyv+rr+P;y+=P)for(let x=snap(cxv-rr-P);x<=cxv+rr+P;x+=P){const dd=Math.abs(Math.hypot(x-cxv,y-cyv)-rr);
+      if(dd<P*.75&&!m.has(x+','+y))m.set(x+','+y,[GR+(3.5-GR)*(1-dd/(P*.75)),RIP,.35+.65*a])}
+     for(const h of hits)if(!h.done&&h.d<=rr){h.done=1;h.on()}rip=[cxv,cyv,rr,ru*ru]}
+    else if(ru>=1)rip=[cxv,cyv,1e6,1];
+    if(!vexOn&&t>RIP0){vexOn=true;sc.vg.classList.remove('h')}
+    grid(m.size?(x,y)=>m.get(x+','+y):null,rip);
+    // VEX's 12-dot cluster, centered on VEX
+    if(cl>0){cx.fillStyle=PINK;cx.globalAlpha=cl;for(let i=-2;i<2;i++)for(let j=-2;j<2;j++){if((i===-2||i===1)&&(j===-2||j===1))continue;
+     const g=ease((t-Math.hypot(i+.5,j+.5)*.12)/.35);if(g<=0)continue;
+     cx.beginPath();cx.arc(cxv+(i+.5)*P,cyv+(j+.5)*P,P*.44*g,0,7);cx.fill()}cx.globalAlpha=1}
+    if(t<RIP0+RIPD+.1){introRaf=requestAnimationFrame(step)}else{hits.forEach(h=>h.done||h.on());gridA=.5;grid();introOn=false;animate();ctl.reveal()}};
+   introRaf=requestAnimationFrame(step);
+  }
+
+  // the ambient motion pauses while the picture is off screen and picks up again when it's back
+  ctl=playButton(s.parentElement,{play:animate,stop:()=>settle('paused')});
+  new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!running&&!introOn&&!waiting&&scene&&ctl.mode!=='paused')animate()}).observe(s);
+  addEventListener('resize',()=>{if(introOn)return;if(layout()!==cur||Math.abs(s.getBoundingClientRect().width-curW)>1)build();sizeCanvas();grid()});
+  build();sizeCanvas();grid();
+  document.fonts?.ready.then(()=>{if(!introOn)build()});
+  let seen=false;try{seen=sessionStorage.getItem('vex-intro')==='1'}catch(e){}   // the intro plays once per visit
+  if(!seen&&!reduce.matches){try{sessionStorage.setItem('vex-intro','1')}catch(e){}
+   waiting=true;gridA=1;grid();cancelAnimationFrame(raf);s.querySelectorAll('.mv').forEach(n=>n.remove());hideAll();
+   const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();intro()}},{threshold:.35});io.observe(s)}
+  if(!reduce.matches&&!waiting)ctl.reveal();   // with an intro to come, the button appears when it ends
+  })();
+  </script>
+  <script>
+  // The loop: a close-up of VEX on a tilted orbit, the four stages as cards on it. A pink dot travels the orbit; each
+  // card it reaches lights up (dot, icon and border go pink) and VEX answers: a ring rolls out on the orbit's plane and
+  // a few points inside connect. VEX is drawn flat in a canvas over the SVG. Phones get the same pieces as a two by two
+  // around VEX. Labels never render under 11px. Reduced motion shows it all still.
+  (function(){
+  const s=document.getElementById('vx-ring'),NS='http://www.w3.org/2000/svg';
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const ICON={
+   collect:'M6.75 5.625C6.75 5.8475 6.68402 6.06501 6.5604 6.25002C6.43679 6.43502 6.26109 6.57922 6.05552 6.66437C5.84995 6.74951 5.62375 6.77179 5.40552 6.72838C5.1873 6.68498 4.98684 6.57783 4.82951 6.4205C4.67217 6.26316 4.56503 6.06271 4.52162 5.84448C4.47821 5.62625 4.50049 5.40005 4.58564 5.19448C4.67078 4.98891 4.81498 4.81321 4.99998 4.6896C5.18499 4.56598 5.4025 4.5 5.625 4.5C5.92337 4.5 6.20952 4.61853 6.4205 4.82951C6.63147 5.04048 6.75 5.32663 6.75 5.625ZM12 4.5C11.7775 4.5 11.56 4.56598 11.375 4.6896C11.19 4.81321 11.0458 4.98891 10.9606 5.19448C10.8755 5.40005 10.8532 5.62625 10.8966 5.84448C10.94 6.06271 11.0472 6.26316 11.2045 6.4205C11.3618 6.57783 11.5623 6.68498 11.7805 6.72838C11.9988 6.77179 12.225 6.74951 12.4305 6.66437C12.6361 6.57922 12.8118 6.43502 12.9354 6.25002C13.059 6.06501 13.125 5.8475 13.125 5.625C13.125 5.32663 13.0065 5.04048 12.7955 4.82951C12.5845 4.61853 12.2984 4.5 12 4.5ZM18.375 6.75C18.5975 6.75 18.815 6.68402 19 6.5604C19.185 6.43679 19.3292 6.26109 19.4144 6.05552C19.4995 5.84995 19.5218 5.62375 19.4784 5.40552C19.435 5.1873 19.3278 4.98684 19.1705 4.82951C19.0132 4.67217 18.8127 4.56503 18.5945 4.52162C18.3762 4.47821 18.15 4.50049 17.9445 4.58564C17.7389 4.67078 17.5632 4.81498 17.4396 4.99998C17.316 5.18499 17.25 5.4025 17.25 5.625C17.25 5.92337 17.3685 6.20952 17.5795 6.4205C17.7905 6.63147 18.0766 6.75 18.375 6.75ZM5.625 10.875C5.4025 10.875 5.18499 10.941 4.99998 11.0646C4.81498 11.1882 4.67078 11.3639 4.58564 11.5695C4.50049 11.775 4.47821 12.0012 4.52162 12.2195C4.56503 12.4377 4.67217 12.6382 4.82951 12.7955C4.98684 12.9528 5.1873 13.06 5.40552 13.1034C5.62375 13.1468 5.84995 13.1245 6.05552 13.0394C6.26109 12.9542 6.43679 12.81 6.5604 12.625C6.68402 12.44 6.75 12.2225 6.75 12C6.75 11.7016 6.63147 11.4155 6.4205 11.2045C6.20952 10.9935 5.92337 10.875 5.625 10.875ZM12 10.875C11.7775 10.875 11.56 10.941 11.375 11.0646C11.19 11.1882 11.0458 11.3639 10.9606 11.5695C10.8755 11.775 10.8532 12.0012 10.8966 12.2195C10.94 12.4377 11.0472 12.6382 11.2045 12.7955C11.3618 12.9528 11.5623 13.06 11.7805 13.1034C11.9988 13.1468 12.225 13.1245 12.4305 13.0394C12.6361 12.9542 12.8118 12.81 12.9354 12.625C13.059 12.44 13.125 12.2225 13.125 12C13.125 11.7016 13.0065 11.4155 12.7955 11.2045C12.5845 10.9935 12.2984 10.875 12 10.875ZM18.375 10.875C18.1525 10.875 17.935 10.941 17.75 11.0646C17.565 11.1882 17.4208 11.3639 17.3356 11.5695C17.2505 11.775 17.2282 12.0012 17.2716 12.2195C17.315 12.4377 17.4222 12.6382 17.5795 12.7955C17.7368 12.9528 17.9373 13.06 18.1555 13.1034C18.3738 13.1468 18.6 13.1245 18.8055 13.0394C19.0111 12.9542 19.1868 12.81 19.3104 12.625C19.434 12.44 19.5 12.2225 19.5 12C19.5 11.7016 19.3815 11.4155 19.1705 11.2045C18.9595 10.9935 18.6734 10.875 18.375 10.875ZM5.625 17.25C5.4025 17.25 5.18499 17.316 4.99998 17.4396C4.81498 17.5632 4.67078 17.7389 4.58564 17.9445C4.50049 18.15 4.47821 18.3762 4.52162 18.5945C4.56503 18.8127 4.67217 19.0132 4.82951 19.1705C4.98684 19.3278 5.1873 19.435 5.40552 19.4784C5.62375 19.5218 5.84995 19.4995 6.05552 19.4144C6.26109 19.3292 6.43679 19.185 6.5604 19C6.68402 18.815 6.75 18.5975 6.75 18.375C6.75 18.0766 6.63147 17.7905 6.4205 17.5795C6.20952 17.3685 5.92337 17.25 5.625 17.25ZM12 17.25C11.7775 17.25 11.56 17.316 11.375 17.4396C11.19 17.5632 11.0458 17.7389 10.9606 17.9445C10.8755 18.15 10.8532 18.3762 10.8966 18.5945C10.94 18.8127 11.0472 19.0132 11.2045 19.1705C11.3618 19.3278 11.5623 19.435 11.7805 19.4784C11.9988 19.5218 12.225 19.4995 12.4305 19.4144C12.6361 19.3292 12.8118 19.185 12.9354 19C13.059 18.815 13.125 18.5975 13.125 18.375C13.125 18.0766 13.0065 17.7905 12.7955 17.5795C12.5845 17.3685 12.2984 17.25 12 17.25ZM18.375 17.25C18.1525 17.25 17.935 17.316 17.75 17.4396C17.565 17.5632 17.4208 17.7389 17.3356 17.9445C17.2505 18.15 17.2282 18.3762 17.2716 18.5945C17.315 18.8127 17.4222 19.0132 17.5795 19.1705C17.7368 19.3278 17.9373 19.435 18.1555 19.4784C18.3738 19.5218 18.6 19.4995 18.8055 19.4144C19.0111 19.3292 19.1868 19.185 19.3104 19C19.434 18.815 19.5 18.5975 19.5 18.375C19.5 18.0766 19.3815 17.7905 19.1705 17.5795C18.9595 17.3685 18.6734 17.25 18.375 17.25Z',
+   triage:'M22.5 12C22.5 12.1989 22.421 12.3896 22.2803 12.5303C22.1397 12.6709 21.9489 12.75 21.75 12.75H19.2131L15.6713 19.8356C15.6089 19.9602 15.5131 20.065 15.3945 20.1381C15.2759 20.2113 15.1393 20.2501 15 20.25H14.9625C14.817 20.2428 14.6768 20.1934 14.5589 20.1078C14.441 20.0222 14.3506 19.9042 14.2987 19.7681L8.93906 5.6962L5.9325 12.3103C5.87294 12.4413 5.77691 12.5525 5.65589 12.6304C5.53487 12.7084 5.39396 12.7499 5.25 12.75H2.25C2.05109 12.75 1.86032 12.6709 1.71967 12.5303C1.57902 12.3896 1.5 12.1989 1.5 12C1.5 11.801 1.57902 11.6103 1.71967 11.4696C1.86032 11.329 2.05109 11.25 2.25 11.25H4.76719L8.3175 3.43964C8.37871 3.30486 8.47843 3.19121 8.6041 3.113C8.72978 3.03478 8.87579 2.99551 9.02375 3.00012C9.1717 3.00473 9.31498 3.05302 9.43554 3.13891C9.5561 3.22479 9.64855 3.34444 9.70125 3.48277L15.0928 17.639L18.0788 11.6662C18.1408 11.5412 18.2366 11.4361 18.3551 11.3626C18.4737 11.289 18.6105 11.25 18.75 11.25H21.75C21.9489 11.25 22.1397 11.329 22.2803 11.4696C22.421 11.6103 22.5 11.801 22.5 12Z',
+   detect:'M12.0002 8.25001C11.2586 8.25001 10.5335 8.46994 9.91685 8.882C9.30016 9.29406 8.81951 9.87972 8.53568 10.5649C8.25186 11.2502 8.17759 12.0042 8.32229 12.7316C8.46698 13.459 8.82414 14.1272 9.34858 14.6517C9.87303 15.1761 10.5412 15.5333 11.2686 15.678C11.9961 15.8227 12.7501 15.7484 13.4353 15.4646C14.1205 15.1807 14.7062 14.7001 15.1182 14.0834C15.5303 13.4667 15.7502 12.7417 15.7502 12C15.7502 11.0054 15.3551 10.0516 14.6519 9.34836C13.9486 8.6451 12.9948 8.25001 12.0002 8.25001ZM12.0002 14.25C11.5552 14.25 11.1202 14.1181 10.7502 13.8708C10.3802 13.6236 10.0918 13.2722 9.9215 12.861C9.75121 12.4499 9.70665 11.9975 9.79347 11.5611C9.88028 11.1246 10.0946 10.7237 10.4092 10.409C10.7239 10.0944 11.1248 9.88006 11.5613 9.79324C11.9977 9.70643 12.4501 9.75098 12.8613 9.92128C13.2724 10.0916 13.6238 10.38 13.871 10.75C14.1183 11.12 14.2502 11.555 14.2502 12C14.2502 12.5967 14.0132 13.169 13.5912 13.591C13.1693 14.013 12.597 14.25 12.0002 14.25ZM18.9105 14.9194C18.5883 15.6812 18.1423 16.3844 17.5905 17.0006C17.4569 17.1452 17.2719 17.2314 17.0752 17.2408C16.8786 17.2501 16.6862 17.1817 16.5395 17.0504C16.3929 16.9191 16.3037 16.7354 16.2912 16.539C16.2788 16.3425 16.3441 16.1491 16.473 16.0003C17.4578 14.9008 18.0024 13.4766 18.0024 12.0005C18.0024 10.5244 17.4578 9.10019 16.473 8.00064C16.4055 7.92757 16.3532 7.84179 16.3191 7.74831C16.2851 7.65482 16.27 7.5555 16.2747 7.45611C16.2794 7.35673 16.3038 7.25928 16.3466 7.16943C16.3893 7.07958 16.4495 6.99913 16.5236 6.93278C16.5978 6.86642 16.6844 6.81547 16.7784 6.78291C16.8724 6.75034 16.9719 6.73681 17.0712 6.74309C17.1705 6.74938 17.2676 6.77536 17.3567 6.81952C17.4459 6.86368 17.5254 6.92514 17.5905 7.00032C18.5376 8.06002 19.1643 9.36674 19.398 10.7686C19.6317 12.1704 19.4626 13.6098 18.9105 14.9194ZM6.46898 9.6647C6.02646 10.7122 5.89074 11.864 6.07764 12.9857C6.26454 14.1074 6.76635 15.1529 7.52461 16.0003C7.65355 16.1491 7.71884 16.3425 7.70641 16.539C7.69397 16.7354 7.60479 16.9191 7.45813 17.0504C7.31146 17.1817 7.11905 17.2501 6.92242 17.2408C6.7258 17.2314 6.54071 17.1452 6.40711 17.0006C5.17578 15.6262 4.49489 13.8458 4.49489 12.0005C4.49489 10.1552 5.17578 8.37474 6.40711 7.00032C6.53976 6.85176 6.72599 6.76198 6.92484 6.75073C7.12368 6.73947 7.31886 6.80767 7.46742 6.94032C7.61598 7.07297 7.70577 7.25921 7.71702 7.45805C7.72827 7.6569 7.66007 7.85207 7.52742 8.00064C7.08492 8.4929 6.72724 9.05524 6.46898 9.6647ZM23.2502 12C23.2548 14.9454 22.1 17.7742 20.0355 19.875C19.9672 19.948 19.885 20.0067 19.7937 20.0475C19.7025 20.0882 19.6039 20.1104 19.504 20.1125C19.404 20.1147 19.3046 20.0968 19.2117 20.06C19.1187 20.0232 19.034 19.9682 18.9626 19.8982C18.8913 19.8281 18.8346 19.7446 18.796 19.6523C18.7574 19.5601 18.7376 19.4611 18.7378 19.3611C18.738 19.2611 18.7582 19.1622 18.7972 19.0701C18.8362 18.9781 18.8932 18.8947 18.9649 18.825C20.7525 17.0038 21.7539 14.5538 21.7539 12.0019C21.7539 9.44998 20.7525 6.99998 18.9649 5.17876C18.8252 5.03679 18.7476 4.84512 18.7492 4.64592C18.7507 4.44672 18.8314 4.25631 18.9734 4.11657C19.1153 3.97684 19.307 3.89922 19.5062 3.90081C19.7054 3.90239 19.8958 3.98304 20.0355 4.12501C22.1 6.22579 23.2548 9.05464 23.2502 12ZM5.03555 18.8231C5.10461 18.8934 5.15916 18.9766 5.19607 19.068C5.23297 19.1594 5.25152 19.2572 5.25065 19.3557C5.24978 19.4542 5.22951 19.5517 5.19099 19.6424C5.15248 19.7331 5.09647 19.8153 5.02617 19.8844C4.95587 19.9535 4.87266 20.008 4.78128 20.0449C4.6899 20.0818 4.59215 20.1004 4.4936 20.0995C4.39506 20.0986 4.29765 20.0783 4.20694 20.0398C4.11623 20.0013 4.03399 19.9453 3.96492 19.875C1.90072 17.7736 0.744141 14.9457 0.744141 12C0.744141 9.05434 1.90072 6.22644 3.96492 4.12501C4.03322 4.05199 4.11543 3.99336 4.20672 3.95257C4.29801 3.91178 4.39653 3.88966 4.4965 3.8875C4.59646 3.88535 4.69584 3.9032 4.78881 3.94001C4.88177 3.97683 4.96643 4.03186 5.03782 4.10187C5.1092 4.17188 5.16587 4.25545 5.20448 4.34768C5.2431 4.43991 5.26288 4.53893 5.26267 4.63892C5.26246 4.7389 5.24226 4.83784 5.20325 4.9299C5.16425 5.02197 5.10723 5.1053 5.03555 5.17501C3.24798 6.99623 2.24652 9.44623 2.24652 11.9981C2.24652 14.55 3.24798 17 5.03555 18.8213V18.8231Z',
+   update:'M11.0306 15.9694C11.1003 16.039 11.1556 16.1217 11.1933 16.2128C11.2311 16.3038 11.2505 16.4014 11.2505 16.5C11.2505 16.5985 11.2311 16.6961 11.1933 16.7872C11.1556 16.8782 11.1003 16.9609 11.0306 17.0306L8.03055 20.0306C7.9609 20.1003 7.87818 20.1557 7.78713 20.1934C7.69609 20.2311 7.59849 20.2506 7.49993 20.2506C7.40137 20.2506 7.30377 20.2311 7.21272 20.1934C7.12168 20.1557 7.03896 20.1003 6.9693 20.0306L3.9693 17.0306C3.89962 16.9609 3.84435 16.8782 3.80663 16.7872C3.76892 16.6961 3.74951 16.5985 3.74951 16.5C3.74951 16.4014 3.76892 16.3039 3.80663 16.2128C3.84435 16.1218 3.89962 16.039 3.9693 15.9694C4.11003 15.8286 4.30091 15.7496 4.49993 15.7496C4.59847 15.7496 4.69606 15.769 4.7871 15.8067C4.87815 15.8444 4.96087 15.8997 5.03055 15.9694L6.74993 17.6897V4.49998C6.74993 4.30107 6.82895 4.1103 6.9696 3.96965C7.11025 3.829 7.30102 3.74998 7.49993 3.74998C7.69884 3.74998 7.88961 3.829 8.03026 3.96965C8.17091 4.1103 8.24993 4.30107 8.24993 4.49998V17.6897L9.9693 15.9694C10.039 15.8996 10.1217 15.8443 10.2127 15.8066C10.3038 15.7688 10.4014 15.7494 10.4999 15.7494C10.5985 15.7494 10.6961 15.7688 10.7871 15.8066C10.8782 15.8443 10.9609 15.8996 11.0306 15.9694ZM20.0306 6.96935L17.0306 3.96935C16.9609 3.89962 16.8782 3.8443 16.7871 3.80656C16.6961 3.76882 16.5985 3.74939 16.4999 3.74939C16.4014 3.74939 16.3038 3.76882 16.2127 3.80656C16.1217 3.8443 16.039 3.89962 15.9693 3.96935L12.9693 6.96935C12.8286 7.11009 12.7495 7.30096 12.7495 7.49998C12.7495 7.699 12.8286 7.88987 12.9693 8.03061C13.11 8.17134 13.3009 8.2504 13.4999 8.2504C13.699 8.2504 13.8898 8.17134 14.0306 8.03061L15.7499 6.31029V19.5C15.7499 19.6989 15.8289 19.8897 15.9696 20.0303C16.1103 20.171 16.301 20.25 16.4999 20.25C16.6988 20.25 16.8896 20.171 17.0303 20.0303C17.1709 19.8897 17.2499 19.6989 17.2499 19.5V6.31029L18.9693 8.03061C19.11 8.17134 19.3009 8.2504 19.4999 8.2504C19.699 8.2504 19.8898 8.17134 20.0306 8.03061C20.1713 7.88987 20.2503 7.699 20.2503 7.49998C20.2503 7.30096 20.1713 7.11009 20.0306 6.96935Z'};
+  // stages clockwise; angles on the orbit (0 is right, 90 is the front)
+  const STAGES=[['Collect','collect'],['Triage','triage'],['Detect','detect'],['Update','update']];
+  const LAY={
+   wide:{W:680,H:400,cx:340,cy:196,rx:268,ry:128,R:78,deg:[196,292,16,112]},
+   tall:{W:360,H:440,cx:180,cy:222,rx:120,ry:168,R:58,deg:[228,312,48,132]}};
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||s).appendChild(e);return e};
+  let raf=0,w=0,cur,vis=true,running=false,resume=null,acts={};
+  const ctl=playButton(s.parentElement,{play:()=>acts.play(),stop:()=>acts.stop()});ctl.set=a=>{acts=a};
+  function build(){
+   cancelAnimationFrame(raf);running=false;resume=null;const k=innerWidth<=700?'tall':'wide',g=LAY[k],{W,H,cx,cy,rx,ry,R}=g;cur=k;
+   s.textContent='';s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.parentElement.style.aspectRatio=W+'/'+H;
+   w=s.getBoundingClientRect().width;const fs=Math.max(16,11*W/(w||W)),u=fs/16;
+   const pt=d=>{const a=d*Math.PI/180;return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)]};
+   // the orbit: a faint track, an arrowhead between each pair of stages, the travelling dot
+   el('ellipse',{class:'track',cx,cy,rx,ry});
+   const degs=[];g.deg.forEach((d,i)=>{while(i&&d<degs[i-1])d+=360;degs.push(d)});   // clockwise from the first stage
+   degs.forEach((d,i)=>{const n=i<3?degs[i+1]:degs[0]+360,m=(d+n)/2,[x,y]=pt(m),a=m*Math.PI/180;
+    const ang=Math.atan2(ry*Math.cos(a),-rx*Math.sin(a))*180/Math.PI,c=7*u;
+    el('path',{class:'chev',d:`M${-c} ${-c} L0 0 L${-c} ${c}`,transform:`translate(${x} ${y}) rotate(${ang})`})});
+   const head=el('circle',{class:'head',r:5*u});
+   const rips=el('g',{}),ripples=[];   // VEX's answer to each stage: one ring on the orbit's plane, under the cards
+   // the stage cards
+   const meas=el('text',{class:'card-label','font-size':fs,visibility:'hidden'});
+   const cards=STAGES.map(([t,ic],i)=>{meas.textContent=t;const ch=fs*2.6,is=fs*1.4,pad=fs*.8,
+     cw=pad+fs*.45+fs*.55+meas.getComputedTextLength()+fs*.6+is+pad,[x,y]=pt(g.deg[i]),x0=x-cw/2,y0=y-ch/2;
+    const c=el('g',{class:'card'});
+    el('rect',{class:'card-shadow',x:x0+2*u,y:y0+2*u,width:cw,height:ch,rx:2},c);
+    el('rect',{class:'card-face',x:x0,y:y0,width:cw,height:ch,rx:2},c);
+    el('circle',{class:'d',cx:x0+pad+fs*.22,cy:y,r:fs*.22},c);
+    el('text',{class:'card-label',x:x0+pad+fs*1,y:y+fs*.36,'font-size':fs},c).textContent=t;
+    el('path',{class:'ic',d:ICON[ic],transform:`translate(${x0+cw-pad-is} ${y-is/2}) scale(${is/24})`},c);
+    return c});
+   meas.remove();
+   const marble=makeMarble(cx,cy,R);
+   if(reduce.matches){head.remove();marble.draw(0);return}
+   const spawn=marble.spawn,drawVex=marble.draw;
+   // the orbit dot: one lap every few seconds; each card it reaches lights up and VEX starts working on it
+   // the laps only count while the loop is on screen: time spent off screen is added back when it returns
+   const LAP=7,LAPS=3;let t0=performance.now(),lastLit=-1,away=0;
+   const tick=now=>{if(!vis){running=false;away=now;return}const laps=(now-t0)/1000/LAP,done=laps>=LAPS;
+    const d=done?g.deg[0]:(g.deg[0]+laps*360)%360,dd=d<g.deg[0]?d+360:d;
+    if(done&&!ripples.length&&!marble.busy()){running=false;ctl.show('settled');return}
+    const [x,y]=pt(dd);head.setAttribute('cx',x);head.setAttribute('cy',y);
+    let lit=-1;degs.forEach((a,i)=>{if(dd>=a-1)lit=i});
+    if(lit!==lastLit){cards.forEach((c,i)=>c.classList.toggle('lit',i===lit));lastLit=lit;spawn();
+     if(lastLit>=0)ripples.push({e:el('ellipse',{class:'rip-out',cx,cy},rips),t0:now})}
+    for(const q of [...ripples]){const u=(now-q.t0)/1600;if(u>=1){q.e.remove();ripples.splice(ripples.indexOf(q),1);continue}
+     const e=1-(1-u)**3,a=R*1.08+(rx-R*1.08)*e;q.e.setAttribute('rx',a);q.e.setAttribute('ry',a*ry/rx);q.e.style.opacity=(.55*(1-u)).toFixed(3)}
+    drawVex(now);raf=requestAnimationFrame(tick)};
+   resume=fresh=>{const now=performance.now();if(fresh)t0=now;else if(away)t0+=now-away;away=0;raf=requestAnimationFrame(tick);running=true;ctl.show('play')};
+   ctl.set({play:()=>resume(true),stop:()=>{cancelAnimationFrame(raf);running=false;ripples.forEach(q=>q.e.remove());ripples.length=0;marble.quiet(performance.now())}});
+   ctl.reveal();
+   if(ctl.mode==='play')resume();else{const [x,y]=pt(g.deg[0]);head.setAttribute('cx',x);head.setAttribute('cy',y);drawVex(performance.now())}   // paused or settled: still
+  }
+
+  // VEX, drawn flat in a few hard-edged tones (no gradients, no glow): a shadow crescent and a soft highlight give the
+  // ball its form. Inside, ~110 points in a slowly turning ball, in three flat tones and sizes for far, middle and near.
+  // When a stage lights, a few points about half the ball apart connect: the lines draw on (soft light, pink 400),
+  // each point pops as it's reached, then the lines draw back off.
+  function makeMarble(cx,cy,R){
+   const box=s.parentElement;box.querySelectorAll('canvas.vx-marble').forEach(c=>c.remove());
+   const cv=document.createElement('canvas');cv.className='vx-marble';cv.setAttribute('aria-hidden','true');box.appendChild(cv);
+   const m=s.getScreenCTM(),b=box.getBoundingClientRect(),size=2*R*m.a,dpr=devicePixelRatio||1,r=size/2,k=size/156;
+   cv.style.cssText=`left:${m.a*(cx-R)+m.e-b.left}px;top:${m.d*(cy-R)+m.f-b.top}px;width:${size}px;height:${size}px`;
+   cv.width=Math.round(size*dpr);cv.height=Math.round(size*dpr);const c=cv.getContext('2d');c.scale(dpr,dpr);
+   const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+   const P1=css('--color-pink-100')||'#fee3ec',P3=css('--color-pink-400')||'#ff65aa',P4=css('--color-pink-300')||'#fea0c5',
+    P5=css('--color-pink-500')||'#e01280',P7=css('--color-pink-700')||'#aa005f';
+   const mix=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.trim().slice(i,i+2),16)),A=h(a),B=h(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`};
+   let seed=11;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+   const pts=[];while(pts.length<110){const x=rnd()*2-1,y=rnd()*2-1,z=rnd()*2-1;if(x*x+y*y+z*z<.85)pts.push([x,y,z])}
+   const far=pts.map((p,i)=>pts.map((q,j)=>[j,Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])]).filter(x=>x[1]>.6&&x[1]<1.05).map(x=>x[0]));
+   const chains=[],T0=performance.now(),TILT=.42,F=2.6;
+   function spawn(){if(chains.length>1)return;let i=Math.floor(rnd()*pts.length);const ch=[i];
+    for(let n=0;n<3+Math.floor(rnd()*2);n++){const opts=far[i].filter(j=>!ch.includes(j)&&ch.every(h=>Math.hypot(pts[h][0]-pts[j][0],pts[h][1]-pts[j][1],pts[h][2]-pts[j][2])>.45));
+     if(!opts.length)break;const nx=opts[Math.floor(rnd()*opts.length)];ch.push(nx);i=nx}
+    chains.push({ch,t0:performance.now()})}
+   function draw(now){const a=(now-T0)/1000*(Math.PI*2/48),ca=Math.cos(a),sa=Math.sin(a),ct=Math.cos(TILT),st=Math.sin(TILT);
+    const pr=pts.map(([x,y,z])=>{const x1=x*ca+z*sa,z1=-x*sa+z*ca,y1=y*ct-z1*st,z2=y*st+z1*ct,q=F/(F+z2);return [r+x1*r*.92*q,r+y1*r*.92*q,(1-z2)/2]});
+    const tier=d=>d<.38?0:d<.68?1:2,TONE=[P7,P4,P1],SZ=[.7,1.1,1.6];
+    c.clearRect(0,0,size,size);c.save();c.beginPath();c.arc(r,r,r,0,7);c.clip();
+    c.fillStyle=mix(P5,P7,.55);c.fillRect(0,0,size,size);                         // shade, halfway to pink 700
+    c.fillStyle=P5;c.beginPath();c.arc(r+r*.14,r-r*.16,r*.88,0,7);c.fill();         // lit face
+    for(const [x,y,d] of [...pr].sort((p,q)=>p[2]-q[2])){c.fillStyle=TONE[tier(d)];c.globalAlpha=tier(d)?.55:.5;c.beginPath();c.arc(x,y,SZ[tier(d)]*k,0,7);c.fill()}
+    c.globalAlpha=1;
+    for(const q of [...chains]){const t=(now-q.t0)/1000,seg=.24,hold=.7,n=q.ch.length-1,out=n*seg+hold,end=out+n*seg;
+     c.globalCompositeOperation='soft-light';c.strokeStyle=P3;c.lineCap='round';
+     for(let i=0;i<n;i++){const A=pr[q.ch[i]],B=pr[q.ch[i+1]];
+      const on=Math.min(1,Math.max(0,(t-i*seg)/seg)),off=Math.min(1,Math.max(0,(t-out-i*seg)/seg));if(on<=off)continue;
+      c.lineWidth=(3+1.5*(A[2]+B[2])/2)*k;c.beginPath();
+      c.moveTo(A[0]+(B[0]-A[0])*off,A[1]+(B[1]-A[1])*off);c.lineTo(A[0]+(B[0]-A[0])*on,A[1]+(B[1]-A[1])*on);c.stroke()}
+     c.globalCompositeOperation='source-over';c.fillStyle=P3;
+     q.ch.forEach((j,i)=>{const t1=t-i*seg;if(t1<0||t>end)return;const [x,y,d]=pr[j];
+      const pop=t1<.18?1+.5*Math.sin(t1/.18*Math.PI):1,gone=t>out+i*seg?Math.max(0,1-(t-out-i*seg)/seg):1;
+      c.beginPath();c.arc(x,y,(3.4+2.6*d)*k*pop*gone,0,7);c.fill()});   // one solid circle
+     if(t>end)chains.splice(chains.indexOf(q),1)}
+    c.fillStyle='rgba(255,255,255,.16)';c.beginPath();c.arc(r+r*.42,r-r*.42,r*.26,0,7);c.fill();   // highlight
+    c.restore();
+    c.fillStyle='#fff';c.font=`700 ${Math.round(R*.44*m.a)}px Inter, system-ui, sans-serif`;c.textAlign='center';c.textBaseline='middle';
+    c.fillText('VEX',r,r+R*.02*m.a)}
+   return {spawn,draw,busy:()=>chains.length>0,quiet(now){chains.length=0;draw(now)}};
+  }
+  build();
+  document.fonts?.ready.then(build);
+  // paused while off screen
+  new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!running&&resume&&ctl.mode!=='paused')resume(ctl.mode==='settled')}).observe(s);
+  addEventListener('resize',()=>{const k=innerWidth<=700?'tall':'wide';if(k!==cur||Math.abs(s.getBoundingClientRect().width-w)>1)build()});
+  })();
+  </script>
+
+  <!-- shared:footer --><footer>
+    <div class="foot-main">
+      <a class="foot-logo" href="/"><img src="../brand/static/unmanned-logo-black.svg" width="131" height="24" alt="Unmanned"></a>
+      <nav class="flinks" aria-label="Site">
+        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/detections/">What VEX detects</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/api/">VEX API</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/slack">VEX for Slack</a></div><span class="fsep" aria-hidden="true">·</span>
+        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/team/">About us</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs fext" href="https://gounmanned.substack.com/" target="_blank" rel="noopener noreferrer">Our research</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/privacy/">Privacy</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/terms/">Terms of service</a></div>
+      </nav>
+    </div>
+    <span class="fcopy">© 2026 Unmanned, Inc.</span>
+  </footer><!-- /shared:footer -->
+  <!-- shared:scripts --><script src="../static/site.js" defer></script>
+  <script src="../static/feedback.js" defer></script><!-- /shared:scripts -->
+</body>
+</html>

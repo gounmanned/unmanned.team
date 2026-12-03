@@ -1,7 +1,7 @@
 class Table {
     static OUTCOMES = {
         CV: { label: 'Autoclosed', icon: 'bolt' },
-        CH: { label: 'By you', icon: 'person' },
+        CH: { label: 'By human', icon: 'person' },
         CR: { label: 'Accepted risk', icon: 'shield' },
     };
 

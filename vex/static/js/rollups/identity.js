@@ -170,8 +170,8 @@ class IdentityRollup {
             return this.body.innerHTML = `
                 <div class="identity-empty">
                     <span class="material-symbols-outlined">fingerprint</span>
-                    <h4>No identities yet</h4>
-                    <p>Connect an integration. The people and devices it knows about show up here.</p>
+                    <h4>No identities</h4>
+                    <p>Connect your identity provider</p>
                 </div>`;
         }
 

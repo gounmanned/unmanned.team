@@ -58,17 +58,18 @@ class Workspace {
 
                 this.rollups = {
                     managed: new ManagedRollup(state),
-                    coverage: new CoverageRollup(state),
+                    identity: new IdentityRollup(state),
                     audit: new AuditRollup(state),
                 };
 
                 this.sidebars = {
                     signal: new SignalSidebar(state),
+                    source: new SourceSidebar(state),
                     backup: new BackupSidebar(state),
                     compliance: new ComplianceSidebar(state),
                     settings: new SettingsSidebar(state),
                     assessment: new AssessmentSidebar(state),
-                }
+                };
 
                 this.tenant = new TenantScreen(state);
                 this.listen();

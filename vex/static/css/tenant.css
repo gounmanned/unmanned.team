@@ -249,7 +249,7 @@
 
 .q-item.rec { grid-template-columns: 22px minmax(0, 1fr) 92px; }
 
-/* empty states: one compact line so recommendations stay above the fold */
+/* empty states */
 
 .queue-empty {
   display: flex;
@@ -295,7 +295,7 @@
 .threat-chip[data-risk="high"]   { --risk: var(--risk-high, #dc2626); }
 .threat-chip.empty { padding: 0; background: none; }
 
-/* ── pulse: pinned full-width SOC strip with the live EKG ────────── */
+/* ── pulse ──────────────────────────────────────────────────────── */
 
 .pulse {
   position: relative;
@@ -372,10 +372,25 @@
   background: var(--line);
 }
 
-.stat-live {
+.stat-link {
   margin: -2px -8px;
   padding: 2px 8px;
 }
+
+.stat-link::after { margin-left: -2px; }
+
+.stat-identity::before {
+  content: 'fingerprint';
+  align-self: center;
+  font-family: 'Material Symbols Outlined';
+  font-size: 18px;
+  line-height: 1;
+  font-feature-settings: 'liga';
+  color: var(--text-faint);
+  transition: color 0.15s;
+}
+
+.stat-identity:hover::before { color: var(--text-body); }
 
 .stat-live::before {
   content: '';
@@ -388,14 +403,12 @@
   animation: live-ping 1.8s ease-out infinite;
 }
 
-.stat-live::after { margin-left: -2px; }
-
 @keyframes live-ping {
   from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); }
   to   { box-shadow: 0 0 0 8px transparent; }
 }
 
-/* ── resolved: collapsed lane at the bottom ──────────────────────── */
+/* ── resolved ───────────────────────────────────────────────────── */
 
 .resolved > summary {
   list-style: none;
@@ -504,7 +517,7 @@
   color: var(--text-faint);
 }
 
-/* ── ekg: continuous event activity ────────────────────────── */
+/* ── ekg ────────────────────────────────────────────────────────── */
 
 .ekg {
   height: 52px;
@@ -557,7 +570,7 @@
   }
 }
 
-/* ── coverage chip (site header) ────────────────────────────────── */
+/* ── integrations chip ──────────────────────────────────────────── */
 
 .setup-chip {
   gap: 14px;
@@ -613,22 +626,12 @@
 
 .setup-seg[data-state="empty"] .setup-chip-count { color: var(--text-faint); }
 
-.setup-chip-pct {
-  margin-left: -2px;
-  font-size: 12px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-faint);
-}
-
-.setup-chip-pct:empty { display: none; }
-
 @keyframes setup-ping {
   from { transform: scale(1); opacity: 0.6; }
   to   { transform: scale(3); opacity: 0; }
 }
 
-/* ── footer: add-ons ────────────────────────────────────────────── */
+/* ── footer ─────────────────────────────────────────────────────── */
 
 .links {
   position: fixed;
@@ -705,7 +708,7 @@
   .shimmer, .is-pending, .q-ghost { animation: none !important; }
 }
 
-/* ── shared global styles ─────────────────────────────────────────────── */
+/* ── shared ─────────────────────────────────────────────────────── */
 
 .experimental-banner {
   --tint: #d4a017;

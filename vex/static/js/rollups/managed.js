@@ -1,5 +1,8 @@
 const fmt = n => n.toLocaleString();
-const plural = (n, noun) => `${fmt(n)} ${noun}${n === 1 ? '' : 's'}`;
+const noun = (n, one, many = `${one}s`) => n === 1 ? one : many;
+const plural = (n, one, many) => `${fmt(n)} ${noun(n, one, many)}`;
+const identityKey = name => name?.toLowerCase();   // same grouping as IdentityRollup._merge
+const protectedCount = names => [...names.values()].filter(Boolean).length;   // identities with a dot on any device
 const pending = width => `<i class="shimmer" style="width:${width}px"></i>`;
 
 const FLIP = '[data-domain], [data-create], [data-flip]';
@@ -16,7 +19,7 @@ class ManagedRollup {
         this.detail = document.getElementById('managed-detail');
 
         this.members = new Map();   // domain -> admin emails
-        this.assets = new Map();    // domain -> { assets, dots }
+        this.assets = new Map();    // domain -> { names: Map<identity, protected>, dots }
         this.rejected = null;       // last name the server refused to create
         this.managing = null;       // domain whose admin panel is open
         this.loading = true;        // until grants() returns
@@ -73,7 +76,7 @@ class ManagedRollup {
         const open = Object.values(this.state.signals[domain] ?? {}).filter(s => s.status.startsWith('O'));
         const soc = open.filter(Table.SCOPES.threats);
         const now = Date.now();
-        const { assets = 0, dots = 0 } = this.assets.get(domain) ?? {};
+        const { dots = 0, names = new Map() } = this.assets.get(domain) ?? {};
 
         return {
             soc: soc.length,
@@ -81,7 +84,8 @@ class ManagedRollup {
             overdue: soc.filter(s => Table.due(s) < now).length,
             next: Math.min(...soc.map(Table.due)),
             peak: soc.length ? Math.max(...soc.map(s => Number(s.metadata.threat))) : null,
-            assets,
+            identities: names.size,
+            covered: protectedCount(names),
             dots,
         };
     }
@@ -117,12 +121,15 @@ class ManagedRollup {
     }
 
     _renderTotals() {
-        const totals = [...this.assets.values()].reduce((t, a) => ({ assets: t.assets + a.assets, dots: t.dots + a.dots }), { assets: 0, dots: 0 });
-        const stat = (n, noun, ready) => `<span class="stat"><b>${ready ? fmt(n) : pending(18)}</b>${noun}${n === 1 ? '' : 's'}</span>`;
+        const totals = [...this.assets.values()].reduce((t, a) => ({
+            identities: t.identities + a.names.size,
+            dots: t.dots + a.dots,
+        }), { identities: 0, dots: 0 });
+        const stat = (n, one, ready, many) => `<span class="stat"><b>${ready ? fmt(n) : pending(18)}</b>${noun(n, one, many)}</span>`;
 
         document.getElementById('managed-totals').innerHTML = [
             stat(this.members.size, 'account', !this.loading),
-            stat(totals.assets, 'asset', !this.counting),
+            stat(totals.identities, 'identity', !this.counting, 'identities'),
             stat(totals.dots, 'dot', !this.counting),
         ].join('<span class="stat-divider"></span>');
     }
@@ -290,15 +297,15 @@ class ManagedRollup {
             </li>`;
     }
 
-    _chip({ assets, dots }) {
+    _chip({ identities, covered, dots }) {
         if (this.counting) return `<span class="acct-chip is-loading">${pending(120)}</span>`;
 
-        const pct = assets ? Math.round(dots / assets * 100) : 0;
-        const level = !dots ? 'none' : pct === 100 ? 'full' : 'some';
+        const pct = identities ? Math.round(covered / identities * 100) : 0;
+        const level = !covered ? 'none' : covered === identities ? 'full' : 'some';
 
         return `
-            <span class="acct-chip" title="${fmt(dots)} of ${fmt(assets)} assets running a dot">
-                <span class="acct-chip-assets"><b>${fmt(assets)}</b> assets</span>
+            <span class="acct-chip" title="${fmt(covered)} of ${plural(identities, 'identity', 'identities')} protected · ${plural(dots, 'dot')}">
+                <span class="acct-chip-assets"><b>${fmt(identities)}</b> ${noun(identities, 'identity', 'identities')}</span>
                 <span class="acct-chip-cov" data-level="${level}"><i></i>${pct}%</span>
             </span>`;
     }
@@ -487,9 +494,11 @@ class ManagedRollup {
 
         document.addEventListener('managed:asset', ({ asset }) => {
             if (!asset) return;
-            const counts = this.assets.get(asset.account) ?? { assets: 0, dots: 0 };
-            counts.assets++;
-            if (asset.metadata?.runtime) counts.dots++;
+            const counts = this.assets.get(asset.account) ?? { dots: 0, names: new Map() };
+            const dot = !!asset.metadata?.runtime;
+            const key = identityKey(asset.name);
+            if (key) counts.names.set(key, counts.names.get(key) || dot);
+            if (dot) counts.dots++;
             this.assets.set(asset.account, counts);
         });
 

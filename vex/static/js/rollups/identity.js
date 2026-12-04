@@ -22,7 +22,6 @@ class IdentityRollup {
     static byState = (a, b) => IdentityRollup.STATE_RANK[a.state] - IdentityRollup.STATE_RANK[b.state];
 
     static byDot = (a, b) => IdentityRollup.byState(a, b) || a.name.localeCompare(b.name);
-
     constructor(state) {
         this.state = state;
         this.api = state.api;
@@ -154,12 +153,13 @@ class IdentityRollup {
     }
 
     _renderStats() {
-        const devices = this._devices();
-        const n = value => this.loaded ? value : '—';
+        const identities = this.items.size;
+        const dots = this._devices().filter(d => d.runtime).length;
+        const n = value => this.loaded ? value.toLocaleString() : '—';
 
         this.stats.innerHTML = [
-            `<span class="stat"><b>${n(devices.length)}</b>assets</span>`,
-            `<span class="stat"><b>${n(devices.filter(d => d.runtime).length)}</b>dots</span>`,
+            `<span class="stat"><b>${n(identities)}</b>${identities === 1 ? 'identity' : 'identities'}</span>`,
+            `<span class="stat"><b>${n(dots)}</b>${dots === 1 ? 'dot' : 'dots'}</span>`,
         ].join('<span class="stat-divider"></span>');
     }
 
@@ -461,7 +461,6 @@ class IdentityRollup {
 
     listen() {
         this.search.addEventListener('input', () => this._filter());
-
         this.body.addEventListener('click', (e) => {
             const item = e.target.closest('[data-item]')?.dataset.item;
             if (item) this.open?.key === item ? this._close() : this._openDrawer(item);

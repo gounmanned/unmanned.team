@@ -22,8 +22,8 @@ class IdentityRollup {
     static byState = (a, b) => IdentityRollup.STATE_RANK[a.state] - IdentityRollup.STATE_RANK[b.state];
 
     static byDot = (a, b) => IdentityRollup.byState(a, b) || a.name.localeCompare(b.name);
+
     constructor(state) {
-        this.state = state;
         this.api = state.api;
 
         this.screen = document.getElementById('identity-screen');
@@ -256,7 +256,7 @@ class IdentityRollup {
         this.drawer.innerHTML = this._assetView(this.items.get(this.open.key));
     }
 
-    _drawerHead(title, actions = '') {
+    _drawerHead(title, actions) {
         return `
             <header class="identity-drawer-head">
                 <div class="identity-drawer-title">

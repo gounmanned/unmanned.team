@@ -9,8 +9,6 @@ const FLIP = '[data-domain], [data-create], [data-flip]';
 const flipKey = el => el.dataset.domain ?? el.dataset.create ?? el.dataset.flip;
 
 class ManagedRollup {
-    quiet = true;
-
     constructor(state) {
         this.state = state;
         this.api = state.api;
@@ -305,7 +303,7 @@ class ManagedRollup {
 
         return `
             <span class="acct-chip" title="${fmt(covered)} of ${plural(identities, 'identity', 'identities')} protected · ${plural(dots, 'dot')}">
-                <span class="acct-chip-assets"><b>${fmt(identities)}</b> ${noun(identities, 'identity', 'identities')}</span>
+                <span class="acct-chip-identities"><b>${fmt(identities)}</b> ${noun(identities, 'identity', 'identities')}</span>
                 <span class="acct-chip-cov" data-level="${level}"><i></i>${pct}%</span>
             </span>`;
     }

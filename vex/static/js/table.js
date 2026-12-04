@@ -21,12 +21,13 @@ class Table {
 
     static recency = (a, b) => Table.ended(b) - Table.ended(a);
 
-    constructor({ queue, recs, history, open, move }) {
+    constructor({ queue, recs, history, open, move, remove }) {
         this.queue = queue;
         this.recs = recs;
         this.history = history;
         this.open = open;
         this.move = move;
+        this.remove = remove;
         this.signals = new Map();
 
         this.listen();
@@ -90,7 +91,7 @@ class Table {
                     ${this.sub(signal)}
                 </div>
                 ${threat ? this.threat(signal.metadata.threat) + this.countdown(signal) : ''}
-                ${this.actions()}
+                ${this.actions(threat)}
             </li>`;
     }
 
@@ -129,11 +130,14 @@ class Table {
         return ms < 60000 ? 'just now' : `${Table.span(ms)} ago`;
     }
 
-    actions() {
+    actions(threat) {
         return `
             <div class="q-actions">
                 <button type="button" data-move="CR" title="Accept risk"><span class="material-symbols-outlined">shield</span></button>
                 <button type="button" data-move="CH" title="Close"><span class="material-symbols-outlined">check</span></button>
+                ${threat ? '' : `
+                    <button type="button" data-delete title="Delete signal"><span class="material-symbols-outlined">delete</span></button>
+                `}
             </div>`;
     }
 
@@ -178,7 +182,14 @@ class Table {
 
                 const signal = this.signals.get(li.dataset.id);
                 const action = e.target.closest('[data-move]');
-                action ? this.move(signal, action.dataset.move) : this.open(signal);
+
+                if (e.target.closest('[data-delete]')) {
+                    this.remove(signal);
+                } else if (action) {
+                    this.move(signal, action.dataset.move);
+                } else {
+                    this.open(signal);
+                }
             });
 
             list.addEventListener('keydown', (e) => {

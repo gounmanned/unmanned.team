@@ -29,6 +29,7 @@ class TenantScreen {
             history: document.getElementById('history'),
             open: signal => this.open(signal),
             move: (signal, status) => this.move(signal, status),
+            remove: signal => this.remove(signal),
         });
 
         this.listen();
@@ -110,6 +111,21 @@ class TenantScreen {
             this.state.track(signal);
         }
         this.schedule();
+    }
+
+    async remove(signal) {
+        const account = this.state.account();
+
+        try {
+            await this.api.signals.delete(signal.id);
+
+            const stored = this.state.signals?.[account];
+            if (stored) delete stored[signal.id];
+
+            this.schedule();
+        } catch (err) {
+            console.error('signal deletion failed', err);
+        }
     }
 
     static yyyymm(d) {

@@ -150,12 +150,15 @@
   .vx-close-row h2{font-weight:600;font-size:var(--type-heading-subsection-size);line-height:var(--type-heading-subsection-line-height);letter-spacing:-0.01em;color:var(--color-text-primary);}
   .vx-close-alt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;margin-top:8px;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-primary);}
 
+  /* below 900 the callouts and the loop stack: side by side, the loop picture would shrink to about 200px and its
+     labels to the 11px floor */
   @media (max-width:900px){
     .vx-card{grid-template-columns:minmax(0,1fr);}
     .vx-loop-top{grid-template-columns:minmax(0,1fr);gap:48px;}
   }
-  @media (max-width:700px){
+  @media (max-width:767px){
     .vx-fig{aspect-ratio:600/770;width:min(480px,100%);}
+    .vx-fig.vx-ring{max-width:420px;}   /* the phone loop layout stays phone-sized on small tablets */
     .vx-hero .wrap{padding:48px 0 136px;}
     .vx-loop-list{grid-template-columns:minmax(0,1fr);gap:20px;}
     .vx-loop-list p{font-size:16px;line-height:24px;}
@@ -304,7 +307,7 @@
         <li>Backups of all critical data</li>
         <li>Compliance with standard frameworks (SOC 2, CMMC)</li>
         <li>No third-party dependencies: no outside code can threaten VEX</li>
-        <li>Replaces your EDR, SIEM and MSSP</li>
+        <li>Replaces your SOC, SIEM, MSSP and more</li>
       </ul>
     </div>
   </section>
@@ -393,8 +396,8 @@
    tall:{W:600,H:770,vex:[300,452],f:1.4,items:[['microsoft',120,84],['google',474,84],['aws',300,196],['cloudflare',504,288],['github',96,288],
      ['d:g:laptop',300,56],['d:a:server',566,216],['d:c:browser',198,206],['d:p:code',404,206],['d:p:laptop',36,214],['d:g:server',404,326],['d:a:browser',196,334]]}};
   const NAMES=[...SIG.map(x=>x[0]),...MORE];
-  const layout=()=>innerWidth<=700?'tall':'wide';
-  let cur,curW=0,raf=0,scene,introRaf=0,introOn=false,waiting=false,vis=true,running=false,ctl=null;
+  const layout=()=>innerWidth<=767?'tall':'wide';
+  let cur,curW=0,raf=0,scene,introRaf=0,introOn=false,waiting=false,vis=true,running=false,ctl=null,forever=false;   // forever: someone pressed play
   const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||s).appendChild(e);return e};
 
   function build(){
@@ -458,7 +461,7 @@
    const t0=performance.now();
    const T=scene.tally,last=outM.map(()=>0);
    const tick=now=>{if(!vis){running=false;return}const t=(now-t0)/1000;
-    if(t>20){settle();return}
+    if(t>20&&!forever){settle();return}
     for(const m of inM)move(m,(t*.32+m.o)%1);
     if(T){const u=(t*.45)%1;move(outM[0],u);if(u<last[0])arrive(T);last[0]=u}
     else outM.forEach((m,i)=>{let u=(t*.15-m.o)%1;if(u<0)u+=1;move(m,u);if(u<last[i])swap(pills[i]);last[i]=u});
@@ -466,7 +469,10 @@
    raf=requestAnimationFrame(tick);running=true;if(ctl)ctl.show('play');
   }
   // stop on a still frame: the moving dots go, the pills and lines stay
-  function settle(m){cancelAnimationFrame(raf);running=false;s.querySelectorAll('.mv').forEach(n=>n.remove());ctl.show(m||'settled')}
+  // settling on its own also clears the highlight, so the resting picture has nothing singled out
+  function settle(m){cancelAnimationFrame(raf);running=false;s.querySelectorAll('.mv').forEach(n=>n.remove());
+   if(!m){scene.pills.forEach(p=>p.classList.remove('lit'));(scene.tally?scene.tally.pool:[]).forEach(p=>p.classList.remove('lit'));scene.lit=null}
+   ctl.show(m||'settled')}
 
   // the next signal to show: the names take turns, skipping any already on screen
   function nextName(){const on=new Set(scene.pills.map(p=>p.querySelector('text').textContent));
@@ -554,7 +560,7 @@
   }
 
   // the ambient motion pauses while the picture is off screen and picks up again when it's back
-  ctl=playButton(s.parentElement,{play:animate,stop:()=>settle('paused')});
+  ctl=playButton(s.parentElement,{play:()=>{forever=true;animate()},stop:()=>settle('paused')});
   new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!running&&!introOn&&!waiting&&scene&&ctl.mode!=='paused')animate()}).observe(s);
   addEventListener('resize',()=>{if(introOn)return;if(layout()!==cur||Math.abs(s.getBoundingClientRect().width-curW)>1)build();sizeCanvas();grid()});
   build();sizeCanvas();grid();
@@ -586,10 +592,10 @@
    wide:{W:680,H:400,cx:340,cy:196,rx:268,ry:128,R:78,deg:[196,292,16,112]},
    tall:{W:360,H:440,cx:180,cy:222,rx:120,ry:168,R:58,deg:[228,312,48,132]}};
   const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||s).appendChild(e);return e};
-  let raf=0,w=0,cur,vis=true,running=false,resume=null,acts={};
+  let raf=0,w=0,cur,vis=true,running=false,resume=null,acts={},forever=false;   // forever: someone pressed play
   const ctl=playButton(s.parentElement,{play:()=>acts.play(),stop:()=>acts.stop()});ctl.set=a=>{acts=a};
   function build(){
-   cancelAnimationFrame(raf);running=false;resume=null;const k=innerWidth<=700?'tall':'wide',g=LAY[k],{W,H,cx,cy,rx,ry,R}=g;cur=k;
+   cancelAnimationFrame(raf);running=false;resume=null;const k=innerWidth<=767?'tall':'wide',g=LAY[k],{W,H,cx,cy,rx,ry,R}=g;cur=k;
    s.textContent='';s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.parentElement.style.aspectRatio=W+'/'+H;
    w=s.getBoundingClientRect().width;const fs=Math.max(16,11*W/(w||W)),u=fs/16;
    const pt=d=>{const a=d*Math.PI/180;return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)]};
@@ -619,9 +625,9 @@
    // the orbit dot: one lap every few seconds; each card it reaches lights up and VEX starts working on it
    // the laps only count while the loop is on screen: time spent off screen is added back when it returns
    const LAP=7,LAPS=3;let t0=performance.now(),lastLit=-1,away=0;
-   const tick=now=>{if(!vis){running=false;away=now;return}const laps=(now-t0)/1000/LAP,done=laps>=LAPS;
+   const tick=now=>{if(!vis){running=false;away=now;return}const laps=(now-t0)/1000/LAP,done=!forever&&laps>=LAPS;
     const d=done?g.deg[0]:(g.deg[0]+laps*360)%360,dd=d<g.deg[0]?d+360:d;
-    if(done&&!ripples.length&&!marble.busy()){running=false;ctl.show('settled');return}
+    if(done&&!ripples.length&&!marble.busy()){running=false;cards.forEach(c=>c.classList.remove('lit'));lastLit=-1;ctl.show('settled');return}   // rests with no stage singled out
     const [x,y]=pt(dd);head.setAttribute('cx',x);head.setAttribute('cy',y);
     let lit=-1;degs.forEach((a,i)=>{if(dd>=a-1)lit=i});
     if(lit!==lastLit){cards.forEach((c,i)=>c.classList.toggle('lit',i===lit));lastLit=lit;spawn();
@@ -630,7 +636,7 @@
      const e=1-(1-u)**3,a=R*1.08+(rx-R*1.08)*e;q.e.setAttribute('rx',a);q.e.setAttribute('ry',a*ry/rx);q.e.style.opacity=(.55*(1-u)).toFixed(3)}
     drawVex(now);raf=requestAnimationFrame(tick)};
    resume=fresh=>{const now=performance.now();if(fresh)t0=now;else if(away)t0+=now-away;away=0;raf=requestAnimationFrame(tick);running=true;ctl.show('play')};
-   ctl.set({play:()=>resume(true),stop:()=>{cancelAnimationFrame(raf);running=false;ripples.forEach(q=>q.e.remove());ripples.length=0;marble.quiet(performance.now())}});
+   ctl.set({play:()=>{forever=true;resume(true)},stop:()=>{cancelAnimationFrame(raf);running=false;ripples.forEach(q=>q.e.remove());ripples.length=0;marble.quiet(performance.now())}});
    ctl.reveal();
    if(ctl.mode==='play')resume();else{const [x,y]=pt(g.deg[0]);head.setAttribute('cx',x);head.setAttribute('cy',y);drawVex(performance.now())}   // paused or settled: still
   }
@@ -686,7 +692,7 @@
   document.fonts?.ready.then(build);
   // paused while off screen
   new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!running&&resume&&ctl.mode!=='paused')resume(ctl.mode==='settled')}).observe(s);
-  addEventListener('resize',()=>{const k=innerWidth<=700?'tall':'wide';if(k!==cur||Math.abs(s.getBoundingClientRect().width-w)>1)build()});
+  addEventListener('resize',()=>{const k=innerWidth<=767?'tall':'wide';if(k!==cur||Math.abs(s.getBoundingClientRect().width-w)>1)build()});
   })();
   </script>
 

@@ -1,8 +1,9 @@
 class TenantScreen {
     static PENDING = {
         queue: '#queue-count, #recs-count, #queue-summary',
-        history: '#kpi-mttr, #kpi-autoclosed, #kpi-sla, #resolved-count',
-        setup: '.setup-chip-count, .setup-chip-pct',
+        history: '#kpi-autoclosed, #kpi-sla, #resolved-count',
+        sources: '.setup-chip-count',
+        identities: '#identity-count',
         events: '#events-count',
     };
 
@@ -14,7 +15,7 @@ class TenantScreen {
         this.run = 0;
         this.pending = new Set(Object.keys(TenantScreen.PENDING));
         this.revealed = false;
-        this.coverage = { assets: 0, dots: 0 };
+        this.counts = { sources: 0, identities: 0 };
         this.ekg = new Ekg(this.api, () => this.reload());
         this.screen = document.getElementById('tenant-screen');
         this.period = document.getElementById('period');
@@ -48,7 +49,8 @@ class TenantScreen {
         await Promise.all([
             this.api.signals.list('status=O', new CustomEvent('signal:account')).then(this.settle('queue')),
             this.loadHistory().then(this.settle('history')),
-            this.countAssets().then(this.settle('setup', c => this.coverage = c)),
+            this.countSources().then(this.settle('sources', n => this.counts.sources = n)),
+            this.countIdentities().then(this.settle('identities', n => this.counts.identities = n)),
         ]);
     }
 
@@ -163,7 +165,8 @@ class TenantScreen {
                 this.renderOutcomes(closed);
             }
 
-            if (ready('setup')) this.renderSetup(this.coverage);
+            if (ready('sources')) SourceSidebar.chip(this.counts.sources);
+            if (ready('identities')) this.renderIdentities(this.counts.identities);
 
             this.mark();
             this.reveal();
@@ -218,13 +221,10 @@ class TenantScreen {
     }
 
     renderKpis(closed) {
-        const timed = closed.filter(Table.SCOPES.threats);
         const withDue = closed.filter(s => s.due);
-        const mttr = timed.reduce((t, s) => t + Table.ended(s) - Workspace.time(s.created), 0) / timed.length;
         const pct = (n, of, none = '—') => of ? `${Math.round(n / of * 100)}%` : none;
         const set = (id, text) => document.getElementById(id).textContent = text;
 
-        set('kpi-mttr', !timed.length ? '—' : mttr < 60000 ? '0' : Table.span(mttr));
         set('kpi-autoclosed', pct(closed.filter(s => s.status === 'CV').length, closed.length));
         set('kpi-sla', pct(withDue.filter(s => Table.ended(s) <= Workspace.time(s.due)).length, withDue.length, '100%'));
         set('resolved-count', closed.length.toLocaleString());
@@ -240,19 +240,17 @@ class TenantScreen {
 
     // ── setup ──────────────────────────────────────────────────────
 
-    async countAssets() {
-        const assets = await this.api.inventory.list();
-        return {
-            assets: assets.length,   // one per asset key, same as the coverage table
-            dots: assets.filter(a => a.metadata?.runtime).length,
-        };
+    async countSources() {
+        return SourceSidebar.count(await this.api.sources.list());
     }
 
-    renderSetup({ assets, dots }) {
-        const seg = document.querySelector('.setup-seg');
-        seg.dataset.state = assets ? 'ok' : 'empty';
-        seg.querySelector('.setup-chip-count').textContent = assets.toLocaleString();
-        seg.querySelector('.setup-chip-pct').textContent = assets ? `(${Math.round(dots / assets * 100)}%)` : '';
+    async countIdentities() {
+        const assets = await this.api.inventory.list();
+        return new Set(assets.map(a => a.name.toLowerCase())).size;
+    }
+
+    renderIdentities(count) {
+        document.getElementById('identity-count').textContent = count.toLocaleString();
     }
 
     // ── events ─────────────────────────────────────────────────────
@@ -290,7 +288,7 @@ class TenantScreen {
     }
 }
 
-// ── ekg: continuous rolling event activity ──────────────────────
+// ── ekg ────────────────────────────────────────────────────────
 
 class Ekg {
     static WINDOW = 60;

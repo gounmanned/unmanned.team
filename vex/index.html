@@ -17,7 +17,8 @@
       <link rel="stylesheet" href="static/system/markdown.css?v=${v}">
       <link rel="stylesheet" href="static/css/managed.css?v=${v}">
       <link rel="stylesheet" href="static/css/tenant.css?v=${v}">
-      <link rel="stylesheet" href="static/css/coverage.css?v=${v}">
+      <link rel="stylesheet" href="static/css/identity.css?v=${v}">
+      <link rel="stylesheet" href="static/css/source.css?v=${v}">
       <link rel="stylesheet" href="static/css/backups.css?v=${v}">
       <link rel="stylesheet" href="static/css/audit.css?v=${v}">
       <link rel="stylesheet" href="static/css/assessment.css?v=${v}">
@@ -38,12 +39,11 @@
       <span class="material-symbols-outlined">keyboard_arrow_down</span>
     </button>
 
-    <button type="button" class="ghost setup-chip chevron" id="open-coverage-rollup" title="Assets your SOC monitors">
+    <button type="button" class="ghost setup-chip chevron" id="open-source-sidebar" title="Tools connected to your SOC">
       <span class="setup-seg" data-state="empty">
         <span class="setup-chip-dot"></span>
         <span class="setup-chip-count">0</span>
-        <span class="setup-chip-pct" title="Assets with a dot installed"></span>
-        <span class="setup-chip-noun">Assets monitored</span>
+        <span class="setup-chip-noun">Integrations</span>
       </span>
     </button>
   </site-header>
@@ -54,11 +54,13 @@
         <div class="pulse-title">
           <button type="button" class="ghost autopilot chevron" id="open-settings-sidebar" title="Tune what the AI handles on its own">Autopilot</button>
           <div class="pulse-stats">
-            <span class="stat"><b id="kpi-mttr">—</b>MTTR</span>
             <span class="stat"><b id="kpi-autoclosed">—</b>Autoclosed</span>
             <span class="stat"><b id="kpi-sla">—</b>Within SLA</span>
             <span class="stat-divider"></span>
-            <button type="button" class="ghost stat stat-live chevron" id="open-audit-rollup" title="Audit events so far this minute.">
+            <button type="button" class="ghost stat stat-link stat-identity chevron" id="open-identity-rollup" title="People and devices your SOC monitors.">
+              <b id="identity-count">—</b>Identities
+            </button>
+            <button type="button" class="ghost stat stat-link stat-live chevron" id="open-audit-rollup" title="Audit events so far this minute.">
               <b id="events-count">—</b>Real-time events
             </button>
           </div>
@@ -119,7 +121,7 @@
     </footer>
   </main>
 
-  <!-- Managed -->
+  <!-- Rollups -->
 
   <site-rollup id="managed-screen">
     <header class="managed-head">
@@ -147,28 +149,25 @@
     </div>
   </site-rollup>
 
-  <!-- Rollups -->
-
-  <site-rollup id="coverage-screen">
-    <header class="cov-head">
-      <span class="material-symbols-outlined cov-head-icon">hub</span>
-      <div class="cov-head-text">
-        <h2>Coverage</h2>
-        <p>Every identity we know about.</p>
+  <site-rollup id="identity-screen">
+    <header class="identity-head">
+      <span class="material-symbols-outlined identity-head-icon">fingerprint</span>
+      <div class="identity-head-text">
+        <h2>Identities</h2>
+        <p>Every person and device we monitor.</p>
       </div>
-      <div class="cov-stats" id="cov-stats"></div>
+      <div class="identity-stats" id="identity-stats"></div>
     </header>
 
-    <div class="cov-toolbar">
-      <label class="cov-search">
+    <div class="identity-toolbar">
+      <label class="identity-search">
         <span class="material-symbols-outlined">search</span>
-        <input id="cov-search" type="text" placeholder="Filter assets" spellcheck="false" autocomplete="off">
+        <input id="identity-search" type="text" placeholder="Filter identities" spellcheck="false" autocomplete="off">
       </label>
-      <button type="button" class="cov-sources-btn" id="cov-sources-btn" data-catalog></button>
     </div>
 
-    <div class="cov-body" id="cov-body"></div>
-    <aside class="cov-drawer" id="cov-drawer" hidden></aside>
+    <div class="identity-body" id="identity-body"></div>
+    <aside class="identity-drawer" id="identity-drawer" hidden></aside>
   </site-rollup>
 
   <site-rollup id="audit-screen">
@@ -238,6 +237,18 @@
         <span class="send-label"></span>
       </button>
     </form>
+  </site-sidebar>
+
+  <site-sidebar id="source-sidebar">
+    <header class="source-banner">
+      <span class="material-symbols-outlined source-banner-icon">extension</span>
+      <div class="source-banner-text">
+        <h2 class="source-banner-title">Integrations</h2>
+        <p class="source-banner-desc">Connect your tools to give your SOC visibility.</p>
+      </div>
+    </header>
+
+    <div class="container" id="source-wrap"></div>
   </site-sidebar>
 
   <site-sidebar id="backup-sidebar">
@@ -336,7 +347,7 @@
         </label>
       </fieldset>
     </div>
-  </site-sidebar>  
+  </site-sidebar>
 
   <site-sidebar id="assessment-sidebar">
     <div class="experimental-banner">
@@ -410,12 +421,13 @@
     <script src="static/js/table.js?v=${v}"><\/script>
     <script src="static/js/tenant.js?v=${v}"><\/script>
     <script src="static/js/sidebars/signal.js?v=${v}"><\/script>
+    <script src="static/js/sidebars/source.js?v=${v}"><\/script>
     <script src="static/js/sidebars/backup.js?v=${v}"><\/script>
     <script src="static/js/sidebars/assessment.js?v=${v}"><\/script>
     <script src="static/js/sidebars/compliance.js?v=${v}"><\/script>
     <script src="static/js/sidebars/settings.js?v=${v}"><\/script>
     <script src="static/js/rollups/managed.js?v=${v}"><\/script>
-    <script src="static/js/rollups/coverage.js?v=${v}"><\/script>
+    <script src="static/js/rollups/identity.js?v=${v}"><\/script>
     <script src="static/js/rollups/audit.js?v=${v}"><\/script>
   `);
 </script>

@@ -111,6 +111,7 @@
   .bucket-head{display:flex;flex-direction:column;gap:16px;}
   .bucket-head h2{font-weight:500;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.01em;}
   .bucket-head .lede{font-size:15px;}
+  .jump-hint{display:block;font-size:12px;line-height:16px;font-weight:400;color:var(--color-text-secondary);}   /* a second line under a menu entry; Pulse tabs have none yet */
   .count{font:400 var(--type-mono-label-size)/var(--type-body-sm-line-height) var(--font-mono);color:var(--color-text-tertiary);font-variant-numeric:tabular-nums;}   /* same look as pulse-tab__count */
 
   .source{display:flex;flex-direction:column;gap:24px;scroll-margin-top:calc(var(--classbar-h) + var(--top-h, 61px) - 16px);}
@@ -474,6 +475,7 @@ end = (datetime.<span class="t-fn">now</span>(timezone.utc) - <span class="t-fn"
       function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
       function fmt(n){ return n.toLocaleString('en-US'); }
       function resp(r){ return r[5] || data.response; }
+      function vendorHint(v){ var x = data.vendors.filter(function(o){ return o.key === v; })[0]; return x && x.hint; }
       function vendorIntro(v){ var x = data.vendors.filter(function(o){ return o.key === v; })[0]; return x && x.intro; }
       function isAction(r){ return !!data.sources[r[0]].actions; }
 
@@ -498,7 +500,7 @@ end = (datetime.<span class="t-fn">now</span>(timezone.utc) - <span class="t-fn"
         m.order.forEach(function(v){
           var vm = m.vendors[v], vlabel = vendorLabel(v), total = 0, many = vm.order.length > 1;
           vm.order.forEach(function(k){ vm.sources[k].order.forEach(function(g){ total += vm.sources[k].groups[g].length; }); });
-          nav += '<li><a class="jump-link pulse-tab" href="#' + v + '" data-bucket="' + v + '"><span>' + esc(vlabel) + '</span><span class="pulse-tab__count c">' + fmt(total) + '</span></a><ul class="pulse-tabs__sub jump-sub">';
+          nav += '<li><a class="jump-link pulse-tab" href="#' + v + '" data-bucket="' + v + '"><span>' + esc(vlabel) + (vendorHint(v) ? '<small class="jump-hint">' + esc(vendorHint(v)) + '</small>' : '') + '</span><span class="pulse-tab__count c">' + fmt(total) + '</span></a><ul class="pulse-tabs__sub jump-sub">';
           html += '<section class="bucket" id="' + v + '" data-bucket="' + v + '"><div class="bucket-head"><h2>' + esc(vlabel) + '</h2>' + (vendorIntro(v) ? '<p class="lede">' + esc(vendorIntro(v)) + '</p>' : '') + '</div>';
           vm.order.forEach(function(k){
             var s = vm.sources[k], label = data.sources[k].label, id = v + '-' + slug(label), n = 0;
@@ -679,7 +681,7 @@ end = (datetime.<span class="t-fn">now</span>(timezone.utc) - <span class="t-fn"
           a.classList.toggle('is-active', j === i);
           if(j === i){ a.setAttribute('aria-current', 'location'); } else { a.removeAttribute('aria-current'); }
         });
-        if(links[i]){ current.textContent = links[i].querySelector('span').textContent; }
+        if(links[i]){ current.textContent = links[i].querySelector('span').firstChild.textContent; }   // the name only, not its hint
         // desktop: keep the highlighted link in view when the menu is taller than the screen
         // (moves only the menu, never the page)
         if(links[i] && !narrow.matches){

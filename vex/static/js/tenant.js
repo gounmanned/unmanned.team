@@ -135,7 +135,7 @@ class TenantScreen {
     }
 
     inPeriod(signal) {
-        const d = new Date(Workspace.time(signal.created));
+        const d = new Date(Workspace.time(signal.updated));
         const now = new Date();
         return d.getFullYear() === now.getFullYear() && (!this.monthly || d.getMonth() === now.getMonth());
     }

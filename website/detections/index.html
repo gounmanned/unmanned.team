@@ -124,6 +124,7 @@
   .list{list-style:none;margin:0;padding:0;}
   .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding:11px 0;border-top:1px solid var(--color-border-default);align-items:baseline;}
   .row .resp{grid-column:2;grid-row:1;align-self:start;}
+  .row .resp{display:none;}   /* response codes stay hidden, with the legend, until they are set */
   .row .name{font-size:14.5px;line-height:1.5;color:var(--color-text-primary);overflow-wrap:anywhere;}
   .row .id{grid-column:1;grid-row:3;margin-top:8px;font:500 11px/1.5 var(--font-mono);color:var(--color-text-tertiary);overflow-wrap:anywhere;}
   .catalog:not(.show-details) .row:not(.id-hit) .id{display:none;}   /* a search that matched the ID shows it anyway */
@@ -254,10 +255,10 @@
       <div class="eyebrow eyebrow--dot"><span class="status-dot"></span>Detection catalog</div>
       <h1>What VEX detects.</h1>
       <div class="intro-row">
-        <p class="lede">Every alert type VEX can raise, by vendor, in the vendor’s own words, and what VEX does when it sees one. Vendors rename and retire alerts over time, so a newly changed name may take a little while to appear here.</p>
+        <p class="lede">Every alert type VEX can raise, by vendor, in the vendor’s own words. Vendors rename and retire alerts over time, so a newly changed name may take a little while to appear here.</p>
         <button class="pulse-btn pulse-btn--secondary pulse-btn--surface pulse-btn--sm custom-btn" type="button" data-pulse-open="custom-drawer" aria-haspopup="dialog">Write your own custom detections</button>
       </div>
-      <section class="responses" aria-label="Response codes">
+      <section class="responses" aria-label="Response codes" hidden>
         <div class="resp-top">
           <p>These are the responses VEX applies to a detection when it sees it.</p>
           <label class="pulse-toggle resp-toggle"><input id="resp-switch" type="checkbox" role="switch" aria-controls="resp-list"> Show descriptions</label>
@@ -473,6 +474,7 @@ end = (datetime.<span class="t-fn">now</span>(timezone.utc) - <span class="t-fn"
       function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
       function fmt(n){ return n.toLocaleString('en-US'); }
       function resp(r){ return r[5] || data.response; }
+      function isAction(r){ return !!data.sources[r[0]].actions; }
 
       // vendor -> product -> group -> rows, in the JSON's own order (the build sorts rows by vendor)
       function model(){
@@ -530,7 +532,7 @@ end = (datetime.<span class="t-fn">now</span>(timezone.utc) - <span class="t-fn"
         rowEls = [].map.call(catalog.querySelectorAll('.row'), function(li){
           var r = data.rows[+li.getAttribute('data-i')], code = resp(r);
           return { el:li, name:li.querySelector('.name'), id:li.querySelector('.id'), r:r,
-            hay:[r[2], r[3], r[1], data.sources[r[0]].label, vendorLabel(data.sources[r[0]].vendor), r[4] || '', code, RESPONSES[code]].join(' ').toLowerCase() };
+            hay:[r[2], r[3], r[1], data.sources[r[0]].label, vendorLabel(data.sources[r[0]].vendor), r[4] || ''].join(' ').toLowerCase() };
         });
         built = true;
         filter();
@@ -604,7 +606,10 @@ end = (datetime.<span class="t-fn">now</span>(timezone.utc) - <span class="t-fn"
         if(!shown){ empty.innerHTML = '<strong>Nothing matches “' + esc(raw) + '”.</strong>Try a broader word, a service name like “AWS”, or part of an alert ID.'; }
         stats.innerHTML = searching
           ? '<strong>' + fmt(shown) + '</strong> of ' + fmt(rowEls.length) + ' detections match'
-          : '<strong>' + fmt(rowEls.length) + '</strong> detections from ' + data.vendors.length + ' connected services';
+          : (function(){   // Dot actions are counted apart from detections, and VEX isn't a connected service
+              var act = rowEls.filter(function(o){ return isAction(o.r); }).length, svc = data.vendors.filter(function(v){ return !v.ours; }).length;
+              return '<strong>' + fmt(rowEls.length - act) + '</strong> detections from ' + svc + ' connected services' + (act ? ', plus ' + fmt(act) + ' Dot actions' : '');
+            })();
         document.dispatchEvent(new CustomEvent('catalog:filtered'));
       }
 

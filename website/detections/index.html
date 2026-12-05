@@ -255,7 +255,7 @@
       <div class="eyebrow eyebrow--dot"><span class="status-dot"></span>Detection catalog</div>
       <h1>What VEX detects.</h1>
       <div class="intro-row">
-        <p class="lede">Every alert type VEX can raise, by vendor, in the vendor’s own words. Vendors rename and retire alerts over time, so a newly changed name may take a little while to appear here.</p>
+        <p class="lede">Every alert type VEX can raise: the detections VEX builds itself, then each vendor’s alerts in the vendor’s own words. Vendors rename and retire alerts over time, so a newly changed name may take a little while to appear here.</p>
         <button class="pulse-btn pulse-btn--secondary pulse-btn--surface pulse-btn--sm custom-btn" type="button" data-pulse-open="custom-drawer" aria-haspopup="dialog">Write your own custom detections</button>
       </div>
       <section class="responses" aria-label="Response codes" hidden>
@@ -474,6 +474,7 @@ end = (datetime.<span class="t-fn">now</span>(timezone.utc) - <span class="t-fn"
       function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
       function fmt(n){ return n.toLocaleString('en-US'); }
       function resp(r){ return r[5] || data.response; }
+      function vendorIntro(v){ var x = data.vendors.filter(function(o){ return o.key === v; })[0]; return x && x.intro; }
       function isAction(r){ return !!data.sources[r[0]].actions; }
 
       // vendor -> product -> group -> rows, in the JSON's own order (the build sorts rows by vendor)
@@ -498,7 +499,7 @@ end = (datetime.<span class="t-fn">now</span>(timezone.utc) - <span class="t-fn"
           var vm = m.vendors[v], vlabel = vendorLabel(v), total = 0, many = vm.order.length > 1;
           vm.order.forEach(function(k){ vm.sources[k].order.forEach(function(g){ total += vm.sources[k].groups[g].length; }); });
           nav += '<li><a class="jump-link pulse-tab" href="#' + v + '" data-bucket="' + v + '"><span>' + esc(vlabel) + '</span><span class="pulse-tab__count c">' + fmt(total) + '</span></a><ul class="pulse-tabs__sub jump-sub">';
-          html += '<section class="bucket" id="' + v + '" data-bucket="' + v + '"><div class="bucket-head"><h2>' + esc(vlabel) + '</h2></div>';
+          html += '<section class="bucket" id="' + v + '" data-bucket="' + v + '"><div class="bucket-head"><h2>' + esc(vlabel) + '</h2>' + (vendorIntro(v) ? '<p class="lede">' + esc(vendorIntro(v)) + '</p>' : '') + '</div>';
           vm.order.forEach(function(k){
             var s = vm.sources[k], label = data.sources[k].label, id = v + '-' + slug(label), n = 0;
             s.order.forEach(function(g){ n += s.groups[g].length; });

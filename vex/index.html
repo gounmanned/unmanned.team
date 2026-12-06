@@ -21,10 +21,10 @@
       <link rel="stylesheet" href="static/css/source.css?v=${v}">
       <link rel="stylesheet" href="static/css/backups.css?v=${v}">
       <link rel="stylesheet" href="static/css/audit.css?v=${v}">
-      <link rel="stylesheet" href="static/css/assessment.css?v=${v}">
       <link rel="stylesheet" href="static/css/compliance.css?v=${v}">
       <link rel="stylesheet" href="static/css/signal.css?v=${v}">
       <link rel="stylesheet" href="static/css/settings.css?v=${v}">
+      <link rel="stylesheet" href="static/css/testing.css?v=${v}">
     `);
   </script>
   <title>Security Operations Center</title>
@@ -39,11 +39,19 @@
       <span class="material-symbols-outlined">keyboard_arrow_down</span>
     </button>
 
-    <button type="button" class="ghost setup-chip chevron" id="open-source-sidebar" title="Tools connected to your SOC">
+    <button type="button" class="ghost setup-chip chevron" id="open-source-sidebar" title="Apps connected to your SOC">
       <span class="setup-seg" data-state="empty">
-        <span class="setup-chip-dot"></span>
         <span class="setup-chip-count">0</span>
         <span class="setup-chip-noun">Data sources</span>
+      </span>
+    </button>
+
+    <span class="header-divider" aria-hidden="true"></span>
+
+    <button type="button" class="ghost setup-chip chevron" id="open-testing-rollup" title="Continuous security testing">
+      <span class="setup-seg">
+        <span class="live-dot"></span>
+        <span class="setup-chip-noun">Live testing</span>
       </span>
     </button>
   </site-header>
@@ -109,9 +117,6 @@
     </section>
 
     <footer class="links">
-      <button type="button" class="ghost" id="open-assessment-sidebar">
-        <span class="material-symbols-outlined">assignment</span>Assessments
-      </button>
       <button type="button" class="ghost" id="open-backup-sidebar">
         <span class="material-symbols-outlined">database</span>Backups
       </button>
@@ -188,6 +193,54 @@
     <ul class="audit-results" id="audit-results"></ul>
   </site-rollup>
 
+  <site-rollup id="testing-screen">
+    <div class="testing-banner">
+      <span class="material-symbols-outlined testing-banner-icon">crisis_alert</span>
+      <div class="testing-banner-copy">
+        <h2 class="testing-banner-title">Live testing</h2>
+        <p class="testing-banner-text">We attack your defenses around the clock, using the same techniques real adversaries use.</p>
+      </div>
+    </div>
+
+    <div class="testing-empty">
+      <p class="testing-empty-title"><span class="testing-caret"></span>Waiting for the first session</p>
+      <p class="testing-empty-text">Connect your domain registrar to begin.</p>
+    </div>
+
+    <div class="testing-body">
+      <aside class="testing-pane testing-sessions">
+        <header class="testing-pane-head">
+          <h3>Sessions</h3>
+          <span class="testing-pane-count" id="testing-session-count"></span>
+        </header>
+        <ol class="testing-session-list" id="testing-sessions" role="listbox" aria-label="Testing sessions"></ol>
+      </aside>
+
+      <section class="testing-pane testing-term">
+        <header class="testing-pane-head">
+          <h3>Session log</h3>
+          <span class="testing-term-id" id="testing-term-id"></span>
+          <span class="testing-pane-count" id="testing-term-count"></span>
+          <span class="testing-tailing">Live</span>
+        </header>
+        <ol class="testing-lines" id="testing-lines"></ol>
+        <button type="button" class="testing-jump" id="testing-jump" hidden>
+          <span class="material-symbols-outlined">arrow_downward</span>New events
+        </button>
+      </section>
+
+      <section class="testing-pane testing-report" id="testing-report">
+        <header class="testing-pane-head">
+          <h3>Assessment report</h3>
+          <span class="testing-report-status" id="testing-report-status"></span>
+          <span class="testing-refresh" id="testing-refresh" aria-hidden="true"></span>
+        </header>
+        <p class="testing-report-meta" id="testing-report-meta"></p>
+        <article class="testing-report-body markdown" id="testing-report-body"></article>
+      </section>
+    </div>
+  </site-rollup>
+
   <!-- Sidebars -->
 
   <site-sidebar id="signal-sidebar">
@@ -252,11 +305,6 @@
   </site-sidebar>
 
   <site-sidebar id="backup-sidebar">
-    <div class="experimental-banner">
-      <span class="material-symbols-outlined" aria-hidden="true">science</span>
-      <span>Experimental feature · Currently under evaluation</span>
-    </div>
-
     <header class="backups-banner">
       <span class="material-symbols-outlined backups-banner-icon">database</span>
       <div class="backups-banner-text">
@@ -319,15 +367,15 @@
 
         <label class="setting">
           <span class="setting-text">
-            <span class="setting-name">Endpoint security</span>
-            <span class="setting-desc">Allow dots to harden endpoints</span>
+            <span class="setting-name">Endpoint hardening</span>
+            <span class="setting-desc">Allow dots to run security tasks</span>
           </span>
           <input type="checkbox" role="switch" name="E1" checked>
         </label>
         <label class="setting">
           <span class="setting-text">
-            <span class="setting-name">Continuous testing</span>
-            <span class="setting-desc">Hunt for bugs to find them first</span>
+            <span class="setting-name">Live testing</span>
+            <span class="setting-desc">Find your bugs before anyone else</span>
           </span>
           <input type="checkbox" role="switch" name="E2" checked>
         </label>
@@ -349,37 +397,7 @@
     </div>
   </site-sidebar>
 
-  <site-sidebar id="assessment-sidebar">
-    <div class="experimental-banner">
-      <span class="material-symbols-outlined" aria-hidden="true">science</span>
-      <span>Experimental feature · Currently under evaluation</span>
-    </div>
-
-    <header class="assessment-banner">
-      <p class="assessment-eyebrow">Offensive Security</p>
-      <h2 class="assessment-title">We attacked you today</h2>
-      <p class="assessment-desc">
-        We put your defenses to the test every day, using the same techniques real adversaries use.
-        Your assessment is updated around the clock.
-      </p>
-    </header>
-
-    <div class="container empty" id="assessment-wrap">
-      <article class="assessment-body markdown" id="assessment-body"></article>
-      <div class="assessment-empty">
-        <span class="material-symbols-outlined assessment-empty-icon">shield</span>
-        <p class="assessment-empty-title">Nothing yet</p>
-        <p class="assessment-empty-desc">Connect more integrations.</p>
-      </div>
-    </div>
-  </site-sidebar>
-
   <site-sidebar id="compliance-sidebar">
-    <div class="experimental-banner">
-      <span class="material-symbols-outlined" aria-hidden="true">science</span>
-      <span>Experimental feature · Currently under evaluation</span>
-    </div>
-
     <header class="compliance-banner">
       <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
       <span class="banner-label">CMMC Level 2</span>
@@ -423,12 +441,12 @@
     <script src="static/js/sidebars/signal.js?v=${v}"><\/script>
     <script src="static/js/sidebars/source.js?v=${v}"><\/script>
     <script src="static/js/sidebars/backup.js?v=${v}"><\/script>
-    <script src="static/js/sidebars/assessment.js?v=${v}"><\/script>
     <script src="static/js/sidebars/compliance.js?v=${v}"><\/script>
     <script src="static/js/sidebars/settings.js?v=${v}"><\/script>
     <script src="static/js/rollups/managed.js?v=${v}"><\/script>
     <script src="static/js/rollups/identity.js?v=${v}"><\/script>
     <script src="static/js/rollups/audit.js?v=${v}"><\/script>
+    <script src="static/js/rollups/testing.js?v=${v}"><\/script>
   `);
 </script>
 

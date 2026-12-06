@@ -60,6 +60,7 @@ class Workspace {
                     managed: new ManagedRollup(state),
                     identity: new IdentityRollup(state),
                     audit: new AuditRollup(state),
+                    testing: new TestingRollup(state),
                 };
 
                 this.sidebars = {
@@ -68,7 +69,6 @@ class Workspace {
                     backup: new BackupSidebar(state),
                     compliance: new ComplianceSidebar(state),
                     settings: new SettingsSidebar(state),
-                    assessment: new AssessmentSidebar(state),
                 };
 
                 this.tenant = new TenantScreen(state);

@@ -1,6 +1,6 @@
 class AuditRollup {
     static TAIL_INTERVAL = 10000;
-    static TAIL_LOOKBACK = 60000;
+    static TAIL_LOOKBACK = 120000;
     static TAIL_LIMIT = 1000;
     static CLOCK = new Intl.DateTimeFormat(undefined, {
         month: 'short', day: '2-digit',

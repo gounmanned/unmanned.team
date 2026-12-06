@@ -193,7 +193,53 @@
     <ul class="audit-results" id="audit-results"></ul>
   </site-rollup>
 
-  <site-rollup id="testing-screen"></site-rollup>
+  <site-rollup id="testing-screen">
+    <div class="testing-banner">
+      <span class="material-symbols-outlined testing-banner-icon">crisis_alert</span>
+      <div class="testing-banner-copy">
+        <h2 class="testing-banner-title">Live testing</h2>
+        <p class="testing-banner-text">We attack your defenses around the clock, using the same techniques real adversaries use.</p>
+      </div>
+    </div>
+
+    <div class="testing-empty">
+      <p class="testing-empty-title"><span class="testing-caret"></span>Waiting for the first session</p>
+      <p class="testing-empty-text">Connect your domain registrar to begin.</p>
+    </div>
+
+    <div class="testing-body">
+      <aside class="testing-pane testing-sessions">
+        <header class="testing-pane-head">
+          <h3>Sessions</h3>
+          <span class="testing-pane-count" id="testing-session-count"></span>
+        </header>
+        <ol class="testing-session-list" id="testing-sessions" role="listbox" aria-label="Testing sessions"></ol>
+      </aside>
+
+      <section class="testing-pane testing-term">
+        <header class="testing-pane-head">
+          <h3>Session log</h3>
+          <span class="testing-term-id" id="testing-term-id"></span>
+          <span class="testing-pane-count" id="testing-term-count"></span>
+          <span class="testing-tailing">Live</span>
+        </header>
+        <ol class="testing-lines" id="testing-lines"></ol>
+        <button type="button" class="testing-jump" id="testing-jump" hidden>
+          <span class="material-symbols-outlined">arrow_downward</span>New events
+        </button>
+      </section>
+
+      <section class="testing-pane testing-report" id="testing-report">
+        <header class="testing-pane-head">
+          <h3>Assessment report</h3>
+          <span class="testing-report-status" id="testing-report-status"></span>
+          <span class="testing-refresh" id="testing-refresh" aria-hidden="true"></span>
+        </header>
+        <p class="testing-report-meta" id="testing-report-meta"></p>
+        <article class="testing-report-body markdown" id="testing-report-body"></article>
+      </section>
+    </div>
+  </site-rollup>
 
   <!-- Sidebars -->
 
@@ -348,26 +394,6 @@
           <input type="checkbox" role="switch" name="E4" checked>
         </label>
       </fieldset>
-    </div>
-  </site-sidebar>
-
-  <site-sidebar id="assessment-sidebar">
-    <header class="assessment-banner">
-      <p class="assessment-eyebrow">Offensive Security</p>
-      <h2 class="assessment-title">We attacked you today</h2>
-      <p class="assessment-desc">
-        We put your defenses to the test every day, using the same techniques real adversaries use.
-        Your assessment is updated around the clock.
-      </p>
-    </header>
-
-    <div class="container empty" id="assessment-wrap">
-      <article class="assessment-body markdown" id="assessment-body"></article>
-      <div class="assessment-empty">
-        <span class="material-symbols-outlined assessment-empty-icon">shield</span>
-        <p class="assessment-empty-title">Nothing yet</p>
-        <p class="assessment-empty-desc">Connect more integrations.</p>
-      </div>
     </div>
   </site-sidebar>
 

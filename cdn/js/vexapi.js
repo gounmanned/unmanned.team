@@ -130,7 +130,7 @@ class AuditApi extends Gateway {
         return this.call("GET", `audit?q=${encodeURIComponent(query)}&start=${start}&end=${end}`);
     }
 
-    async report() {
+    async sessions() {
         return this.call("GET", "audit/session");
     }
 }

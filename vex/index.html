@@ -21,10 +21,10 @@
       <link rel="stylesheet" href="static/css/source.css?v=${v}">
       <link rel="stylesheet" href="static/css/backups.css?v=${v}">
       <link rel="stylesheet" href="static/css/audit.css?v=${v}">
-      <link rel="stylesheet" href="static/css/assessment.css?v=${v}">
       <link rel="stylesheet" href="static/css/compliance.css?v=${v}">
       <link rel="stylesheet" href="static/css/signal.css?v=${v}">
       <link rel="stylesheet" href="static/css/settings.css?v=${v}">
+      <link rel="stylesheet" href="static/css/testing.css?v=${v}">
     `);
   </script>
   <title>Security Operations Center</title>
@@ -41,9 +41,17 @@
 
     <button type="button" class="ghost setup-chip chevron" id="open-source-sidebar" title="Tools connected to your SOC">
       <span class="setup-seg" data-state="empty">
-        <span class="setup-chip-dot"></span>
         <span class="setup-chip-count">0</span>
         <span class="setup-chip-noun">Data sources</span>
+      </span>
+    </button>
+
+    <span class="header-divider" aria-hidden="true"></span>
+
+    <button type="button" class="ghost setup-chip chevron" id="open-testing-rollup" title="Continuous attacks against your defenses">
+      <span class="setup-seg">
+        <span class="live-dot"></span>
+        <span class="setup-chip-noun">Live testing</span>
       </span>
     </button>
   </site-header>
@@ -109,9 +117,6 @@
     </section>
 
     <footer class="links">
-      <button type="button" class="ghost" id="open-assessment-sidebar">
-        <span class="material-symbols-outlined">assignment</span>Assessments
-      </button>
       <button type="button" class="ghost" id="open-backup-sidebar">
         <span class="material-symbols-outlined">database</span>Backups
       </button>
@@ -188,6 +193,8 @@
     <ul class="audit-results" id="audit-results"></ul>
   </site-rollup>
 
+  <site-rollup id="testing-screen"></site-rollup>
+
   <!-- Sidebars -->
 
   <site-sidebar id="signal-sidebar">
@@ -252,11 +259,6 @@
   </site-sidebar>
 
   <site-sidebar id="backup-sidebar">
-    <div class="experimental-banner">
-      <span class="material-symbols-outlined" aria-hidden="true">science</span>
-      <span>Experimental feature · Currently under evaluation</span>
-    </div>
-
     <header class="backups-banner">
       <span class="material-symbols-outlined backups-banner-icon">database</span>
       <div class="backups-banner-text">
@@ -350,11 +352,6 @@
   </site-sidebar>
 
   <site-sidebar id="assessment-sidebar">
-    <div class="experimental-banner">
-      <span class="material-symbols-outlined" aria-hidden="true">science</span>
-      <span>Experimental feature · Currently under evaluation</span>
-    </div>
-
     <header class="assessment-banner">
       <p class="assessment-eyebrow">Offensive Security</p>
       <h2 class="assessment-title">We attacked you today</h2>
@@ -423,12 +420,12 @@
     <script src="static/js/sidebars/signal.js?v=${v}"><\/script>
     <script src="static/js/sidebars/source.js?v=${v}"><\/script>
     <script src="static/js/sidebars/backup.js?v=${v}"><\/script>
-    <script src="static/js/sidebars/assessment.js?v=${v}"><\/script>
     <script src="static/js/sidebars/compliance.js?v=${v}"><\/script>
     <script src="static/js/sidebars/settings.js?v=${v}"><\/script>
     <script src="static/js/rollups/managed.js?v=${v}"><\/script>
     <script src="static/js/rollups/identity.js?v=${v}"><\/script>
     <script src="static/js/rollups/audit.js?v=${v}"><\/script>
+    <script src="static/js/rollups/testing.js?v=${v}"><\/script>
   `);
 </script>
 

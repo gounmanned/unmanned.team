@@ -18,11 +18,9 @@ class TestingRollup {
         this.lastLog = null;
         this.events = 0;
         this.token = 0;
-
         this.tailTimer = null;
         this.pollTimer = null;
         this.clockTimer = null;
-
         this.screen = document.getElementById('testing-screen');
         this.list = document.getElementById('testing-sessions');
         this.listCount = document.getElementById('testing-session-count');
@@ -56,9 +54,7 @@ class TestingRollup {
 
     async reload() {
         await Promise.all([this.loadSessions(), this.loadReport()]);
-
         if (this.sessions.length) await this.select(this.sessions[0].id);
-
         this.start();
     }
 
@@ -82,8 +78,6 @@ class TestingRollup {
         this.refresh.classList.remove('run');
     }
 
-    // The report itself is rewritten once a day, so it is fetched once per open.
-    // The refresh cycle on the report pane is driven by the session poll instead.
     async poll() {
         this.pane.classList.add('refreshing');
         await Promise.all([

@@ -5,7 +5,7 @@ class TestingRollup {
     static ACTIVE_WINDOW = 5 * 60000;
     static SESSION_WINDOW = 60 * 60000;
     static REPORT_ROOT = 'assessment';
-    static REPORT_FILE = 'daily.md';
+    static REPORT_FILE = 'sessions.md';
     static STREAM_MS = 700;
     static CLOCK = new Intl.DateTimeFormat(undefined, {
         hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',

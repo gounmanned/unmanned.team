@@ -313,7 +313,7 @@ class ManagedRollup {
 
         const left = next - Date.now();
         const state = left < 0 ? 'overdue' : left < 3600000 ? 'soon' : '';
-        const label = left < 0 ? `${Table.span(-left)} over SLA` : `next due in ${Table.span(left)}`;
+        const label = left < 0 ? `${Table.span(-left)} over SLA` : `due in ${Table.span(left)}`;
 
         return `<span class="acct-due ${state}">${label}</span>`;
     }

@@ -67,7 +67,11 @@ class InventoryApi extends Gateway {
     async create(asset) {
         return await this.call("POST", "asset", asset);
     }
-    
+
+    async update(asset, status) {
+        return await this.call("PATCH", `asset/${encodeURIComponent(asset)}`, { status });
+    }
+
     async invite(asset) {
         return await this.call("PUT", "asset/invite", asset);
     }

@@ -7,6 +7,12 @@ class TestingRollup {
     static REPORT_ROOT = 'assessment';
     static REPORT_FILE = 'sessions.md';
     static STREAM_MS = 700;
+    static SOURCE_IMG = 'static/img/source';
+    static CATEGORIES = [
+        { source: 'nuclei', label: 'Vulnerability scans' },
+        { source: 'chrome', label: 'Penetration tests' },
+        { source: 'vex',    label: 'Red team' },
+    ];
     static CLOCK = new Intl.DateTimeFormat(undefined, {
         hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
     });
@@ -24,6 +30,7 @@ class TestingRollup {
         this.screen = document.getElementById('testing-screen');
         this.list = document.getElementById('testing-sessions');
         this.listCount = document.getElementById('testing-session-count');
+        this.stats = document.getElementById('testing-stats');
         this.lines = document.getElementById('testing-lines');
         this.termId = document.getElementById('testing-term-id');
         this.termCount = document.getElementById('testing-term-count');
@@ -43,6 +50,7 @@ class TestingRollup {
         this.sessions = [];
         this.selected = null;
         this.list.innerHTML = '';
+        this.stats.innerHTML = '';
         this.lines.innerHTML = '';
         this.body.innerHTML = '';
         this.termId.textContent = '';
@@ -103,8 +111,8 @@ class TestingRollup {
         const latest = this.sessions[0];
         if (latest) this.meta.textContent = `Rewritten as sessions complete · ${this.sessions.length} session${this.sessions.length === 1 ? '' : 's'}`;
 
-        this.list.querySelectorAll('time[data-updated]').forEach(el => {
-            el.textContent = this.ago(Workspace.time(el.dataset.updated));
+        this.list.querySelectorAll('time[data-created]').forEach(el => {
+            el.textContent = this.started(el.dataset.created);
         });
     }
 
@@ -122,6 +130,7 @@ class TestingRollup {
     renderSessions(fresh) {
         this.screen.classList.toggle('empty', !this.sessions.length);
         this.listCount.textContent = this.sessions.length || '';
+        this.renderStats();
 
         const focused = this.list.contains(document.activeElement) ? document.activeElement.dataset.id : null;
         this.list.innerHTML = this.sessions.map(lease => this.session(lease, fresh.has(lease.id))).join('');
@@ -144,8 +153,8 @@ class TestingRollup {
         this.jump.hidden = true;
         this.note(`${SiteSpinner.inline} Attaching to session`);
 
-        const updated = Workspace.time(lease.updated);
-        const logs = await this.logs(lease, new Date(updated - TestingRollup.SESSION_WINDOW), new Date(updated));
+        const started = Workspace.time(lease.created);
+        const logs = await this.logs(lease, new Date(started), new Date(started + TestingRollup.SESSION_WINDOW));
         if (token !== this.token) return;
 
         this.lines.innerHTML = '<li class="testing-cursor"></li>';
@@ -259,18 +268,30 @@ class TestingRollup {
 
     // ── render ─────────────────────────────────────────────────────
 
+    renderStats() {
+        const counts = {};
+        for (const { source } of this.sessions) counts[source] = (counts[source] ?? 0) + 1;
+
+        this.stats.innerHTML = TestingRollup.CATEGORIES
+            .map(({ source, label }) => `<span class="stat">`
+                + `<img class="testing-stat-logo" src="${this.logo(source)}" alt="">`
+                + `<b>${(counts[source] ?? 0).toLocaleString()}</b>${label}</span>`)
+            .join('<span class="stat-divider"></span>');
+    }
+
+    logo(source) {
+        return `${TestingRollup.SOURCE_IMG}/${encodeURIComponent(source)}.png`;
+    }
+
     session(lease, fresh) {
         const esc = Workspace.esc;
-        const classes = [fresh && 'fresh', this.active(lease) && 'active'].filter(Boolean).join(' ');
-
-        return `<li role="option" tabindex="0" data-id="${esc(lease.id)}" aria-selected="${lease.id === this.selected}"${classes ? ` class="${classes}"` : ''}>`
-            + `<img class="testing-source" src="${esc(Workspace.avatar(lease.source))}" alt="" onerror="this.classList.add('missing')">`
+        return `<li role="option" tabindex="0" data-id="${esc(lease.id)}" aria-selected="${lease.id === this.selected}"${fresh ? ' class="fresh"' : ''}>`
+            + `<img class="testing-source" src="${esc(this.logo(lease.source))}" alt="" onerror="this.classList.add('missing')">`
             + `<span class="testing-session-main">`
             + `<span class="testing-session-top">`
-            + `<time data-updated="${esc(lease.updated)}" datetime="${esc(lease.updated)}">${this.ago(Workspace.time(lease.updated))}</time>`
-            + `<span class="testing-session-live">Live</span>`
+            + `<time data-created="${esc(lease.created)}" datetime="${esc(lease.created)}">${this.started(lease.created)}</time>`
             + `</span>`
-            + `<span class="testing-session-meta">${esc(lease.source)} · ${Workspace.date(lease.updated, true)}</span>`
+            + `<span class="testing-session-meta">${esc(lease.source)} · ${Workspace.date(lease.created, true)}</span>`
             + `<span class="testing-session-id">${esc(lease.id)}</span>`
             + `</span></li>`;
     }
@@ -290,8 +311,12 @@ class TestingRollup {
         return [...this.list.children].find(li => li.dataset.id === id);
     }
 
+    started(ts) {
+        return `Started ${this.ago(Workspace.time(ts))}`;
+    }
+
     active(lease) {
-        return Date.now() - Workspace.time(lease.updated) < TestingRollup.ACTIVE_WINDOW;
+        return Date.now() - Workspace.time(lease.created) < TestingRollup.ACTIVE_WINDOW;
     }
 
     ago(ms) {

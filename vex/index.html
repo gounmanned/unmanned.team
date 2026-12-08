@@ -48,10 +48,10 @@
 
     <span class="header-divider" aria-hidden="true"></span>
 
-    <button type="button" class="ghost setup-chip chevron" id="open-testing-rollup" title="Continuous security testing">
+    <button type="button" class="ghost setup-chip chevron" id="open-testing-sidebar" title="Continuous security testing">
       <span class="setup-seg">
         <span class="live-dot"></span>
-        <span class="setup-chip-noun">Live testing</span>
+        <span class="setup-chip-noun">Continuous testing</span>
       </span>
     </button>
   </site-header>
@@ -60,7 +60,7 @@
     <section class="pulse" id="overview">
       <header class="pulse-head">
         <div class="pulse-title">
-          <button type="button" class="ghost autopilot chevron" id="open-settings-sidebar" title="Tune what the AI handles on its own">Autopilot</button>
+          <button type="button" class="ghost autopilot chevron" id="open-settings-sidebar" title="Tune what the AI handles on its own">Managed SOC</button>
           <div class="pulse-stats">
             <span class="stat"><b id="kpi-autoclosed">—</b>Autoclosed</span>
             <span class="stat"><b id="kpi-sla">—</b>Within SLA</span>
@@ -191,55 +191,6 @@
     </form>
 
     <ul class="audit-results" id="audit-results"></ul>
-  </site-rollup>
-
-  <site-rollup id="testing-screen">
-    <div class="testing-banner">
-      <span class="material-symbols-outlined testing-banner-icon">crisis_alert</span>
-      <div class="testing-banner-copy">
-        <h2 class="testing-banner-title">Live testing</h2>
-        <p class="testing-banner-text">Continuous vulnerability scans, perimeter pentests, and internal red team.</p>
-      </div>
-      <div class="testing-stats" id="testing-stats" aria-label="Sessions by type"></div>
-    </div>
-
-    <div class="testing-empty">
-      <p class="testing-empty-title"><span class="testing-caret"></span>Waiting for the first session</p>
-      <p class="testing-empty-text">Connect your domain registrar to begin.</p>
-    </div>
-
-    <div class="testing-body">
-      <aside class="testing-pane testing-sessions">
-        <header class="testing-pane-head">
-          <h3>Sessions</h3>
-          <span class="testing-pane-count" id="testing-session-count"></span>
-        </header>
-        <ol class="testing-session-list" id="testing-sessions" role="listbox" aria-label="Testing sessions"></ol>
-      </aside>
-
-      <section class="testing-pane testing-term">
-        <header class="testing-pane-head">
-          <h3>Session log</h3>
-          <span class="testing-term-id" id="testing-term-id"></span>
-          <span class="testing-pane-count" id="testing-term-count"></span>
-          <span class="testing-tailing">Live</span>
-        </header>
-        <ol class="testing-lines" id="testing-lines"></ol>
-        <button type="button" class="testing-jump" id="testing-jump" hidden>
-          <span class="material-symbols-outlined">arrow_downward</span>New events
-        </button>
-      </section>
-
-      <section class="testing-pane testing-report" id="testing-report">
-        <header class="testing-pane-head">
-          <h3>Assessment report</h3>
-          <span class="testing-report-status" id="testing-report-status"></span>
-          <span class="testing-refresh" id="testing-refresh" aria-hidden="true"></span>
-        </header>
-        <p class="testing-report-meta" id="testing-report-meta"></p>
-        <article class="testing-report-body markdown" id="testing-report-body"></article>
-      </section>
-    </div>
   </site-rollup>
 
   <!-- Sidebars -->
@@ -375,7 +326,7 @@
         </label>
         <label class="setting">
           <span class="setting-text">
-            <span class="setting-name">Live testing</span>
+            <span class="setting-name">Continuous testing</span>
             <span class="setting-desc">Find your bugs before anyone else</span>
           </span>
           <input type="checkbox" role="switch" name="E2" checked>
@@ -428,6 +379,21 @@
       <div class="compliance-list" id="compliance-list" data-filter="all"></div>
     </div>
   </site-sidebar>
+
+  <site-sidebar id="testing-sidebar">
+    <div class="testing-wrap">
+      <header class="testing-head">
+        <div class="testing-head-text">
+          <h2 class="testing-title">Continuous testing</h2>
+          <span class="testing-range" id="testing-range"></span>
+        </div>
+        <div class="testing-stats" id="testing-stats" aria-label="Sessions by type"></div>
+      </header>
+
+      <ol class="testing-sessions" id="testing-sessions" aria-label="Sessions"></ol>
+    </div>
+  </site-sidebar>
+
 </body>
 
 <script src="https://cdn.unmanned.team/js/components.js"></script>
@@ -444,10 +410,10 @@
     <script src="static/js/sidebars/backup.js?v=${v}"><\/script>
     <script src="static/js/sidebars/compliance.js?v=${v}"><\/script>
     <script src="static/js/sidebars/settings.js?v=${v}"><\/script>
+    <script src="static/js/sidebars/testing.js?v=${v}"><\/script>
     <script src="static/js/rollups/managed.js?v=${v}"><\/script>
     <script src="static/js/rollups/identity.js?v=${v}"><\/script>
     <script src="static/js/rollups/audit.js?v=${v}"><\/script>
-    <script src="static/js/rollups/testing.js?v=${v}"><\/script>
   `);
 </script>
 

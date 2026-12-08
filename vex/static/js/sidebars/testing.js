@@ -127,7 +127,11 @@ class TestingSidebar {
             const count = Object.assign(document.createElement('b'), {
                 textContent: (counts[source] ?? 0).toLocaleString(),
             });
-            stat.append(this.logoImg(source), count, label);
+            const name = Object.assign(document.createElement('span'), {
+                className: 'testing-stat-label',
+                textContent: label,
+            });
+            stat.append(this.logoImg(source), count, name);
             return stat;
         }));
     }
@@ -202,7 +206,6 @@ class TestingSidebar {
         if (body.loading) return body.loading;
 
         const token = this.token;
-        // keep previously loaded logs on screen while refreshing them
         if (body.dataset.state !== 'ready') this.bodyState(body, 'loading', 'Loading logs…');
 
         body.loading = this.logs(session)

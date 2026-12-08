@@ -1,3 +1,9 @@
+@property --sidebar-width {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+
 #testing-sidebar {
   --ink: var(--text-body);
   --paper: var(--surface);
@@ -9,6 +15,11 @@
   --alert: var(--brand);
   --row-pad: 8px;
   --row-indent: calc(var(--row-pad) + 24px + 10px);
+  --sidebar-width: 25%;
+
+  transition: --sidebar-width 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  &:has(.testing-session details[open]) { --sidebar-width: 50%; }
 
   display: flex;
   flex-direction: column;
@@ -23,6 +34,7 @@
     flex-direction: column;
     padding: 0 18px 24px;
     overflow-y: auto;
+    container: testing / inline-size;
   }
 
   /* ── HEADER STRIP ───────────────────────────────────────────── */
@@ -124,6 +136,59 @@
     padding: 4px;
 
     &.missing { display: none; }
+  }
+
+  /* ── HEADER, NARROW (default 25% panel) ─────────────────────── */
+
+  @container testing (max-width: 560px) {
+    .testing-head {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .testing-head-text {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+
+    .testing-range { padding-left: 15px; }
+
+    .testing-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      margin-left: 0;
+    }
+
+    .testing-stat {
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-content: center;
+      align-items: center;
+      gap: 3px 6px;
+      min-width: 0;
+      padding: 2px 6px;
+
+      & + & { border-left: 1px solid var(--line); }
+
+      b { font-size: 15px; line-height: 1; }
+    }
+
+    .testing-stat img {
+      width: 22px;
+      height: 22px;
+    }
+
+    .testing-stat-label {
+      grid-column: 1 / -1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--mute);
+    }
   }
 
   /* ── SESSIONS ───────────────────────────────────────────────── */
@@ -280,6 +345,8 @@
   /* ── Accessibility ──────────────────────────────────────────── */
 
   @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
     *, *::before, *::after {
       transition: none !important;
       animation: none !important;

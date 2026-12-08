@@ -1,18 +1,12 @@
 #testing-sidebar {
-  color-scheme: dark;
-  --surface: #333335;
-  --surface-alt: #1c1c1e;
-  --line: rgb(255 255 255 / 0.1);
-  --text-body: #f2f2f3;
-  --text-faint: #9c9ca1;
   --ink: var(--text-body);
   --paper: var(--surface);
-  --mute: var(--text-faint);
   --hair: var(--line);
-  --edge: rgb(255 255 255 / 0.22);
-  --wash: rgb(255 255 255 / 0.05);
-  --well: #1f1f21;
-  --alert: #ff6b86;
+  --edge: var(--line);
+  --faint: var(--text-faint);
+  --mute: color-mix(in srgb, var(--text-body) 55%, var(--surface));
+  --wash: color-mix(in srgb, var(--text-body) 4%, transparent);
+  --alert: var(--brand);
   --row-pad: 8px;
   --row-indent: calc(var(--row-pad) + 24px + 10px);
 
@@ -27,19 +21,25 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    padding: 14px 18px 24px;
+    padding: 0 18px 24px;
     overflow-y: auto;
   }
 
   /* ── HEADER STRIP ───────────────────────────────────────────── */
 
   .testing-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 0 -18px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 20px;
-    padding: 0 var(--row-pad) 14px;
-    border-bottom: 1px solid var(--hair);
+    padding: 14px calc(18px + var(--row-pad));
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--text-body) 8%, transparent);
   }
 
   .testing-head-text {
@@ -55,7 +55,7 @@
     align-items: center;
     gap: 8px;
     margin: 0;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.01em;
@@ -67,7 +67,6 @@
       height: 7px;
       border-radius: 50%;
       background: var(--alert);
-      box-shadow: 0 0 0 0 var(--alert);
       animation: testing-pulse 2s ease-out infinite;
     }
   }
@@ -86,9 +85,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 16px;
+    gap: 6px 20px;
     margin-left: auto;
-    font-size: 12.5px;
+    font-size: 13.5px;
     font-variant-numeric: tabular-nums;
     color: var(--mute);
 
@@ -98,7 +97,7 @@
   .testing-stat {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     white-space: nowrap;
 
     b { font-weight: 700; color: var(--ink); }
@@ -111,14 +110,21 @@
     width: 18px;
     height: 18px;
     padding: 3px;
+    border: 1px solid var(--line);
     border-radius: 50%;
-    background: #fff;
+    background: var(--surface);
     object-fit: contain;
 
     &.missing { visibility: hidden; }
   }
 
-  .testing-stat img.missing { display: none; }
+  .testing-stat img {
+    width: 24px;
+    height: 24px;
+    padding: 4px;
+
+    &.missing { display: none; }
+  }
 
   /* ── SESSIONS ───────────────────────────────────────────────── */
 
@@ -151,7 +157,7 @@
       > img { width: 24px; height: 24px; }
     }
 
-    details[open] { background: var(--wash); }
+    details[open] { background: var(--surface-alt); }
     details[open] .testing-session-chevron { transform: rotate(180deg); }
   }
 
@@ -183,7 +189,7 @@
   .testing-session-chevron {
     flex-shrink: 0;
     font-size: 18px;
-    color: var(--mute);
+    color: var(--faint);
     transition: transform 0.15s;
   }
 
@@ -202,13 +208,12 @@
     overflow-y: auto;
     list-style: none;
     scrollbar-width: thin;
-    scrollbar-color: var(--edge) transparent;
+    scrollbar-color: var(--faint) transparent;
 
     > li {
       position: relative;
       padding: 8px 0 8px 18px;
 
-      /* timeline rail */
       &::before {
         content: '';
         position: absolute;
@@ -219,7 +224,6 @@
         background: var(--hair);
       }
 
-      /* timeline node */
       &::after {
         content: '';
         position: absolute;
@@ -228,9 +232,9 @@
         width: 7px;
         height: 7px;
         box-sizing: border-box;
-        border: 1px solid var(--edge);
+        border: 1px solid var(--faint);
         border-radius: 50%;
-        background: var(--surface);
+        background: var(--surface-alt);
       }
 
       &:first-child::before { top: 13px; }
@@ -284,7 +288,7 @@
 }
 
 @keyframes testing-pulse {
-  0%   { box-shadow: 0 0 0 0 rgb(255 107 134 / 0.55); }
-  70%  { box-shadow: 0 0 0 6px rgb(255 107 134 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(255 107 134 / 0); }
+  0%   { box-shadow: 0 0 0 0 var(--accent); }
+  70%  { box-shadow: 0 0 0 6px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
 }

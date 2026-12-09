@@ -49,15 +49,30 @@ class SignalSidebar {
         if (risk) sidebar.dataset.risk = risk.level;
         else delete sidebar.dataset.risk;
 
-        document.getElementById("signal-label").textContent = isNew ? "New signal" : risk?.label ?? "Signal";
-        document.getElementById("signal-icon").textContent = isNew ? "add_circle" : risk?.icon ?? "notifications";
+        const label = document.getElementById("signal-label");
+        label.textContent = isNew ? "New signal" : this.signal.name || "Signal";
+        label.title = label.textContent;
+        document.getElementById("signal-icon").textContent = "notifications";
 
         const threat = document.getElementById("signal-threat");
-        threat.hidden = !risk;
-        threat.textContent = risk ? `${risk.pct}% likely malicious` : "";
+        threat.hidden = isNew;
+        threat.textContent = risk ? `${risk.pct}%` : "—";
+        threat.title = risk ? `${risk.pct}% likely malicious · ${risk.label}` : "No threat score";
 
         document.getElementById("response").placeholder = isNew ? "What happened, where, and what needs to be done?" : "Add context";
+        this.renderMeta(isNew);
         this.renderTurn();
+    }
+
+    renderMeta(isNew) {
+        const code = isNew ? null : SignalSidebar.technique(this.signal);
+        const mitre = document.getElementById("signal-mitre");
+        mitre.hidden = !code;
+        if (!code) return;
+
+        mitre.href = SignalSidebar.attack(code);
+        mitre.title = `How this could be exploited: ${code} on MITRE ATT&CK`;
+        mitre.querySelector("b").textContent = code;
     }
 
     renderTurn() {
@@ -88,7 +103,13 @@ class SignalSidebar {
             return i ? [" · ", button] : [button];
         });
 
-        document.getElementById("next-turn-closes").replaceChildren(open ? "Close it out: " : "", ...closes);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "is-danger";
+        remove.dataset.delete = "";
+        remove.textContent = "Delete";
+
+        document.getElementById("next-turn-closes").replaceChildren(open ? "Close it out: " : "", ...closes, " · ", remove);
     }
 
     add(update, when = update.updated) {
@@ -122,6 +143,15 @@ class SignalSidebar {
         document.getElementById("updates").append(li);
         document.getElementById("response").value = "";
         li.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    static technique(signal) {
+        const code = String(signal.metadata?.mitre ?? "").trim().toUpperCase();
+        return /^T\d{4}(\.\d{3})?$/.test(code) ? code : null;
+    }
+
+    static attack(code) {
+        return `https://attack.mitre.org/techniques/${code.replace(".", "/")}/`;
     }
 
     static json(text) {
@@ -225,10 +255,10 @@ class SignalSidebar {
         });
 
         document.getElementById("next-turn").addEventListener("click", (ev) => {
+            if (ev.target.closest("button[data-delete]")) return this.delete();
+
             const button = ev.target.closest("button[data-status]");
             if (button) this.decide(button.dataset.status);
         });
-
-        document.getElementById("signal-delete").addEventListener("click", () => this.delete());
     }
 }

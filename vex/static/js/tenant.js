@@ -217,7 +217,7 @@ class TenantScreen {
 
         document.getElementById('queue-count').textContent = threats.length.toLocaleString();
         document.getElementById('recs-count').textContent = recs.length.toLocaleString();
-        document.getElementById('queue-summary').innerHTML = summary || 'Signals that need a security decision land here.';
+        document.getElementById('queue-summary').innerHTML = summary || 'Signals the SOC is currently working on.';
     }
 
     renderKpis(closed) {

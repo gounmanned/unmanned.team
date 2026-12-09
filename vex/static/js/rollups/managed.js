@@ -232,8 +232,8 @@ class ManagedRollup {
             : `
                 <li class="acct-clear" data-flip="clear">
                     <span class="material-symbols-outlined">verified_user</span>
-                    <h3>Nothing urgent</h3>
-                    <p>Every account is clear of security threats.</p>
+                    <h3>SOC queue is clear.</h3>
+                    <p>Every account has a clean bill of health.</p>
                 </li>`;
 
         return `

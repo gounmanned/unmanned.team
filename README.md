@@ -65,7 +65,6 @@ The primary structure in `vex/`:
 |---|---|
 | `index.html` | The single HTML file that defines the app's structure |
 | `static/css/` | Styles for the entire app |
-| `static/js/api.js` | The API contract with the back end — **do not modify** |
 | `static/js/workspace.js` | Primary orchestration file — app state and coordination |
 | `static/js/tenant.js` | The main screen you see showing the signal table |
 | `static/js/rollups/*` | Individual full-screen rollup sections in the app |
@@ -79,9 +78,9 @@ VEX is designed to be forked and rebranded. You can modify **any** front end sou
 
 A typical white-label flow:
 
-1. Fork/clone this repo
-2. Swap branding in `static/css/`
-3. Deploy `vex/` as a static site on your own infrastructure
+1. Fork this repo
+2. Swap branding in `whitelabel.js`
+3. Deploy `vex/` on your own infrastructure
 
 ---
 

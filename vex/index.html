@@ -39,39 +39,35 @@
       <span class="material-symbols-outlined">keyboard_arrow_down</span>
     </button>
 
-    <button type="button" class="ghost setup-chip chevron" id="open-source-sidebar" title="Apps connected to your SOC">
-      <span class="setup-seg" data-state="empty">
-        <span class="setup-chip-count">0</span>
-        <span class="setup-chip-noun">Data sources</span>
-      </span>
-    </button>
+    <div class="header-stats">
+      <span class="header-stat"><b id="kpi-autoclosed">—</b>Autoclosed</span>
+      <span class="header-stat"><b id="kpi-sla">—</b>Within SLA</span>
+    </div>
 
     <span class="header-divider" aria-hidden="true"></span>
 
-    <button type="button" class="ghost setup-chip chevron" id="open-testing-sidebar" title="Continuous security testing">
-      <span class="setup-seg">
-        <span class="live-dot"></span>
-        <span class="setup-chip-noun">Continuous testing</span>
-      </span>
-    </button>
+    <button type="button" class="ghost autopilot chevron" id="open-settings-sidebar" title="Tune what the AI handles on its own">Managed SOC</button>
   </site-header>
 
   <main class="container loading" id="tenant-screen">
     <section class="pulse" id="overview">
       <header class="pulse-head">
-        <div class="pulse-title">
-          <button type="button" class="ghost autopilot chevron" id="open-settings-sidebar" title="Tune what the AI handles on its own">Managed SOC</button>
-          <div class="pulse-stats">
-            <span class="stat"><b id="kpi-autoclosed">—</b>Autoclosed</span>
-            <span class="stat"><b id="kpi-sla">—</b>Within SLA</span>
-            <span class="stat-divider"></span>
-            <button type="button" class="ghost stat stat-link stat-identity chevron" id="open-identity-rollup" title="People and devices your SOC monitors.">
-              <b id="identity-count">—</b>Identities
-            </button>
-            <button type="button" class="ghost stat stat-link stat-live chevron" id="open-audit-rollup" title="Audit events so far this minute.">
-              <b id="events-count">—</b>Real-time events
-            </button>
-          </div>
+        <div class="pulse-stats">
+          <button type="button" class="ghost stat stat-link stat-icon chevron" id="open-source-sidebar" data-icon="sensors" title="Apps connected to your SOC">
+            <span class="setup-seg" data-state="empty">
+              <b class="setup-chip-count">0</b>
+              <span class="setup-chip-noun">Data sources</span>
+            </span>
+          </button>
+          <button type="button" class="ghost stat stat-link stat-icon chevron" id="open-identity-rollup" data-icon="fingerprint" title="People and devices your SOC monitors.">
+            <b id="identity-count">—</b>Identities
+          </button>
+          <button type="button" class="ghost stat stat-link stat-icon chevron" id="open-testing-sidebar" data-icon="bug_report" title="Proprietary offensive security testing">
+            <b id="attacks-today">—</b>Attacks today
+          </button>
+          <button type="button" class="ghost stat stat-link stat-live chevron" id="open-audit-rollup" title="Audit events so far this minute.">
+            <b id="events-count">—</b>Real-time events
+          </button>
         </div>
         <div class="segmented" id="period" role="group" aria-label="Period">
           <button type="button" data-period="month" aria-pressed="true"></button>
@@ -248,7 +244,7 @@
 
   <site-sidebar id="source-sidebar">
     <header class="source-banner">
-      <span class="material-symbols-outlined source-banner-icon">extension</span>
+      <span class="material-symbols-outlined source-banner-icon">sensors</span>
       <div class="source-banner-text">
         <h2 class="source-banner-title">Data sources</h2>
         <p class="source-banner-desc">Connect your tools to give your SOC visibility.</p>
@@ -276,9 +272,9 @@
 
   <site-sidebar id="settings-sidebar">
     <header class="settings-banner">
-      <span class="material-symbols-outlined settings-banner-icon">tune</span>
+      <span class="material-symbols-outlined settings-banner-icon">settings</span>
       <div class="settings-banner-text">
-        <h2 class="settings-banner-title">Smart features</h2>
+        <h2 class="settings-banner-title">Managed SOC</h2>
         <p class="settings-banner-desc">Turn off anything you want to do yourself.</p>
       </div>
     </header>
@@ -286,66 +282,101 @@
     <div class="container">
       <fieldset class="settings-list" id="settings-toggles">
 
-        <h3 class="settings-heading">Signal response</h3>
+        <h3 class="settings-heading">Signal collection</h3>
 
         <label class="setting">
           <span class="setting-text">
-            <span class="setting-name">Audit</span>
-            <span class="setting-desc">Send every signal to a log stream</span>
-          </span>
-          <input type="checkbox" role="switch" name="R0" checked disabled>
-        </label>
-        <label class="setting">
-          <span class="setting-text">
-            <span class="setting-name">Recommend</span>
-            <span class="setting-desc">Suggest next steps when detected</span>
-          </span>
-          <input type="checkbox" role="switch" name="R1" checked disabled>
-        </label>
-        <label class="setting">
-          <span class="setting-text">
-            <span class="setting-name">Investigate</span>
-            <span class="setting-desc">Run exhaustive real-time threat hunts</span>
-          </span>
-          <input type="checkbox" role="switch" name="R2" checked disabled>
-        </label>
-        <label class="setting">
-          <span class="setting-text">
-            <span class="setting-name">Contain</span>
-            <span class="setting-desc">Lock user accounts when compromised</span>
-          </span>
-          <input type="checkbox" role="switch" name="R3" checked>
-        </label>
-
-        <h3 class="settings-heading">Advanced features</h3>
-
-        <label class="setting">
-          <span class="setting-text">
-            <span class="setting-name">Endpoint hardening</span>
-            <span class="setting-desc">Allow dots to run security tasks</span>
+            <span class="setting-name">Vendor alerts</span>
+            <span class="setting-desc">Pull in alerts raised by your connected tools</span>
           </span>
           <input type="checkbox" role="switch" name="E1" checked>
         </label>
         <label class="setting">
           <span class="setting-text">
-            <span class="setting-name">Continuous testing</span>
-            <span class="setting-desc">Find your bugs before anyone else</span>
+            <span class="setting-name">Event logs</span>
+            <span class="setting-desc">Collect ongoing activity from every data source</span>
           </span>
           <input type="checkbox" role="switch" name="E2" checked>
         </label>
         <label class="setting">
           <span class="setting-text">
-            <span class="setting-name">Disaster recovery</span>
-            <span class="setting-desc">One Drive and SharePoint backups</span>
+            <span class="setting-name">Threat detection</span>
+            <span class="setting-desc">Search your logs for signs of attacker activity</span>
           </span>
           <input type="checkbox" role="switch" name="E3" checked>
         </label>
         <label class="setting">
           <span class="setting-text">
-            <span class="setting-name">Automatic enrollment</span>
-            <span class="setting-desc">Invite users to install an endpoint dot</span>
+            <span class="setting-name">Identity sync</span>
+            <span class="setting-desc">Import people and AI accounts from your IdP</span>
           </span>
           <input type="checkbox" role="switch" name="E4" checked>
+        </label>
+        <label class="setting">
+          <span class="setting-text">
+            <span class="setting-name">Posture checks</span>
+            <span class="setting-desc">Find misconfigurations and compliance gaps</span>
+          </span>
+          <input type="checkbox" role="switch" name="E5" checked>
+        </label>
+        <label class="setting">
+          <span class="setting-text">
+            <span class="setting-name">Malware scanning</span>
+            <span class="setting-desc">Check files in cloud storage for malware</span>
+          </span>
+          <input type="checkbox" role="switch" name="E6" checked>
+        </label>
+        <label class="setting">
+          <span class="setting-text">
+            <span class="setting-name">Pentesting</span>
+            <span class="setting-desc">Scan for vulnerabilities and actively test your web apps</span>
+          </span>
+          <input type="checkbox" role="switch" name="E7" checked>
+        </label>
+        <label class="setting">
+          <span class="setting-text">
+            <span class="setting-name">Red teaming</span>
+            <span class="setting-desc">Run ongoing attack simulations from inside your dots</span>
+          </span>
+          <input type="checkbox" role="switch" name="E8" checked>
+        </label>
+        <label class="setting">
+          <span class="setting-text">
+            <span class="setting-name">Outage alerts</span>
+            <span class="setting-desc">Raise a signal when a service you rely on goes down</span>
+          </span>
+          <input type="checkbox" role="switch" name="E9" checked>
+        </label>
+
+        <h3 class="settings-heading">Signal response</h3>
+
+        <label class="setting">
+          <span class="setting-text">
+            <span class="setting-name">Audit trail</span>
+            <span class="setting-desc">Log every signal and action to a stream</span>
+          </span>
+          <input type="checkbox" role="switch" name="R0" checked disabled>
+        </label>
+        <label class="setting">
+          <span class="setting-text">
+            <span class="setting-name">Recommendations</span>
+            <span class="setting-desc">Suggest next steps for each signal</span>
+          </span>
+          <input type="checkbox" role="switch" name="R1" checked disabled>
+        </label>
+        <label class="setting">
+          <span class="setting-text">
+            <span class="setting-name">Investigation</span>
+            <span class="setting-desc">Hunt for related threats in real time</span>
+          </span>
+          <input type="checkbox" role="switch" name="R2" checked disabled>
+        </label>
+        <label class="setting">
+          <span class="setting-text">
+            <span class="setting-name">Containment</span>
+            <span class="setting-desc">Lock accounts as soon as they're compromised</span>
+          </span>
+          <input type="checkbox" role="switch" name="R3" checked>
         </label>
       </fieldset>
     </div>
@@ -384,12 +415,10 @@
 
   <site-sidebar id="testing-sidebar">
     <div class="testing-wrap">
+      <div class="testing-range" id="testing-range"></div>
       <header class="testing-head">
-        <div class="testing-head-text">
-          <h2 class="testing-title">Continuous testing</h2>
-          <span class="testing-range" id="testing-range"></span>
-        </div>
-        <div class="testing-stats" id="testing-stats" aria-label="Sessions by type"></div>
+        <div class="testing-stats" id="testing-stats" aria-label="Attacks run by type"></div>
+        <div class="testing-desc" id="testing-desc" aria-live="polite" hidden></div>
       </header>
 
       <ol class="testing-sessions" id="testing-sessions" aria-label="Sessions"></ol>

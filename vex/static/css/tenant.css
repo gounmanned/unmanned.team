@@ -320,29 +320,6 @@
   margin-bottom: 14px;
 }
 
-.autopilot {
-  gap: 6px;
-  margin: -2px -6px 4px;
-  padding: 2px 6px;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-}
-
-.autopilot::before {
-  content: 'flight';
-  font-family: 'Material Symbols Outlined';
-  font-size: 14px;
-  transform: rotate(90deg);
-  font-weight: normal;
-  letter-spacing: normal;
-  text-transform: none;
-  line-height: 1;
-  font-feature-settings: 'liga';
-}
-
 .pulse-stats {
   display: flex;
   align-items: baseline;
@@ -364,14 +341,6 @@
   color: var(--text-body);
 }
 
-.stat-divider {
-  align-self: center;
-  width: 1px;
-  height: 14px;
-  margin: 0 -8px;
-  background: var(--line);
-}
-
 .stat-link {
   margin: -2px -8px;
   padding: 2px 8px;
@@ -379,8 +348,9 @@
 
 .stat-link::after { margin-left: -2px; }
 
-.stat-identity::before {
-  content: 'fingerprint';
+/* Material icon named by the button's data-icon attribute. */
+.stat-icon::before {
+  content: attr(data-icon);
   align-self: center;
   font-family: 'Material Symbols Outlined';
   font-size: 18px;
@@ -390,7 +360,7 @@
   transition: color 0.15s;
 }
 
-.stat-identity:hover::before { color: var(--text-body); }
+.stat-icon:hover::before { color: var(--text-body); }
 
 .stat-live::before {
   content: '';
@@ -406,6 +376,75 @@
 @keyframes live-ping {
   from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); }
   to   { box-shadow: 0 0 0 8px transparent; }
+}
+
+/* Data sources: source.js sets the count and data-state. */
+.setup-seg {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.setup-seg[data-state="empty"] .setup-chip-count { color: var(--text-faint); }
+
+/* ── header: SOC stats + settings ───────────────────────────────── */
+
+.header-stats {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.header-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.header-stat b {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-body);
+}
+
+.header-divider {
+  align-self: center;
+  width: 1px;
+  height: 14px;
+  margin: 0 10px;
+  background: var(--line);
+}
+
+.autopilot {
+  gap: 6px;
+  height: 28px;
+  padding: 0 4px 0 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.autopilot::after { font-size: 15px; }
+
+.autopilot::before {
+  content: 'settings';
+  font-family: 'Material Symbols Outlined';
+  font-size: 14px;
+  transform: rotate(90deg);
+  font-weight: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1;
+  font-feature-settings: 'liga';
 }
 
 /* ── resolved ───────────────────────────────────────────────────── */
@@ -570,67 +609,6 @@
   }
 }
 
-/* ── integrations chip ──────────────────────────────────────────── */
-
-.setup-chip {
-  gap: 2px;
-  height: 28px;
-  padding: 0 4px 0 10px;
-}
-
-.setup-chip::after { font-size: 15px; }
-.setup-chip:hover .setup-chip-noun,
-.setup-chip:hover .setup-chip-count { color: var(--text-body); }
-
-.setup-seg {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 7px;
-}
-
-.header-divider {
-  align-self: center;
-  width: 1px;
-  height: 14px;
-  margin: 0 6px;
-  background: var(--line);
-}
-
-.live-dot {
-  align-self: center;
-  flex-shrink: 0;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  color: var(--text-body);
-  background: currentColor;
-  animation: header-ping 1.8s ease-out infinite;
-}
-
-@keyframes header-ping {
-  from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
-  to   { box-shadow: 0 0 0 5px transparent; }
-}
-
-.setup-chip-noun {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-  transition: color 0.15s;
-}
-
-.setup-chip-count {
-  font-size: 12.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-body);
-  transition: color 0.15s;
-}
-
-.setup-seg[data-state="empty"] .setup-chip-count { color: var(--text-faint); }
-
 /* ── footer ─────────────────────────────────────────────────────── */
 
 .links {
@@ -662,7 +640,7 @@
 /* ── loading ────────────────────────────────────────────────────── */
 
 .shimmer,
-:is(#tenant-screen, .setup-chip) .is-pending {
+:is(#tenant-screen, .header-stats) .is-pending {
   background: linear-gradient(90deg,
     color-mix(in srgb, var(--line) 80%, transparent) 25%,
     color-mix(in srgb, var(--line) 35%, transparent) 50%,
@@ -677,7 +655,7 @@
   border-radius: 4px;
 }
 
-:is(#tenant-screen, .setup-chip) .is-pending {
+:is(#tenant-screen, .header-stats) .is-pending {
   color: transparent;
   border-radius: 4px;
   user-select: none;
@@ -685,7 +663,7 @@
 
 #queue-summary.is-pending { width: fit-content; }
 
-.stat b, .lane-count, #queue-summary, .setup-chip-count { transition: color 0.3s ease-out; }
+.stat b, .header-stat b, .lane-count, #queue-summary { transition: color 0.3s ease-out; }
 
 .q-ghost {
   grid-template-columns: 22px minmax(0, 1fr);
@@ -702,7 +680,6 @@
 /* ── reduced motion ─────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .live-dot { animation: none !important; }
   .stat-live::before, #ekg-svg .ekg-halo { animation: none !important; }
   .q-item, .q-actions, .ghost { transition: none; }
   .shimmer, .is-pending, .q-ghost { animation: none !important; }

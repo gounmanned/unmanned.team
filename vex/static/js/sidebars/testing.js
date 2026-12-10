@@ -1,13 +1,18 @@
 class TestingSidebar {
-    static POLL_INTERVAL = 30000;
     static RANGE_DAYS = 30;
     static SESSION_WINDOW = 60 * 60000;
     static SOURCE_IMG = 'static/img/source';
     static CATEGORIES = [
-        { source: 'nuclei', label: 'scans' },
-        { source: 'chrome', label: 'pentests' },
-        { source: 'vex',    label: 'red team' },
+        { source: 'nuclei', kind: 'Vulnerability', label: 'Vulns',
+          desc: 'Scans of your internet-facing assets for known CVEs, misconfigurations and exposed services. Each finding maps to a specific, documented weakness.' },
+        { source: 'chrome', kind: 'Pentest',       label: 'Pentests',
+          desc: 'Hands-on testing of your web apps in a real browser, working through logins, forms and workflows the way an attacker would. It catches logic flaws that passive scans miss.' },
+        { source: 'vex',    kind: 'Red team',      label: 'Red team',
+          desc: 'Ongoing internal engagements run from your dots, acting like an attacker who already has a foothold. They test whether lateral movement and privilege escalation get caught.' },
+        { source: null,     kind: 'Posture',       label: 'Posture',
+          desc: 'Configuration checks across your connected data sources, such as missing MFA or overly broad sharing. They close preventable gaps before anyone can use them.' },
     ];
+    static POSTURE = this.CATEGORIES.find(c => !c.source);
 
     static DATE_FMT = new Intl.DateTimeFormat(undefined, {
         month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit',
@@ -22,74 +27,33 @@ class TestingSidebar {
         this.sessions = [];
         this.rows = new Map();
         this.token = 0;
-        this.visible = false;
-        this.pollTimer = null;
+        this.filter = null;
+        this.statEls = new Map();
 
-        this.root = document.getElementById('testing-sidebar');
         this.range = document.getElementById('testing-range');
         this.stats = document.getElementById('testing-stats');
+        this.desc = document.getElementById('testing-desc');
         this.list = document.getElementById('testing-sessions');
-
-        this.watch();
-        this.renderRange();
+        this.today = document.getElementById('attacks-today');
     }
 
     // ── lifecycle ──────────────────────────────────────────────────
 
     reset() {
-        this.stop();
         this.token++;
         this.sessions = [];
         this.rows.clear();
+        this.statEls.clear();
+        this.filter = null;
+        this.renderDesc(null);
         this.stats.replaceChildren();
         this.list.replaceChildren();
+        this.today.textContent = '—';
     }
 
     async reload() {
-        await this.loadSessions();
-        if (this.visible) this.start();
-    }
-
-    start() {
-        clearInterval(this.pollTimer);
-        this.pollTimer = setInterval(() => this.poll(), TestingSidebar.POLL_INTERVAL);
-    }
-
-    stop() {
-        clearInterval(this.pollTimer);
-        this.pollTimer = null;
-    }
-
-    async poll() {
         this.renderRange();
-        try {
-            await this.loadSessions();
-        } catch (err) {
-            console.error('testing poll failed', err);
-        }
-    }
-
-    // ── open / close ───────────────────────────────────────────────
-
-    watch() {
-        const panel = this.root.shadowRoot?.querySelector('.sidebar');
-        if (!panel) return console.warn('testing-sidebar: panel not found; is components.js loaded?');
-
-        new MutationObserver(() => this.toggle(panel.classList.contains('open')))
-            .observe(panel, { attributes: true, attributeFilter: ['class'] });
-    }
-
-    toggle(open) {
-        if (open === this.visible) return;
-        this.visible = open;
-
-        if (open) {
-            this.renderRange();
-            this.start();
-            this.poll();
-        } else {
-            this.stop();
-        }
+        await this.loadSessions();
     }
 
     // ── date range ─────────────────────────────────────────────────
@@ -102,7 +66,7 @@ class TestingSidebar {
         const fmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
         const text = fmt.formatRange?.(start, end) ?? `${fmt.format(start)} – ${fmt.format(end)}`;
 
-        this.range.textContent = text;
+        this.range.textContent = `Attacks executed · ${text}`;
         this.range.title = `Rolling ${TestingSidebar.RANGE_DAYS} days`;
     }
 
@@ -113,54 +77,95 @@ class TestingSidebar {
         const leases = await this.api.audit.sessions() ?? [];
         if (token !== this.token) return;
 
-        this.sessions = leases;
+        // Newest first, for the list.
+        this.sessions = [...leases]
+            .sort((a, b) => Workspace.time(b.created) - Workspace.time(a.created));
+        this.renderToday();
         this.renderStats();
         this.renderList();
     }
 
-    renderStats() {
-        const counts = {};
-        for (const { source } of this.sessions) counts[source] = (counts[source] ?? 0) + 1;
+    renderToday() {
+        const today = new Date().toDateString();
+        const n = this.sessions.filter(s => new Date(Workspace.time(s.created)).toDateString() === today).length;
+        this.today.textContent = n.toLocaleString();
+    }
 
-        this.stats.replaceChildren(...TestingSidebar.CATEGORIES.map(({ source, label }) => {
-            const stat = Object.assign(document.createElement('span'), { className: 'testing-stat' });
-            const count = Object.assign(document.createElement('b'), {
-                textContent: (counts[source] ?? 0).toLocaleString(),
-            });
-            const name = Object.assign(document.createElement('span'), {
-                className: 'testing-stat-label',
-                textContent: label,
-            });
-            stat.append(this.logoImg(source), count, name);
-            return stat;
-        }));
+    category(session) {
+        return TestingSidebar.CATEGORIES.find(c => c.source && c.source === session.source)
+            ?? TestingSidebar.POSTURE;
+    }
+
+    // ── stats / filter ─────────────────────────────────────────────
+
+    // Click a stat to filter by its type; click it again to clear.
+    setFilter(cat) {
+        this.filter = cat;
+        for (const [c, stat] of this.statEls) stat.setAttribute('aria-pressed', String(c === cat));
+        this.renderDesc(cat);
+        this.renderList();
+    }
+
+    renderDesc(cat) {
+        this.desc.hidden = !cat;
+        this.desc.replaceChildren();
+        if (!cat) return;
+
+        // Posture has no single source (rows show each vendor's logo), so no logo here.
+        if (cat.source) this.desc.append(this.logoImg(cat.source));
+        this.desc.append(Object.assign(document.createElement('p'), { textContent: cat.desc }));
+    }
+
+    buildStats() {
+        for (const cat of TestingSidebar.CATEGORIES) {
+            const stat = Object.assign(document.createElement('button'), { type: 'button', className: 'testing-stat' });
+            stat.setAttribute('aria-pressed', 'false');
+            stat.setAttribute('aria-controls', 'testing-sessions testing-desc');
+            stat.append(
+                document.createElement('b'),
+                Object.assign(document.createElement('span'), { className: 'testing-stat-label', textContent: cat.label }),
+            );
+            stat.addEventListener('click', () => this.setFilter(this.filter === cat ? null : cat));
+            this.statEls.set(cat, stat);
+        }
+        this.stats.replaceChildren(...this.statEls.values());
+    }
+
+    renderStats() {
+        if (!this.statEls.size) this.buildStats();
+
+        for (const [cat, stat] of this.statEls) {
+            const n = this.sessions.filter(s => this.category(s) === cat).length;
+            stat.classList.toggle('is-zero', !n);
+            stat.querySelector('b').textContent = n.toLocaleString();
+        }
     }
 
     renderList() {
-        const sessions = [...this.sessions]
-            .sort((a, b) => Workspace.time(b.created) - Workspace.time(a.created));
+        // Cache a row for every session so open/loaded rows survive a filter change.
+        this.rows = new Map(this.sessions.map(s => [s.id, this.rows.get(s.id) ?? this.row(s)]));
 
-        if (!sessions.length) {
-            this.rows.clear();
+        const shown = this.filter
+            ? this.sessions.filter(s => this.category(s) === this.filter)
+            : this.sessions;
+
+        if (!shown.length) {
+            const what = this.filter ? `${this.filter.label.toLowerCase()} sessions` : 'sessions';
             const empty = Object.assign(document.createElement('li'), {
                 className: 'testing-none',
-                textContent: 'No sessions in this window',
+                textContent: `No ${what} in this window`,
             });
             return this.list.replaceChildren(empty);
         }
 
-        const rows = new Map();
-        for (const session of sessions) {
-            rows.set(session.id, this.rows.get(session.id) ?? this.row(session));
-        }
-        this.rows = rows;
-        this.list.replaceChildren(...rows.values());
+        this.list.replaceChildren(...shown.map(s => this.rows.get(s.id)));
     }
 
     row(session) {
         const li = Object.assign(document.createElement('li'), { className: 'testing-session' });
         const details = document.createElement('details');
         const summary = document.createElement('summary');
+        const cat = this.category(session);
 
         const created = Workspace.time(session.created);
         const when = Object.assign(document.createElement('time'), {
@@ -168,13 +173,23 @@ class TestingSidebar {
             dateTime: new Date(created).toISOString(),
             textContent: TestingSidebar.DATE_FMT.format(created),
         });
+
+        // The logo alone is ambiguous for posture rows (it's the vendor's),
+        // so name the scan type next to the id.
+        const kind = Object.assign(document.createElement('span'), {
+            className: 'testing-session-kind',
+            textContent: cat.kind,
+        });
         const id = Object.assign(document.createElement('span'), {
             className: 'testing-session-id',
             textContent: session.id,
             title: session.id,
         });
+        const sub = Object.assign(document.createElement('span'), { className: 'testing-session-sub' });
+        sub.append(kind, id);
+
         const meta = Object.assign(document.createElement('span'), { className: 'testing-session-meta' });
-        meta.append(when, id);
+        meta.append(when, sub);
 
         const chevron = Object.assign(document.createElement('span'), {
             className: 'material-symbols-outlined testing-session-chevron',

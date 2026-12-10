@@ -9,5 +9,12 @@ class SettingsSidebar {
     }
 
     reset() {}
-    async reload() {}
+
+    async reload() {
+        const off = new Set((await this.api.settings.list() ?? []).map(s => s.name));
+
+        for (const input of document.querySelectorAll('#settings-toggles input[name]')) {
+            input.checked = !off.has(input.name);
+        }
+    }    
 }

@@ -5,6 +5,7 @@ class TenantScreen {
         sources: '.setup-chip-count',
         identities: '#identity-count',
         events: '#events-count',
+        attacks: '#attacks-today',
     };
 
     constructor(state) {
@@ -15,7 +16,7 @@ class TenantScreen {
         this.run = 0;
         this.pending = new Set(Object.keys(TenantScreen.PENDING));
         this.revealed = false;
-        this.counts = { sources: 0, identities: 0 };
+        this.counts = { sources: 0, identities: 0, attacks: 0 };
         this.ekg = new Ekg(this.api, () => this.reload());
         this.screen = document.getElementById('tenant-screen');
         this.period = document.getElementById('period');
@@ -51,6 +52,7 @@ class TenantScreen {
             this.loadHistory().then(this.settle('history')),
             this.countSources().then(this.settle('sources', n => this.counts.sources = n)),
             this.countIdentities().then(this.settle('identities', n => this.counts.identities = n)),
+            this.countAttacks().then(this.settle('attacks', n => this.counts.attacks = n)),
         ]);
     }
 
@@ -167,6 +169,7 @@ class TenantScreen {
 
             if (ready('sources')) SourceSidebar.chip(this.counts.sources);
             if (ready('identities')) this.renderIdentities(this.counts.identities);
+            if (ready('attacks')) this.renderAttacks(this.counts.attacks);
 
             this.mark();
             this.reveal();
@@ -249,8 +252,16 @@ class TenantScreen {
         return new Set(assets.map(a => a.name.toLowerCase())).size;
     }
 
+    async countAttacks() {
+        return TestingSidebar.countToday(await this.api.audit.sessions() ?? []);
+    }
+
     renderIdentities(count) {
         document.getElementById('identity-count').textContent = count.toLocaleString();
+    }
+
+    renderAttacks(count) {
+        document.getElementById('attacks-today').textContent = count.toLocaleString();
     }
 
     // ── events ─────────────────────────────────────────────────────

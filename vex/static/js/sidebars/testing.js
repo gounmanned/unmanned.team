@@ -34,7 +34,6 @@ class TestingSidebar {
         this.stats = document.getElementById('testing-stats');
         this.desc = document.getElementById('testing-desc');
         this.list = document.getElementById('testing-sessions');
-        this.today = document.getElementById('attacks-today');
     }
 
     // ── lifecycle ──────────────────────────────────────────────────
@@ -48,7 +47,6 @@ class TestingSidebar {
         this.renderDesc(null);
         this.stats.replaceChildren();
         this.list.replaceChildren();
-        this.today.textContent = '—';
     }
 
     async reload() {
@@ -77,16 +75,16 @@ class TestingSidebar {
         const leases = await this.api.audit.sessions() ?? [];
         if (token !== this.token) return;
 
-        this.sessions = [...leases].sort((a, b) => Workspace.time(b.created) - Workspace.time(a.created));
-        this.renderToday();
+        // Newest first, for the list.
+        this.sessions = [...leases]
+            .sort((a, b) => Workspace.time(b.created) - Workspace.time(a.created));
         this.renderStats();
         this.renderList();
     }
 
-    renderToday() {
+    static countToday(sessions) {
         const today = new Date().toDateString();
-        const n = this.sessions.filter(s => new Date(Workspace.time(s.created)).toDateString() === today).length;
-        this.today.textContent = n.toLocaleString();
+        return sessions.filter(s => new Date(Workspace.time(s.created)).toDateString() === today).length;
     }
 
     category(session) {

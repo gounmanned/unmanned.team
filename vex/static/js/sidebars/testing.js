@@ -3,7 +3,7 @@ class TestingSidebar {
     static SESSION_WINDOW = 60 * 60000;
     static SOURCE_IMG = 'static/img/source';
     static CATEGORIES = [
-        { source: 'nuclei', kind: 'Vulnerability', label: 'Vulns',
+        { source: 'nuclei', kind: 'Vulnerability', label: 'CVE',
           desc: 'Scans of your internet-facing assets for known CVEs, misconfigurations and exposed services. Each finding maps to a specific, documented weakness.' },
         { source: 'chrome', kind: 'Pentest',       label: 'Pentests',
           desc: 'Hands-on testing of your web apps in a real browser, working through logins, forms and workflows the way an attacker would. It catches logic flaws that passive scans miss.' },

@@ -39,7 +39,6 @@
 
   /* ── HEADER STRIP ───────────────────────────────────────────── */
 
-  /* Only the date line is pinned; the stats scroll away under it. */
   .testing-range {
     flex-shrink: 0;
     position: sticky;
@@ -55,8 +54,6 @@
     font-variant-numeric: tabular-nums;
     color: var(--mute);
     background: var(--surface-alt);
-
-    /* Fade in a divider once content starts sliding underneath. */
     animation: testing-stuck linear both;
     animation-timeline: scroll(nearest);
     animation-range: 0 24px;
@@ -71,7 +68,7 @@
     box-shadow: 0 1px 3px color-mix(in srgb, var(--text-body) 8%, transparent);
   }
 
-  /* ── SCAN COUNTS: one quiet row of numbers ──────────────────── */
+  /* ── one quiet row of numbers ──────────────────── */
 
   .testing-stats {
     display: flex;
@@ -120,7 +117,6 @@
     }
   }
 
-  /* Dim the other stats while a filter is active. */
   .testing-stats:has([aria-pressed="true"]) .testing-stat:not([aria-pressed="true"]) { opacity: 0.5; }
 
   .testing-stat-label {
@@ -132,7 +128,6 @@
     transition: color 0.15s;
   }
 
-  /* Full-width band under the stats: negative margins cancel the header's padding. */
   .testing-desc {
     display: flex;
     align-items: flex-start;

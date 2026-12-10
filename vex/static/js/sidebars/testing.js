@@ -64,7 +64,7 @@ class TestingSidebar {
         const fmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
         const text = fmt.formatRange?.(start, end) ?? `${fmt.format(start)} – ${fmt.format(end)}`;
 
-        this.range.textContent = `Attacks executed · ${text}`;
+        this.range.textContent = `Scans run · ${text}`;
         this.range.title = `Rolling ${TestingSidebar.RANGE_DAYS} days`;
     }
 

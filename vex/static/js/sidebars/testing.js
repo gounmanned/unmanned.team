@@ -77,9 +77,7 @@ class TestingSidebar {
         const leases = await this.api.audit.sessions() ?? [];
         if (token !== this.token) return;
 
-        // Newest first, for the list.
-        this.sessions = [...leases]
-            .sort((a, b) => Workspace.time(b.created) - Workspace.time(a.created));
+        this.sessions = [...leases].sort((a, b) => Workspace.time(b.created) - Workspace.time(a.created));
         this.renderToday();
         this.renderStats();
         this.renderList();
@@ -98,7 +96,6 @@ class TestingSidebar {
 
     // ── stats / filter ─────────────────────────────────────────────
 
-    // Click a stat to filter by its type; click it again to clear.
     setFilter(cat) {
         this.filter = cat;
         for (const [c, stat] of this.statEls) stat.setAttribute('aria-pressed', String(c === cat));
@@ -142,7 +139,6 @@ class TestingSidebar {
     }
 
     renderList() {
-        // Cache a row for every session so open/loaded rows survive a filter change.
         this.rows = new Map(this.sessions.map(s => [s.id, this.rows.get(s.id) ?? this.row(s)]));
 
         const shown = this.filter
@@ -174,8 +170,6 @@ class TestingSidebar {
             textContent: TestingSidebar.DATE_FMT.format(created),
         });
 
-        // The logo alone is ambiguous for posture rows (it's the vendor's),
-        // so name the scan type next to the id.
         const kind = Object.assign(document.createElement('span'), {
             className: 'testing-session-kind',
             textContent: cat.kind,

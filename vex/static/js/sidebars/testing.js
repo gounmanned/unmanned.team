@@ -4,13 +4,13 @@ class TestingSidebar {
     static SOURCE_IMG = 'static/img/source';
     static CATEGORIES = [
         { source: 'nuclei', kind: 'Vulnerability', label: 'CVE',
-          desc: 'Scans of your internet-facing assets for known CVEs, misconfigurations and exposed services. Each finding maps to a specific, documented weakness.' },
+          desc: 'Scans of your internet-facing assets for known CVEs, misconfigurations and exposed services. Each finding maps to a specific weakness.' },
         { source: 'chrome', kind: 'Pentest',       label: 'Pentests',
-          desc: 'Hands-on testing of your web apps in a real browser, working through logins, forms and workflows the way an attacker would. It catches logic flaws that passive scans miss.' },
+          desc: 'Hands-on testing of your web apps in a headless browser, working through logins, forms and workflows the way an attacker would.' },
         { source: 'vex',    kind: 'Red team',      label: 'Red team',
-          desc: 'Ongoing internal engagements run from your dots, acting like an attacker who already has a foothold. They test whether lateral movement and privilege escalation get caught.' },
+          desc: 'Continuous internal engagements run from your dots, acting like an attacker who already has a foothold. They test everything on MITRE ATT&CK.' },
         { source: null,     kind: 'Posture',       label: 'Posture',
-          desc: 'Configuration checks across your connected data sources, such as missing MFA or overly broad sharing. They close preventable gaps before anyone can use them.' },
+          desc: 'Configuration checks across your connected data sources, such as missing MFA or overly broad sharing. They identify preventable gaps.' },
     ];
     static POSTURE = this.CATEGORIES.find(c => !c.source);
 

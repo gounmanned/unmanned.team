@@ -65,7 +65,6 @@ class Workspace {
                 this.sidebars = {
                     signal: new SignalSidebar(state),
                     source: new SourceSidebar(state),
-                    backup: new BackupSidebar(state),
                     compliance: new ComplianceSidebar(state),
                     settings: new SettingsSidebar(state),
                     testing: new TestingSidebar(state),

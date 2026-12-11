@@ -1,6 +1,6 @@
 const APP = Object.freeze({
-    name: "VEX",
-    logo: "https://cdn.unmanned.team/img/logo.png",
+    name: "Unmanned",
+    logo: "https://cdn.unmanned.team/img/unmanned.png",
     client: "2314edi18c3o3t8sroh2u2hucf",
     theme: Object.freeze({
         "surface": "#ffffff",

@@ -81,7 +81,7 @@ class InventoryApi extends Gateway {
     }
 
     async scan(asset) {
-        return await this.call("POST", `asset/${encodeURIComponent(asset)}`);
+        return await this.call("POST", `asset/${encodeURIComponent(asset)}`, {});
     }
 
     async delete(asset) {

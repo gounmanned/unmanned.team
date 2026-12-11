@@ -6,8 +6,8 @@ class Table {
     };
 
     static SCOPES = {
-        threats: s => s.metadata?.threat != null,
-        recs: s => s.metadata?.threat == null,
+        threats: s => s.metadata?.threat != null || s.source === 'email',
+        recs: s => !Table.SCOPES.threats(s),
     };
 
     static HISTORY_LIMIT = 200;

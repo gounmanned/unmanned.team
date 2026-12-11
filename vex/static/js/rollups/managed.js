@@ -81,7 +81,9 @@ class ManagedRollup {
             recs: open.length - soc.length,
             overdue: soc.filter(s => Table.due(s) < now).length,
             next: Math.min(...soc.map(Table.due)),
-            peak: soc.length ? Math.max(...soc.map(s => Number(s.metadata.threat))) : null,
+            peak: soc.some(s => s.metadata?.threat != null)
+                ? Math.max(...soc.filter(s => s.metadata?.threat != null).map(s => Number(s.metadata.threat)))
+                : null,
             identities: names.size,
             covered: protectedCount(names),
             dots,

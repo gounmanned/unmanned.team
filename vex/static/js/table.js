@@ -6,8 +6,8 @@ class Table {
     };
 
     static SCOPES = {
-        threats: s => s.metadata?.threat != null,
-        recs: s => s.metadata?.threat == null,
+        threats: s => s.status === 'OR',
+        recs: s => s.status === 'OB',
     };
 
     static HISTORY_LIMIT = 200;

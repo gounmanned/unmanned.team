@@ -71,17 +71,18 @@ class ManagedRollup {
     // ── data ────────────────────────────────────────────────────────────────
 
     _stats(domain) {
-        const open = Object.values(this.state.signals[domain] ?? {}).filter(s => s.status.startsWith('O'));
-        const soc = open.filter(Table.SCOPES.threats);
+        const all = Object.values(this.state.signals[domain] ?? {});
+        const soc = all.filter(Table.SCOPES.threats);
+        const scores = soc.map(s => s.metadata.threat).filter(t => t != null).map(Number);
         const now = Date.now();
         const { dots = 0, names = new Map() } = this.assets.get(domain) ?? {};
 
         return {
             soc: soc.length,
-            recs: open.length - soc.length,
+            recs: all.filter(Table.SCOPES.recs).length,
             overdue: soc.filter(s => Table.due(s) < now).length,
             next: Math.min(...soc.map(Table.due)),
-            peak: soc.length ? Math.max(...soc.map(s => Number(s.metadata.threat))) : null,
+            peak: scores.length ? Math.max(...scores) : null,
             identities: names.size,
             covered: protectedCount(names),
             dots,

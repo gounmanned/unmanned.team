@@ -149,10 +149,9 @@ class TenantScreen {
             this.frame = null;
 
             const all = this.signals();
-            const open = all.filter(s => !s.status.startsWith('C'));
             const closed = all.filter(s => s.status.startsWith('C') && this.inPeriod(s));
-            const threats = open.filter(Table.SCOPES.threats);
-            const recs = open.filter(Table.SCOPES.recs);
+            const threats = all.filter(Table.SCOPES.threats);
+            const recs = all.filter(Table.SCOPES.recs);
             const shown = this.outcome === 'all' ? closed : closed.filter(s => s.status === this.outcome);
             const ready = part => !this.pending.has(part);
 

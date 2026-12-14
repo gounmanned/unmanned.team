@@ -13,13 +13,17 @@ class Table {
     static HISTORY_LIMIT = 200;
 
     static due = s => s.due ? Workspace.time(s.due) : Infinity;
-    static ended = s => Workspace.time(s.updated ?? s.created);
+    static ended = s => Workspace.time(s.updated);
     static urgency = (a, b) =>
         Table.due(a) - Table.due(b) ||
         (b.metadata?.threat ?? 0) - (a.metadata?.threat ?? 0) ||
         Workspace.time(a.created) - Workspace.time(b.created);
 
     static recency = (a, b) => Table.ended(b) - Table.ended(a);
+    static oldest = (a, b) => Table.ended(a) - Table.ended(b);
+
+    static STALE_AFTER = 72 * 3600000;
+    static stale = s => Date.now() - Table.ended(s) > Table.STALE_AFTER;
 
     constructor({ queue, recs, history, open, move, remove }) {
         this.queue = queue;
@@ -47,7 +51,7 @@ class Table {
 
         this.keepFocus(this.recs, () => {
             this.recs.innerHTML = recs.length
-                ? recs.toSorted(Table.recency).map(s => this.item(s)).join('')
+                ? recs.toSorted(Table.oldest).map(s => this.item(s)).join('')
                 : `<li class="queue-none">No open recommendations.</li>`;
         });
 
@@ -82,16 +86,17 @@ class Table {
     item(signal) {
         const esc = Workspace.esc;
         const threat = Table.SCOPES.threats(signal);
+        const stale = !threat && Table.stale(signal);
 
         return `
-            <li class="q-item${threat ? '' : ' rec'}" data-id="${esc(signal.id)}" tabindex="0">
+            <li class="q-item${threat ? '' : ' rec'}${stale ? ' stale' : ''}" data-id="${esc(signal.id)}" tabindex="0">
                 <img class="q-avatar" src="${esc(Workspace.avatar(signal.source))}" alt="">
                 <div class="q-main">
                     <div class="q-name" title="${esc(signal.name)}">${esc(signal.name)}</div>
                     ${this.sub(signal)}
                 </div>
                 ${threat ? this.threat(signal.metadata.threat) + this.countdown(signal) : ''}
-                ${this.actions(threat)}
+                ${stale ? this.retest() : this.actions(threat)}
             </li>`;
     }
 
@@ -110,7 +115,7 @@ class Table {
                     <div class="h-name" title="${esc(signal.name)}">${esc(signal.name)}</div>
                     <div class="h-sub">${kind} · ${esc(signal.asset)} · took ${took}${missed ? ' · <em>SLA missed</em>' : ''}</div>
                 </div>
-                <time>${Workspace.date(signal.updated ?? signal.created)}</time>
+                <time>${Workspace.date(signal.updated)}</time>
             </li>`;
     }
 
@@ -138,6 +143,16 @@ class Table {
                 ${threat ? '' : `
                     <button type="button" data-delete title="Delete signal"><span class="material-symbols-outlined">delete</span></button>
                 `}
+            </div>`;
+    }
+
+    retest() {
+        const tip = "We haven't seen this signal in a while. Click to close and retest it.";
+        return `
+            <div class="q-actions q-retest">
+                <button type="button" class="retest" data-move="CH" title="${tip}" aria-label="${tip}">
+                    <span class="material-symbols-outlined">check</span>
+                </button>
             </div>`;
     }
 

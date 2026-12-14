@@ -249,6 +249,23 @@
 
 .q-item.rec { grid-template-columns: 22px minmax(0, 1fr) 92px; }
 
+/* stale recommendation: single, always-visible "close & retest" control */
+
+.q-item.stale .q-actions { opacity: 1; }
+
+.q-actions .retest {
+  --ok: var(--risk-low, #16a34a);
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent);
+  background: transparent;
+  color: var(--ok);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.q-actions .retest:hover { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); }
+.q-actions .retest:focus-visible { outline-color: var(--ok); }
+.q-actions .retest .material-symbols-outlined { font-weight: 600; }
+
 /* empty states */
 
 .queue-empty {
@@ -687,6 +704,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .stat-live::before, #ekg-svg .ekg-halo { animation: none !important; }
-  .q-item, .q-actions, .ghost { transition: none; }
+  .q-item, .q-actions, .q-actions .retest, .ghost { transition: none; }
   .shimmer, .is-pending, .q-ghost { animation: none !important; }
 }

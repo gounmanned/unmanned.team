@@ -151,7 +151,7 @@ class Table {
         return `
             <div class="q-actions q-retest">
                 <button type="button" class="retest" data-move="CH" title="${tip}" aria-label="${tip}">
-                    <span class="material-symbols-outlined">check</span>
+                    <span class="material-symbols-outlined">replay</span>
                 </button>
             </div>`;
     }

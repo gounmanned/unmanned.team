@@ -392,7 +392,7 @@ class IdentityRollup {
         const devices = person.devices.filter(d => IdentityRollup.isLocked(d.asset) !== lock);
 
         await SiteSpinner.withLoading(async () => {
-            await Promise.all(devices.map(d => this.api.inventory.update(d.asset, lock ? 1 : 0)));
+            await Promise.all(devices.map(d => this.api.inventory.update(d.key, lock ? 1 : 0)));
             await this._load();
         });
         this._render();

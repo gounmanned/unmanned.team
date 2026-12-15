@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-surface="web">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEX scroll story (experiment)</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="VEX brings what your Dots and your existing tools see into one system, connects the evidence and acts on what matters.">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+<!-- shared:head --><link rel="preload" href="../../static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-icons.css">
+<link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-components.css">
+<script src="https://cdn.unmanned.team/pulse/v1/pulse.js" defer></script>
+<link rel="stylesheet" href="../../static/site.css"><!-- /shared:head -->
+<style>
+  /* shared:basecss */ /* Base, class bar and header rules the main pages keep in their own <style> (API and detections style these
+     their own way, so they are not in site.css). */
+  @layer reset{h1,h2,h3,h4,p{margin:0;}}   /* below Pulse, so Pulse parts keep their spacing */
+  img{display:block;}
+  .wrap{width:min(1100px,calc(100% - 2 * var(--gutter)));margin:0 auto;} /* the design's 900px content column */
+  @media (max-width:700px){:root{--gutter:16px;}}
+
+  /* ---------- CLASSIFICATION BAR ---------- */
+  .classbar{
+    position:fixed;top:0;left:0;right:0;z-index:60;background:var(--color-surface-contrast);color:var(--color-neutral-350);
+    display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;line-height:16px;padding:6px 0;
+  }
+
+  /* ---------- STICKY HEADER (same as the homepage and VEX MDR) ---------- */
+  .site-header{background:var(--color-surface-page);border-bottom:1px solid var(--color-border-default);}
+  .site-top .site-header{box-shadow:0 4px 8px -4px rgba(11,12,13,0.1);}
+  .brand{display:flex;align-items:center;gap:4px;font-size:20px;font-weight:800;line-height:24px;letter-spacing:0.01em;text-decoration:none;color:var(--color-text-primary);}
+
+  /* ---------- HIDE ON SCROLL ---------- */
+  .classbar{transition:transform 0.4s cubic-bezier(0.49,0.025,0.685,1), opacity 0.4s cubic-bezier(0.49,0.025,0.685,1);}
+  html.header-hidden .classbar{transform:translateY(-100%);opacity:0;}
+  /* /shared:basecss */
+
+  /* ---------- MEET VEX ---------- */
+  h1,h2,h3,h4{text-wrap:balance;} p,li{text-wrap:pretty;}
+  .vx-head{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;}
+  .vx-head h2,.vx-faq h2{font-weight:600;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-primary);}
+
+  /* hero: copy, the in > VEX > out picture on a dot grid (drawn in the canvas), then the three callouts overlapping its foot */
+  .vx-hero{position:relative;background:var(--color-surface-band);overflow:hidden;}
+  .vx-hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+  .vx-hero .wrap{position:relative;display:flex;flex-direction:column;align-items:center;padding:64px 0 152px;}
+  .vx-copy{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;}
+  .vx-copy h1{font-weight:600;font-size:var(--type-display-size);line-height:var(--type-display-line-height);letter-spacing:-0.02em;color:var(--color-text-primary);}
+  .vx-copy .vx-lede{max-width:960px;font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
+  .vx-short{display:none;}
+  .vx-fig{position:relative;width:min(950px,100%);aspect-ratio:1200/530;margin-top:40px;}
+  .vx-fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+  /* pause / play for each animation: pause while it runs, play once it has stopped (paused or settled on its own) */
+  .vx-play{position:absolute;right:0;bottom:0;z-index:2;color:var(--color-text-tertiary);}
+
+  /* the picture: Pulse colors where it's interface, Dot and vendor colors only on Dots and logos */
+  .vx-fig text{font-family:var(--font-sans);}
+  .vx-fig .in{fill:none;stroke:var(--color-border-mid);stroke-width:1.5;stroke-dasharray:2 5;stroke-linecap:round;}
+  .vx-fig .out{fill:none;stroke:var(--color-accent-default);stroke-width:1.5;opacity:.55;}
+  .vx-fig .src .bg{fill:var(--color-surface-page);stroke:var(--color-border-strong);}
+  .vx-fig .lbl{font-weight:500;fill:var(--color-text-secondary);stroke:var(--color-surface-band);stroke-width:.4em;stroke-linejoin:round;paint-order:stroke;}
+  .vx-fig .vx-core{fill:color-mix(in srgb,var(--color-pink-500),var(--color-pink-700) 55%);}
+  .vx-fig .vx-lit{fill:var(--color-accent-default);}
+  .vx-fig .vx-shine{fill:var(--color-text-on-accent);opacity:.16;}
+  .vx-fig .vx-specks{fill:var(--color-pink-300);opacity:.55;}
+  .vx-fig .vx-kind{fill:var(--color-text-on-accent);}
+  /* a signal: what VEX saw, then what came of it */
+  .vx-eco{container-type:inline-size;}
+  .vx-sig{position:absolute;box-sizing:border-box;translate:0 -50%;padding:.6em .95em .65em;background:var(--color-surface-page);border:1px solid var(--color-border-strong);border-radius:8px;
+    font:500 max(11px,1.25cqi)/1.5 var(--font-sans);color:var(--color-text-primary);white-space:nowrap;overflow:hidden;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.9,.3,1.25),border-color .4s;}
+  .vx-sig.lit{border-color:var(--color-accent-default);}
+  .vx-sig.h{transform:scale(.4);}
+  .vx-sig > span{display:flex;align-items:center;gap:.5em;width:max-content;transition:opacity .2s ease;}
+  .vx-sig > span + span{margin-top:.2em;}
+  .vx-sig.fading > span{opacity:.1;}
+  .vx-sig .n::before{content:"";flex:none;width:.6em;height:.6em;margin:0 .2em;border-radius:50%;background:var(--color-accent-default);}
+  .st .pulse-icon{flex:none;width:1.1em;height:1.1em;font-size:1em;color:var(--color-text-success);}
+  .st .pulse-icon + .pulse-icon,.st .pulse-icon:last-child:not(:first-child){color:var(--color-text-tertiary);}
+  .st .pulse-icon--lightning:last-child{color:var(--color-accent-default) !important;}
+  /* the three groups: each name opens a popover that says what it is */
+  .vx-tag{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 8px;border:0;border-radius:var(--radius-sm);background:none;
+    font:500 13px/20px var(--font-sans);color:var(--color-text-tertiary);cursor:pointer;transition:opacity .35s ease,color .15s ease;}
+  .vx-tag:hover,.vx-tag[aria-expanded="true"]{color:var(--color-text-primary);}
+  .vx-tag .pulse-icon{font-size:15px;width:15px;height:15px;}
+  .vx-tag--dots{gap:7px;padding:10px 8px;font-weight:800;font-size:20px;line-height:24px;letter-spacing:-.02em;color:var(--color-text-primary);}
+  .vx-tag--dots img{width:18px;height:18px;rotate:45deg;}
+  .vx-tag--dots .pulse-icon{color:var(--color-text-tertiary);transition:color .15s ease;}
+  .vx-tag--dots:hover .pulse-icon,.vx-tag--dots[aria-expanded="true"] .pulse-icon{color:var(--color-text-primary);}
+  .vx-pop{--pulse-popover-width:330px;}
+  .vx-all ul{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 4px;}
+  .vx-pop:has(.vx-all:not([hidden])){--pulse-popover-width:420px;}
+  .vx-all{outline:0;overflow-y:auto;}
+  .vx-all li{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:11px;line-height:14px;color:var(--color-text-secondary);}
+  .vx-all li span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--color-border-default);}
+  .vx-all li img{width:20px;height:20px;object-fit:contain;}
+  .vx-more{font:inherit;}
+  .vx-fig .vx-halo{fill:none;stroke:var(--color-pink-100);}
+  .vx-fig .vx-name{font-weight:700;fill:var(--color-text-on-accent);}
+  .vx-fig .rip{fill:none;stroke:var(--color-accent-default);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:vx-rip 2.8s ease-out infinite;}
+  .vx-fig .rip.b{animation-delay:1.4s;}
+  .vx-fig.is-still .rip{animation:none;opacity:0;}   /* paused or settled: the rings rest too */
+  @keyframes vx-rip{from{transform:scale(1);opacity:.45;}to{transform:scale(1.9);opacity:0;}}
+  /* intro: everything starts hidden and the ripple switches it on */
+  .vx-fig .src{transform-box:fill-box;transform-origin:center;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.9,.3,1.25);}
+  .vx-fig .vx,.vx-fig .in,.vx-fig .out{transition:opacity .35s ease;}
+  .vx-fig .h{opacity:0 !important;}
+  .vx-fig .src.h{transform:scale(.4);}
+
+  /* the three callouts: one card overlapping the hero's foot */
+
+  /* "View all": a Pulse popover with the sources VEX reads */
+  .vx-more{font:inherit;}
+
+  /* the loop */
+  /* the loop: a close-up of VEX on a tilted orbit, on the hero's dot grid */
+  .vx-fig.vx-ring{width:100%;max-width:600px;aspect-ratio:590/305;margin:0;justify-self:center;}
+  .vx-ring::before{content:"";position:absolute;inset:-24px;opacity:.25;pointer-events:none;
+    background:radial-gradient(circle,var(--color-border-default) 1.5px,transparent 1.6px) center / 24px 24px;
+    -webkit-mask:radial-gradient(closest-side,#000 55%,transparent);mask:radial-gradient(closest-side,#000 55%,transparent);}
+  .vx-ring .vx-marble{position:absolute;pointer-events:none;}
+  .vx-ring .track{fill:none;stroke:var(--color-border-default);stroke-width:1.5;}
+  .vx-ring .chev{fill:none;stroke:var(--color-border-mid);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+  .vx-ring .head{fill:var(--color-accent-default);}
+  .vx-ring .rip-out{fill:none;stroke:var(--color-accent-default);stroke-width:1.5;}
+  .vx-ring .card-shadow{fill:var(--color-shadow-offset);}
+  .vx-ring .card-face{fill:var(--color-surface-page);stroke:var(--color-border-mid);stroke-width:1;}
+  .vx-ring .card-label{font-weight:600;fill:var(--color-text-primary);}
+  .vx-ring .card-say{fill:var(--color-text-secondary);}
+  .vx-ring .card .d,.vx-ring .card .ic{fill:var(--color-neutral-400);transition:fill .3s;}
+  .vx-ring .card.lit .d,.vx-ring .card.lit .ic{fill:var(--color-accent-default);}
+  .vx-ring .card.lit .card-face{stroke:var(--color-accent-default);}
+
+  /* what VEX comes with */
+  .vx-prepared{background:var(--color-surface-subtle);}
+  .vx-prepared .wrap{display:flex;flex-direction:column;align-items:center;gap:56px;padding:96px 0;}
+  .vx-prepared .pulse-checklist{width:min(760px,100%);}
+
+  /* FAQ */
+  .vx-faq .wrap{display:flex;flex-direction:column;align-items:center;gap:56px;padding:96px 0;}
+  .vx-faq .pulse-accordion{width:min(760px,100%);}
+  .vx-faq h2{text-align:center;}
+  .vx-ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
+
+  /* closing band: a dark-theme section */
+  .vx-close{background:var(--color-surface-page);}
+  .vx-close .wrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding:112px 0;text-align:center;}
+  .vx-close-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 24px;}
+  .vx-close-row h2{font-weight:600;font-size:var(--type-heading-subsection-size);line-height:var(--type-heading-subsection-line-height);letter-spacing:-0.01em;color:var(--color-text-primary);}
+
+  /* below 900 the callouts and the loop stack: side by side, the loop picture would shrink to about 200px and its
+     labels to the 11px floor */
+  @media (min-width:768px) and (max-width:900px){.vx-eco .vx-play{bottom:-36px;}}
+  @media (max-width:767px){
+    .vx-fig{aspect-ratio:600/710;width:min(480px,100%);margin-top:28px;}
+    .vx-copy h1{font-size:min(44px,9.6vw);line-height:1.12;}
+    .vx-long,.vx-how{display:none;}.vx-short{display:inline;}
+    .vx-sig{left:50% !important;translate:-50% -50%;font-size:max(12px,3.5cqi);}
+    /* the two groups' names sit in the top corners, Signals to the right above its cards */
+    .vx-tag{top:var(--py);}
+    .vx-tag--dots{left:0;translate:0 -50%;font-size:17px;line-height:20px;padding:8px 0;gap:5px;}
+    .vx-tag--int,.vx-tag--sig{left:auto;right:0;padding:4px 0;}
+    .vx-fig :is(.vx-tag--int,.vx-tag--sig){translate:0 -50%;}
+    .vx-tag--dots img{width:15px;height:15px;}
+    .vx-fig.vx-ring{max-width:420px;}   /* the phone loop layout stays phone-sized on small tablets */
+    .vx-hero .wrap{padding-top:32px;}
+    .vx-prepared .wrap,.vx-faq .wrap{gap:40px;padding:64px 0;}
+    .vx-close .wrap{padding:64px 0;}
+  }
+  /* ---------- VEX COMES PREPARED, TEAM, FAQ, GET STARTED ---------- */
+  .vx-prepared{background:var(--color-surface-page);}
+  .vx-prepared-lede{display:flex;flex-direction:column;align-items:center;margin-top:8px;font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
+  .vx-prepared-lede small{font-size:var(--type-body-sm-size);line-height:var(--type-body-sm-line-height);}
+  .vx-quiet.pulse-link{color:inherit;}
+  .vx-quiet.pulse-link:hover{color:var(--color-text-accent);}
+  button.vx-quiet{padding:0;border:0;background:none;text-align:left;cursor:pointer;}
+  .vx-team{background:var(--color-surface-subtle);}
+  .vx-team .wrap{display:flex;flex-direction:column;align-items:center;gap:32px;padding:96px 0;}
+  .vx-team h2{max-width:636px;text-align:center;}
+  .vx-team-lede{max-width:700px;text-align:center;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
+  .vx-members{display:flex;justify-content:center;}
+  .vx-member{display:flex;flex-direction:column;gap:8px;padding:0 32px;border-left:1px solid var(--color-border-default);}
+  .vx-member:first-child{padding-left:0;border-left:0;}.vx-member:last-child{padding-right:0;}
+  .vx-member-top{display:flex;align-items:center;gap:12px;}
+  .vx-member img{width:104px;height:104px;object-fit:cover;filter:grayscale(1);border:1px solid var(--color-border-default);border-radius:var(--radius-sm);box-sizing:border-box;}
+  .vx-person{margin-top:4px;font-weight:600;font-size:var(--type-body-md-size);line-height:var(--type-body-md-line-height);color:var(--color-text-secondary);}
+  .vx-past{font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-tertiary);}
+  .vx-faq{background:var(--color-surface-page);}
+  .vx-close .vx-close-row h2{color:var(--color-text-primary);}
+  /* the drawer behind "No third-party code" */
+  .vx-deps .pulse-drawer__body{display:flex;flex-direction:column;gap:24px;padding-bottom:40px;color:var(--color-text-secondary);font-size:var(--type-body-sm-size);line-height:var(--type-body-sm-line-height);}
+  .vx-deps-intro p + p{margin-top:8px;}
+  .vx-deps-pic{position:relative;margin:0;}
+  .vx-deps-pic > img{display:block;width:100%;height:auto;}
+  .vx-deps-tag{position:absolute;left:37.04%;top:4.37%;width:25.64%;}
+  .vx-deps-tag img{display:block;width:100%;height:auto;}
+  .vx-deps-tag b{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-on-contrast);}
+  .vx-deps-part{display:flex;flex-direction:column;gap:8px;}
+  .vx-deps-part .pulse-progress{max-width:320px;margin-top:8px;}
+  .vx-deps h3{font-weight:600;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);}
+  .vx-deps ul{margin:0;padding-left:21px;display:grid;gap:8px;}
+  .vx-deps li b,.vx-deps-one strong{display:block;font-weight:700;}
+  .vx-deps hr{width:100%;margin:0;border:0;border-top:1px solid var(--color-border-default);}
+  .vx-deps-one{display:flex;align-items:center;gap:16px;margin-top:8px;}
+  .vx-deps-one > b{font-weight:600;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-success);}
+  .vx-deps-note{margin-top:8px;font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);}
+  .vx-deps-by{display:flex;gap:16px;align-items:flex-start;}
+  .vx-deps-by img{width:80px;height:80px;object-fit:cover;filter:grayscale(1);border:1px solid var(--color-text-disabled);box-sizing:border-box;}
+  .vx-deps-by > div{display:flex;flex-direction:column;gap:4px;align-items:flex-start;}
+  .vx-deps-title{font-weight:600;font-size:var(--type-body-md-size);line-height:var(--type-body-md-line-height);}
+  .vx-deps-by .pulse-link{margin-top:12px;}
+  @media (max-width:767px){
+    .vx-team .wrap{gap:24px;padding:64px 0;}
+    .vx-members{flex-direction:column;gap:24px;align-self:stretch;}
+    .vx-member{padding:0;border-left:0;}
+    .vx-member img{width:72px;height:72px;}
+    .vx-prepared-lede{font-size:18px;line-height:28px;}
+  }
+  @media (prefers-reduced-motion:reduce){.vx-fig .rip{animation:none;opacity:0;}.vx-sig,.vx-sig > span{animation:none;transition:none;}}
+
+  /* ---------- SCROLL STORY ---------- */
+  .vs-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 32px;margin-top:8px;}
+
+  /* the hero's own circles and signal pills fly down and become the list's rows; the card draws itself around them last.
+     --f is how far the card has drawn, 0 to 1, set by the script from the scroll */
+  .vx-hero .wrap{padding-bottom:88px;}
+  .vs-story{position:relative;z-index:1;}
+  /* the hero holds still while the story is pinned over it, see-through until the list takes over */
+  .vs-js .vs-wrap{background:var(--color-surface-band);}
+  .vs-js .vx-hero{position:sticky;top:calc(100vh - var(--hero-h,100vh));min-height:calc(100vh - 84px);display:flex;flex-direction:column;justify-content:center;}
+  .vs-js .vs-story{margin-top:-100vh;pointer-events:none;}
+  .vs-js .vs-story.is-landed{background-color:var(--color-surface-page);}
+  .vs-mark{position:absolute;top:24vh;}
+  .vs-stage{position:sticky;top:0;height:100vh;display:flex;align-items:center;padding-top:60px;box-sizing:border-box;pointer-events:none;}
+  .vs-card{position:relative;isolation:isolate;box-sizing:border-box;width:min(590px,100%);margin-left:auto;padding:20px;}
+  .vs-card::before{content:"";position:absolute;inset:0;z-index:-1;opacity:var(--f,1);background:var(--color-surface-page);border:1px solid var(--color-border-mid);border-radius:var(--radius-sm);box-shadow:var(--shadow-elevation-offset-offset-chunk-md);}
+  .vs-card-head,.vs-name small,.vs-row-in > .pulse-badge,.vs-row-in > .vs-tags{opacity:var(--f,1);}
+  .vs-card.is-flying .vs-row .vs-logo,.vs-card.is-flying .vs-name b{visibility:hidden;}
+  .vs-short{display:none;}
+  .vs-fly{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden;visibility:hidden;}
+  .vs-fly.is-on{visibility:visible;}
+  .vs-fly > *{position:absolute;left:0;top:0;transform-origin:0 0;}
+  .vs-fly .vs-logo{margin:-16px 0 0 -16px;transform-origin:50% 50%;}
+  .vs-fly-name{font-weight:600;white-space:nowrap;line-height:1;color:var(--color-text-primary);}
+  .vs-fly-box{box-sizing:border-box;background:var(--color-surface-page);border:1px solid var(--color-border-strong);border-radius:8px;}
+  .vs-fly-st{font-weight:500;line-height:1.5;white-space:nowrap;color:var(--color-text-primary);}
+  .vs-fly-st .st{display:flex;align-items:center;gap:.5em;}
+  .vs-fly .vs-logo--vex{isolation:isolate;}
+  .vs-fly .vs-logo--vex::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;opacity:var(--b,1);
+    background:radial-gradient(circle 4.2px at 22.7px 9.3px,color-mix(in srgb,var(--color-text-on-accent) 16%,transparent) 98%,transparent),radial-gradient(circle 14px at 18.2px 13.4px,var(--color-pink-500) 98%,color-mix(in srgb,var(--color-pink-500),var(--color-pink-700) 55%));}
+  .vs-card.is-flying .vs-rows .pulse-badge{visibility:hidden;}
+  .vs-card-head{display:flex;justify-content:space-between;gap:16px;padding-bottom:12px;font-weight:600;font-size:var(--type-body-md-size);line-height:24px;color:var(--color-text-primary);}
+  .vs-card-head span{font-weight:400;font-size:var(--type-body-sm-size);color:var(--color-text-tertiary);}
+  .vs-js .vs-card:not([data-step="0"]) .vs-card-head span{visibility:hidden;}
+  .vs-card-head b{font-weight:600;}
+  .vs-count{display:inline-block;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums;}
+  .vs-rows,.vs-thread{list-style:none;margin:0;padding:0;}
+
+  /* anything that folds away animates its grid row between 0fr and 1fr */
+  .vs-row,.vs-more,.vs-mail,.vs-msg{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s cubic-bezier(.3,.7,.2,1),opacity .35s ease,visibility .5s;}
+  .vs-row-in,.vs-more p,.vs-mail-in,.vs-msg-in{min-height:0;overflow:hidden;}
+  .vs-more{border-top:1px solid color-mix(in srgb,var(--color-border-default) calc(var(--f,1) * 100%),transparent);}
+  .vs-more p{padding-top:14px;font-size:13px;line-height:18px;text-align:center;color:var(--color-text-tertiary);transition:opacity .4s ease;}
+  .vs-js .vs-card:not(.is-counted) .vs-more p{opacity:0;}
+  .vs-js .vs-more.is-dim p{opacity:.3;}
+  .vs-row-in{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;}
+  .vs-row-in > *{margin:12px 0;}
+  .vs-row{border-top:1px solid color-mix(in srgb,var(--color-border-default) calc(var(--f,1) * 100%),transparent);}
+  .vs-name{display:flex;flex-direction:column;min-width:0;}
+  .vs-name b{font-weight:600;font-size:15px;line-height:20px;color:var(--color-text-primary);}
+  .vs-name small{font-size:13px;line-height:18px;color:var(--color-text-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .vs-logo{display:grid;place-items:center;box-sizing:border-box;width:32px;height:32px;border:1px solid var(--color-border-strong);border-radius:50%;background:var(--color-surface-page);}
+  .vs-logo img{width:18px;height:18px;object-fit:contain;}
+  .vs-logo .vs-ms{width:24px;height:24px;border-radius:50%;}   /* its file has a white square behind it */
+  .vs-logo--dot{border:0;background:var(--illo-dot-cyan);color:var(--color-text-on-accent);}
+  .vs-logo--vex{border:0;background:var(--color-accent-default);color:var(--color-text-on-accent);font-weight:700;font-size:11px;line-height:1;}
+  .vs-card .pulse-badge{white-space:nowrap;}
+  /* badges that swap in place share one grid cell */
+  .vs-tags{display:grid;justify-items:end;align-items:center;}
+  .vs-tags > *{grid-area:1/1;}
+
+  /* the fake email: the outcome, in place of an explanation of DMARC */
+  .vs-mail-in{box-sizing:border-box;}
+  .vs-mail-cap{padding-top:4px;font-size:13px;line-height:18px;color:var(--color-text-tertiary);}
+  .vs-mail-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin:6px 0 20px;padding:12px 16px;background:var(--color-surface-band);border:1px solid var(--color-border-default);border-radius:var(--radius-sm);}
+  .vs-mail-txt{display:flex;flex-direction:column;min-width:0;font-size:14px;line-height:20px;color:var(--color-text-secondary);}
+  .vs-mail-txt b{font-weight:600;color:var(--color-text-primary);}
+  .vs-mail-txt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .vs-msg-in.pulse-message{padding:0;}
+  .vs-msg-in .pulse-message__body{padding-bottom:16px;}
+  .vs-msg-in .vs-logo{grid-row:1 / span 2;}
+  .vs-record{display:block;margin-top:8px;padding:10px 12px;background:var(--color-status-success-subtle);border-radius:var(--radius-sm);font:400 13px/20px var(--font-mono);color:var(--color-text-primary);}
+  .vs-record b{color:var(--color-text-success);}
+
+  .vs-steps{position:relative;}
+  .vs-copy{display:flex;flex-direction:column;gap:16px;max-width:460px;}
+  .vs-copy h2,.vs-look h2{font-weight:600;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-primary);}
+  .vs-copy p:last-child{font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
+  .vs-step + .vs-step{margin-top:48px;}
+  /* who handles what: three points, each with a smaller ring, beside the rows they are about */
+  /* the last two steps: the loop, then what VEX reaches out to */
+  .vs-copy--look p{font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
+  .vs-copy--look b{font-weight:600;}
+  .vs-pair{display:flex;flex-direction:column;gap:40px;transform:translateY(var(--drop,0));transition:transform .7s cubic-bezier(.45,0,.15,1);}
+  .vs-pair.is-both{transform:none;}
+  .vs-half{display:flex;flex-direction:column;gap:16px;}
+  .vs-half--look{opacity:0;visibility:hidden;transform:translateY(40px);transition:opacity .25s ease-in,transform .25s ease-in,visibility .25s;}
+  .is-both .vs-half--look{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease-out .35s,transform .55s cubic-bezier(.2,.7,.2,1) .35s,visibility 0s .35s;}
+  .vs-copy--look p.vs-proof,.vs-look-copy .vs-proof{padding-left:16px;border-left:2px solid var(--color-accent-default);color:var(--color-text-primary);}
+  .vs-js .vs-story{overflow-x:clip;transition:background-color .5s ease;}
+  .vs-js .vs-story.is-pic{background-color:var(--color-surface-subtle);transition-duration:.8s;}
+  .vs-js .vs-card{transition:opacity .35s ease,visibility .35s;}
+  .vs-js .vs-card.is-gone{opacity:0;visibility:hidden;}
+  .vs-pics{position:absolute;inset:60px 0 0;margin:0 auto;display:flex;align-items:center;justify-content:flex-end;}
+  .vs-pics .vs-look-pic{width:min(570px,100%);visibility:hidden;transform:translateY(var(--drop,0));transition:transform .7s cubic-bezier(.45,0,.15,1);}
+  .vs-pics .vs-look-pic.is-on{visibility:visible;}
+  .vs-pics .is-look{transform:none;}
+  .vs-pics .vx-fig.vx-ring{max-width:min(570px,calc((100vh - 60px - 40px - var(--lower,330px)) * 1.93));}
+  .vs-pics .vx-play{bottom:-34px;}
+  .vs-lower{width:100%;display:flex;flex-direction:column;align-items:center;}
+  .vs-pics .vx-ring::before,.vs-pics .vx-play,.vs-pics .track,.vs-pics .chev,.vs-pics .head,.vs-pics .card{opacity:0;transition:opacity .25s ease;}
+  .vs-pics .track{stroke-dasharray:1;stroke-dashoffset:1;transition:opacity .25s ease,stroke-dashoffset 0s .25s;}
+  .vs-pics .is-watch .track{opacity:1;stroke-dashoffset:0;transition:opacity .1s ease .75s,stroke-dashoffset .9s cubic-bezier(.4,0,.2,1) .75s;}
+  .vs-pics .is-watch .vx-ring::before{opacity:.25;transition-delay:.7s;}
+  .vs-pics .is-watch .vx-play{opacity:1;pointer-events:auto;transition-delay:1.5s;}
+  .vs-pics .is-watch .chev,.vs-pics .is-watch .head{opacity:1;transition-delay:1.3s;}
+  .vs-pics .is-watch .card{opacity:1;transition-delay:.85s;}
+  .vs-pics .is-watch .card:nth-last-of-type(3){transition-delay:1s;}
+  .vs-pics .is-watch .card:nth-last-of-type(2){transition-delay:1.15s;}
+  .vs-pics .is-watch .card:nth-last-of-type(1){transition-delay:1.3s;}
+  .vs-pics .vs-join{clip-path:inset(0 0 100%);transition:clip-path .25s ease;}
+  .vs-pics .vs-boxes{opacity:0;transform:translateY(-12px);transition:opacity .25s ease,transform .25s ease;}
+  .vs-pics .is-look .vs-join{clip-path:inset(0);transition:clip-path .45s ease-in .35s;}
+  .vs-pics .is-look .vs-boxes{opacity:1;transform:none;transition:opacity .4s ease .65s,transform .5s ease-out .65s;}
+  .vs-who{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:24px;}
+  .vs-who li{position:relative;padding-left:56px;}
+  .vs-who li::before{content:"";position:absolute;left:17px;top:14px;box-sizing:border-box;width:34px;height:34px;transform:translate(-50%,-50%);border:3px solid var(--color-accent-default);border-radius:50%;}
+  .vs-who li:nth-child(2)::before{width:24px;height:24px;border-color:var(--color-neutral-600);}
+  .vs-who li:nth-child(3)::before{width:14px;height:14px;border-width:2px;border-color:var(--color-neutral-500);}
+  .vs-who li:not(:last-child)::after{content:"";position:absolute;left:16px;top:31px;bottom:-26px;width:2px;background:var(--color-neutral-300);transform-origin:50% 0;transition:transform .4s ease;}
+  .vs-who li:nth-child(2)::after{top:26px;bottom:-31px;}
+  .vs-who h3{font-weight:600;font-size:20px;line-height:28px;color:var(--color-text-primary);}
+  .vs-copy .vs-who li p{margin-top:4px;font-size:16px;line-height:24px;color:var(--color-text-secondary);}
+
+  .vs-js .vs-steps{margin-top:-100vh;}
+  .vs-js .vs-step{height:100vh;margin:0;}
+  .vs-js .vs-step[data-step="0"]{height:225vh;}
+  .vs-js .vs-step:last-child{height:140vh;}
+  /* the script moves the copy beside the card, so it holds still: it slides up into place, waits, then fades up and away */
+  .vs-copies{position:absolute;inset:60px 0 0;margin:0 auto;display:grid;align-items:center;}
+  .vs-copies .vs-copy{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(40px);transition:opacity .25s ease-in,transform .25s ease-in,visibility .25s;}
+  .vs-copies .vs-copy.is-past{transform:translateY(-40px);}
+  .vs-copies .vs-copy.is-on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .45s ease-out .2s,transform .55s cubic-bezier(.2,.7,.2,1) .2s,visibility 0s .2s;}
+  .vs-js .vs-who li{opacity:0;transform:translateY(12px);transition:opacity .35s ease,transform .35s ease;}
+  .vs-js .vs-who li.is-on{opacity:1;transform:none;}
+  .vs-js .vs-who li:not(:has(+ .is-on))::after{transform:scaleY(0);}
+  .vs-row-in{transition:opacity .35s ease;}
+  .vs-js .vs-row.is-dim .vs-row-in{opacity:.3;}
+  /* the case is picked out of the list, and keeps its highlight until it has reached the top of the card */
+  .vs-row--case{position:relative;isolation:isolate;}
+  .vs-row--case::before{content:"";position:absolute;inset:0 -10px;z-index:-1;border-radius:var(--radius-sm);background:var(--color-accent-subtle);opacity:0;transition:opacity .5s ease .35s;}
+  .vs-row--case.is-pick::before{opacity:1;transition:opacity .2s ease;}
+  .vs-js .vs-tags > *{opacity:0;transition:opacity .25s ease;}
+  .vs-js .vs-tags > .is-on{opacity:1;transition-delay:.25s;}
+  .vs-js .vs-mail,.vs-js .vs-msg,.vs-js .vs-card:not([data-step="0"]) .vs-row:not(.vs-row--case),.vs-js .vs-card:not([data-step="0"]) .vs-more{grid-template-rows:0fr;opacity:0;visibility:hidden;border-top-color:transparent;}
+  .vs-js .vs-mail.is-on,.vs-js .vs-msg.is-on{grid-template-rows:1fr;opacity:1;visibility:visible;}
+
+  /* look and watch */
+  .vs-look{position:relative;background:var(--color-surface-subtle);overflow-x:clip;}
+  .vs-look .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding:96px 0;}
+  .vs-look-copy{display:flex;flex-direction:column;gap:72px;}
+  .vs-look-copy p{margin-top:16px;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
+  .vs-look-copy b{font-weight:600;}
+  .vs-look-copy .vs-proof{padding-left:16px;border-left:2px solid var(--color-accent-default);color:var(--color-text-primary);}
+  .vs-look-pic{display:flex;flex-direction:column;align-items:center;}
+  .vs-join{width:100%;max-width:534px;margin-top:-8px;fill:none;stroke:var(--color-accent-default);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 4;}
+  .vs-join .tip{stroke-dasharray:none;}
+  .vs-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:534px;}
+  .vs-box-cap{text-align:center;font-size:13px;line-height:18px;color:var(--color-text-secondary);padding-bottom:8px;}
+  .vs-boxes > div{display:flex;flex-direction:column;}
+  .vs-box{flex:1;padding:12px 16px 20px;background:var(--color-neutral-100);border-radius:var(--radius-sm);}
+  .vs-box .pulse-eyebrow{justify-content:center;text-align:center;padding-bottom:10px;border-bottom:1px solid var(--color-border-default);}
+  .vs-box ul{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 4px;}
+  .vs-box li{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;line-height:16px;color:var(--color-text-secondary);}
+  .vs-src{display:grid;place-items:center;box-sizing:border-box;width:36px;height:36px;border:1px solid var(--color-border-mid);border-radius:50%;background:var(--color-surface-page);}
+  .vs-src img{width:20px;height:20px;object-fit:contain;}
+  .vs-src[class*="vs-src--"]{border:0;color:var(--color-text-on-accent);}
+  .vs-src--g{background:var(--illo-dot-green);}.vs-src--a{background:var(--illo-dot-yellow);}.vs-src--c{background:var(--illo-dot-cyan);}.vs-src--p{background:var(--illo-dot-purple);}
+
+  @media (min-width:768px) and (max-width:1100px){
+    .vs-card{width:420px;}
+    .vs-pics .vs-look-pic{width:min(420px,100%);}
+    .vs-copy{max-width:calc(100% - 420px - 32px);}
+    .vs-row-in{grid-template-columns:32px minmax(0,1fr);}
+    .vs-row-in > .pulse-badge,.vs-row-in > .vs-tags{grid-column:2;justify-self:start;justify-items:start;margin-top:-18px;}
+  }
+  @media (max-width:900px){.vs-look .wrap{grid-template-columns:minmax(0,1fr);gap:56px;padding:64px 0;}.vs-look-copy{gap:40px;}}
+  /* phones: the card holds the top of the screen and the copy for each step fades in place under it, so no copy ever slides
+     behind the card */
+  @media (max-width:767px){
+    .vx-hero .wrap{padding-bottom:48px;}
+    .vs-stage{height:100svh;align-items:flex-start;padding-top:64px;}
+    .vs-card{padding:14px;}
+    .vs-long{display:none;}.vs-short{display:inline;}
+    .vs-row-in{gap:8px;}
+    .vs-row-in > *{margin:9px 0;}
+    .vs-more p{padding-top:8px;font-size:12px;line-height:16px;}
+    .vs-rows .vs-name small,.vs-mail-cap{display:none;}
+    .vs-js .vs-card:not([data-step="0"]) .vs-card-head{display:none;}
+    .vs-js .vs-card:not([data-step="0"]) .vs-row--case{border-top-color:transparent;}
+    .vs-card .pulse-badge{font-size:11px;}
+    .vs-copy h2{font-size:30px;line-height:36px;}
+    .vs-name b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .vs-mail-row{margin-bottom:6px;padding:10px 12px;grid-template-columns:minmax(0,1fr);gap:8px;}
+    .vs-mail .vs-tags{justify-items:start;}
+    .vs-record{font-size:12px;line-height:18px;}
+    .vs-copy{gap:10px;max-width:none;}
+    .vs-copy p:last-child{font-size:16px;line-height:24px;}
+    .vs-js .vs-steps,.vs-js .vs-story{margin-top:-100svh;}
+    .vs-js .vx-hero{top:calc(100svh - var(--hero-h,100svh));min-height:calc(100svh - 84px);}
+    .vs-js .vs-step{height:90svh;}
+    .vs-js .vs-step:last-child{height:140svh;}
+    .vs-js .vs-step[data-step="0"]{height:225svh;}
+    /* one point at a time, in the same place */
+    .vs-who{margin-top:4px;}
+    .vs-js .vs-who{gap:0;}
+    .vs-js .vs-who li{grid-area:1/1;transform:none;transition-duration:.2s;}
+    .vs-js .vs-who li::after{display:none;}
+    .vs-js .vs-who li:has(+ .is-on){opacity:0;}
+    .vs-who li{padding-left:46px;}
+    .vs-who h3{font-size:18px;}
+    .vs-copies{top:max(60svh,420px);align-items:start;}
+    .vs-copy--look p{font-size:16px;line-height:24px;}
+    /* no room for both paragraphs here: the first headline stays and its paragraph folds away */
+    .vs-pair{gap:0;transform:none;}
+    .vs-half{gap:10px;}
+    .vs-half:first-child{gap:0;}
+    .vs-fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .4s cubic-bezier(.3,.7,.2,1),opacity .25s ease;}
+    .vs-fold p{min-height:0;overflow:hidden;padding-top:10px;}
+    .is-both .vs-fold{grid-template-rows:0fr;opacity:0;}
+    .is-both .vs-fold p{padding-top:0;}
+    .vs-pics{inset:64px 0 0;align-items:flex-start;justify-content:center;}
+    .vs-pics .vs-look-pic{position:relative;transform:none;}
+    .vs-pics .vx-fig.vx-ring{max-width:min(420px,calc((max(60svh,420px) - 80px) * .937));}
+    .vs-pics .vx-play{right:-4px;bottom:auto;top:50%;translate:0 -50%;}
+    /* no room for both here: the loop steps back and VEX moves up over the two boxes */
+    .vs-pics .vs-lower{position:absolute;top:70px;left:0;}
+    .vs-pics .vs-join{height:52px;max-width:280px;margin:0;}
+    .vs-pics .vx-marble{transition:transform .6s cubic-bezier(.45,0,.15,1);}
+    .vs-pics .is-look .vx-marble{transform:translateY(var(--my)) scale(var(--ms));}
+    .vs-pics .is-look .vx-ring::before,.vs-pics .is-look .vx-ring svg,.vs-pics .is-look .vx-play{opacity:0;pointer-events:none;transition:opacity .25s ease;}
+    .vs-pics .vx-ring svg{transition:opacity .25s ease;}
+    .vs-pics .vs-box{padding:8px 8px 10px;}
+    .vs-pics .vs-box .pulse-eyebrow{padding-bottom:6px;}
+    .vs-pics .vs-box ul{margin-top:8px;gap:8px 2px;}
+    .vs-pics .vs-box li{gap:3px;font-size:11px;line-height:14px;}
+    .vs-pics .vs-src{width:30px;height:30px;}
+    .vs-pics .vs-src img{width:16px;height:16px;}
+    .vs-pics .vs-box-cap{padding-bottom:4px;}
+    .vs-copies .vs-copy{transform:translateY(20px);}
+    .vs-copies .vs-copy.is-past{transform:translateY(-20px);}
+  }
+  /* the narrowest phones are short too: tighter type so the card and the copy share one screen */
+  @media (max-width:340px){
+    .vx-tag--int,.vx-tag--sig{font-size:11px;gap:4px;}
+    .vs-stage{padding-top:12px;}
+    .vs-pics{top:12px;}
+    .vs-copy--look p{font-size:14px;line-height:20px;}
+    .vs-card{padding:12px;}
+    .vs-row-in{gap:6px;}
+    .vs-row-in > *{margin:6px 0;}
+    .vs-name b{font-size:12px;line-height:18px;}
+    .vs-record{font-size:11px;line-height:16px;}
+    .vs-msg-in .pulse-message__body{padding-bottom:8px;}
+    .vs-copy{gap:6px;}
+    .vs-copy h2{font-size:24px;line-height:28px;}
+    .vs-copy p:last-child,.vs-copy .vs-who li p{font-size:14px;line-height:20px;}
+    .vs-who h3{font-size:16px;line-height:28px;}
+  }
+  @media (max-height:700px) and (min-width:768px){.vs-pics .vs-join{margin-top:6px;}.vs-pics .vs-box{padding:8px 12px 10px;}.vs-pics .vs-box .pulse-eyebrow{padding-bottom:6px;}.vs-pics .vs-box ul{margin-top:8px;gap:6px 4px;}.vs-pics .vs-box li{gap:3px;}.vs-pics .vs-src{width:32px;height:32px;}.vs-pics .vs-box-cap{padding-bottom:4px;}.vs-copy h2{font-size:34px;line-height:40px;}.vs-who{gap:16px;margin-top:4px;}}
+  html:not(.vs-js) .vs-stage{position:static;height:auto;}
+
+  /* phones: normal sections, copy first, then its picture */
+  .vs-ph .vs-ph-sec{display:flex;flex-direction:column;gap:32px;padding:64px 0;}
+  .vs-ph .vs-ph-sec .vs-card{width:100%;margin:0;}
+  .vs-ph .vs-tags > *{opacity:0;transition:opacity .3s ease;}
+  .vs-ph .vs-tags > .is-on{opacity:1;}
+  .vs-ph-case{background:var(--color-surface-band);}
+  .vs-ph-row{padding:0 14px;background:var(--color-surface-page);border:1px solid var(--color-border-mid);border-radius:var(--radius-sm);}
+  .vs-ph-row .vs-row{border-top:0;}
+  .vs-ph-row .vs-name b{white-space:normal;}
+  .vs-ph-row .vs-row--case::before{display:none;}
+  .vs-ph-moments{list-style:none;margin:0;padding:0 0 0 20px;display:grid;gap:36px;border-left:2px solid var(--color-neutral-300);}
+  .vs-ph-moments li{position:relative;display:flex;flex-direction:column;gap:6px;}
+  .vs-ph-moments .pulse-eyebrow{order:-1;}
+  .vs-ph-moments li::before{content:"";position:absolute;left:-28px;top:2px;width:10px;height:10px;border:2px solid var(--color-accent-default);border-radius:50%;background:var(--color-surface-band);}
+  .vs-ph-moments h3{font-weight:600;font-size:20px;line-height:28px;color:var(--color-text-primary);}
+  .vs-ph-moments li > p:not(.pulse-eyebrow){font-size:16px;line-height:24px;color:var(--color-text-secondary);}
+  .vs-ph-msg{margin-top:8px;padding:14px 14px 0;background:var(--color-surface-page);border:1px solid var(--color-border-mid);border-radius:var(--radius-sm);}
+  .vs-ph .vs-mail-cap{display:block;padding-top:0;}
+  .vs-ph-msg .vs-mail-row{margin:6px 0 14px;}
+  .vs-ph .vs-look .wrap{display:flex;flex-direction:column;gap:32px;padding:64px 0;}
+  .vs-ph .vs-look h2{font-size:30px;line-height:36px;}
+  .vs-ph .vs-look .wrap > div > p{margin-top:12px;font-size:16px;line-height:24px;}
+  .vs-ph .vs-look .vs-proof{font-size:16px;line-height:24px;color:var(--color-text-primary);padding-left:16px;border-left:2px solid var(--color-accent-default);}
+  /* each piece arrives once as it scrolls in */
+  .vs-ph .vs-card .vs-row,.vs-ph .vs-card .vs-more,.vs-ph-moments li,.vs-ph .vs-lower{opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .5s cubic-bezier(.2,.7,.2,1);}
+  .vs-ph .vs-card.is-in .vs-row,.vs-ph .vs-card.is-in .vs-more,.vs-ph-moments li.is-in,.vs-ph .vs-lower.is-in{opacity:1;transform:none;}
+  .vs-ph .vs-card .vs-row:nth-child(2){transition-delay:.12s;}.vs-ph .vs-card .vs-row:nth-child(3){transition-delay:.24s;}
+  .vs-ph .vs-card .vs-row:nth-child(4){transition-delay:.36s;}.vs-ph .vs-card .vs-row:nth-child(5){transition-delay:.48s;}.vs-ph .vs-card .vs-more{transition-delay:.9s;}
+  .vs-ph-moments .vs-ph-msg{opacity:0;transform:translateY(10px);transition:opacity .4s ease .45s,transform .45s cubic-bezier(.2,.7,.2,1) .45s;}
+  .vs-ph-moments li.is-in .vs-ph-msg{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){.vs-ph .vs-card .vs-row,.vs-ph .vs-card .vs-more,.vs-ph-moments li,.vs-ph .vs-lower,.vs-ph-moments .vs-ph-msg{opacity:1;transform:none;transition:none;}}
+  @media (prefers-reduced-motion:reduce){.vs-story *,.vs-story ::before,.vs-story ::after{transition:none !important;}}
+</style>
+</head>
+<body>
+
+  <!-- shared:classbar --><div class="classbar"><span class="classbar-logo" role="img" aria-label="Unmanned"></span><span aria-hidden="true">·</span><span>Simply secure</span></div><!-- /shared:classbar -->
+
+  <!-- ============================================================
+       HEADER (sticky)
+       ============================================================ -->
+  <!-- shared:header --><div class="site-top">
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <div class="header-left">
+          <a href="/" class="brand"><span class="status-dot"></span>VEX</a>
+          <span class="brand-tag">Don’t get hacked</span>
+        </div>
+        <nav class="header-links" aria-label="Main">
+          <a class="pulse-link pulse-link--quiet" href="/" aria-current="page">VEX SOC</a>
+          <a class="pulse-link pulse-link--quiet" href="/">Dots</a>
+          <a class="pulse-link pulse-link--quiet" href="/team/">About us</a>
+          <a class="pulse-link header-cta" href="https://calendar.proton.me/bookings#SWBVC_uaPiZQ5kexRfSKUatHJDu2RJOugwIb-_woXBM=" target="_blank" rel="noopener">Schedule a chat <i class="pulse-icon pulse-icon--arrow-right" aria-hidden="true"></i></a>
+        </nav>
+        <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon menu-btn" type="button" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false"><img src="../../static/icon-menu.svg" width="24" height="24" alt=""></button>
+      </div>
+    </header>
+  </div>
+
+  <!-- ============================================================
+       NAV MENU (phones)
+       ============================================================ -->
+  <div class="nav-panel" id="site-nav">
+    <div class="site-header">
+      <div class="wrap header-inner">
+        <a href="/" class="brand"><span class="status-dot"></span>VEX</a>
+        <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon menu-btn menu-close" type="button" aria-label="Close menu"><i class="pulse-icon pulse-icon--x" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <nav class="wrap" aria-label="Menu">
+      <ul class="nav-list">
+        <li><a href="/" aria-current="page"><span class="nav-link">VEX SOC</span><span class="nav-sub">An integrated SOC for your entire business.</span></a></li>
+        <li><a href="/"><span class="nav-link">Dots</span><span class="nav-sub">One Dot protects one thing. VEX protects everything.</span></a></li>
+        <li><a href="/team/"><span class="nav-link">About us</span><span class="nav-sub">Hackers make better defenders.</span></a></li>
+        <li><a href="https://calendar.proton.me/bookings#SWBVC_uaPiZQ5kexRfSKUatHJDu2RJOugwIb-_woXBM=" target="_blank" rel="noopener"><span class="nav-link">Schedule a chat</span></a></li>
+      </ul>
+    </nav>
+  </div><!-- /shared:header -->
+
+
+  <main>
+
+  <div class="vs-wrap">
+  <section class="vx-hero" aria-labelledby="vx-title">
+    <canvas id="vx-grid" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="vx-copy">
+        <p class="pulse-eyebrow pulse-eyebrow--dot">A different kind of SOC</p>
+        <h1 id="vx-title">VEX. A step ahead of the attack.</h1>
+        <p class="vx-lede"><span class="vx-long">An Integrated Security Operations Center that actively</span><span class="vx-short">Actively</span> tests, investigates and protects your business.</p>
+        <div class="vs-cta"><a class="pulse-btn pulse-btn--primary pulse-btn--lg" href="https://vex.unmanned.team/">Connect your first source</a><a class="pulse-link pulse-link--lg vx-how" href="#how">How VEX works for you <i class="pulse-icon pulse-icon--arrow-down" aria-hidden="true"></i></a></div>
+      </div>
+      <div class="vx-fig vx-eco"><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm vx-play" type="button" aria-label="Pause animation" hidden><i class="pulse-icon pulse-icon--pause" aria-hidden="true"></i></button><svg id="vx-svg" role="img" aria-label="Dots and connected sources such as Microsoft 365, Google Workspace, AWS, Cloudflare and GitHub feed into VEX. VEX sends out signals such as impossible travel, a brute-force attack and an end-of-life device, each with its outcome: handled by VEX, found by VEX or checked by our analyst."></svg>
+        <button class="vx-tag vx-tag--int" style="--x:19.9%;--y:4%;--py:9.4%" type="button" popovertarget="vx-p-int" aria-controls="vx-p-int" aria-expanded="false">Integrations<i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button>
+        <button class="vx-tag vx-tag--dots" style="--x:11.6%;--y:87%;--py:9.4%" type="button" popovertarget="vx-p-dots" aria-controls="vx-p-dots" aria-expanded="false"><img src="../../static/dots-logo.svg" width="18" height="18" alt="">Dots<i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button>
+        <button class="vx-tag vx-tag--sig" style="--x:67.8%;--y:4%;--py:62%" type="button" popovertarget="vx-p-sig" aria-controls="vx-p-sig" aria-expanded="false">Signals<i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="pulse-popover pulse-popover--bottom vx-pop" id="vx-p-dots" popover role="dialog" aria-labelledby="vx-p-dots-t">
+      <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-popover__close" type="button" popovertarget="vx-p-dots" popovertargetaction="hide" aria-label="Close"><i class="pulse-icon pulse-icon--x" aria-hidden="true"></i></button>
+      <div class="pulse-popover__content">
+        <h3 class="pulse-popover__title" id="vx-p-dots-t">Harden and test every device</h3>
+        <p class="pulse-popover__body">On laptops, servers, websites and code, Dots are red team agents. They attack to find what’s weak, fix what they can and report to VEX.</p>
+      </div>
+    </div>
+    <div class="pulse-popover pulse-popover--bottom vx-pop" id="vx-p-int" popover role="dialog" aria-labelledby="vx-p-int-t">
+      <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-popover__close" type="button" popovertarget="vx-p-int" popovertargetaction="hide" aria-label="Close"><i class="pulse-icon pulse-icon--x" aria-hidden="true"></i></button>
+      <div class="pulse-popover__content">
+        <h3 class="pulse-popover__title" id="vx-p-int-t">Watch every platform</h3>
+        <p class="pulse-popover__body">VEX reads your platforms: Microsoft 365, Google Workspace, AWS, Cloudflare, anything your business connects to. <button class="pulse-link pulse-link--inline vx-more" type="button" aria-expanded="false" aria-controls="vx-all">View all</button></p>
+        <div class="vx-all" id="vx-all" tabindex="-1" hidden><ul role="list">
+          <li><span><img src="../../vex/static/logos/google.svg" width="22" height="22" alt=""></span>Google Workspace</li>
+          <li><span><img src="../../vex/static/logos/microsoft.png" width="22" height="22" alt=""></span>Microsoft 365</li>
+          <li><span><img src="../../vex/static/logos/aws.svg" width="22" height="22" alt=""></span>AWS</li>
+          <li><span><img src="../../vex/static/logos/cloudflare.svg" width="22" height="22" alt=""></span>Cloudflare</li>
+          <li><span><img src="../../vex/static/logos/github.svg" width="22" height="22" alt=""></span>GitHub</li>
+          <li><span><img src="../../vex/static/logos/azure.png" width="22" height="22" alt=""></span>Azure</li>
+          <li><span><img src="../../vex/static/logos/constant-contact.png" width="22" height="22" alt=""></span>Constant Contact</li>
+          <li><span><img src="../../vex/static/logos/godaddy.png" width="22" height="22" alt=""></span>GoDaddy</li>
+          <li><span><img src="../../vex/static/logos/hubspot.png" width="22" height="22" alt=""></span>HubSpot</li>
+          <li><span><img src="../../vex/static/logos/jira.png" width="22" height="22" alt=""></span>Jira</li>
+          <li><span><img src="../../vex/static/logos/jumpcloud.png" width="22" height="22" alt=""></span>JumpCloud</li>
+          <li><span><img src="../../vex/static/logos/level.png" width="22" height="22" alt=""></span>Level</li>
+          <li><span><img src="../../vex/static/logos/microsoft-teams.png" width="22" height="22" alt=""></span>Microsoft Teams</li>
+          <li><span><img src="../../vex/static/logos/okta.png" width="22" height="22" alt=""></span>Okta</li>
+          <li><span><img src="../../vex/static/logos/ramp.png" width="22" height="22" alt=""></span>Ramp</li>
+          <li><span><img src="../../vex/static/logos/rapid7.png" width="22" height="22" alt=""></span>Rapid7</li>
+          <li><span><img src="../../vex/static/logos/shopify.png" width="22" height="22" alt=""></span>Shopify</li>
+          <li><span><img src="../../vex/static/logos/slack.png" width="22" height="22" alt=""></span>Slack</li>
+          <li><span><img src="../../vex/static/logos/square.png" width="22" height="22" alt=""></span>Square</li>
+        </ul><p class="pulse-popover__body">More added all the time or as needed.</p></div>
+      </div>
+    </div>
+    <div class="pulse-popover pulse-popover--bottom vx-pop" id="vx-p-sig" popover role="dialog" aria-labelledby="vx-p-sig-t">
+      <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-popover__close" type="button" popovertarget="vx-p-sig" popovertargetaction="hide" aria-label="Close"><i class="pulse-icon pulse-icon--x" aria-hidden="true"></i></button>
+      <div class="pulse-popover__content">
+        <h3 class="pulse-popover__title" id="vx-p-sig-t">What’s important, no noise</h3>
+        <p class="pulse-popover__body">VEX analyzes everything coming in and sends signals: threats to act on now and recommendations from continuous testing.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="vs-story" id="story" aria-label="One real case, step by step">
+    <span class="vs-mark" id="how"></span>
+    <div class="vs-fly" id="vs-fly" aria-hidden="true"></div>
+    <div class="vs-stage">
+      <div class="wrap">
+        <div class="vs-card" id="vs-card" data-step="0">
+          <p class="vs-card-head"><b>Signals detected<span class="vs-short"> · <span class="vs-count">18</span></span></b> <span><span class="vs-long"><span class="vs-count">18</span> today</span><span class="vs-short">Handled by</span></span></p>
+          <ul class="vs-rows" role="list">
+          <li class="vs-row" data-who="2"><div class="vs-row-in"><span class="vs-logo" aria-hidden="true"><img class="vs-ms" src="../../vex/static/logos/microsoft.png" width="24" height="24" alt=""></span><span class="vs-name"><b>Impossible travel</b><small>j.rivera</small></span><span class="pulse-badge pulse-badge--sm pulse-badge--info"><span class="vs-long">Checked by our analyst</span><span class="vs-short">Our analyst</span></span></div></li>
+          <li class="vs-row" data-who="1"><div class="vs-row-in"><span class="vs-logo" aria-hidden="true"><img src="../../vex/static/logos/cloudflare.svg" width="18" height="18" alt=""></span><span class="vs-name"><b>Traffic spike detected</b><small>example.com</small></span><span class="pulse-badge pulse-badge--sm pulse-badge--success"><span class="vs-long">Handled by</span>VEX</span></div></li>
+          <li class="vs-row vs-row--case" data-who="1"><div class="vs-row-in"><span class="vs-logo vs-logo--vex" aria-hidden="true">VEX</span><span class="vs-name"><b>Missing DMARC record</b><small>example.com</small></span><span class="vs-tags"><span class="pulse-badge pulse-badge--sm pulse-badge--accent" data-on="0 1">Found by VEX</span><span class="pulse-badge pulse-badge--sm pulse-badge--success" data-on="2 3">Fixed by VEX</span><span class="pulse-badge pulse-badge--sm pulse-badge--success" data-on="4">Verified by VEX</span></span></div></li>
+          <li class="vs-row" data-who="1"><div class="vs-row-in"><span class="vs-logo" aria-hidden="true"><img src="../../vex/static/logos/github.svg" width="18" height="18" alt=""></span><span class="vs-name"><b>Secret scanning alert</b><small>web-app</small></span><span class="pulse-badge pulse-badge--sm pulse-badge--success"><span class="vs-long">Handled by</span>VEX</span></div></li>
+          <li class="vs-row" data-who="3"><div class="vs-row-in"><span class="vs-logo vs-logo--dot" aria-hidden="true"><svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M232,156h-4V72a28,28,0,0,0-28-28H56A28,28,0,0,0,28,72v84H24a12,12,0,0,0-12,12v24a28,28,0,0,0,28,28H216a28,28,0,0,0,28-28V168A12,12,0,0,0,232,156ZM52,72a4,4,0,0,1,4-4H200a4,4,0,0,1,4,4v84H52ZM220,192a4,4,0,0,1-4,4H40a4,4,0,0,1-4-4V180H220ZM156,96a12,12,0,0,1-12,12H112a12,12,0,0,1,0-24h32A12,12,0,0,1,156,96Z"/></svg></span><span class="vs-name"><b>End-of-life device</b><small>laptop-0428</small></span><span class="pulse-badge pulse-badge--sm pulse-badge--warning">Needs you</span></div></li>
+          <li class="vs-more"><p>13 more, all handled by VEX</p></li>
+          </ul>
+          <div class="vs-case">
+            <div class="vs-mail">
+              <div class="vs-mail-in">
+                <p class="vs-mail-cap">A fake email in your name</p>
+                <div class="vs-mail-row">
+                  <div class="vs-mail-txt"><b>Your Company</b><span>Your invoice is overdue. Pay now to avoid a late fee.</span></div>
+                  <span class="vs-tags"><span class="pulse-badge pulse-badge--sm pulse-badge--danger" data-on="0 1 2">Lands in the inbox</span><span class="pulse-badge pulse-badge--sm pulse-badge--success" data-on="3 4">Sent to spam</span></span>
+                </div>
+              </div>
+            </div>
+            <ol class="vs-thread" role="list">
+          <li class="vs-msg" data-from="1"><div class="vs-msg-in pulse-message"><span class="vs-logo vs-logo--vex" aria-hidden="true">VEX</span><div class="pulse-message__head"><span class="pulse-message__sender">VEX</span><span class="pulse-message__time">18:43:16</span></div><div class="pulse-message__body"><p>example.com is missing a DMARC record.</p></div></div></li>
+          <li class="vs-msg" data-from="2"><div class="vs-msg-in pulse-message"><span class="vs-logo vs-logo--vex" aria-hidden="true">VEX</span><div class="pulse-message__head"><span class="pulse-message__sender">VEX</span><span class="pulse-message__time">18:43:17</span></div><div class="pulse-message__body"><p>I fixed this, here’s the change:</p><code class="vs-record"><b>+</b> TXT _dmarc.example.com<br>“v=DMARC1; p=quarantine; rua=…”</code></div></div></li>
+          <li class="vs-msg" data-from="4"><div class="vs-msg-in pulse-message"><span class="vs-logo vs-logo--vex" aria-hidden="true">VEX</span><div class="pulse-message__head"><span class="pulse-message__sender">VEX</span><span class="pulse-message__time">10 days later</span></div><div class="pulse-message__body"><p>Checked again: the DMARC record for example.com is in place.</p></div></div></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap vs-steps">
+      <div class="vs-step" data-step="0"><div class="vs-copy">
+        <p class="pulse-eyebrow">Security that works for you</p>
+        <h2>More signals. Not more work.</h2>
+        <ol class="vs-who" role="list">
+          <li><h3>VEX handles it</h3><p>Watches your integrations, tests for weak spots and investigates every signal, around the clock.</p></li>
+          <li><h3>Our analysts step in</h3><p>When a case is serious or unclear, a person on our U.S. team checks it, day or night.</p></li>
+          <li><h3>You’re involved when it matters</h3><p>Today, that’s one of 18: an old laptop to replace. VEX tells you what, why and how.</p></li>
+        </ol>
+      </div></div>
+      <div class="vs-step" data-step="1"><div class="vs-copy">
+        <p class="pulse-eyebrow">18:43:16</p>
+        <h2>VEX finds a domain with no DMARC record.</h2>
+        <p>That’s the setting that tells inboxes to turn away fakes. Without it, anyone could send email pretending to be you.</p>
+      </div></div>
+      <div class="vs-step" data-step="2"><div class="vs-copy">
+        <p class="pulse-eyebrow">18:43:17 · One second later</p>
+        <h2>VEX fixes it.</h2>
+        <p>VEX wrote the missing record itself and showed exactly what it changed.</p>
+      </div></div>
+      <div class="vs-step" data-step="3"><div class="vs-copy">
+        <p class="pulse-eyebrow">18:46 · Three minutes later</p>
+        <h2>You didn’t lift a finger.</h2>
+        <p>By the time you looked, it was done. Fake emails in your name now go to spam.</p>
+      </div></div>
+      <div class="vs-step" data-step="4"><div class="vs-copy">
+        <p class="pulse-eyebrow">10 days later</p>
+        <h2>VEX keeps checking.</h2>
+        <p>VEX checked its work and confirmed the record is still in place. A fix only counts if it lasts.</p>
+      </div></div>
+    </div>
+  </section>
+
+  </div>
+
+  <section class="vs-look" aria-label="We don’t just watch. We look.">
+    <div class="wrap">
+      <div class="vs-look-copy">
+        <div><h2>We don’t just watch.</h2><p>VEX monitors the platforms you already use. Everything it sees and everything it discovers runs through the same continuous security loop.</p></div>
+        <div><h2>We look.</h2><p><b>VEX goes hunting on its own.</b> It runs its own security checks across your connected services and directs Dots, its offensive security agents, to probe for weaknesses.<span class="vs-long"> What it learns informs how it protects your business.</span></p><p class="vs-proof">That missing record? No alert would have caught it. VEX hunted it down.</p></div>
+      </div>
+      <div class="vs-look-pic">
+        <div class="vx-fig vx-ring"><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm vx-play" type="button" aria-label="Pause animation" hidden><i class="pulse-icon pulse-icon--pause" aria-hidden="true"></i></button><svg id="vx-ring" role="img" aria-label="Inside VEX, every piece of evidence goes round the same loop: collect, triage, decide and update, then round again. Collect gathers signals and findings from monitoring and testing. Triage works out what was affected and how much it matters. Decide investigates findings and decides what needs to be done. Update uses what it learns to inform future decisions."></svg></div>
+        <div class="vs-lower"><svg class="vs-join" viewBox="0 0 534 100" aria-hidden="true"><path d="M259 4V62H137V92M275 4V62H397V92"/><path class="tip" d="M254 10l5-6 5 6M270 10l5-6 5 6M132 86l5 6 5-6M392 86l5 6 5-6"/></svg>
+        <div class="vs-boxes">
+          <div><p class="vs-box-cap">Directed testing</p><div class="vs-box"><p class="pulse-eyebrow">Dots</p><ul role="list"><li><span class="vs-src vs-src--c"><svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M232,156h-4V72a28,28,0,0,0-28-28H56A28,28,0,0,0,28,72v84H24a12,12,0,0,0-12,12v24a28,28,0,0,0,28,28H216a28,28,0,0,0,28-28V168A12,12,0,0,0,232,156ZM52,72a4,4,0,0,1,4-4H200a4,4,0,0,1,4,4v84H52ZM220,192a4,4,0,0,1-4,4H40a4,4,0,0,1-4-4V180H220ZM156,96a12,12,0,0,1-12,12H112a12,12,0,0,1,0-24h32A12,12,0,0,1,156,96Z"/></svg></span>Laptop</li><li><span class="vs-src vs-src--g"><svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M208,36H48A20,20,0,0,0,28,56V200a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V56A20,20,0,0,0,208,36Zm-4,24v56H52V60ZM52,196V140H204v56ZM160,88a16,16,0,1,1,16,16A16,16,0,0,1,160,88Zm32,80a16,16,0,1,1-16-16A16,16,0,0,1,192,168Z"/></svg></span>Server</li><li><span class="vs-src vs-src--a"><svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M216,36H40A20,20,0,0,0,20,56V200a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V56A20,20,0,0,0,216,36Zm-4,24V84H44V60ZM44,196V108H212v88Z"/></svg></span>Website</li><li><span class="vs-src vs-src--p"><svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M71.68,97.22,34.74,128l36.94,30.78a12,12,0,1,1-15.36,18.44l-48-40a12,12,0,0,1,0-18.44l48-40A12,12,0,0,1,71.68,97.22Zm176,21.56-48-40a12,12,0,1,0-15.36,18.44L221.26,128l-36.94,30.78a12,12,0,1,0,15.36,18.44l48-40a12,12,0,0,0,0-18.44ZM164.1,28.72a12,12,0,0,0-15.38,7.18l-64,176a12,12,0,0,0,7.18,15.37A11.79,11.79,0,0,0,96,228a12,12,0,0,0,11.28-7.9l64-176A12,12,0,0,0,164.1,28.72Z"/></svg></span>Code</li></ul></div></div>
+          <div><p class="vs-box-cap">Security checks</p><div class="vs-box"><p class="pulse-eyebrow">Integrations</p><ul role="list"><li><span class="vs-src"><img src="../../vex/static/logos/microsoft.png" width="20" height="20" alt=""></span>Microsoft 365</li><li><span class="vs-src"><img src="../../vex/static/logos/google.svg" width="20" height="20" alt=""></span>Google Workspace</li><li><span class="vs-src"><img src="../../vex/static/logos/aws.svg" width="20" height="20" alt=""></span>AWS</li><li><span class="vs-src"><img src="../../vex/static/logos/cloudflare.svg" width="20" height="20" alt=""></span>Cloudflare</li></ul></div></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+  // With JS, the last section is part of the pinned story: its copy joins the other steps and its picture shares the card's place.
+  // Phones get normal sections instead: copy, then its picture, each picture playing once as it comes into view.
+  (function(){
+  const story=document.getElementById('story'),look=document.querySelector('.vs-look'),steps=story.querySelector('.vs-steps'),pic=look.querySelector('.vs-look-pic');
+  const ph=matchMedia('(max-width:767px)');ph.addEventListener('change',()=>location.reload());
+  if(ph.matches){phone();return}
+  document.documentElement.classList.add('vs-js');
+  // two steps share one copy: the first half stays when the second joins it
+  const copy=document.createElement('div'),pair=document.createElement('div');copy.className='vs-copy vs-copy--look';pair.className='vs-pair';
+  pair.append(...look.querySelector('.vs-look-copy').children);copy.append(pair);
+  const [a,b]=pair.children,fold=document.createElement('div');a.className='vs-half';b.className='vs-half vs-half--look';fold.className='vs-fold';fold.append(a.querySelector('p'));a.append(fold);
+  for(const c of [copy,null]){const s=document.createElement('div');s.className='vs-step';if(c)s.append(c);steps.append(s)}
+  const box=document.createElement('div');box.className='wrap vs-pics';box.append(pic);story.querySelector('.vs-stage').append(box);look.remove();
+
+  function phone(){
+   const root=document.documentElement,card=story.querySelector('.vs-card'),cs=[...steps.children].map(st=>st.firstElementChild),q=(p,c)=>p.querySelector(c);
+   const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e};
+   root.classList.add('vs-ph');
+   // 1. who handles what, then the day's list
+   const mail=q(card,'.vs-mail-in'),thread=q(card,'.vs-thread');
+   const one=mk('div','wrap vs-ph-sec');q(card,'.vs-case').remove();one.append(cs[0],card);
+   story.removeAttribute('aria-label');q(cs[0],'h2').id='vs-who-t';story.setAttribute('aria-labelledby','vs-who-t');
+   story.append(one);q(story,'.vs-stage').remove();steps.remove();q(story,'.vs-fly').remove();
+   // 2. the case, moment by moment, each with its message
+   const kase=mk('section','vs-ph-case'),w=mk('div','wrap vs-ph-sec'),row=mk('div','vs-ph-row');kase.setAttribute('aria-labelledby','vs-case-t');
+   w.append(mk('div','vs-copy','<p class="pulse-eyebrow">One real case</p><h2 id="vs-case-t">From gap to fixed in one second.</h2>'));
+   row.append(q(card,'.vs-row--case').cloneNode(true));w.append(row);
+   const list=mk('ol','vs-ph-moments');list.setAttribute('role','list');
+   cs.slice(1).forEach((c,i)=>{const li=mk('li');li.dataset.at=i+1;
+    li.append(mk('h3','',q(c,'h2').textContent.replace(/\.$/,'')),q(c,'.pulse-eyebrow'),q(c,'p:not(.pulse-eyebrow)'),mk('div','vs-ph-msg'));
+    const m=thread.querySelector(`[data-from="${i+1}"] .vs-msg-in`);if(m)li.lastChild.append(m);if(i===2)li.lastChild.append(mail);list.append(li)});
+   w.append(list);kase.append(w);story.after(kase);
+   // 3. watch, then look: copy, picture, copy, picture
+   const lw=q(look,'.wrap'),[a,b]=q(look,'.vs-look-copy').children,proof=q(b,'.vs-proof'),lower=q(pic,'.vs-lower');
+   lw.textContent='';lw.append(a,q(pic,'.vx-ring'),b,lower,proof);
+   // badges that change as the story goes: what each moment switches on
+   const tag=(box,n)=>box.querySelectorAll('[data-on]').forEach(t=>t.classList.toggle('is-on',t.dataset.on.split(' ').includes(String(n))));
+   tag(card,0);tag(row,0);tag(mail,0);
+   const seen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const n=e.target;seen.unobserve(n);n.classList.add('is-in');
+    const at=+n.dataset.at;if(at===2)setTimeout(()=>tag(row,2),900);if(at===3)setTimeout(()=>tag(mail,3),1100);if(at===4)setTimeout(()=>tag(row,4),900)}),{rootMargin:'0px 0px -25% 0px'});
+   [card,...list.children,lower].forEach(n=>seen.observe(n));
+   // the count climbs as the rows come in
+   const cnt=[...card.querySelectorAll('.vs-count')],io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now();
+    const step=now=>{const u=Math.max(0,Math.min(1,(now-t0-600)/900));cnt.forEach(c=>c.textContent=Math.round(5+13*u));if(u<1)requestAnimationFrame(step)};requestAnimationFrame(step)},{rootMargin:'0px 0px -25% 0px'});
+   io.observe(card);
+  }
+  })();
+  </script>
+
+  <section class="vx-prepared" aria-labelledby="vx-prepared-title">
+    <div class="wrap">
+      <div class="vx-head">
+        <h2 id="vx-prepared-title">VEX comes prepared.</h2>
+        <p class="vx-prepared-lede">Replaces your stack or works with it.<small>Your SOC provider, SIEM, MSSP and more.</small></p>
+      </div>
+      <ul class="pulse-checklist" role="list">
+        <li>U.S.-based team · 24/7 analyst support</li>
+        <li><button class="pulse-link pulse-link--inline vx-quiet" type="button" data-pulse-open="vx-deps">No third-party code</button></li>
+        <li>Backups of all critical data · 30 days standard</li>
+        <li>No security team required</li>
+        <li><span>Continuous testing from Dots (VEX’s AI red team) · <a class="pulse-link pulse-link--inline vx-quiet" href="/">Meet Dots</a></span></li>
+        <li>SOC 2 and CMMC compliance support built in</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="vx-team" aria-labelledby="vx-team-title">
+    <div class="wrap">
+      <div class="vx-head">
+        <p class="pulse-eyebrow">Hackers make better defenders</p>
+        <h2 id="vx-team-title">Built by people who know how attacks&nbsp;work.</h2>
+        <p class="vx-team-lede">VEX is built by people who’ve worked on both sides of the attack: offensive research, detection engineering and incident response. They bring attacker thinking to the judgment your defense needs.</p>
+      </div>
+      <div class="vx-members">
+        <div class="vx-member"><div class="vx-member-top"><img src="../../static/team-david-hunt.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Founder</p><p class="vx-person">David Hunt</p></div></div><p class="vx-past">MITRE · Mandiant · USG</p></div>
+        <div class="vx-member"><div class="vx-member-top"><img src="../../static/team-john-jackman.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Head of security</p><p class="vx-person">John Jackman</p></div></div><p class="vx-past">REDLattice · DoD</p></div>
+        <div class="vx-member"><div class="vx-member-top"><img src="../../static/team-phil-urquhart.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Head engineer</p><p class="vx-person">Phil Urquhart</p></div></div><p class="vx-past">Mandiant · DoD</p></div>
+      </div>
+      <a class="pulse-link" href="/team/">Meet the full team <i class="pulse-icon pulse-icon--arrow-right" aria-hidden="true"></i></a>
+    </div>
+  </section>
+
+  <section class="vx-faq" aria-labelledby="vx-faq-title">
+    <div class="wrap">
+      <h2 id="vx-faq-title">Good questions, plain answers.</h2>
+      <div class="pulse-accordion pulse-accordion--lg">
+        <details class="pulse-disclosure pulse-disclosure--section" name="faq">
+          <summary class="pulse-disclosure__summary">What if our email provider has an outage or gets hacked?</summary>
+          <div class="pulse-disclosure__body">VEX backs up your email and files outside your provider. If your provider goes down or gets hacked, we help you get back the information you need to keep working while you wait for it to come back.</div>
+        </details>
+        <details class="pulse-disclosure pulse-disclosure--section" name="faq">
+          <summary class="pulse-disclosure__summary">Can it protect my company from AI cyber attacks?</summary>
+          <div class="pulse-disclosure__body">Yes. VEX looks at what an attack does, not who or what wrote it, so a fast, AI-driven attack trips the same detections. Dots, its red team agents, also test your defenses the way an automated attacker would.</div>
+        </details>
+        <details class="pulse-disclosure pulse-disclosure--section" name="faq">
+          <summary class="pulse-disclosure__summary">Will we get buried in alerts?</summary>
+          <div class="pulse-disclosure__body">No. VEX investigates first and has its own conclusion checked. It only messages you when something needs you, and tells you what to do.</div>
+        </details>
+        <details class="pulse-disclosure pulse-disclosure--section" name="faq">
+          <summary class="pulse-disclosure__summary">Do we have to replace the tools we already use?</summary>
+          <div class="pulse-disclosure__body">No. VEX runs right alongside the security tools you already have, like your antivirus or EDR. Keep them as long as you like, or let VEX take over their job when you’re ready.</div>
+        </details>
+        <details class="pulse-disclosure pulse-disclosure--section" name="faq">
+          <summary class="pulse-disclosure__summary">What if something gets deleted or encrypted?</summary>
+          <div class="pulse-disclosure__body">VEX keeps 30 days of backups as standard, and you can keep them longer.</div>
+        </details>
+        <details class="pulse-disclosure pulse-disclosure--section" name="faq">
+          <summary class="pulse-disclosure__summary">I have to reach CMMC compliance. Will it help?</summary>
+          <div class="pulse-disclosure__body">Yes. VEX covers many of the monitoring and response requirements, gathers the evidence assessors ask for, and comes with ready-made policies for the rest.</div>
+        </details>
+        <details class="pulse-disclosure pulse-disclosure--section" name="faq">
+          <summary class="pulse-disclosure__summary">How fast can I get started?</summary>
+          <div class="pulse-disclosure__body">Connect your first source in minutes with a step-by-step guide. You don’t need a demo.</div>
+        </details>
+      </div>
+      <p class="vx-ask">More questions? Ask a person. <a class="pulse-link pulse-link--lg" href="mailto:security@vex.unmanned.team"><i class="pulse-icon pulse-icon--envelope" aria-hidden="true"></i>Send us a message</a></p>
+    </div>
+  </section>
+
+  <section class="vx-close" data-theme="dark" aria-labelledby="vx-close-title">
+    <div class="wrap">
+      <p class="pulse-eyebrow pulse-eyebrow--dot">Get started</p>
+      <div class="vx-close-row"><h2 id="vx-close-title">Connect your first source.</h2><a class="pulse-btn pulse-btn--primary" href="https://vex.unmanned.team/">Get started</a></div>
+    </div>
+  </section>
+
+  <dialog class="pulse-drawer vx-deps" id="vx-deps" aria-labelledby="vx-deps-title">
+    <div class="pulse-drawer__head">
+      <h2 class="pulse-drawer__title" id="vx-deps-title">Less is a feature</h2>
+      <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-drawer__close" type="button" aria-label="Close" data-pulse-close><i class="pulse-icon pulse-icon--x" aria-hidden="true"></i></button>
+    </div>
+    <div class="pulse-drawer__body">
+      <div class="vx-deps-intro"><p>When you trust software to protect your business, you’re also trusting the code it’s built on.</p><p>We deliberately keep VEX lean, understandable and free of third-party code.</p></div>
+      <figure class="vx-deps-pic"><img src="static/dependencies.png" width="351" height="366" alt="A piece of software sits on three libraries, each with its own dependencies: 3 direct dependencies, 27 indirect ones and 30 external packages. One indirect dependency carries a potential vulnerability. Code you didn’t write. Decisions you didn’t make."><span class="vx-deps-tag" aria-hidden="true"><img src="static/dep-label.svg" width="90" height="26" alt=""><b>Software</b></span></figure>
+      <div class="vx-deps-part">
+        <h3>Why it matters</h3>
+        <ul>
+          <li><b>Less inherited risk</b>Without outside code, there’s no outside code for vulnerabilities to come in through.</li>
+          <li><b>Greater visibility</b>Our engineers can understand and review the core system as a whole, not just isolated pieces of it.</li>
+          <li><b>More control</b>We can maintain and evolve VEX without working around layers of someone else’s code.</li>
+        </ul>
+      </div>
+      <hr>
+      <div class="vx-deps-part">
+        <h3>VEX is small by design</h3>
+        <p>We limit each side of the core application to 10,000 lines of code.</p>
+        <div class="pulse-progress pulse-progress--success" style="--p:75.08%">
+          <div class="pulse-progress__head"><span id="vx-front">Front end</span><span class="pulse-progress__value">7,508/10,000</span></div>
+          <div class="pulse-progress__track" role="progressbar" aria-labelledby="vx-front" aria-valuenow="7508" aria-valuemin="0" aria-valuemax="10000"><div class="pulse-progress__fill"></div></div>
+        </div>
+        <div class="pulse-progress pulse-progress--success" style="--p:51.37%">
+          <div class="pulse-progress__head"><span id="vx-back">Back end</span><span class="pulse-progress__value">5,137/10,000</span></div>
+          <div class="pulse-progress__track" role="progressbar" aria-labelledby="vx-back" aria-valuenow="5137" aria-valuemin="0" aria-valuemax="10000"><div class="pulse-progress__fill"></div></div>
+        </div>
+        <div class="vx-deps-one"><b>1</b><p><strong>Direct runtime dependency per side</strong>Amazon Web Services</p></div>
+        <p class="vx-deps-note">Core code measurements as reported in October 2026.</p>
+      </div>
+      <hr>
+      <div class="vx-deps-by">
+        <img src="../../static/team-david-hunt.jpg" width="80" height="80" alt="">
+        <div><p class="vx-deps-title">The rule of 10,000</p><p class="pulse-eyebrow vx-role">David Hunt, founder</p>
+        <a class="pulse-link pulse-link--sm" href="https://gounmanned.substack.com/p/the-rule-of-10000" target="_blank" rel="noopener">Read the article <i class="pulse-icon pulse-icon--arrow-right" aria-hidden="true"></i></a></div>
+      </div>
+    </div>
+  </dialog>
+
+  </main>
+
+
+  <script>
+  // A pause / play button for an animation. Each animation runs a while, then settles on its own; scrolling back to it
+  // plays it again unless someone paused it.
+  function playButton(fig,{play,stop}){const b=fig.querySelector('.vx-play');let mode='play';
+   const show=m=>{mode=m;const i=b.querySelector('.pulse-icon');i.classList.toggle('pulse-icon--pause',m==='play');i.classList.toggle('pulse-icon--play',m!=='play');fig.classList.toggle('is-still',m!=='play');b.setAttribute('aria-label',m==='play'?'Pause animation':'Play animation')};
+   b.onclick=()=>{if(mode==='play'){stop();show('paused')}else{show('play');play()}};
+   return {show,get mode(){return mode},reveal(){b.hidden=false}}}
+
+  // Hero picture: Dots and sources feed VEX, VEX sends signals out. Drawn into the SVG from the layouts below (wide, and tall
+  // for phones), over a dot grid drawn in the canvas. Once per visit an intro plays: a cluster of pink grid dots, colored
+  // data drains into it, then a green ripple switches each part of the picture on as it passes and VEX becomes one solid dot.
+  // Reduced motion skips the intro and all motion. Without JS the picture is empty; the copy and callouts still read.
+  (function(){
+  const s=document.getElementById('vx-svg'),NS='http://www.w3.org/2000/svg';
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const DC={g:css('--illo-dot-green'),p:css('--illo-dot-purple'),a:css('--illo-dot-yellow'),c:css('--illo-dot-cyan')};
+  const LOGO={microsoft:'microsoft.png',google:'google.svg',aws:'aws.svg',cloudflare:'cloudflare.svg',github:'github.svg'};
+  const NAME={microsoft:'Microsoft 365',google:'Google Workspace',aws:'AWS',cloudflare:'Cloudflare',github:'GitHub'};
+  const DOT={laptop:'Laptop',code:'Code',server:'Server',browser:'Website'};
+  const ICON={laptop:'M232,156h-4V72a28,28,0,0,0-28-28H56A28,28,0,0,0,28,72v84H24a12,12,0,0,0-12,12v24a28,28,0,0,0,28,28H216a28,28,0,0,0,28-28V168A12,12,0,0,0,232,156ZM52,72a4,4,0,0,1,4-4H200a4,4,0,0,1,4,4v84H52ZM220,192a4,4,0,0,1-4,4H40a4,4,0,0,1-4-4V180H220ZM156,96a12,12,0,0,1-12,12H112a12,12,0,0,1,0-24h32A12,12,0,0,1,156,96Z',
+   server:'M208,36H48A20,20,0,0,0,28,56V200a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V56A20,20,0,0,0,208,36Zm-4,24v56H52V60ZM52,196V140H204v56ZM160,88a16,16,0,1,1,16,16A16,16,0,0,1,160,88Zm32,80a16,16,0,1,1-16-16A16,16,0,0,1,192,168Z',
+   browser:'M216,36H40A20,20,0,0,0,20,56V200a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V56A20,20,0,0,0,216,36Zm-4,24V84H44V60ZM44,196V108H212v88Z',
+   code:'M71.68,97.22,34.74,128l36.94,30.78a12,12,0,1,1-15.36,18.44l-48-40a12,12,0,0,1,0-18.44l48-40A12,12,0,0,1,71.68,97.22Zm176,21.56-48-40a12,12,0,1,0-15.36,18.44L221.26,128l-36.94,30.78a12,12,0,1,0,15.36,18.44l48-40a12,12,0,0,0,0-18.44ZM164.1,28.72a12,12,0,0,0-15.38,7.18l-64,176a12,12,0,0,0,7.18,15.37A11.79,11.79,0,0,0,96,228a12,12,0,0,0,11.28-7.9l64-176A12,12,0,0,0,164.1,28.72Z'};
+  const MORE=['Traffic spike detected','Inactive user account','Patching failing','Low security score','User excluded from MFA','Azure CLI sign-in','Passwordless sudo enabled'];
+  // five signals down the right: the name, the left edge of its card and its middle
+  const SIG=[['Impossible travel',904,58],['Brute-force attack',734,162],['Probable token replay',950,262],['Stale user account',734,362],['End-of-life device',904,466]];
+  // what came of each signal; anything not listed was handled by VEX
+  const OUT={'Impossible travel':'analyst','User excluded from MFA':'analyst','End-of-life device':'found','Missing DMARC record':'found'};
+  const SAY={vex:['check-circle','Handled by VEX','lightning'],found:['check-circle','Found by VEX','lightning'],analyst:['check-circle','Checked by our analyst','user']};
+  // [kind, x, y]: a source logo, or a Dot as d:color:icon
+  const LAY={
+   wide:{W:1200,H:530,vex:[600,270],f:1,r:30,items:[['microsoft',370,209],['google',96,242],['aws',124,96],['cloudflare',330,96],['github',226,172],
+     ['d:c:laptop',290,320],['d:p:code',166,346],['d:g:server',408,352],['d:a:browser',272,442],['d:p:laptop',396,470]]},
+   tall:{W:600,H:710,vex:[300,367],f:1.4,r:34,items:[['microsoft',360,39],['aws',425,179],['cloudflare',548,148],['github',517,274],
+     ['d:c:laptop',240,39],['d:g:server',175,179],['d:a:browser',45,148],['d:p:code',83,274]]}};
+  const NAMES=[...SIG.map(x=>x[0]),...MORE];
+  const layout=()=>innerWidth<=767?'tall':'wide';
+  let cur,curW=0,raf=0,scene,introRaf=0,introOn=false,waiting=false,vis=true,running=false,ctl=null,forever=false,frozen=false;   // forever: someone pressed play. frozen: the scroll story holds the signal names
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||s).appendChild(e);return e};
+
+  function build(){
+   const k=layout(),g=LAY[k],f=g.f,[vx,vy]=g.vex;cur=k;
+   s.setAttribute('viewBox',`0 0 ${g.W} ${g.H}`);s.textContent='';
+   // labels never render under 11px: font sizes are in drawing units, so divide by the drawing's scale on screen
+   curW=s.getBoundingClientRect().width;const MIN=11*g.W/(curW||g.W),lfs=Math.max(13*f,MIN);
+   const defs=el('defs',{}),fig=s.parentElement;
+   el('circle',{cx:.5,cy:.5,r:.5},el('clipPath',{id:'vx-round',clipPathUnits:'objectBoundingBox'},defs));
+   const sh=el('filter',{id:'vx-sh',x:'-30%',y:'-30%',width:'160%',height:'160%'},defs);
+   el('feDropShadow',{dx:0,dy:2,stdDeviation:3,'flood-color':css('--color-neutral-900'),'flood-opacity':'.08'},sh);
+   for(const n in ICON)el('path',{d:ICON[n]},el('symbol',{id:'vx-ic-'+n,viewBox:'0 0 256 256'},defs));
+   const lines=el('g',{}),movers=el('g',{}),items=el('g',{}),ins=[],outs=[],srcs=[];
+   const label=(t,x,y,p)=>el('text',{class:'lbl',x,y:y+lfs*1.4,'text-anchor':'middle','font-size':lfs},p).textContent=t;
+   for(const [kind,x,y] of g.items){
+    // a gentle curve into VEX
+    const mx=k==='wide'?(x+vx)/2:x+(vx-x)*.15,my=k==='wide'?y+(vy-y)*.15:(y+vy)/2;
+    ins.push(el('path',{class:'in',d:`M${x} ${y} Q${mx} ${my} ${vx} ${vy}`},lines));
+    const it=el('g',{class:'src'},items);srcs.push(it);
+    if(kind.startsWith('d:')){const [,c,ic]=kind.split(':'),r=g.r*.9;   // a solid circle looks bigger than an outlined one, so it's drawn a little smaller
+     el('circle',{cx:x,cy:y,r,fill:DC[c]},it);el('use',{href:'#vx-ic-'+ic,x:x-r*.55,y:y-r*.55,width:r*1.1,height:r*1.1,fill:css('--color-text-on-accent')},it);
+     label(DOT[ic],x,y+r,it);
+    }else{const r=g.r,ls=kind==='microsoft'?r*1.5:r*1.05;
+     el('circle',{class:'bg',cx:x,cy:y,r,filter:'url(#vx-sh)'},it);
+     el('image',{href:'../../vex/static/logos/'+LOGO[kind],x:x-ls/2,y:y-ls/2,width:ls,height:ls,preserveAspectRatio:'xMidYMid meet','clip-path':'url(#vx-round)'},it);
+     label(k==='tall'&&kind==='microsoft'?'MS 365':NAME[kind],x,y+r,it);}
+   }
+   // VEX
+   const R=56*f,vg=el('g',{class:'vx'});el('circle',{class:'rip',cx:vx,cy:vy,r:R},vg);el('circle',{class:'rip b',cx:vx,cy:vy,r:R},vg);
+   el('circle',{class:'vx-halo',cx:vx,cy:vy,r:R+14*f,'stroke-width':6*f},vg);
+   // the same flat ball as the loop further down: a shaded edge, a lit face, a soft highlight and a few specks
+   const ball=el('g',{class:'vx-ball'},vg);el('circle',{r:R,cx:vx,cy:vy},el('clipPath',{id:'vx-clip'},defs));
+   el('circle',{class:'vx-core',cx:vx,cy:vy,r:R},ball);const face=el('g',{'clip-path':'url(#vx-clip)'},ball);
+   el('circle',{class:'vx-lit',cx:vx+R*.14,cy:vy-R*.16,r:R*.88},face);
+   const specks=el('g',{class:'vx-specks'},face);for(let i=0,q=3;i<26;i++){q=(q*9301+49297)%233280;const a=i*2.4,d=R*.9*Math.sqrt(q/233280);el('circle',{cx:vx+Math.cos(a)*d,cy:vy+Math.sin(a)*d,r:(i%3?.9:1.6)*f},specks)}
+   el('circle',{class:'vx-shine',cx:vx+R*.42,cy:vy-R*.42,r:R*.26},face);
+   el('text',{class:'vx-name',x:vx,y:vy+4*f,'text-anchor':'middle','font-size':27*f},ball).textContent='VEX';
+   el('text',{class:'vx-kind',x:vx,y:vy+23*f,'text-anchor':'middle','font-size':Math.max(14*f,10*g.W/(curW||g.W))},ball).textContent='AI SOC';
+   // signals, a live tally: each time a dot reaches a card, a new signal takes it over. Wide: five cards down the right,
+   // each changing in place. Phones: two slots under VEX; the new signal takes the top one and pushes the last one down
+   // and out (three cards, reused)
+   fig.querySelectorAll('.vx-sig').forEach(n=>{clearTimeout(n._t);n.remove()});
+   const pills=[],pts=[],px=(curW||g.W)/g.W;
+   const sig=(t,x,y)=>{const c=document.createElement('div');c.className='vx-sig';c.setAttribute('aria-hidden','true');c.innerHTML='<span class="n"></span><span class="st"></span>';
+    c.style.left=x/g.W*100+'%';c.style.top=y/g.H*100+'%';fig.append(c);fill(c,t);return c};
+   let tally=null;
+   if(k==='wide'){
+    // on tablets the cards are wide for the picture: move them in so the longest signal still fits
+    const c=sig(NAMES[0],0,0),max=g.W-Math.max(...NAMES.map(n=>{fill(c,n);return c.offsetWidth}))/px;c.remove();
+    SIG.forEach(([t,x,py])=>{const x0=Math.min(x,max);pills.push(sig(t,x0,py));pts.push([x0,py]);
+    outs.push(el('path',{class:'out',d:`M${vx} ${vy} Q${(vx+x0)/2} ${py} ${x0} ${py}`},lines))})}
+   else{const y1=532,pool=[1,4,2].map(i=>sig(SIG[i][0],vx,y1)),gap=pool[0].offsetHeight+10;
+    pool[1].style.transform=`translate(0px,${gap}px)`;pool[2].style.opacity=0;
+    pills.push(pool[0],pool[1]);pts.push([vx,y1],[vx,y1+gap/px]);
+    outs.push(el('path',{class:'out',d:`M${vx} ${vy+R} L${vx} ${y1-gap/2/px}`},lines));
+    tally={pool,order:[...pool],gap};}
+   scene={vx,vy,R,items:g.items,vg,srcs,pills,pts,ins,outs,tally,movers,next:k==='wide'?SIG.length:2,lit:null};
+   if(waiting)hideAll();                  // the intro hasn't played yet: stay hidden until it does
+   else if(!ctl||ctl.mode==='play')animate();   // a paused or settled picture stays still when it's rebuilt
+  }
+
+  // ambient motion: activity flows in, signals flow out and light up in turn
+  function animate(){
+   cancelAnimationFrame(raf);running=false;s.querySelectorAll('.mv').forEach(n=>n.remove());
+   if(reduce.matches||introOn)return;
+   const {ins,outs,pills}=scene,dots=el('g',{class:'mv'},scene.movers),gray=css('--color-neutral-500'),pink=css('--color-accent-default');
+   const inM=ins.map((p,i)=>({p,L:p.getTotalLength(),o:i*.37%1,c:el('circle',{r:3.5,fill:gray},dots)}));
+   const outM=outs.map((p,i)=>({p,L:p.getTotalLength(),o:(i*2%5)/5,c:el('circle',{r:3.5,fill:pink},dots)}));
+   const move=(m,u)=>{const pt=m.p.getPointAtLength(u*m.L);m.c.setAttribute('cx',pt.x);m.c.setAttribute('cy',pt.y);m.c.setAttribute('opacity',Math.min(1,u*6,(1-u)*6))};
+   const t0=performance.now();
+   const T=scene.tally,last=outM.map(()=>0);
+   const tick=now=>{if(!vis){running=false;return}const t=(now-t0)/1000;
+    if(t>20&&!forever){settle();return}
+    for(const m of inM)move(m,(t*.32+m.o)%1);
+    if(T){const u=(t*.45)%1;move(outM[0],u);if(u<last[0])arrive(T);last[0]=u}
+    else outM.forEach((m,i)=>{let u=(t*.22-m.o)%1;if(u<0)u+=1;move(m,u);if(u<last[i])swap(pills[i]);last[i]=u});
+    raf=requestAnimationFrame(tick)};
+   raf=requestAnimationFrame(tick);running=true;if(ctl)ctl.show('play');
+  }
+  // stop on a still frame: the moving dots go, the pills and lines stay
+  // settling on its own also clears the highlight, so the resting picture has nothing singled out
+  function settle(m){cancelAnimationFrame(raf);running=false;s.querySelectorAll('.mv').forEach(n=>n.remove());
+   [...scene.pills,...(scene.tally?scene.tally.pool:[])].forEach(c=>{if(c._t)fill(c,c._n)});
+   if(!m){scene.pills.forEach(p=>p.classList.remove('lit'));(scene.tally?scene.tally.pool:[]).forEach(p=>p.classList.remove('lit'));scene.lit=null}
+   ctl.show(m||'settled')}
+
+  // the next signal to show: the names take turns, skipping any already on screen
+  function nextName(){const on=new Set(scene.pills.map(p=>p._n));
+   for(let i=0;i<NAMES.length;i++){const n=NAMES[scene.next++%NAMES.length];if(!on.has(n))return n}return NAMES[0]}
+  const place=(n,y,sc,o)=>{n.style.transform=`translate(0px,${y}px) scale(${sc})`;n.style.opacity=o};
+  // a card's words: the name, and what came of it
+  const ic=n=>`<i class="pulse-icon pulse-icon--${n}${/circle/.test(n)?' pulse-icon--fill':''}"></i>`;
+  function fill(c,name){clearTimeout(c._t);c._t=0;c._n=name;c.firstChild.textContent=name;c.classList.remove('fading');
+   const o=SAY[OUT[name]||'vex'];c.lastChild.innerHTML=ic(o[0])+o[1]+(o[2]?ic(o[2]):'');}
+  // change a card's words and ease it to its new width
+  function refit(c,set){const w0=c.offsetWidth;set();const w1=c.offsetWidth;if(w0!==w1&&c.animate)c.animate([{width:w0+'px'},{width:w1+'px'}],{duration:250,easing:'ease-in-out'})}
+  function pop(p,y,name){p.style.transition='none';place(p,y,.4,0);fill(p,name);
+   p.getBoundingClientRect();p.style.transition='';place(p,y,1,1);light(p)}
+  function light(p){if(scene.lit)scene.lit.classList.remove('lit');p.classList.add('lit');scene.lit=p}
+  // wide: the card the dot reached takes the pink outline and its words fade into the new signal and its outcome
+  function swap(p){if(frozen)return;const n=nextName();light(p);clearTimeout(p._t);p.classList.add('fading');
+   p._t=setTimeout(()=>refit(p,()=>fill(p,n)),220)}
+  // phones: the new signal pops into the top slot, the top one moves down, the bottom one drops out
+  function arrive(T){
+   if(frozen)return;
+   const [a,b,c]=T.order;place(b,T.gap*1.6,1,0);place(a,T.gap,1,1);
+   const n=nextName();T.order=[c,a,b];scene.pills=[c,a];pop(c,0,n);
+  }
+
+  // the dot grid behind the hero
+  const cv=document.getElementById('vx-grid'),cx=cv.getContext('2d'),hero=cv.parentElement,P=24,GR=1.5;
+  const GC=css('--color-border-default'),PINK=css('--color-accent-default'),RIP=css('--illo-dot-green');
+  const COLS=[DC.g,DC.p,DC.a,DC.c,css('--illo-dot-blue')];
+  let CW=0,CH=0;
+  function sizeCanvas(){const d=devicePixelRatio||1;CW=hero.clientWidth;CH=hero.clientHeight;cv.width=CW*d;cv.height=CH*d;cx.setTransform(d,0,0,d,0,0)}
+  function toHero(x,y){const m=s.getScreenCTM(),h=hero.getBoundingClientRect();return[m.a*x+m.e-h.left,m.d*y+m.f-h.top,m.a]}
+  // the grid is full strength during the intro; the green ripple settles each dot it passes to half (dots beyond its
+  // reach ease down over the same time)
+  let gridA=.5;
+  function grid(over,rip){cx.clearRect(0,0,CW,CH);cx.fillStyle=GC;
+   for(let y=P/2;y<CH;y+=P)for(let x=P/2;x<CW;x+=P){const o=over&&over(x,y);
+    if(o){cx.fillStyle=o[1];cx.globalAlpha=o[2]??1;cx.beginPath();cx.arc(x,y,o[0],0,7);cx.fill();cx.fillStyle=GC}
+    else{cx.globalAlpha=rip?1-.5*Math.max(rip[3],Math.min(1,Math.max(0,(rip[2]-Math.hypot(x-rip[0],y-rip[1]))/(P*3)))):gridA;cx.beginPath();cx.arc(x,y,GR,0,7);cx.fill()}}
+   cx.globalAlpha=1}
+  const snap=v=>Math.round((v-P/2)/P)*P+P/2,ease=u=>u<0?0:u>1?1:u*u*(3-2*u),easeIn=u=>u<0?0:u>1?1:u*u*u;
+  function hideAll(){const sc=scene,ns=[sc.vg,...sc.srcs,...sc.pills,...sc.ins,...sc.outs,...s.parentElement.querySelectorAll('.vx-tag')];
+   ns.forEach(n=>{n.style.transition='none';n.classList.add('h')});s.getBoundingClientRect();ns.forEach(n=>n.style.transition='')}
+
+  function intro(){
+   if(frozen)return;
+   cancelAnimationFrame(introRaf);cancelAnimationFrame(raf);s.querySelectorAll('.mv').forEach(n=>n.remove());waiting=false;
+   const sc=scene;if(reduce.matches)return;
+   introOn=true;gridA=1;hideAll();
+   const [cxv,cyv,k]=toHero(sc.vx,sc.vy),Rv=sc.R*k;
+   let seed=5;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+   // data from all over the grid, drained into VEX
+   const drain=[];
+   for(let j=0;j<30;j++){const a=rnd()*Math.PI*2,d=Rv*2.2+rnd()*Math.max(CW,CH)*.45;
+    const x=snap(Math.min(CW-P,Math.max(P,cxv+Math.cos(a)*d))),y=snap(Math.min(CH-P,Math.max(P,cyv+Math.sin(a)*d*.7)));
+    drain.push({x,y,c:COLS[j%COLS.length],t0:.35+rnd()*.55,d:.55+rnd()*.2})}
+   // what the ripple switches on, by distance from VEX
+   const hits=[];
+   sc.items.forEach(([,x,y],i)=>{const [hx,hy]=toHero(x,y);hits.push({d:Math.hypot(hx-cxv,hy-cyv),on:()=>{sc.srcs[i].classList.remove('h');sc.ins[i].classList.remove('h')}})});
+   sc.pts.forEach(([x,y],i)=>{const [hx,hy]=toHero(x,y);hits.push({d:Math.hypot(hx-cxv,hy-cyv),on:()=>{sc.pills[i].classList.remove('h');(sc.outs[i]||sc.outs[0]).classList.remove('h')}})});
+   const hb=hero.getBoundingClientRect();
+   s.parentElement.querySelectorAll('.vx-tag').forEach(n=>{const b=n.getBoundingClientRect();hits.push({d:Math.hypot(b.left+b.width/2-hb.left-cxv,b.top+b.height/2-hb.top-cyv),on:()=>n.classList.remove('h')})});
+   const reach=Math.max(...hits.map(h=>h.d))+P*4,RIP0=1.45,RIPD=1.15;
+   const t0=performance.now();let vexOn=false;
+   const step=now=>{const t=(now-t0)/1000,m=new Map();
+    // 1. VEX as a cluster of grid dots; it hands over to the solid dot as the ripple leaves
+    const cl=t<RIP0+.1?1:Math.max(0,1-(t-RIP0-.1)/.3);
+    // 2. the drain: each data dot steps along the grid into VEX with a short trail
+    for(const q of drain){const u=(t-q.t0)/q.d;if(u<0||u>1)continue;const e=easeIn(u);
+     const x=snap(q.x+(cxv-q.x)*e),y=snap(q.y+(cyv-q.y)*e);if(Math.hypot(x-cxv,y-cyv)<Rv)continue;
+     const e2=easeIn(Math.max(0,u-.12)),x2=snap(q.x+(cxv-q.x)*e2),y2=snap(q.y+(cyv-q.y)*e2);
+     const pop=Math.min(1,u/.12);if(x2!==x||y2!==y)m.set(x2+','+y2,[3*pop,q.c,.55]);m.set(x+','+y,[GR+(6-GR)*pop,q.c])}
+    // 3. the green ripple
+    const ru=(t-RIP0)/RIPD;let rip=null;
+    if(ru>0&&ru<1){const rr=Rv+(reach-Rv)*(1-(1-ru)**2),a=1-ru;
+     for(let y=snap(cyv-rr-P);y<=cyv+rr+P;y+=P)for(let x=snap(cxv-rr-P);x<=cxv+rr+P;x+=P){const dd=Math.abs(Math.hypot(x-cxv,y-cyv)-rr);
+      if(dd<P*.75&&!m.has(x+','+y))m.set(x+','+y,[GR+(3.5-GR)*(1-dd/(P*.75)),RIP,.35+.65*a])}
+     for(const h of hits)if(!h.done&&h.d<=rr){h.done=1;h.on()}rip=[cxv,cyv,rr,ru*ru]}
+    else if(ru>=1)rip=[cxv,cyv,1e6,1];
+    if(!vexOn&&t>RIP0){vexOn=true;sc.vg.classList.remove('h')}
+    grid(m.size?(x,y)=>m.get(x+','+y):null,rip);
+    // VEX's 12-dot cluster, centered on VEX
+    if(cl>0){cx.fillStyle=PINK;cx.globalAlpha=cl;for(let i=-2;i<2;i++)for(let j=-2;j<2;j++){if((i===-2||i===1)&&(j===-2||j===1))continue;
+     const g=ease((t-Math.hypot(i+.5,j+.5)*.12)/.35);if(g<=0)continue;
+     cx.beginPath();cx.arc(cxv+(i+.5)*P,cyv+(j+.5)*P,P*.44*g,0,7);cx.fill()}cx.globalAlpha=1}
+    if(t<RIP0+RIPD+.1){introRaf=requestAnimationFrame(step)}else{hits.forEach(h=>h.done||h.on());gridA=.5;grid();introOn=false;animate();ctl.reveal()}};
+   introRaf=requestAnimationFrame(step);
+  }
+
+  // the ambient motion pauses while the picture is off screen and picks up again when it's back
+  ctl=playButton(s.parentElement,{play:()=>{forever=true;animate()},stop:()=>settle('paused')});
+  new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!running&&!introOn&&!waiting&&scene&&ctl.mode!=='paused')animate()}).observe(s);
+  addEventListener('resize',()=>{if(introOn)return;if(layout()!==cur||Math.abs(s.getBoundingClientRect().width-curW)>1)build();sizeCanvas();grid()});
+  build();sizeCanvas();grid();
+  document.fonts?.ready.then(()=>{if(!introOn)build()});
+  let seen=false;try{seen=sessionStorage.getItem('vex-intro')==='1'}catch(e){}   // the intro plays once per visit
+  if(!seen&&!reduce.matches){try{sessionStorage.setItem('vex-intro','1')}catch(e){}
+   waiting=true;gridA=1;grid();cancelAnimationFrame(raf);s.querySelectorAll('.mv').forEach(n=>n.remove());hideAll();
+   const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();intro()}},{threshold:.35});io.observe(s)}
+  if(!reduce.matches&&!waiting)ctl.reveal();   // with an intro to come, the button appears when it ends
+  // for the scroll story: hold the given names in the pills (by index; phones use their two slots) and hand over the pieces
+  window.vxHero={svg:s,get scene(){return scene},release(){frozen=false},
+   hold(names){if(frozen)return;
+    if(introOn||waiting){cancelAnimationFrame(introRaf);introOn=waiting=false;s.parentElement.querySelectorAll('.h').forEach(n=>n.classList.remove('h'));gridA=.5;grid();animate();ctl.reveal()}
+    frozen=true;
+    for(const i in names){const q=scene.pills[i];if(q&&(q._n!==names[i]||q._t)){refit(q,()=>fill(q,names[i]));q.animate?.([{opacity:.35},{opacity:1}],200)}}}};
+  // the popovers: View all opens the full list in place, and scrolling on closes whichever is open, since the picture leaves
+  const pops=[...document.querySelectorAll('.vx-pop')],more=document.querySelector('.vx-more'),all=document.getElementById('vx-all');let y0=0;
+  more.onclick=()=>{all.hidden=false;more.hidden=true;more.setAttribute('aria-expanded','true');all.focus({preventScroll:true});all.style.maxHeight='';
+   // the list scrolls inside the popover when there isn't room for all of it
+   const over=all.closest('.vx-pop').getBoundingClientRect().bottom+12-innerHeight;if(over>0&&innerWidth>767)all.style.maxHeight=Math.max(150,all.offsetHeight-over)+'px';
+   dispatchEvent(new Event('scroll'))};
+  pops.forEach(p=>p.addEventListener('toggle',e=>{if(e.newState==='open')y0=scrollY;else if(p.contains(all)){all.hidden=true;more.hidden=false;more.setAttribute('aria-expanded','false')}}));
+  addEventListener('scroll',()=>{if(Math.abs(scrollY-y0)>24)pops.forEach(p=>{if(p.matches(':popover-open'))p.hidePopover()})},{passive:true});
+  })();
+  </script>
+  <script>
+  // The loop: a close-up of VEX on a tilted orbit, the four stages as cards on it. A pink dot travels the orbit; each
+  // card it reaches lights up (dot, icon and border go pink) and VEX answers: a ring rolls out on the orbit's plane and
+  // a few points inside connect. VEX is drawn flat in a canvas over the SVG. Phones get the same pieces as a two by two
+  // around VEX. Labels never render under 11px. Reduced motion shows it all still.
+  (function(){
+  const s=document.getElementById('vx-ring'),NS='http://www.w3.org/2000/svg';
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const ICON_BOX={decide:32,update:256};   // each icon keeps the grid it was drawn on; the others are 24
+  const ICON={
+   collect:'M6.75 5.625C6.75 5.8475 6.68402 6.06501 6.5604 6.25002C6.43679 6.43502 6.26109 6.57922 6.05552 6.66437C5.84995 6.74951 5.62375 6.77179 5.40552 6.72838C5.1873 6.68498 4.98684 6.57783 4.82951 6.4205C4.67217 6.26316 4.56503 6.06271 4.52162 5.84448C4.47821 5.62625 4.50049 5.40005 4.58564 5.19448C4.67078 4.98891 4.81498 4.81321 4.99998 4.6896C5.18499 4.56598 5.4025 4.5 5.625 4.5C5.92337 4.5 6.20952 4.61853 6.4205 4.82951C6.63147 5.04048 6.75 5.32663 6.75 5.625ZM12 4.5C11.7775 4.5 11.56 4.56598 11.375 4.6896C11.19 4.81321 11.0458 4.98891 10.9606 5.19448C10.8755 5.40005 10.8532 5.62625 10.8966 5.84448C10.94 6.06271 11.0472 6.26316 11.2045 6.4205C11.3618 6.57783 11.5623 6.68498 11.7805 6.72838C11.9988 6.77179 12.225 6.74951 12.4305 6.66437C12.6361 6.57922 12.8118 6.43502 12.9354 6.25002C13.059 6.06501 13.125 5.8475 13.125 5.625C13.125 5.32663 13.0065 5.04048 12.7955 4.82951C12.5845 4.61853 12.2984 4.5 12 4.5ZM18.375 6.75C18.5975 6.75 18.815 6.68402 19 6.5604C19.185 6.43679 19.3292 6.26109 19.4144 6.05552C19.4995 5.84995 19.5218 5.62375 19.4784 5.40552C19.435 5.1873 19.3278 4.98684 19.1705 4.82951C19.0132 4.67217 18.8127 4.56503 18.5945 4.52162C18.3762 4.47821 18.15 4.50049 17.9445 4.58564C17.7389 4.67078 17.5632 4.81498 17.4396 4.99998C17.316 5.18499 17.25 5.4025 17.25 5.625C17.25 5.92337 17.3685 6.20952 17.5795 6.4205C17.7905 6.63147 18.0766 6.75 18.375 6.75ZM5.625 10.875C5.4025 10.875 5.18499 10.941 4.99998 11.0646C4.81498 11.1882 4.67078 11.3639 4.58564 11.5695C4.50049 11.775 4.47821 12.0012 4.52162 12.2195C4.56503 12.4377 4.67217 12.6382 4.82951 12.7955C4.98684 12.9528 5.1873 13.06 5.40552 13.1034C5.62375 13.1468 5.84995 13.1245 6.05552 13.0394C6.26109 12.9542 6.43679 12.81 6.5604 12.625C6.68402 12.44 6.75 12.2225 6.75 12C6.75 11.7016 6.63147 11.4155 6.4205 11.2045C6.20952 10.9935 5.92337 10.875 5.625 10.875ZM12 10.875C11.7775 10.875 11.56 10.941 11.375 11.0646C11.19 11.1882 11.0458 11.3639 10.9606 11.5695C10.8755 11.775 10.8532 12.0012 10.8966 12.2195C10.94 12.4377 11.0472 12.6382 11.2045 12.7955C11.3618 12.9528 11.5623 13.06 11.7805 13.1034C11.9988 13.1468 12.225 13.1245 12.4305 13.0394C12.6361 12.9542 12.8118 12.81 12.9354 12.625C13.059 12.44 13.125 12.2225 13.125 12C13.125 11.7016 13.0065 11.4155 12.7955 11.2045C12.5845 10.9935 12.2984 10.875 12 10.875ZM18.375 10.875C18.1525 10.875 17.935 10.941 17.75 11.0646C17.565 11.1882 17.4208 11.3639 17.3356 11.5695C17.2505 11.775 17.2282 12.0012 17.2716 12.2195C17.315 12.4377 17.4222 12.6382 17.5795 12.7955C17.7368 12.9528 17.9373 13.06 18.1555 13.1034C18.3738 13.1468 18.6 13.1245 18.8055 13.0394C19.0111 12.9542 19.1868 12.81 19.3104 12.625C19.434 12.44 19.5 12.2225 19.5 12C19.5 11.7016 19.3815 11.4155 19.1705 11.2045C18.9595 10.9935 18.6734 10.875 18.375 10.875ZM5.625 17.25C5.4025 17.25 5.18499 17.316 4.99998 17.4396C4.81498 17.5632 4.67078 17.7389 4.58564 17.9445C4.50049 18.15 4.47821 18.3762 4.52162 18.5945C4.56503 18.8127 4.67217 19.0132 4.82951 19.1705C4.98684 19.3278 5.1873 19.435 5.40552 19.4784C5.62375 19.5218 5.84995 19.4995 6.05552 19.4144C6.26109 19.3292 6.43679 19.185 6.5604 19C6.68402 18.815 6.75 18.5975 6.75 18.375C6.75 18.0766 6.63147 17.7905 6.4205 17.5795C6.20952 17.3685 5.92337 17.25 5.625 17.25ZM12 17.25C11.7775 17.25 11.56 17.316 11.375 17.4396C11.19 17.5632 11.0458 17.7389 10.9606 17.9445C10.8755 18.15 10.8532 18.3762 10.8966 18.5945C10.94 18.8127 11.0472 19.0132 11.2045 19.1705C11.3618 19.3278 11.5623 19.435 11.7805 19.4784C11.9988 19.5218 12.225 19.4995 12.4305 19.4144C12.6361 19.3292 12.8118 19.185 12.9354 19C13.059 18.815 13.125 18.5975 13.125 18.375C13.125 18.0766 13.0065 17.7905 12.7955 17.5795C12.5845 17.3685 12.2984 17.25 12 17.25ZM18.375 17.25C18.1525 17.25 17.935 17.316 17.75 17.4396C17.565 17.5632 17.4208 17.7389 17.3356 17.9445C17.2505 18.15 17.2282 18.3762 17.2716 18.5945C17.315 18.8127 17.4222 19.0132 17.5795 19.1705C17.7368 19.3278 17.9373 19.435 18.1555 19.4784C18.3738 19.5218 18.6 19.4995 18.8055 19.4144C19.0111 19.3292 19.1868 19.185 19.3104 19C19.434 18.815 19.5 18.5975 19.5 18.375C19.5 18.0766 19.3815 17.7905 19.1705 17.5795C18.9595 17.3685 18.6734 17.25 18.375 17.25Z',
+   triage:'M22.5 12C22.5 12.1989 22.421 12.3896 22.2803 12.5303C22.1397 12.6709 21.9489 12.75 21.75 12.75H19.2131L15.6713 19.8356C15.6089 19.9602 15.5131 20.065 15.3945 20.1381C15.2759 20.2113 15.1393 20.2501 15 20.25H14.9625C14.817 20.2428 14.6768 20.1934 14.5589 20.1078C14.441 20.0222 14.3506 19.9042 14.2987 19.7681L8.93906 5.6962L5.9325 12.3103C5.87294 12.4413 5.77691 12.5525 5.65589 12.6304C5.53487 12.7084 5.39396 12.7499 5.25 12.75H2.25C2.05109 12.75 1.86032 12.6709 1.71967 12.5303C1.57902 12.3896 1.5 12.1989 1.5 12C1.5 11.801 1.57902 11.6103 1.71967 11.4696C1.86032 11.329 2.05109 11.25 2.25 11.25H4.76719L8.3175 3.43964C8.37871 3.30486 8.47843 3.19121 8.6041 3.113C8.72978 3.03478 8.87579 2.99551 9.02375 3.00012C9.1717 3.00473 9.31498 3.05302 9.43554 3.13891C9.5561 3.22479 9.64855 3.34444 9.70125 3.48277L15.0928 17.639L18.0788 11.6662C18.1408 11.5412 18.2366 11.4361 18.3551 11.3626C18.4737 11.289 18.6105 11.25 18.75 11.25H21.75C21.9489 11.25 22.1397 11.329 22.2803 11.4696C22.421 11.6103 22.5 11.801 22.5 12Z',
+   decide:'M29.9288 16.625L25.9288 6.625C25.8407 6.40473 25.6772 6.22295 25.4674 6.11212C25.2577 6.0013 25.0154 5.96865 24.7838 6.02L17 7.75V5C17 4.73478 16.8947 4.48043 16.7071 4.29289C16.5196 4.10536 16.2652 4 16 4C15.7348 4 15.4804 4.10536 15.2929 4.29289C15.1054 4.48043 15 4.73478 15 5V8.1975L6.78252 10.0238C6.62408 10.0587 6.47654 10.1318 6.35263 10.2365C6.22871 10.3413 6.13215 10.4746 6.07127 10.625V10.6325L2.07127 20.625C2.02342 20.7442 1.99922 20.8716 2.00002 21C2.00002 23.9137 5.06752 25 7.00002 25C8.93252 25 12 23.9137 12 21C12.0008 20.8716 11.9766 20.7442 11.9288 20.625L8.36502 11.7212L15 10.25V26H13C12.7348 26 12.4804 26.1054 12.2929 26.2929C12.1054 26.4804 12 26.7348 12 27C12 27.2652 12.1054 27.5196 12.2929 27.7071C12.4804 27.8946 12.7348 28 13 28H19C19.2652 28 19.5196 27.8946 19.7071 27.7071C19.8947 27.5196 20 27.2652 20 27C20 26.7348 19.8947 26.4804 19.7071 26.2929C19.5196 26.1054 19.2652 26 19 26H17V9.8025L23.375 8.3875L20.0713 16.625C20.0234 16.7442 19.9992 16.8716 20 17C20 19.9137 23.0675 21 25 21C26.9325 21 30 19.9137 30 17C30.0008 16.8716 29.9766 16.7442 29.9288 16.625ZM7.00002 23C6.05877 23 4.15502 22.5487 4.00877 21.17L7.00002 13.6925L9.99127 21.17C9.84502 22.5487 7.94127 23 7.00002 23ZM25 19C24.0588 19 22.155 18.5487 22.0088 17.17L25 9.6925L27.9913 17.17C27.845 18.5487 25.9413 19 25 19Z',
+   update:'M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z'};
+  // stages clockwise: the name, its icon and what it does, one line of text per entry
+  const STAGES=[['Collect','collect',['Gathers signals','and findings from','monitoring and','testing.']],['Triage','triage',['Works out what','was affected and','how much it','matters.']],
+   ['Decide','decide',['Investigates','findings and','decides what','needs to be done.']],['Update','update',['Uses what it','learns to inform','future decisions.']]];
+  // at: the corner each card is held by (l or r, t or b), so a card that needs bigger type grows away from VEX.
+  // deg: where the stage sits on the orbit (0 is right, 90 is the front)
+  const LAY={
+   wide:{W:590,H:305,cx:288,cy:150,rx:267,ry:93,R:50,fs:13,deg:[217,296,42,111],at:[['l',0,'t',30],['l',342,'t',0],['r',588,'t',161],['l',107,'t',197]]},
+   mid:{W:420,H:270,cx:206,cy:130,rx:190,ry:80,R:38,fs:11,deg:[225,300,53,107],at:[['l',0,'t',18],['r',386,'t',0],['r',419,'t',160],['l',78,'t',180]]},
+   tall:{W:328,H:350,cx:164,cy:175,rx:92,ry:120,R:43,fs:13,deg:[225,315,45,135],cw:150,chev:[272,0,92,0],at:[['l',0,'t',0],['r',327,'t',0],['r',327,'b',349],['l',0,'b',349]]}};
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||s).appendChild(e);return e};
+  let raf=0,w=0,cur,vis=true,shown=!document.documentElement.classList.contains('vs-js'),running=false,resume=null,acts={},forever=false;   // forever: someone pressed play
+  const ctl=playButton(s.parentElement,{play:()=>acts.play(),stop:()=>acts.stop()});ctl.set=a=>{acts=a};
+  const key=()=>innerWidth<=767?'tall':s.parentElement.clientWidth<500?'mid':'wide';
+  function build(){
+   cancelAnimationFrame(raf);running=false;resume=null;const k=key(),g=LAY[k],{W,H,cx,cy,rx,ry,R}=g;cur=k;
+   s.textContent='';s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.parentElement.style.aspectRatio=W+'/'+H;
+   w=s.getBoundingClientRect().width;const fs=Math.max(g.fs,11*W/(w||W)),u=fs/14;
+   const pt=d=>{const a=d*Math.PI/180;return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)]};
+   // the orbit: a faint track, an arrowhead between each pair of stages, the travelling dot
+   el('ellipse',{class:'track',cx,cy,rx,ry,pathLength:1});
+   const degs=[];g.deg.forEach((d,i)=>{while(i&&d<degs[i-1])d+=360;degs.push(d)});   // clockwise from the first stage
+   const head=el('circle',{class:'head',r:5*u});
+   const chevs=el('g',{}),rips=el('g',{}),ripples=[];   // VEX's answer to each stage: one ring on the orbit's plane, under the cards
+   // the stage cards
+   const meas=el('text',{class:'card-label','font-size':fs,visibility:'hidden'});
+   const measure=(t,size)=>{meas.textContent=t;meas.setAttribute('font-size',size);return meas.getComputedTextLength()};
+   const boxes=[],hs=fs*1.22,lh=fs*1.36,pad=fs*1.05;
+   const cards=STAGES.map(([t,ic,say],i)=>{const is=hs*1.35,[sx,x,sy,y]=g.at[i];
+    const top=pad*.55+hs*.45+hs*.6+measure(t,hs)+hs*.6+is,cw=g.cw||Math.max(top+pad*.5,...say.map(l=>measure(l,fs)*.97))+pad*2-pad*.5,ch=pad*.85+hs*1.35+fs*.35+lh*say.length+pad*.75;
+    const x0=sx==='l'?x:x-cw,y0=sy==='t'?y:y-ch,hy=y0+pad*.85+hs*.67;boxes.push([x0,y0,x0+cw,y0+ch]);
+    const c=el('g',{class:'card'});
+    el('rect',{class:'card-shadow',x:x0+2,y:y0+2,width:cw,height:ch,rx:2},c);
+    el('rect',{class:'card-face',x:x0,y:y0,width:cw,height:ch,rx:2},c);
+    el('circle',{class:'d',cx:x0+pad+hs*.22,cy:hy,r:hs*.22},c);
+    el('text',{class:'card-label',x:x0+pad+hs*.85,y:hy+hs*.36,'font-size':hs},c).textContent=t;
+    el('path',{class:'ic',d:ICON[ic],transform:`translate(${x0+pad+hs*.85+measure(t,hs)+hs*.5} ${hy-is/2}) scale(${is/(ICON_BOX[ic]||24)})`},c);
+    say.forEach((l,j)=>el('text',{class:'card-say',x:x0+pad,y:hy+hs*.67+fs*.35+lh*(j+.72),'font-size':fs},c).textContent=l);
+    return c});
+   // an arrowhead on the orbit just before each card
+   degs.forEach((d,i)=>{const b=boxes[(i+1)%4];let m=i<3?degs[i+1]:degs[0]+360,gap=9*u,p=pt(m);
+    if(g.chev&&g.chev[i])p=pt(m=g.chev[i]);
+    else while(m>d&&p[0]>b[0]-gap&&p[0]<b[2]+gap&&p[1]>b[1]-gap&&p[1]<b[3]+gap)p=pt(--m);
+    const a=m*Math.PI/180,ang=Math.atan2(ry*Math.cos(a),-rx*Math.sin(a))*180/Math.PI,c=7*u;
+    el('path',{class:'chev',d:`M${-c} ${-c} L0 0 L${-c} ${c}`,transform:`translate(${p[0]} ${p[1]}) rotate(${ang})`},chevs)});
+   meas.remove();
+   const marble=makeMarble(cx,cy,R);
+   if(reduce.matches){head.remove();marble.draw(0);return}
+   const spawn=marble.spawn,drawVex=marble.draw;
+   // the orbit dot: one lap every few seconds; each card it reaches lights up and VEX starts working on it
+   // the laps only count while the loop is on screen: time spent off screen is added back when it returns
+   const LAP=7,LAPS=3;let t0=performance.now(),lastLit=-1,away=0;
+   const tick=now=>{if(!vis||!shown){running=false;away=now;return}const laps=(now-t0)/1000/LAP,done=!forever&&laps>=LAPS;
+    const d=done?g.deg[0]:(g.deg[0]+laps*360)%360,dd=d<g.deg[0]?d+360:d;
+    if(done&&!ripples.length&&!marble.busy()){running=false;cards.forEach(c=>c.classList.remove('lit'));lastLit=-1;ctl.show('settled');return}   // rests with no stage singled out
+    const [x,y]=pt(dd);head.setAttribute('cx',x);head.setAttribute('cy',y);
+    let lit=-1;degs.forEach((a,i)=>{if(dd>=a-1)lit=i});
+    if(lit!==lastLit){cards.forEach((c,i)=>c.classList.toggle('lit',i===lit));lastLit=lit;spawn();
+     if(lastLit>=0)ripples.push({e:el('ellipse',{class:'rip-out',cx,cy},rips),t0:now})}
+    for(const q of [...ripples]){const u=(now-q.t0)/1600;if(u>=1){q.e.remove();ripples.splice(ripples.indexOf(q),1);continue}
+     const e=1-(1-u)**3,a=R*1.08+(rx-R*1.08)*e;q.e.setAttribute('rx',a);q.e.setAttribute('ry',a*ry/rx);q.e.style.opacity=(.55*(1-u)).toFixed(3)}
+    drawVex(now);raf=requestAnimationFrame(tick)};
+   resume=fresh=>{const now=performance.now();if(fresh)t0=now;else if(away)t0+=now-away;away=0;raf=requestAnimationFrame(tick);running=true;ctl.show('play')};
+   ctl.set({play:()=>{forever=true;resume(true)},stop:()=>{cancelAnimationFrame(raf);running=false;ripples.forEach(q=>q.e.remove());ripples.length=0;marble.quiet(performance.now())}});
+   ctl.reveal();
+   if(ctl.mode==='play'&&shown)resume();else{const [x,y]=pt(g.deg[0]);head.setAttribute('cx',x);head.setAttribute('cy',y);drawVex(performance.now())}   // paused or settled: still
+  }
+
+  // VEX, drawn flat in a few hard-edged tones (no gradients, no glow): a shadow crescent and a soft highlight give the
+  // ball its form. Inside, ~110 points in a slowly turning ball, in three flat tones and sizes for far, middle and near.
+  // When a stage lights, a few points about half the ball apart connect: the lines draw on (soft light, pink 400),
+  // each point pops as it's reached, then the lines draw back off.
+  function makeMarble(cx,cy,R){
+   const box=s.parentElement;box.querySelectorAll('canvas.vx-marble').forEach(c=>c.remove());
+   const cv=document.createElement('canvas');cv.className='vx-marble';cv.setAttribute('aria-hidden','true');box.appendChild(cv);
+   const m=s.getScreenCTM(),b=box.getBoundingClientRect(),size=2*R*m.a,dpr=devicePixelRatio||1,r=size/2,k=size/156;
+   cv.style.cssText=`left:${m.a*(cx-R)+m.e-b.left}px;top:${m.d*(cy-R)+m.f-b.top}px;width:${size}px;height:${size}px`;
+   cv.width=Math.round(size*dpr);cv.height=Math.round(size*dpr);const c=cv.getContext('2d');c.scale(dpr,dpr);
+   const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+   const P1=css('--color-pink-100'),P3=css('--color-pink-400'),P4=css('--color-pink-300'),
+    P5=css('--color-pink-500'),P7=css('--color-pink-700');
+   const mix=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.trim().slice(i,i+2),16)),A=h(a),B=h(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`};
+   let seed=11;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+   const pts=[];while(pts.length<110){const x=rnd()*2-1,y=rnd()*2-1,z=rnd()*2-1;if(x*x+y*y+z*z<.85)pts.push([x,y,z])}
+   const far=pts.map((p,i)=>pts.map((q,j)=>[j,Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])]).filter(x=>x[1]>.6&&x[1]<1.05).map(x=>x[0]));
+   const chains=[],T0=performance.now(),TILT=.42,F=2.6;
+   function spawn(){if(chains.length>1)return;let i=Math.floor(rnd()*pts.length);const ch=[i];
+    for(let n=0;n<3+Math.floor(rnd()*2);n++){const opts=far[i].filter(j=>!ch.includes(j)&&ch.every(h=>Math.hypot(pts[h][0]-pts[j][0],pts[h][1]-pts[j][1],pts[h][2]-pts[j][2])>.45));
+     if(!opts.length)break;const nx=opts[Math.floor(rnd()*opts.length)];ch.push(nx);i=nx}
+    chains.push({ch,t0:performance.now()})}
+   function draw(now){const a=(now-T0)/1000*(Math.PI*2/48),ca=Math.cos(a),sa=Math.sin(a),ct=Math.cos(TILT),st=Math.sin(TILT);
+    const pr=pts.map(([x,y,z])=>{const x1=x*ca+z*sa,z1=-x*sa+z*ca,y1=y*ct-z1*st,z2=y*st+z1*ct,q=F/(F+z2);return [r+x1*r*.92*q,r+y1*r*.92*q,(1-z2)/2]});
+    const tier=d=>d<.38?0:d<.68?1:2,TONE=[P7,P4,P1],SZ=[.7,1.1,1.6];
+    c.clearRect(0,0,size,size);c.save();c.beginPath();c.arc(r,r,r,0,7);c.clip();
+    c.fillStyle=mix(P5,P7,.55);c.fillRect(0,0,size,size);                         // shade, halfway to pink 700
+    c.fillStyle=P5;c.beginPath();c.arc(r+r*.14,r-r*.16,r*.88,0,7);c.fill();         // lit face
+    for(const [x,y,d] of [...pr].sort((p,q)=>p[2]-q[2])){c.fillStyle=TONE[tier(d)];c.globalAlpha=tier(d)?.55:.5;c.beginPath();c.arc(x,y,SZ[tier(d)]*k,0,7);c.fill()}
+    c.globalAlpha=1;
+    for(const q of [...chains]){const t=(now-q.t0)/1000,seg=.24,hold=.7,n=q.ch.length-1,out=n*seg+hold,end=out+n*seg;
+     c.globalCompositeOperation='soft-light';c.strokeStyle=P3;c.lineCap='round';
+     for(let i=0;i<n;i++){const A=pr[q.ch[i]],B=pr[q.ch[i+1]];
+      const on=Math.min(1,Math.max(0,(t-i*seg)/seg)),off=Math.min(1,Math.max(0,(t-out-i*seg)/seg));if(on<=off)continue;
+      c.lineWidth=(3+1.5*(A[2]+B[2])/2)*k;c.beginPath();
+      c.moveTo(A[0]+(B[0]-A[0])*off,A[1]+(B[1]-A[1])*off);c.lineTo(A[0]+(B[0]-A[0])*on,A[1]+(B[1]-A[1])*on);c.stroke()}
+     c.globalCompositeOperation='source-over';c.fillStyle=P3;
+     q.ch.forEach((j,i)=>{const t1=t-i*seg;if(t1<0||t>end)return;const [x,y,d]=pr[j];
+      const pop=t1<.18?1+.5*Math.sin(t1/.18*Math.PI):1,gone=t>out+i*seg?Math.max(0,1-(t-out-i*seg)/seg):1;
+      c.beginPath();c.arc(x,y,(3.4+2.6*d)*k*pop*gone,0,7);c.fill()});   // one solid circle
+     if(t>end)chains.splice(chains.indexOf(q),1)}
+    c.fillStyle=css('--color-text-on-accent');c.globalAlpha=.16;c.beginPath();c.arc(r+r*.42,r-r*.42,r*.26,0,7);c.fill();c.globalAlpha=1;   // highlight
+    c.restore();
+    c.fillStyle=css('--color-text-on-accent');c.font=`700 ${Math.round(R*.44*m.a)}px Inter, system-ui, sans-serif`;c.textAlign='center';c.textBaseline='middle';
+    c.fillText('VEX',r,r+R*.02*m.a)}
+   return {spawn,draw,busy:()=>chains.length>0,quiet(now){chains.length=0;draw(now)}};
+  }
+  build();
+  document.fonts?.ready.then(build);
+  // the scroll story starts the loop when it is this picture's turn
+  window.vxRing={show(on){shown=on;if(on&&!running&&resume&&ctl.mode!=='paused')resume(true)}};
+  // paused while off screen
+  new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&shown&&!running&&resume&&ctl.mode!=='paused')resume(ctl.mode==='settled')}).observe(s);
+  addEventListener('resize',()=>{const k=key();if(k!==cur||Math.abs(s.getBoundingClientRect().width-w)>1)build()});
+  })();
+  </script>
+
+  <script>
+  // The scroll story: scroll position picks the step, the card's data-step and the .is-on classes do the rest in CSS.
+  (function(){
+  if(document.documentElement.classList.contains('vs-ph'))return;
+  const story=document.getElementById('story'),card=document.getElementById('vs-card'),steps=[...story.querySelectorAll('.vs-step')];
+  const tags=[...card.querySelectorAll('[data-on]')],msgs=[...card.querySelectorAll('.vs-msg')],mail=card.querySelector('.vs-mail');
+  const copies=steps.map(s=>s.firstElementChild).filter(Boolean),pair=story.querySelector('.vs-pair'),side=document.createElement('div');side.className='wrap vs-copies';side.append(...copies);story.querySelector('.vs-stage').prepend(side);
+  const phone=matchMedia('(max-width:767px)'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+  // what each row is made from: an icon in the hero (a source by its place in the picture, or VEX) and a signal pill
+  const fly=document.getElementById('vs-fly'),rows=[...card.querySelectorAll('.vs-row')],ICON=['microsoft','cloudflare','vex','github','d:c:laptop'],WIDE=[0,1,2,3,4],TALL=[null,null,null,0,1];
+  const parts=rows.map((row,i)=>{const logo=row.querySelector('.vs-logo'),b=row.querySelector('b'),ic=logo.cloneNode(true),nm=document.createElement('span');
+   const box=document.createElement('div'),st=document.createElement('div'),bd=row.querySelector('.pulse-badge'),bg=bd.cloneNode(true);
+   nm.className='vs-fly-name';nm.textContent=b.textContent;box.className='vs-fly-box';st.className='vs-fly-st';fly.prepend(box);fly.append(nm,st,bg,ic);return {logo,b,ic,nm,box,st,bd,bg,i}});
+  let from=null;   // the hero drawing the pieces were last taken from
+  const clamp=v=>Math.min(1,Math.max(0,v)),mix=(a,b,e)=>a+(b-a)*e,ease=t=>t*t*(3-2*t);
+  function pieces(){const sc=vxHero.scene,map=sc.tally?TALL:WIDE;
+   return parts.map((q,i)=>{const k=ICON[i],g=k==='vex'?sc.vg:sc.srcs[sc.items.findIndex(t=>t[0]===k)];
+    return {circle:g.querySelector(k==='vex'?'.vx-core':'circle'),hide:[...g.querySelectorAll(k==='vex'?'.vx-ball':'circle,image,use')],pill:map[i]===null?null:sc.pills[map[i]]}})}
+  function names(){const map=vxHero.scene.tally?TALL:WIDE,o={};map.forEach((k,i)=>{if(k!==null)o[k]=parts[i].b.textContent});return o}
+  function hideTaken(on){if(!from)return;from.list.forEach(q=>{q.hide.forEach(n=>n.style.visibility=on?'hidden':'');if(q.pill)q.pill.style.visibility=on?'hidden':''})}
+  function morph(p){
+   const flying=p>0&&p<1;
+   card.style.setProperty('--f',clamp((p-.74)/.24).toFixed(3));
+   card.classList.toggle('is-flying',p<1);fly.classList.toggle('is-on',flying);
+   if(from&&(from.scene!==vxHero.scene||!p)){hideTaken(false);from=null}
+   if(!p)return;
+   if(!from){from={scene:vxHero.scene,list:pieces()};hideTaken(true);parts.forEach((q,i)=>{const c=from.list[i].pill;q.st.innerHTML=c?c.lastChild.outerHTML:''})}
+   if(!flying)return;
+   // the lowest row leaves first, so the pieces spread out on the way and never bunch up
+   parts.forEach((q,i)=>{const e=ease(clamp((p-(4-i)*.035)/.84)),src=from.list[i],a=src.circle.getBoundingClientRect(),z=q.logo.getBoundingClientRect();
+    const x=mix(a.left+a.width/2,z.left+z.width/2,e),y=mix(a.top+a.height/2,z.top+z.height/2,e);
+    q.ic.style.transform=`translate(${x}px,${y}px) scale(${mix(a.width/32,z.width/32,e)})`;
+    if(i===2)q.ic.style.fontSize=mix(7.4,11,e)+'px';
+    q.ic.style.setProperty('--b',1-e);
+    const d=q.b.getBoundingClientRect(),fs1=parseFloat(getComputedStyle(q.b).fontSize),bb=q.bd.getBoundingClientRect(),c=src.pill;
+    // a row with no card in the picture: its words appear on the way, beside its own icon
+    const put=(n,x,y)=>n.style.transform=`translate(${x}px,${y}px)`,fs0=c?parseFloat(getComputedStyle(c).fontSize):fs1,fs=mix(fs0,fs1,e);
+    const range=document.createRange();if(c)range.selectNodeContents(c.firstChild);
+    const t=c?range.getBoundingClientRect():{left:a.right+28,top:a.top,height:a.height};
+    q.nm.style.fontSize=fs+'px';q.nm.style.opacity=c?1:clamp((e-.5)/.3);
+    put(q.nm,mix(t.left,d.left,e),mix(t.top+t.height/2,d.top+d.height/2,e)-fs/2);
+    // the outcome starts as the card's own line and turns into the row's badge
+    const o=c?c.lastChild.getBoundingClientRect():{left:t.left,top:t.top+t.height,height:bb.height},ox=mix(o.left,bb.left,e),oy=mix(o.top+o.height/2,bb.top+bb.height/2,e);
+    q.bg.style.opacity=clamp((e-.45)/.3);put(q.bg,ox,oy-bb.height/2);
+    q.st.style.opacity=c?1-clamp((e-.4)/.25):0;q.st.style.fontSize=fs0+'px';if(c)put(q.st,mix(o.left,bb.right-o.width,e),oy-o.height/2);
+    if(c){const z=c.getBoundingClientRect(),g=q.logo.closest('.vs-row').getBoundingClientRect();q.box.style.width=mix(z.width,g.width,e)+'px';q.box.style.height=mix(z.height,g.height,e)+'px';put(q.box,mix(z.left,g.left,e),mix(z.top,g.top,e))}
+    q.box.style.opacity=c?1-clamp((e-.3)/.4):0});
+  }
+  // the change from picture to list plays by itself, forward or back, so it never rests halfway
+  const hero=document.querySelector('.vx-hero'),FLY=1100;let p=0,landed=null,flight=0;
+  function land(on){if(on===landed)return;const first=landed===null;landed=on;story.classList.toggle('is-landed',on);cancelAnimationFrame(flight);
+   const a=p,b=on?1:0,t0=performance.now(),D=on?FLY:700;
+   if(first||reduce.matches||a===b){p=b;morph(p);return}
+   if(on){until=t0+FLY;whoNext=t0+FLY+250;if(t0-swipe<250)hold=t0+FLY+250}
+   const step=now=>{const u=Math.min(1,Math.max(0,(now-t0)/D));p=a+(b-a)*u;morph(p);ask();if(u<1)flight=requestAnimationFrame(step)};flight=requestAnimationFrame(step)}
+  // a flick keeps scrolling long after the fingers lift: while the list lands, the page waits at the start of the section
+  let hold=0,swipe=-1e9;['wheel','touchmove'].forEach(e=>addEventListener(e,()=>{swipe=performance.now()},{passive:true}));
+  new ResizeObserver(()=>hero.parentElement.style.setProperty('--hero-h',hero.offsetHeight+'px')).observe(hero);
+  // tabbing back to something in the covered hero brings the hero back
+  hero.addEventListener('focusin',()=>{if(landed)scrollTo(0,0)});
+  let cur=-1,shown=-2,who=-1,queued=false;
+  // the first copy stays a little longer: each point arrives and the rows it is about stay lit (0 is the plain list)
+  const points=[...story.querySelectorAll('.vs-who li')],pickRow=card.querySelector('.vs-row--case'),more=card.querySelector('.vs-more');
+  function setWho(w){if(w===who)return;who=w;
+   if(w!=='case')points.forEach((p,i)=>p.classList.toggle('is-on',i<w));
+   more.classList.toggle('is-dim',!!w&&w!==1);
+   rows.forEach(r=>r.classList.toggle('is-dim',w==='case'?r!==pickRow:w>0&&+r.dataset.who!==w))}
+  // VEX leaves its row in the card, grows into the middle of the loop, and the loop draws itself around it; then it reaches out
+  const pic=story.querySelector('.vs-look-pic'),lower=pic.querySelector('.vs-lower'),vexRow=pickRow.querySelector('.vs-logo');
+  let picOn=0,trip=null,later=0;
+  function fitPic(){const ball=pic.querySelector('.vx-marble');
+   pic.style.setProperty('--drop',lower.offsetHeight/2+'px');
+   pair.style.setProperty('--drop',(pair.offsetHeight-pair.firstElementChild.offsetHeight)/2+'px');
+   if(ball){pic.style.setProperty('--ms',64/ball.offsetWidth);pic.style.setProperty('--my',32-ball.offsetTop-ball.offsetHeight/2+'px')}}
+  function setPic(n){const on=n<5?0:n-4;if(on===picOn){if(on)fitPic();return}
+   const was=picOn;picOn=on;fitPic();clearTimeout(later);
+   const ball=pic.querySelector('.vx-marble'),move=!reduce.matches&&!!ball.animate&&(!was||!on);
+   // where VEX sits in the row, as a transform on the big one; measured with the big one at rest
+   let from;if(move){trip?.cancel();ball.style.transition='none';if(on)pic.classList.remove('is-look');pic.classList.add('is-on');if(on===1)pic.classList.add('is-watch');
+    const a=vexRow.getBoundingClientRect(),z=ball.getBoundingClientRect();
+    from={transform:`translate(${a.left+a.width/2-z.left-z.width/2}px,${a.top+a.height/2-z.top-z.height/2}px) scale(${a.width/z.width})`};ball.style.transition=''}
+   story.classList.toggle('is-pic',on>0);
+   card.classList.toggle('is-gone',on>0);
+   pic.classList.toggle('is-watch',on>0);pic.classList.toggle('is-look',on===2);pair.classList.toggle('is-both',on===2);
+   if(on){pic.classList.add('is-on');vexRow.style.visibility='hidden';
+    if(move)trip=ball.animate([from,{transform:'none'}],{duration:850,delay:200,easing:'cubic-bezier(.45,0,.15,1)',fill:'backwards'});
+    later=setTimeout(()=>vxRing.show(true),move?1250:0)}
+   else{vxRing.show(false);const done=()=>{if(picOn)return;pic.classList.remove('is-on');vexRow.style.visibility=''};
+    if(move){trip=ball.animate([{transform:'none'},from],{duration:450,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});trip.onfinish=()=>{done();trip.cancel()}}else done()}}
+  // once the list has landed, more signals come in: the count runs from the five on show to the full number
+  const nums=[...card.querySelectorAll('.vs-count')],ALL=+nums[0].textContent;let counting=0;
+  const say=v=>nums.forEach(n=>n.textContent=v);
+  function count(on){clearInterval(counting);card.classList.toggle('is-counted',on);
+   if(!on||reduce.matches){say(on?ALL:rows.length);return}
+   let v=rows.length;say(v);counting=setInterval(()=>{say(++v);if(v>=ALL)clearInterval(counting)},70)}
+  say(rows.length);
+  // a section holds until its side of the card has finished (ms), however fast the page scrolls; going back is immediate
+  const PICK=800,DWELL=()=>phone.matches?1500:900;let whoNext=0,whoWait=0,back=false;
+  const LAST=[0,PICK+600,650,650,650,1700,900];let at=0,until=0,wait=0,pick=0;
+  function goTo(n){
+   clearTimeout(wait);
+   if(n===at){if(cur<0){setPic(n);if(n<5)setStep(n)}return}
+   const left=until-performance.now();
+   if(n>at&&left>0){wait=setTimeout(ask,left+20);return}
+   // the next section waits for all three points, unless the reader has already gone well past it
+   if(!at&&n===1&&!reduce.matches&&(who!==3||performance.now()<whoNext)){wait=setTimeout(ask,60);return}
+   back=n<at;
+   if(pick){clearTimeout(pick);pick=0;pickRow.classList.remove('is-pick')}
+   const first=at===0&&n===1&&!reduce.matches;
+   at=n;until=reduce.matches?0:performance.now()+LAST[n];
+   // going from the list into the case: light its row in place first, then fold the others away
+   if(first){pickRow.classList.add('is-pick');setWho('case');
+    pick=setTimeout(()=>{pick=0;setStep(1);pickRow.classList.remove('is-pick');setWho(0)},PICK);return}
+   setPic(n);if(n<5)setStep(n)}
+  function setStep(n){if(n===cur)return;cur=n;card.dataset.step=n;
+   tags.forEach(t=>t.classList.toggle('is-on',t.dataset.on.split(' ').includes(String(n))));
+   mail.classList.toggle('is-on',n>=1&&n<=3);
+   // phones have room for the newest message; wider screens keep the one before it
+   const keep=phone.matches?0:1;
+   msgs.forEach(m=>{const f=+m.dataset.from;m.classList.toggle('is-on',f<=n&&f>=n-keep)});
+  }
+  function update(){queued=false;
+   const vh=innerHeight,top=story.getBoundingClientRect().top;
+   // a short scroll past the pin starts the change; scrolling back to the pin undoes it
+   const d=-top/vh;
+   if(scrollY>4&&d>-.2)vxHero.hold(names());else if(!landed&&!p)vxHero.release();
+   land(landed?d>.05:d>.12&&scrollY>4);
+   if(performance.now()<hold){const y=Math.round(scrollY+top+vh*.2);if(scrollY>y+1)scrollTo({top:y,behavior:'instant'})}
+   const line=vh*.5;let n=0;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<=line)n=i});
+   goTo(n);
+   if(!pick){const now=performance.now();let w=at||!landed||p<.72?0:d>=1.05?3:d>=.68?2:1;
+    // the points come one at a time, each with time to be read, however far the page has scrolled
+    if(w>who&&!back&&!reduce.matches&&who>=0){clearTimeout(whoWait);if(now<whoNext){whoWait=setTimeout(ask,whoNext-now+10);w=who}else{w=who+1;whoNext=now+DWELL();whoWait=setTimeout(ask,DWELL()+10)}}
+    if(!at&&w>=who)back=back&&w!==who;
+    setWho(w)}
+   // the first copy waits until the card has cleared its side
+   const on=!landed||p<.72?-1:Math.min(at,copies.length-1);
+   if(on!==shown){if(on<0||shown<0)count(on>=0);shown=on;copies.forEach((c,i)=>{c.classList.toggle('is-on',i===on);c.classList.toggle('is-past',i<on)})}
+  }
+  const ask=()=>{if(!queued){queued=true;requestAnimationFrame(update)}};
+  addEventListener('scroll',ask,{passive:true});
+  addEventListener('resize',()=>{cur=-1;ask()});
+  dispatchEvent(new Event('resize'));   // the pictures measure themselves in their new place
+  update();document.fonts?.ready.then(update);
+  })();
+  </script>
+
+  <!-- shared:footer --><footer>
+    <div class="foot-main">
+      <a class="foot-logo" href="/"><img src="../../brand/static/unmanned-logo-black.svg" width="131" height="24" alt="Unmanned"></a>
+      <nav class="flinks" aria-label="Site">
+        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/detections/">What VEX detects</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/api/">VEX API</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/slack">VEX for Slack</a></div><span class="fsep" aria-hidden="true">·</span>
+        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/team/">About us</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs fext" href="https://gounmanned.substack.com/" target="_blank" rel="noopener noreferrer">Our research</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/privacy/">Privacy</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/terms/">Terms of service</a></div>
+      </nav>
+    </div>
+    <span class="fcopy">© 2026 Unmanned, Inc.</span>
+  </footer><!-- /shared:footer -->
+  <!-- shared:scripts --><script src="../../static/site.js" defer></script><!-- /shared:scripts -->
+</body>
+</html>

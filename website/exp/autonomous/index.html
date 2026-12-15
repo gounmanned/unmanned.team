@@ -608,7 +608,7 @@
   <nav class="au-review" aria-label="Review versions">
     <p>Review only</p>
     <div><span>Headline</span><a data-k="h" data-v="autonomous">Autonomous</a><a data-k="h" data-v="autopilot">Autopilot</a><a data-k="h" data-v="unmanned">Unmanned</a></div>
-    <div><span>Problem</span><a data-k="p" data-v="stretched">Stretched</a><a data-k="p" data-v="complicated">Complicated</a><a data-k="p" data-v="job">Full-time job</a></div>
+    <div><span>Problem</span><a data-k="p" data-v="stretched">Stretched</a><a data-k="p" data-v="complicated">Complicated</a><a data-k="p" data-v="clock">Never clocks out</a></div>
     <div><span>Name</span><a data-k="n" data-v="asc">ASC</a><a data-k="n" data-v="csoc">C-SOC</a></div>
   </nav>
 
@@ -622,7 +622,7 @@
   const TERM=(()=>{
   const H={autonomous:'Fully autonomous cybersecurity.',autopilot:'Put your security on autopilot.',unmanned:'Unmanned cybersecurity.'};
   const LEDE='If you have a security team at all, it’s stretched thin. Alerts pile up, settings go unchecked and nobody knows what to fix first.';
-  const P={stretched:['Your security team is stretched thin.',null],complicated:['Your relationship with security? It’s complicated.',LEDE],job:['Security is a full-time job. You already have one.',LEDE]};
+  const P={stretched:['Your security team is stretched thin.',null],complicated:['Your relationship with security? It’s complicated.',LEDE],clock:['Security never clocks out. Your team has to.',LEDE]};
   const q=new URLSearchParams(location.search),cur={h:H[q.get('h')]?q.get('h'):'autonomous',p:P[q.get('p')]?q.get('p'):'stretched',n:TERMS[q.get('n')]?q.get('n'):'asc'};
   document.getElementById('au-problem-title').textContent=P[cur.p][0];if(P[cur.p][1])document.getElementById('au-problem-lede').textContent=P[cur.p][1];
   document.getElementById('vx-title').textContent=H[cur.h];

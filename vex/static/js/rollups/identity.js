@@ -15,6 +15,10 @@ class IdentityRollup {
         return Date.now() - Workspace.time(ts) < 15 * 60000;
     }
 
+    static isLocked(asset) {
+        return Number(asset.status) === 1;
+    }
+
     static later(a, b) {
         return !b || Workspace.time(a) > Workspace.time(b) ? a : b;
     }
@@ -124,6 +128,7 @@ class IdentityRollup {
                 get top() { return [...this.devices].sort(IdentityRollup.byState)[0]; },
                 get state() { return this.top.state; },
                 get seen() { return this.devices.reduce((latest, d) => d.seen ? IdentityRollup.later(d.seen, latest) : latest, undefined); },
+                get locked() { return this.devices.every(d => IdentityRollup.isLocked(d.asset)); },
                 get score() {
                     const scores = this.devices.map(d => d.asset.metadata.score).filter(s => s != null);
                     return scores.length ? Math.min(...scores) : undefined;
@@ -179,7 +184,7 @@ class IdentityRollup {
 
         this.body.innerHTML = `
             <div class="identity-row identity-row-head">
-                <span></span><span>Identity</span><span class="identity-col-source">Source</span><span class="identity-score">Score</span><span class="identity-col-extra">Runtime</span><span class="identity-col-extra identity-seen">Last seen</span><span></span>
+                <span></span><span>Identity</span><span class="identity-col-source">Source</span><span class="identity-score">Score</span><span class="identity-col-extra">Runtime</span><span class="identity-col-extra identity-seen">Last seen</span><span></span><span></span>
             </div>
             ${items.map(i => this._row(i)).join('')}
             <p class="identity-no-match">No match</p>`;
@@ -200,8 +205,15 @@ class IdentityRollup {
                 ${this._scoreCell(person.score)}
                 <span class="identity-col-extra">${Workspace.esc(runtimes)}</span>
                 <span class="identity-col-extra identity-seen">${person.seen ? this._ago(person.seen) : ''}</span>
+                ${this._lockBtn(person)}
                 <span class="material-symbols-outlined identity-go">chevron_right</span>
             </div>`;
+    }
+
+    _lockBtn(person) {
+        const { locked } = person;
+        const title = `${locked ? 'Unlock' : 'Lock'} ${Workspace.esc(person.name)}`;
+        return `<button type="button" class="identity-icon-btn identity-lock${locked ? ' is-locked' : ''}" data-lock title="${title}" aria-label="${title}"><span class="material-symbols-outlined">${locked ? 'lock' : 'lock_open'}</span></button>`;
     }
 
     _scoreCell(score) {
@@ -374,6 +386,19 @@ class IdentityRollup {
         await this.refresh();
     }
 
+    async _toggleLock(key) {
+        const person = this.items.get(key);
+        const lock = !person.locked;
+        const devices = person.devices.filter(d => IdentityRollup.isLocked(d.asset) !== lock);
+
+        await SiteSpinner.withLoading(async () => {
+            await Promise.all(devices.map(d => this.api.inventory.update(d.asset, lock ? 1 : 0)));
+            await this._load();
+        });
+        this._render();
+        this._toast(`${person.name} ${lock ? 'locked' : 'unlocked'}`);
+    }
+
     _copyKey() {
         navigator.clipboard.writeText(this._device().asset.token).then(() => this._toast('Dot key copied'));
     }
@@ -463,6 +488,7 @@ class IdentityRollup {
         this.search.addEventListener('input', () => this._filter());
         this.body.addEventListener('click', (e) => {
             const item = e.target.closest('[data-item]')?.dataset.item;
+            if (item && e.target.closest('[data-lock]')) return this._toggleLock(item);
             if (item) this.open?.key === item ? this._close() : this._openDrawer(item);
         });
 

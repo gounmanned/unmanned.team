@@ -84,7 +84,7 @@
   /* ── Table ──────────────────────────────────────────────────────── */
   .identity-row {
     display: grid;
-    grid-template-columns: 16px minmax(0, 1fr) minmax(0, 200px) 64px 72px 80px 18px;
+    grid-template-columns: 16px minmax(0, 1fr) minmax(0, 200px) 64px 72px 80px 28px 18px;
     align-items: center;
     gap: 14px;
     min-height: 36px;
@@ -135,7 +135,7 @@
     .is-idle > & { background: var(--idle); }
     .is-none > & { box-shadow: inset 0 0 0 1.5px var(--hollow); }
   }
-  &.drawer-open .identity-row { grid-template-columns: 16px minmax(0, 1fr) 64px 18px; }
+  &.drawer-open .identity-row { grid-template-columns: 16px minmax(0, 1fr) 64px 28px 18px; }
   &.drawer-open :is(.identity-col-source, .identity-col-extra) { display: none; }
   .identity-no-match { display: none; margin: 0; padding: 40px 0; text-align: center; font-size: 13px; color: var(--text-faint); }
   .identity-body.no-match .identity-no-match { display: block; }
@@ -216,6 +216,7 @@
     &.is-danger:hover { background: color-mix(in srgb, var(--bad) 10%, transparent); color: var(--bad); }
     &:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
   }
+  .identity-lock.is-locked { color: var(--bad); }
   .identity-primary {
     display: inline-flex;
     align-items: center;

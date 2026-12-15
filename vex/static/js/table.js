@@ -27,14 +27,13 @@ class Table {
     static STALE_AFTER = 72 * 3600000;
     static stale = s => Date.now() - Table.ended(s) > Table.STALE_AFTER;
 
-    constructor({ queue, readyToClose, recs, history, open, move, remove }) {
+    constructor({ queue, readyToClose, recs, history, open, move }) {
         this.queue = queue;
         this.readyToClose = readyToClose;
         this.recs = recs;
         this.history = history;
         this.open = open;
         this.move = move;
-        this.remove = remove;
         this.signals = new Map();
 
         this.listen();
@@ -105,7 +104,7 @@ class Table {
                     ${this.sub(signal)}
                 </div>
                 ${threat ? this.threat(signal.metadata.threat) + this.countdown(signal) : this.lastSeen(signal)}
-                ${stale ? this.retest() : this.actions(threat)}
+                ${threat ? this.actions() : stale ? this.retest() : this.recActions()}
             </li>`;
     }
 
@@ -143,14 +142,24 @@ class Table {
         return ms < 60000 ? 'just now' : `${Table.span(ms)} ago`;
     }
 
-    actions(threat) {
+    actions() {
         return `
             <div class="q-actions">
                 <button type="button" data-move="CR" title="Accept risk"><span class="material-symbols-outlined">shield</span></button>
                 <button type="button" data-move="CH" title="Close"><span class="material-symbols-outlined">check</span></button>
-                ${threat ? '' : `
-                    <button type="button" data-delete title="Delete signal"><span class="material-symbols-outlined">delete</span></button>
-                `}
+            </div>`;
+    }
+
+    recActions() {
+        const button = (status, kind, icon, label) => `
+            <button type="button" class="boxed ${kind}" data-move="${status}" title="${label}" aria-label="${label}">
+                <span class="material-symbols-outlined">${icon}</span>
+            </button>`;
+
+        return `
+            <div class="q-actions">
+                ${button('CR', 'accept', 'shield', 'Accept risk')}
+                ${button('CH', 'resolve', 'check', 'Issue resolved')}
             </div>`;
     }
 
@@ -158,7 +167,7 @@ class Table {
         const tip = "We haven't seen this signal in a while. Click to close and retest it.";
         return `
             <div class="q-actions q-retest">
-                <button type="button" class="retest" data-move="CH" title="${tip}" aria-label="${tip}">
+                <button type="button" class="boxed resolve" data-move="CH" title="${tip}" aria-label="${tip}">
                     <span class="material-symbols-outlined">check</span>
                 </button>
             </div>`;
@@ -217,9 +226,7 @@ class Table {
                 const signal = this.signals.get(li.dataset.id);
                 const action = e.target.closest('[data-move]');
 
-                if (e.target.closest('[data-delete]')) {
-                    this.remove(signal);
-                } else if (action) {
+                if (action) {
                     this.move(signal, action.dataset.move);
                 } else {
                     this.open(signal);

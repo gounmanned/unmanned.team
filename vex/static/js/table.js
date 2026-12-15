@@ -24,7 +24,7 @@ class Table {
     static recency = (a, b) => Table.ended(b) - Table.ended(a);
     static oldest = (a, b) => Table.ended(a) - Table.ended(b);
 
-    static STALE_AFTER = 72 * 3600000;
+    static STALE_AFTER = 48 * 3600000;
     static stale = s => Date.now() - Table.ended(s) > Table.STALE_AFTER;
 
     constructor({ queue, readyToClose, recs, history, open, move }) {

@@ -93,21 +93,35 @@
       </header>
       <ol class="queue" id="queue-list"></ol>
 
-      <header class="lane-head lane-head-quiet">
-        <div class="lane-title">
-          <h2>Your move <span class="lane-count" id="recs-count">0</span></h2>
-          <p>Preventative maintenance we recommend your team handles.</p>
-        </div>
-      </header>
-      <ol class="queue recs" id="recs-list"></ol>
+      <details class="lane-fold" open>
+        <summary class="lane-head lane-head-quiet">
+          <div class="lane-title">
+            <h2>Ready to close <span class="lane-count" id="ready-to-close-count">0</span></h2>
+            <p>We haven't detected these in over 3 days. Confirm they're fixed and we'll keep watching.</p>
+          </div>
+          <span class="material-symbols-outlined lane-chevron">expand_more</span>
+        </summary>
+        <ol class="queue recs" id="ready-to-close-list"></ol>
+      </details>
 
-      <details class="resolved">
+      <details class="lane-fold">
+        <summary class="lane-head lane-head-quiet">
+          <div class="lane-title">
+            <h2>Preventative recommendations <span class="lane-count" id="recs-count">0</span></h2>
+            <p>We're still detecting these. Your team needs to take action to resolve them.</p>
+          </div>
+          <span class="material-symbols-outlined lane-chevron">expand_more</span>
+        </summary>
+        <ol class="queue recs" id="recs-list"></ol>
+      </details>
+
+      <details class="lane-fold">
         <summary class="lane-head lane-head-quiet">
           <div class="lane-title">
             <h2>Resolved <span class="lane-count" id="resolved-count">0</span></h2>
             <p>Everything closed this period, by us or by you.</p>
           </div>
-          <span class="material-symbols-outlined resolved-chevron">expand_more</span>
+          <span class="material-symbols-outlined lane-chevron">expand_more</span>
         </summary>
         <div class="outcomes" id="outcomes" role="group" aria-label="Outcome"></div>
         <ol class="history" id="history"></ol>

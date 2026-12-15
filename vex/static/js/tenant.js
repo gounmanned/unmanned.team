@@ -1,6 +1,6 @@
 class TenantScreen {
     static PENDING = {
-        queue: '#queue-count, #recs-count, #queue-summary',
+        queue: '#queue-count, #ready-to-close-count, #recs-count, #queue-summary',
         history: '#kpi-autoclosed, #kpi-sla, #resolved-count',
         sources: '.setup-chip-count',
         identities: '#identity-count',
@@ -27,6 +27,7 @@ class TenantScreen {
 
         this.table = new Table({
             queue: document.getElementById('queue-list'),
+            readyToClose: document.getElementById('ready-to-close-list'),
             recs: document.getElementById('recs-list'),
             history: document.getElementById('history'),
             open: signal => this.open(signal),
@@ -151,13 +152,14 @@ class TenantScreen {
             const all = this.signals();
             const closed = all.filter(s => s.status.startsWith('C') && this.inPeriod(s));
             const threats = all.filter(Table.SCOPES.threats);
-            const recs = all.filter(Table.SCOPES.recs);
+            const readyToClose = all.filter(Table.SCOPES.readyToClose);
+            const recs = all.filter(Table.SCOPES.preventative);
             const shown = this.outcome === 'all' ? closed : closed.filter(s => s.status === this.outcome);
             const ready = part => !this.pending.has(part);
 
             if (ready('queue')) {
-                this.table.render({ threats, recs, closed: ready('history') ? shown : [] });
-                this.renderLanes(threats, recs);
+                this.table.render({ threats, readyToClose, recs, closed: ready('history') ? shown : [] });
+                this.renderLanes(threats, readyToClose, recs);
                 this.screen.classList.toggle('critical', threats.some(s => s.metadata.threat));
             }
 
@@ -190,7 +192,9 @@ class TenantScreen {
         const rows = list => list.map(r => row(...r)).join('');
 
         document.getElementById('queue-list').innerHTML = rows([[184, 96, 1], [148, 120, 0.75], [204, 80, 0.5], [132, 104, 0.25]]);
-        document.getElementById('recs-list').innerHTML = rows([[164, 88, 0.6], [140, 112, 0.3]]);
+        ['ready-to-close-list', 'recs-list'].forEach(id => {
+            document.getElementById(id).innerHTML = rows([[164, 88, 0.6], [140, 112, 0.3]]);
+        });
         document.getElementById('history').innerHTML = '';
     }
 
@@ -199,7 +203,7 @@ class TenantScreen {
         this.revealed = true;
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-        ['queue-list', 'recs-list'].forEach(id => {
+        ['queue-list', 'ready-to-close-list', 'recs-list'].forEach(id => {
             [...document.getElementById(id).children].slice(0, 14).forEach((li, i) => li.animate(
                 [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
                 { duration: 280, delay: i * 28, easing: 'ease-out', fill: 'backwards' },
@@ -207,7 +211,7 @@ class TenantScreen {
         });
     }
 
-    renderLanes(threats, recs) {
+    renderLanes(threats, readyToClose, recs) {
         const now = Date.now();
         const overdue = threats.filter(s => Table.due(s) < now).length;
         const next = Math.min(...threats.map(Table.due).filter(t => t > now));
@@ -218,6 +222,7 @@ class TenantScreen {
         ].filter(Boolean).join(' · ');
 
         document.getElementById('queue-count').textContent = threats.length.toLocaleString();
+        document.getElementById('ready-to-close-count').textContent = readyToClose.length.toLocaleString();
         document.getElementById('recs-count').textContent = recs.length.toLocaleString();
         document.getElementById('queue-summary').innerHTML = summary || 'Signals the SOC is currently working on.';
     }

@@ -8,6 +8,8 @@ class Table {
     static SCOPES = {
         threats: s => s.status === 'OR',
         recs: s => s.status === 'OB',
+        readyToClose: s => Table.SCOPES.recs(s) && Table.stale(s),
+        preventative: s => Table.SCOPES.recs(s) && !Table.stale(s),
     };
 
     static HISTORY_LIMIT = 200;
@@ -25,8 +27,9 @@ class Table {
     static STALE_AFTER = 72 * 3600000;
     static stale = s => Date.now() - Table.ended(s) > Table.STALE_AFTER;
 
-    constructor({ queue, recs, history, open, move, remove }) {
+    constructor({ queue, readyToClose, recs, history, open, move, remove }) {
         this.queue = queue;
+        this.readyToClose = readyToClose;
         this.recs = recs;
         this.history = history;
         this.open = open;
@@ -40,8 +43,8 @@ class Table {
 
     // ── render ─────────────────────────────────────────────────────
 
-    render({ threats, recs, closed }) {
-        this.signals = new Map([...threats, ...recs, ...closed].map(s => [String(s.id), s]));
+    render({ threats, readyToClose, recs, closed }) {
+        this.signals = new Map([...threats, ...readyToClose, ...recs, ...closed].map(s => [String(s.id), s]));
 
         this.keepFocus(this.queue, () => {
             this.queue.innerHTML = threats.length
@@ -49,10 +52,16 @@ class Table {
                 : this.empty(recs.length);
         });
 
+        this.keepFocus(this.readyToClose, () => {
+            this.readyToClose.innerHTML = readyToClose.length
+                ? readyToClose.toSorted(Table.oldest).map(s => this.item(s)).join('')
+                : `<li class="queue-none">Nothing ready to close.</li>`;
+        });
+
         this.keepFocus(this.recs, () => {
             this.recs.innerHTML = recs.length
                 ? recs.toSorted(Table.oldest).map(s => this.item(s)).join('')
-                : `<li class="queue-none">No open recommendations.</li>`;
+                : `<li class="queue-none">No preventative recommendations.</li>`;
         });
 
         const sorted = closed.toSorted(Table.recency);
@@ -86,7 +95,7 @@ class Table {
     item(signal) {
         const esc = Workspace.esc;
         const threat = Table.SCOPES.threats(signal);
-        const stale = !threat && Table.stale(signal);
+        const stale = Table.SCOPES.readyToClose(signal);
 
         return `
             <li class="q-item${threat ? '' : ' rec'}${stale ? ' stale' : ''}" data-id="${esc(signal.id)}" tabindex="0">
@@ -95,7 +104,7 @@ class Table {
                     <div class="q-name" title="${esc(signal.name)}">${esc(signal.name)}</div>
                     ${this.sub(signal)}
                 </div>
-                ${threat ? this.threat(signal.metadata.threat) + this.countdown(signal) : ''}
+                ${threat ? this.threat(signal.metadata.threat) + this.countdown(signal) : this.lastSeen(signal)}
                 ${stale ? this.retest() : this.actions(threat)}
             </li>`;
     }
@@ -104,7 +113,6 @@ class Table {
         const esc = Workspace.esc;
         const missed = signal.due && Table.ended(signal) > Workspace.time(signal.due);
         const took = Table.span(Table.ended(signal) - Workspace.time(signal.created));
-        const kind = Table.SCOPES.threats(signal) ? 'SOC' : 'Rec';
         const outcome = Table.OUTCOMES[signal.status];
 
         return `
@@ -113,7 +121,7 @@ class Table {
                       title="${outcome?.label ?? ''}">${outcome?.icon ?? 'done'}</span>
                 <div class="h-main">
                     <div class="h-name" title="${esc(signal.name)}">${esc(signal.name)}</div>
-                    <div class="h-sub">${kind} · ${esc(signal.asset)} · took ${took}${missed ? ' · <em>SLA missed</em>' : ''}</div>
+                    <div class="h-sub">Signal · ${esc(signal.asset)} · took ${took}${missed ? ' · <em>SLA missed</em>' : ''}</div>
                 </div>
                 <time>${Workspace.date(signal.updated)}</time>
             </li>`;
@@ -126,7 +134,7 @@ class Table {
             <div class="q-sub">
                 <span>${esc(signal.asset)}</span>
                 <span>${esc(signal.source)}</span>
-                <span title="${Workspace.date(signal.created, true)}">${Table.ago(signal.created)}</span>
+                ${Table.SCOPES.recs(signal) ? '' : `<span title="${Workspace.date(signal.created, true)}">${Table.ago(signal.created)}</span>`}
             </div>`;
     }
 
@@ -173,6 +181,17 @@ class Table {
         return `<span class="q-due ${state}" data-due title="Due ${Workspace.date(signal.due, true)}">${label}</span>`;
     }
 
+    // Hours while we're still detecting it, days once it's ready to close
+    lastSeen(signal) {
+        const hours = Math.max(0, Math.floor((Date.now() - Table.ended(signal)) / 3600000));
+        const plural = (n, unit) => `${n} ${unit}${n === 1 ? '' : 's'} ago`;
+        const seen = Table.SCOPES.readyToClose(signal) ? plural(Math.floor(hours / 24), 'day')
+            : hours < 1 ? 'less than an hour ago'
+            : plural(hours, 'hour');
+
+        return `<span class="q-seen" title="Last seen ${Workspace.date(signal.updated, true)}">Last seen ${seen}</span>`;
+    }
+
     static span(ms) {
         const m = Math.max(0, Math.round(ms / 60000));
         if (m < 60) return `${m}m`;
@@ -189,7 +208,7 @@ class Table {
     // ── interaction ────────────────────────────────────────────────
 
     listen() {
-        for (const list of [this.queue, this.recs, this.history]) {
+        for (const list of [this.queue, this.readyToClose, this.recs, this.history]) {
             list.addEventListener('click', (e) => {
                 const li = e.target.closest('li[data-id]');
                 if (!li) return;

@@ -533,7 +533,7 @@
       <div class="au-problem-copy">
         <p class="pulse-eyebrow">The problem</p>
         <h2 id="au-problem-title" class="au-h2">Your security team is stretched thin.</h2>
-        <p class="au-lede">If you have one at all. Alerts pile up, settings go unchecked and nobody knows what to fix first.</p>
+        <p class="au-lede" id="au-problem-lede">If you have one at all. Alerts pile up, settings go unchecked and nobody knows what to fix first.</p>
         <h3 class="au-hunt">Our <span data-term="full">autonomous security center</span> doesn’t just watch. <em>It hunts.</em></h3>
         <ul class="au-steps" role="list">
           <li><b>It watches</b><span>Everything you already use: Microsoft 365, Google Workspace, AWS, Cloudflare and more.</span></li>
@@ -608,6 +608,7 @@
   <nav class="au-review" aria-label="Review versions">
     <p>Review only</p>
     <div><span>Headline</span><a data-k="h" data-v="autonomous">Autonomous</a><a data-k="h" data-v="autopilot">Autopilot</a><a data-k="h" data-v="unmanned">Unmanned</a></div>
+    <div><span>Problem</span><a data-k="p" data-v="stretched">Stretched</a><a data-k="p" data-v="complicated">Complicated</a><a data-k="p" data-v="job">Full-time job</a></div>
     <div><span>Name</span><a data-k="n" data-v="asc">ASC</a><a data-k="n" data-v="csoc">C-SOC</a></div>
   </nav>
 
@@ -615,12 +616,15 @@
 
 
   <script>
-  // Review versions: ?h= picks the headline, ?n= the name for what VEX is. Runs before the picture is drawn.
+  // Review versions: ?h= picks the headline, ?p= the problem headline, ?n= the name for what VEX is. Runs before the picture is drawn.
   const TERMS={asc:{full:'autonomous security center','a-full':'an autonomous security center',abbr:'ASC'},
    csoc:{full:'concierge SOC','a-full':'a concierge SOC',abbr:'C-SOC'}};
   const TERM=(()=>{
   const H={autonomous:'Fully autonomous cybersecurity.',autopilot:'Put your security on autopilot.',unmanned:'Unmanned cybersecurity.'};
-  const q=new URLSearchParams(location.search),cur={h:H[q.get('h')]?q.get('h'):'autonomous',n:TERMS[q.get('n')]?q.get('n'):'asc'};
+  const LEDE='If you have a security team at all, it’s stretched thin. Alerts pile up, settings go unchecked and nobody knows what to fix first.';
+  const P={stretched:['Your security team is stretched thin.',null],complicated:['Your relationship with security? It’s complicated.',LEDE],job:['Security is a full-time job. You already have one.',LEDE]};
+  const q=new URLSearchParams(location.search),cur={h:H[q.get('h')]?q.get('h'):'autonomous',p:P[q.get('p')]?q.get('p'):'stretched',n:TERMS[q.get('n')]?q.get('n'):'asc'};
+  document.getElementById('au-problem-title').textContent=P[cur.p][0];if(P[cur.p][1])document.getElementById('au-problem-lede').textContent=P[cur.p][1];
   document.getElementById('vx-title').textContent=H[cur.h];
   const t=TERMS[cur.n];document.querySelectorAll('[data-term]').forEach(e=>{e.textContent=t[e.dataset.term];});
   document.querySelectorAll('.au-review a').forEach(a=>{const p=new URLSearchParams(cur);p.set(a.dataset.k,a.dataset.v);a.href='?'+p;if(cur[a.dataset.k]===a.dataset.v)a.setAttribute('aria-current','true');});

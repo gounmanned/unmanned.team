@@ -48,26 +48,12 @@
   ::selection { background: var(--color-accent-default); color: var(--color-text-on-contrast); }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  /* ---------- CLASSIFICATION BAR + HEADER ----------
-     Scrolling down slides both out of view; scrolling up brings them back.
-     The script toggles html.header-hidden. */
-  .classbar {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 60;
-    display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 0;
-    background: var(--color-surface-contrast); color: var(--color-neutral-350); font-size: 12px; line-height: 16px;
-    transition: transform 0.4s cubic-bezier(0.49, 0.025, 0.685, 1), opacity 0.4s cubic-bezier(0.49, 0.025, 0.685, 1);
-  }
-  .site-header {
-    position: sticky; top: var(--classbar-h); z-index: 50;
-    background: var(--color-surface-page); border-bottom: 1px solid var(--color-border-default);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  html.header-hidden .classbar { transform: translateY(-100%); opacity: 0; }
-  html.header-hidden .site-header { transform: translateY(calc(-100% - var(--classbar-h))); }
-
-  .header-inner { width: min(1100px, calc(100% - 48px)); margin: 0 auto; display: flex; align-items: center; justify-content: flex-start; gap: 16px; padding: 18px 0; }
-  .brand { display: flex; align-items: center; gap: 4px; font-size: 20px; font-weight: 800; line-height: 24px; letter-spacing: 0.01em; }
-  .brand-tag { font-size: 11px; line-height: 1.5; letter-spacing: 0.18em; text-transform: uppercase; white-space: nowrap; color: var(--color-text-tertiary); }
+  /* ---------- HEADER (the site's, from site.css and site.js) ---------- */
+  :root{--classbar-h:0px;}
+  .site-header{background:var(--color-surface-page);border-bottom:1px solid var(--color-border-default);}
+  .site-top .wrap{width:min(1100px,calc(100% - 48px));margin:0 auto;}
+  .brand{display:flex;align-items:center;}
+  .header-links{display:flex !important;}
 
   /* status dot: ripples twice, then rests */
   .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent-default); animation: pulse 2.2s 2; }
@@ -136,27 +122,30 @@
   @media (max-width: 700px) {
   }
   @media (max-width: 560px) {
-    .brand-tag { display: none; }
     a.pulse-btn { width: 100%; }
     .command { gap: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .status-dot { animation: none; }
-    .classbar, .site-header { transition: none; }
   }
+  /* phones: everything left-aligned */
+  @media (max-width:767px){.install section{align-items:stretch;text-align:left;} .os-picker{align-self:center;align-items:center;text-align:center;}}
 </style>
 </head>
 <body>
 
-<!-- shared:classbar --><div class="classbar"><span class="classbar-logo" role="img" aria-label="Unmanned"></span><span aria-hidden="true">·</span><span>Simply secure</span></div><!-- /shared:classbar -->
-
-<header class="site-header">
-  <div class="header-inner">
-    <!-- Not a link: this page is only reached from a personal install link -->
-    <span class="brand"><span class="status-dot"></span>VEX</span>
-    <span class="brand-tag">Don’t get hacked</span>
-  </div>
-</header>
+<!-- shared:header --><div class="site-top" data-theme="dark">
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <div class="header-left">
+          <a href="/" class="brand"><img src="../brand/static/unmanned-logo-white.svg" width="120" height="22" alt="Unmanned"></a>
+        </div>
+        <nav class="header-links" aria-label="Main">
+          <a class="pulse-link header-cta" href="https://calendar.proton.me/bookings#SWBVC_uaPiZQ5kexRfSKUatHJDu2RJOugwIb-_woXBM=" target="_blank" rel="noopener">Schedule a chat <i class="pulse-icon pulse-icon--arrow-right" aria-hidden="true"></i></a>
+        </nav>
+      </div>
+    </header>
+  </div><!-- /shared:header -->
 
 <main class="install">
   <img class="install-rings" src="static/radar-rings-900.svg" width="900" height="900" alt="">
@@ -280,34 +269,20 @@
   </section>
 </main>
 
-<!-- shared:footer --><footer>
+<!-- shared:footer --><footer data-theme="dark">
     <div class="foot-main">
-      <a class="foot-logo" href="/"><img src="../brand/static/unmanned-logo-black.svg" width="131" height="24" alt="Unmanned"></a>
+      <a class="foot-logo" href="/"><img src="../brand/static/unmanned-logo-white.svg" width="131" height="24" alt="Unmanned"></a>
       <nav class="flinks" aria-label="Site">
-        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/detections/">What VEX detects</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/api/">VEX API</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/slack">VEX for Slack</a></div><span class="fsep" aria-hidden="true">·</span>
-        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/team/">About us</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs fext" href="https://gounmanned.substack.com/" target="_blank" rel="noopener noreferrer">Our research</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/privacy/">Privacy</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/terms/">Terms of service</a></div>
+        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/api/">Developer API</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/dots/">Dots</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/team/">About us</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs fext" href="https://gounmanned.substack.com/" target="_blank" rel="noopener noreferrer">Our research</a></div><span class="fsep" aria-hidden="true">·</span>
+        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/privacy/">Privacy</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/terms/">Terms of service</a></div>
       </nav>
     </div>
     <span class="fcopy">© 2026 Unmanned, Inc.</span>
-  </footer><!-- /shared:footer -->
+  </footer>
+  <!-- shared:scripts --><script src="../static/site.js" defer></script><!-- /shared:scripts --><!-- /shared:footer -->
 
 <script>
   const $ = (sel) => document.querySelector(sel);
-
-  /* ---------- Hide-on-scroll header ---------- */
-  const header = $('.site-header');
-  const classbar = $('.classbar');
-  let lastY = scrollY;
-  addEventListener('scroll', () => {
-    const y = scrollY;
-    if (y <= header.offsetHeight + classbar.offsetHeight) {
-      document.documentElement.classList.remove('header-hidden');   // always show near the top
-    } else if (Math.abs(y - lastY) >= 6) {                           // ignore tiny scroll jitters
-      document.documentElement.classList.toggle('header-hidden', y > lastY);
-    } else return;
-    lastY = y;
-  }, { passive: true });
-  header.addEventListener('focusin', () => document.documentElement.classList.remove('header-hidden'));
 
   /* ---------- Mac / Windows toggle ----------
      Shows the steps marked data-os for the chosen system; steps without data-os show for both. */

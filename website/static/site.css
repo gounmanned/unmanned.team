@@ -145,7 +145,7 @@
   .t-key{color:var(--color-code-key);}
   .t-cmnt{color:var(--color-code-comment);font-style:italic;}
   /* Back to top: a Pulse neutral button that floats bottom right (shown by the page script) */
-  .to-top{position:fixed;right:24px;bottom:24px;z-index:45;box-shadow:var(--shadow-elevation-default-md);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;}
+  .to-top{position:fixed;right:24px;bottom:24px;z-index:45;background-color:var(--color-surface-page);box-shadow:var(--shadow-elevation-default-md);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;}
   .to-top.is-shown{opacity:1;visibility:visible;transform:none;transition:opacity 0.2s ease, transform 0.2s ease;}
   .to-top-icon{transform:rotate(180deg);}
 
@@ -155,6 +155,7 @@
   footer{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"main fb" "main copy";column-gap:24px;row-gap:12px;align-items:start;
     border-top:1px solid var(--color-border-default);padding:24px max(var(--gutter),calc((100% - 1100px) / 2)) 40px;
     font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-tertiary);}
+  footer[data-theme="dark"]{background:var(--color-surface-page);color:var(--color-text-secondary);}
   .foot-main{grid-area:main;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding-top:8px;min-width:0;}
   .foot-logo img{width:131px;height:24px;}
   footer .flinks,footer .fgroup{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;}
@@ -237,3 +238,8 @@
     .jump-toggle img{width:20px;height:20px;transition:transform 0.2s ease;}
     .jump.is-open .jump-toggle img{transform:rotate(180deg);}
   }
+
+/* touch screens: text links get a taller tap area (44px) without moving anything */
+@media (pointer:coarse){
+  .header-cta,main a.pulse-link:not(.pulse-link--inline),main a.link{padding-block:10px;margin-block:-10px;}
+}

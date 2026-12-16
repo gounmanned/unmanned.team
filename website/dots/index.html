@@ -121,18 +121,15 @@
   .story svg{width:100%;max-width:248px;height:auto;margin-bottom:16px;}
   .story b{font-size:18px;line-height:28px;font-weight:600;color:var(--color-text-primary);}
   .story p{font-size:16px;line-height:24px;color:var(--color-text-secondary);max-width:240px;}
-  /* everything your Dot does: always open; each line tagged with what the Dot does about it, colored like the cards' Dots */
+  /* everything your Dot does: always open */
   .does{max-width:640px;margin:64px auto 0;}
   .does h3{margin-bottom:8px;text-align:center;font-size:18px;line-height:28px;font-weight:600;color:var(--color-text-primary);}
   .does ul{list-style:none;margin:0;padding:0;}
-  .does li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--color-border-default);font-size:16px;line-height:24px;color:var(--color-text-primary);text-align:left;}
-  .tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11px;line-height:16px;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;color:var(--color-text-tertiary);}
-  .tag::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--tag);}
+  .does li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--color-border-default);font-size:16px;line-height:24px;color:var(--color-text-primary);text-align:left;}
   .does-more{display:flex;margin:16px auto 0;padding:0;background:none;border:0;font-family:inherit;}
   .does-more[aria-expanded="true"] .icon{transform:rotate(180deg);}
   .does-more[hidden]{display:none;}
   @media (min-width:701px){ .does-more{display:none;} }
-  .tag--test{--tag:#1ba8ee;} .tag--fix{--tag:var(--d-green);} .tag--ask{--tag:var(--d-purple);} .tag--tell{--tag:#f7b828;} .tag--person{--tag:var(--color-accent-default);}
   .report{max-width:720px;margin:56px auto 0;text-align:center;font-size:18px;line-height:28px;color:var(--color-text-secondary);}
 
   /* ---------- TRUST ---------- */
@@ -226,9 +223,6 @@
     body{padding-bottom:calc(64px + env(safe-area-inset-bottom));}   /* so the bar never covers the footer */
   }
   @media (max-width:480px){
-    /* small phones: the tag goes under its line */
-    .does li{grid-template-columns:auto minmax(0,1fr);row-gap:4px;}
-    .does .tag{grid-column:2;}
     .hero-cta{align-self:stretch;}   /* the row spans the column, so the button can */
     .hero-cta .pill{width:100%;}
     .hero-copy{gap:18px;}
@@ -423,7 +417,7 @@
           <p class="eyebrow">Meet your Dot</p>
           <p class="kicker">What does a Dot do?</p>   <!-- the bridge from the heroes' claims to the real answer -->
           <h2 id="how-title">Dots make your computer hard to hack.</h2>
-          <p>A small program that looks after your computer by itself. It finds the openings attackers use to get in, like an app that missed an update, and closes what it can before anyone tries them. No jargon and nothing to babysit.</p>
+          <p>A small program that looks after your computer by itself. It finds the openings attackers use to get in, like an app that missed an update, and closes what it can before anyone tries them. It isn’t antivirus: it works alongside yours and checks that it actually works. No jargon and nothing to babysit.</p>
         </div>
         <ol class="story">
           <li>
@@ -506,13 +500,13 @@
         <div class="does">
           <h3>Everything your Dot does</h3>
           <ul>
-            <li><span class="check check--lg" aria-hidden="true"></span><span>Looks for suspicious AI behavior</span><span class="tag tag--tell">Tells you</span></li>
-            <li><span class="check check--lg" aria-hidden="true"></span><span>Tests whether your antivirus actually stops a threat</span><span class="tag tag--test">Tested</span></li>
-            <li><span class="check check--lg" aria-hidden="true"></span><span>Installs missing security updates</span><span class="tag tag--fix">Fixes</span></li>
-            <li><span class="check check--lg" aria-hidden="true"></span><span>Makes sure your security settings are turned on</span><span class="tag tag--fix">Fixes</span></li>
-            <li><span class="check check--lg" aria-hidden="true"></span><span>Reviews your browser add-ons</span><span class="tag tag--ask">Asks first</span></li>
-            <li><span class="check check--lg" aria-hidden="true"></span><span>Keeps a record of what happens on your computer</span><span class="tag tag--tell">Tells you</span></li>
-            <li><span class="check check--lg" aria-hidden="true"></span><span>Lets you report any concerns to our team</span><span class="tag tag--person">A person</span></li>
+            <li><span class="check check--lg" aria-hidden="true"></span><span>Looks for suspicious AI behavior</span></li>
+            <li><span class="check check--lg" aria-hidden="true"></span><span>Tests whether your antivirus actually stops a threat</span></li>
+            <li><span class="check check--lg" aria-hidden="true"></span><span>Installs missing security updates</span></li>
+            <li><span class="check check--lg" aria-hidden="true"></span><span>Makes sure your security settings are turned on</span></li>
+            <li><span class="check check--lg" aria-hidden="true"></span><span>Reviews your browser add-ons</span></li>
+            <li><span class="check check--lg" aria-hidden="true"></span><span>Keeps a record of what happens on your computer</span></li>
+            <li><span class="check check--lg" aria-hidden="true"></span><span>Lets you report any concerns to our team</span></li>
           </ul>
           <!-- phones show the first three; the rest are a tap away (without JS everything shows and this stays hidden) -->
           <button class="link link--md does-more" type="button" aria-expanded="false" hidden><span>Show 4 more</span><span class="icon" style="--icon:url(../static/icon-chevron-down.svg)" aria-hidden="true"></span></button>
@@ -570,6 +564,10 @@
         </div>
         <div class="faq">
           <details>
+            <summary>How is a Dot different from antivirus?</summary>
+            <p>Antivirus watches for known bad files and blocks them when they show up. Your Dot works before that: it finds the openings attackers use to get in, like missed updates and security settings that are off, and closes them. Keep your antivirus. Your Dot runs alongside it and tests that it actually stops a threat.</p>
+          </details>
+          <details>
             <summary>Is my information private?</summary>
             <p>Yes. Your Dot only looks at how your computer is set up, like updates and security settings. It isn’t there to read your files, photos or messages. We never sell your information.</p>
           </details>
@@ -578,29 +576,20 @@
             <p>Dots are tiny by design and built to stay out of your way. Most people never notice it’s there.</p>
           </details>
           <details>
-            <summary>Do I still need antivirus?</summary>
-            <p>Keep it. Your Dot runs alongside your antivirus and even tests that it’s doing its job.</p>
-          </details>
-          <details>
             <summary>How do I install it?</summary>
             <p>After you sign up, we’ll email you the instructions. Dots work on Mac and Windows and take only a couple of minutes to install.</p>
           </details>
-          <!-- report and uninstall answers: drafts, confirm with the team before launch -->
           <details>
-            <summary>What’s in the monthly report?</summary>
-            <p>A short, plain-English summary of what your Dot tested, what it fixed and anything that needs you.</p>
+            <summary>What happens next?</summary>
+            <p>Your Dot gets to work on its own. Each month you get a short, plain-English report of what it tested, what it fixed and anything that needs you.</p>
           </details>
           <details>
-            <summary>Can I uninstall it myself?</summary>
-            <p>Yes, anytime. Remove it like any other app, or send us a message and we’ll walk you through it.</p>
+            <summary>How do I uninstall it?</summary>
+            <p>Anytime, like any other app. Or send us a message and we’ll walk you through it.</p>
           </details>
           <details>
             <summary>I have more than one computer. How does that work?</summary>
             <p>Each computer gets its own Dot, at 99¢ a month each, billed yearly.</p>
-          </details>
-          <details>
-            <summary>I’m a security researcher. Can we work together?</summary>
-            <p>We’d love to. For more on how Dots work, <a class="ext" href="https://gounmanned.substack.com/" target="_blank" rel="noopener noreferrer">read our research<span class="visually-hidden"> (opens in a new tab)</span></a>. Then <a href="mailto:go@unmanned.team">let us know</a> what you have in mind.</p>
           </details>
         </div>
         <p class="ask faq-ask">More questions? Ask a person. <a class="link" href="mailto:security@vex.unmanned.team"><span class="icon" style="--icon:url(../static/icon-envelope.svg)" aria-hidden="true"></span>Send us a message</a></p>

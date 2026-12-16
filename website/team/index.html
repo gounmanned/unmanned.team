@@ -48,9 +48,6 @@
   html.header-hidden .classbar{transform:translateY(-100%);opacity:0;}
   /* /shared:basecss */
 
-  /* ---------- SLACK MOCKUPS: shared pieces ----------
-     Everything inside .slack is drawn to look like Slack: Lato, Slack's colors and spacing. */
-
   /* ---------- TEAM PAGE ---------- */
   :root{--classbar-h:0px;}
   .header-links{display:flex !important;}
@@ -69,10 +66,10 @@
   .tm-hero h1{max-width:12em;font-weight:800;font-size:clamp(44px,9vw,128px);line-height:.9;letter-spacing:-0.055em;color:var(--color-text-primary);}
   .tm-lede{max-width:680px;font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
 
-  /* founder, on black: a dark-theme section (data-theme="dark"), so Pulse tokens give the on-dark colors */
+  /* founder */
   .tm-founder{background:var(--color-surface-page);color:var(--color-text-primary);overflow:hidden;}
   .tm-founder .tm-wrap{padding:80px 0;}
-  /* David's photo always takes one column of the team grid below, so the photos match in size and line up at every
+  /* The founder's photo always takes one column of the team grid below, so the photos match in size and line up at every
      width (4 columns on desktop, 2 on tablets and large phones, 1 on phones) */
   .tm-founder-row{position:relative;display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:32px;align-items:start;}
   .tm-founder-copy{grid-column:2 / -1;max-width:649px;}
@@ -95,7 +92,7 @@
   .tm-name h3{font-weight:600;font-size:18px;line-height:28px;color:var(--color-text-primary);}
   .tm-person .tm-bio{font-size:14px;line-height:20px;}
 
-  /* advisor and backer: white band, the team's card with the photo (or logo) beside the copy, two across.
+  /* advisor and backer: the team's card with the photo (or logo) beside the copy, two across.
      Under 900px they fall into the team's compact card below. */
   .tm-backers{background:var(--color-surface-page);}
   .tm-backers .tm-wrap{display:flex;flex-direction:column;gap:48px;padding:96px 0 128px;}
@@ -110,7 +107,7 @@
     .tm-backers .tm-name,.tm-backers .tm-bio,.tm-backers .tm-visit{grid-column:2;}
   }
 
-  /* 900px and under: a compact person header. Every photo (David's too) is the same 140px with the role and name beside
+  /* 900px and under: a compact person header. Every photo (the founder's too) is the same 140px with the role and name beside
      it, the pink rule runs under that row, and the bio is full width below. Two people per row while there's room for
      the name beside the photo (over 700px), then one. Desktop above stays exactly as the Figma frame. */
   @media (max-width:900px){
@@ -134,11 +131,8 @@
   }
   @media (max-width:360px){
     .tm-person,.tm-founder-row{grid-template-columns:112px minmax(0,1fr);column-gap:16px;}   /* the narrowest phones: room for the name */
-  }
+  }   /* the pink dot: hero and closing band only */
 
-  .eyebrow{font-family:var(--font-mono);font-weight:400;font-size:var(--type-mono-eyebrow-size);line-height:var(--type-mono-eyebrow-line-height);letter-spacing:0.08em;text-transform:uppercase;color:var(--color-text-tertiary);}
-  .eyebrow--dot{display:flex;align-items:center;gap:11px;}   /* the pink dot: hero and closing band only */
-  .eyebrow--on-dark{color:var(--color-neutral-300);}
 </style>
 </head>
 <body>

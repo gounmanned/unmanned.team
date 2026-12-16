@@ -47,21 +47,16 @@
   /* ---------- HIDE ON SCROLL ---------- */
   .classbar{transition:transform 0.4s cubic-bezier(0.49,0.025,0.685,1), opacity 0.4s cubic-bezier(0.49,0.025,0.685,1);}
   html.header-hidden .classbar{transform:translateY(-100%);opacity:0;}
-  /* /shared:basecss */
 
-  /* ---------- MEET VEX ---------- */
+  /* ---------- HOMEPAGE ---------- */
   h1,h2,h3,h4{text-wrap:balance;} p,li{text-wrap:pretty;}
   .vx-head{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;}
-  .vx-head h2,.vx-faq h2{font-weight:600;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-primary);}
+  .vx-head h2{font-weight:600;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-primary);}
 
-  /* hero: copy, the in > VEX > out picture on a dot grid (drawn in the canvas), then the three callouts overlapping its foot */
+  /* the picture: Dots and sources feed in, signals come out, drawn over a dot grid (canvas) */
   .vx-hero{position:relative;background:var(--color-surface-band);overflow:hidden;}
   .vx-hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
   .vx-hero .wrap{position:relative;display:flex;flex-direction:column;align-items:center;padding:64px 0 152px;}
-  .vx-copy{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;}
-  .vx-copy h1{font-weight:600;font-size:var(--type-display-size);line-height:var(--type-display-line-height);letter-spacing:-0.02em;color:var(--color-text-primary);}
-  .vx-copy .vx-lede{max-width:960px;font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
-  .vx-short{display:none;}
   .vx-fig{position:relative;width:min(950px,100%);aspect-ratio:1200/530;margin-top:40px;}
   .vx-fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
   /* pause / play for each animation: pause while it runs, play once it has stopped (paused or settled on its own) */
@@ -73,12 +68,7 @@
   .vx-fig .out{fill:none;stroke:var(--color-accent-default);stroke-width:1.5;opacity:.55;}
   .vx-fig .src .bg{fill:var(--color-surface-page);stroke:var(--color-border-strong);}
   .vx-fig .lbl{font-weight:500;fill:var(--color-text-secondary);stroke:var(--color-surface-band);stroke-width:.4em;stroke-linejoin:round;paint-order:stroke;}
-  .vx-fig .vx-core{fill:color-mix(in srgb,var(--color-pink-500),var(--color-pink-700) 55%);}
-  .vx-fig .vx-lit{fill:var(--color-accent-default);}
-  .vx-fig .vx-shine{fill:var(--color-text-on-accent);opacity:.16;}
-  .vx-fig .vx-specks{fill:var(--color-pink-300);opacity:.55;}
-  .vx-fig .vx-kind{fill:var(--color-text-on-accent);}
-  /* a signal: what VEX saw, then what came of it */
+  /* a signal: what was seen, then what came of it */
   .vx-eco{container-type:inline-size;}
   .vx-sig{position:absolute;box-sizing:border-box;translate:0 -50%;padding:.6em .95em .65em;background:var(--color-surface-page);border:1px solid var(--color-border-strong);border-radius:8px;
     font:500 max(11px,1.25cqi)/1.5 var(--font-sans);color:var(--color-text-primary);white-space:nowrap;overflow:hidden;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.9,.3,1.25),border-color .4s;}
@@ -109,7 +99,6 @@
   .vx-all li img{width:20px;height:20px;object-fit:contain;}
   .vx-more{font:inherit;}
   .vx-fig .vx-halo{fill:none;stroke:var(--color-pink-100);}
-  .vx-fig .vx-name{font-weight:700;fill:var(--color-text-on-accent);}
   .vx-fig .rip{fill:none;stroke:var(--color-accent-default);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:vx-rip 2.8s ease-out infinite;}
   .vx-fig .rip.b{animation-delay:1.4s;}
   .vx-fig.is-still .rip{animation:none;opacity:0;}   /* paused or settled: the rings rest too */
@@ -120,70 +109,20 @@
   .vx-fig .h{opacity:0 !important;}
   .vx-fig .src.h{transform:scale(.4);}
 
-  /* "View all": a Pulse popover with the sources VEX reads */
-  .vx-more{font:inherit;}
-
-  /* the loop: a close-up of VEX on a tilted orbit, on the hero's dot grid */
-  .vx-fig.vx-ring{width:100%;max-width:600px;aspect-ratio:590/305;margin:0;justify-self:center;}
-  .vx-ring::before{content:"";position:absolute;inset:-24px;opacity:.25;pointer-events:none;
-    background:radial-gradient(circle,var(--color-border-default) 1.5px,transparent 1.6px) center / 24px 24px;
-    -webkit-mask:radial-gradient(closest-side,#000 55%,transparent);mask:radial-gradient(closest-side,#000 55%,transparent);}
-  .vx-ring .vx-marble{position:absolute;pointer-events:none;}
-  .vx-ring .track{fill:none;stroke:var(--color-border-default);stroke-width:1.5;}
-  .vx-ring .chev{fill:none;stroke:var(--color-border-mid);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
-  .vx-ring .head{fill:var(--color-accent-default);}
-  .vx-ring .rip-out{fill:none;stroke:var(--color-accent-default);stroke-width:1.5;}
-  .vx-ring .card-shadow{fill:var(--color-shadow-offset);}
-  .vx-ring .card-face{fill:var(--color-surface-page);stroke:var(--color-border-mid);stroke-width:1;}
-  .vx-ring .card-label{font-weight:600;fill:var(--color-text-primary);}
-  .vx-ring .card-say{fill:var(--color-text-secondary);}
-  .vx-ring .card .d,.vx-ring .card .ic{fill:var(--color-neutral-400);transition:fill .3s;}
-  .vx-ring .card.lit .d,.vx-ring .card.lit .ic{fill:var(--color-accent-default);}
-  .vx-ring .card.lit .card-face{stroke:var(--color-accent-default);}
-
-  /* what VEX comes with */
-  .vx-prepared{background:var(--color-surface-subtle);}
-  .vx-prepared .wrap{display:flex;flex-direction:column;align-items:center;gap:56px;padding:96px 0;}
-  .vx-prepared .pulse-checklist{width:min(760px,100%);}
-
-  /* FAQ */
-  .vx-faq .wrap{display:flex;flex-direction:column;align-items:center;gap:56px;padding:96px 0;}
-  .vx-faq .pulse-accordion{width:min(760px,100%);}
-  .vx-faq h2{text-align:center;}
-  .vx-ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
-
-  /* closing band: a dark-theme section */
-  .vx-close{background:var(--color-surface-page);}
-  .vx-close .wrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding:112px 0;text-align:center;}
-  .vx-close-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 24px;}
-  .vx-close-row h2{font-weight:600;font-size:var(--type-heading-subsection-size);line-height:var(--type-heading-subsection-line-height);letter-spacing:-0.01em;color:var(--color-text-primary);}
-
-  /* below 900 the callouts and the loop stack: side by side, the loop picture would shrink to about 200px and its
-     labels to the 11px floor */
   @media (min-width:768px) and (max-width:900px){.vx-eco .vx-play{bottom:-36px;}}
   @media (max-width:767px){
     .vx-fig{aspect-ratio:600/710;width:min(480px,100%);margin-top:28px;}
-    .vx-copy h1{font-size:min(44px,9.6vw);line-height:1.12;}
-    .vx-long,.vx-how{display:none;}.vx-short{display:inline;}
     .vx-sig{left:50% !important;translate:-50% -50%;font-size:max(12px,3.5cqi);}
     /* the two groups' names sit in the top corners, Signals to the right above its cards */
     .vx-tag{top:var(--py);}
     .vx-tag--dots{left:0;translate:0 -50%;font-size:17px;line-height:20px;padding:8px 0;gap:5px;}
     .vx-tag--int,.vx-tag--sig{left:auto;right:0;padding:4px 0;}
     .vx-fig :is(.vx-tag--int,.vx-tag--sig){translate:0 -50%;}
-    .vx-tag--dots img{width:15px;height:15px;}
-    .vx-fig.vx-ring{max-width:420px;}   /* the phone loop layout stays phone-sized on small tablets */
+    .vx-tag--dots img{width:15px;height:15px;}   
     .vx-hero .wrap{padding-top:32px;}
-    .vx-prepared .wrap,.vx-faq .wrap{gap:40px;padding:64px 0;}
-    .vx-close .wrap{padding:64px 0;}
   }
-  /* ---------- VEX COMES PREPARED, TEAM, FAQ, GET STARTED ---------- */
-  .vx-prepared{background:var(--color-surface-page);}
-  .vx-prepared-lede{display:flex;flex-direction:column;align-items:center;margin-top:8px;font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
-  .vx-prepared-lede small{font-size:var(--type-body-sm-size);line-height:var(--type-body-sm-line-height);}
-  .vx-quiet.pulse-link{color:inherit;}
-  .vx-quiet.pulse-link:hover{color:var(--color-text-accent);}
-  button.vx-quiet{padding:0;border:0;background:none;text-align:left;cursor:pointer;}
+  /* ---------- TEAM ---------- */
+
   .vx-team{background:var(--color-surface-subtle);}
   .vx-team .wrap{display:flex;flex-direction:column;align-items:center;gap:32px;padding:96px 0;}
   .vx-team h2{max-width:636px;text-align:center;}
@@ -195,152 +134,30 @@
   .vx-member img{width:104px;height:104px;object-fit:cover;filter:grayscale(1);border:1px solid var(--color-border-default);border-radius:var(--radius-sm);box-sizing:border-box;}
   .vx-person{margin-top:4px;font-weight:600;font-size:var(--type-body-md-size);line-height:var(--type-body-md-line-height);color:var(--color-text-secondary);}
   .vx-past{font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-tertiary);}
-  .vx-faq{background:var(--color-surface-page);}
-  .vx-close .vx-close-row h2{color:var(--color-text-primary);}
-  /* the drawer behind "No third-party code" */
-  .vx-deps .pulse-drawer__body{display:flex;flex-direction:column;gap:24px;padding-bottom:40px;color:var(--color-text-secondary);font-size:var(--type-body-sm-size);line-height:var(--type-body-sm-line-height);}
-  .vx-deps-intro p + p{margin-top:8px;}
-  .vx-deps-pic{position:relative;margin:0;}
-  .vx-deps-pic > img{display:block;width:100%;height:auto;}
-  .vx-deps-tag{position:absolute;left:37.04%;top:4.37%;width:25.64%;}
-  .vx-deps-tag img{display:block;width:100%;height:auto;}
-  .vx-deps-tag b{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-on-contrast);}
-  .vx-deps-part{display:flex;flex-direction:column;gap:8px;}
-  .vx-deps-part .pulse-progress{max-width:320px;margin-top:8px;}
-  .vx-deps h3{font-weight:600;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);}
-  .vx-deps ul{margin:0;padding-left:21px;display:grid;gap:8px;}
-  .vx-deps li b,.vx-deps-one strong{display:block;font-weight:700;}
-  .vx-deps hr{width:100%;margin:0;border:0;border-top:1px solid var(--color-border-default);}
-  .vx-deps-one{display:flex;align-items:center;gap:16px;margin-top:8px;}
-  .vx-deps-one > b{font-weight:600;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-success);}
-  .vx-deps-note{margin-top:8px;font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);}
-  .vx-deps-by{display:flex;gap:16px;align-items:flex-start;}
-  .vx-deps-by img{width:80px;height:80px;object-fit:cover;filter:grayscale(1);border:1px solid var(--color-text-disabled);box-sizing:border-box;}
-  .vx-deps-by > div{display:flex;flex-direction:column;gap:4px;align-items:flex-start;}
-  .vx-deps-title{font-weight:600;font-size:var(--type-body-md-size);line-height:var(--type-body-md-line-height);}
-  .vx-deps-by .pulse-link{margin-top:12px;}
+
   @media (max-width:767px){
     .vx-team .wrap{gap:24px;padding:64px 0;}
     .vx-members{flex-direction:column;gap:24px;align-self:stretch;}
     .vx-member{padding:0;border-left:0;}
     .vx-member img{width:72px;height:72px;}
-    .vx-prepared-lede{font-size:18px;line-height:28px;}
   }
   @media (prefers-reduced-motion:reduce){.vx-fig .rip{animation:none;opacity:0;}.vx-sig,.vx-sig > span{animation:none;transition:none;}}
 
-  .vs-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 32px;margin-top:8px;}
-
   .vx-hero .wrap{padding-bottom:88px;}
 
-  /* the fake email: the outcome, in place of an explanation of DMARC */
-  .vs-look h2{font-weight:600;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-primary);}
-  /* who handles what: three points, each with a smaller ring, beside the rows they are about */
-  .vs-lower{width:100%;display:flex;flex-direction:column;align-items:center;}
-  .vs-who{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:24px;}
-  .vs-who li{position:relative;padding-left:56px;}
-  .vs-who li::before{content:"";position:absolute;left:17px;top:14px;box-sizing:border-box;width:34px;height:34px;transform:translate(-50%,-50%);border:3px solid var(--color-accent-default);border-radius:50%;}
-  .vs-who li:nth-child(2)::before{width:24px;height:24px;border-color:var(--color-neutral-600);}
-  .vs-who li:nth-child(3)::before{width:14px;height:14px;border-width:2px;border-color:var(--color-neutral-500);}
-  .vs-who li:not(:last-child)::after{content:"";position:absolute;left:16px;top:31px;bottom:-26px;width:2px;background:var(--color-neutral-300);transform-origin:50% 0;transition:transform .4s ease;}
-  .vs-who li:nth-child(2)::after{top:26px;bottom:-31px;}
-  .vs-who h3{font-weight:600;font-size:20px;line-height:28px;color:var(--color-text-primary);}
-  /* the script moves the copy beside the card, so it holds still: it slides up into place, waits, then fades up and away */
-  .vs-js .vs-who li{opacity:0;transform:translateY(12px);transition:opacity .35s ease,transform .35s ease;}
-  .vs-js .vs-who li:not(:has(+ .is-on))::after{transform:scaleY(0);}
-
-  /* look and watch */
-  .vs-look{position:relative;background:var(--color-surface-subtle);overflow-x:clip;}
-  .vs-look .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding:96px 0;}
-  .vs-look-copy{display:flex;flex-direction:column;gap:72px;}
-  .vs-look-copy p{margin-top:16px;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
-  .vs-look-copy b{font-weight:600;}
-  .vs-look-pic{display:flex;flex-direction:column;align-items:center;}
-  .vs-join{width:100%;max-width:534px;margin-top:-8px;fill:none;stroke:var(--color-accent-default);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 4;}
-  .vs-join .tip{stroke-dasharray:none;}
-  .vs-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:534px;}
-  .vs-box-cap{text-align:center;font-size:13px;line-height:18px;color:var(--color-text-secondary);padding-bottom:8px;}
-  .vs-boxes > div{display:flex;flex-direction:column;}
-  .vs-box{flex:1;padding:12px 16px 20px;background:var(--color-neutral-100);border-radius:var(--radius-sm);}
-  .vs-box .pulse-eyebrow{justify-content:center;text-align:center;padding-bottom:10px;border-bottom:1px solid var(--color-border-default);}
-  .vs-box ul{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 4px;}
-  .vs-box li{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;line-height:16px;color:var(--color-text-secondary);}
-  .vs-src{display:grid;place-items:center;box-sizing:border-box;width:36px;height:36px;border:1px solid var(--color-border-mid);border-radius:50%;background:var(--color-surface-page);}
-  .vs-src img{width:20px;height:20px;object-fit:contain;}
-  .vs-src[class*="vs-src--"]{border:0;color:var(--color-text-on-accent);}
-  .vs-src--g{background:var(--illo-dot-green);}.vs-src--a{background:var(--illo-dot-yellow);}.vs-src--c{background:var(--illo-dot-cyan);}.vs-src--p{background:var(--illo-dot-purple);}
-  @media (max-width:900px){.vs-look .wrap{grid-template-columns:minmax(0,1fr);gap:56px;padding:64px 0;}.vs-look-copy{gap:40px;}}
-  /* phones: the card holds the top of the screen and the copy for each step fades in place under it, so no copy ever slides
-     behind the card */
   @media (max-width:767px){
     .vx-hero .wrap{padding-bottom:48px;}
-      /* one point at a time, in the same place */
-    .vs-who{margin-top:4px;}
-    .vs-js .vs-who{gap:0;}
-    .vs-js .vs-who li{grid-area:1/1;transform:none;transition-duration:.2s;}
-    .vs-js .vs-who li::after{display:none;}
-    .vs-js .vs-who li:has(+ .is-on){opacity:0;}
-    .vs-who li{padding-left:46px;}
-    .vs-who h3{font-size:18px;}
   }
-  /* the narrowest phones are short too: tighter type so the card and the copy share one screen */
+  /* the narrowest phones: smaller group names in the picture */
   @media (max-width:340px){
     .vx-tag--int,.vx-tag--sig{font-size:11px;gap:4px;}
-    .vs-who h3{font-size:16px;line-height:28px;}
-  }
-  @media (max-height:700px) and (min-width:768px){.vs-who{gap:16px;margin-top:4px;}}
-
-  /* ---------- SECURITY THAT WORKS FOR YOU: who does the work, and a week of it ---------- */
-  .vh-resp{background:var(--color-surface-page);}
-  .vh-resp .wrap{display:flex;flex-direction:column;gap:48px;padding:80px 0;}
-  .vh-resp h2,.vs-look h2{font-weight:600;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-primary);}
-  .vh-resp-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,532px);gap:40px;align-items:start;}
-  .vh-resp .vs-who{margin:0;}
-  .vh-resp .vs-who h3{font-size:var(--type-heading-card-size);line-height:var(--type-heading-card-line-height);letter-spacing:-0.005em;}
-  .vh-resp .vs-who li p{margin-top:6px;font-size:16px;line-height:24px;color:var(--color-text-secondary);}
-  .vh-work{display:flex;flex-direction:column;gap:16px;}
-  .vh-table{padding-left:24px;font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-primary);}
-  .vh-heads,.vh-table li{display:grid;grid-template-columns:133px minmax(0,1fr);gap:16px;align-items:center;padding:0 16px 0 60px;border:1px solid var(--color-border-default);}
-  .vh-heads{min-height:33px;box-sizing:border-box;background:var(--color-surface-subtle);border-radius:12px 12px 0 0;font:400 var(--type-mono-eyebrow-size)/var(--type-mono-eyebrow-line-height) var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-tertiary);}
-  .vh-table ul{margin:0;padding:0;list-style:none;}
-  .vh-table li{position:relative;min-height:45px;box-sizing:border-box;padding-top:10px;padding-bottom:10px;border-top:0;background:var(--color-surface-page);}
-  .vh-table li:last-child{border-radius:0 0 12px 12px;}
-  .vh-table b{font-weight:600;}
-  .vh-who{position:absolute;left:-24px;top:50%;translate:0 -50%;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:var(--color-surface-band);border:1px solid var(--color-border-mid);border-radius:var(--radius-tag);font-weight:500;color:var(--color-text-secondary);}
-  /* ---------- WE DON'T JUST WATCH / WE LOOK: copy on the left, the loop and what it reaches on the right ---------- */
-  .vs-look .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"watch pic" "look pic";gap:40px 32px;padding:80px 0;}
-  .vs-look-copy{display:contents;}
-  .vh-watch{grid-area:watch;align-self:center;}.vh-look{grid-area:look;align-self:end;}
-  .vs-look-pic{grid-area:pic;}
-  .vs-look-copy .pulse-link{margin-top:16px;}
-  .vs-look-copy p{font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);}
-  @media (max-width:900px){
-    .vh-resp-cols{grid-template-columns:minmax(0,1fr);gap:48px;}
-    .vs-look .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"watch" "pic" "look";gap:40px;}
-    .vs-look-pic{display:contents;}
-    .vs-look-pic > .vx-ring{grid-area:pic;}
-    .vs-look-pic > .vs-lower{grid-row:4;}
-  }
-  @media (max-width:767px){
-    .vh-resp .wrap{gap:32px;padding:64px 0;}
-    .vs-look .wrap{padding:64px 0;gap:32px;}
-    .vh-resp h2,.vs-look h2{font-size:30px;line-height:36px;}
-    .vh-resp .vs-who h3{font-size:18px;line-height:28px;}
-    .vs-look-copy p{font-size:16px;line-height:24px;}
-    .vh-heads,.vh-table li{grid-template-columns:minmax(0,1fr);gap:2px;padding-left:60px;padding-right:12px;}
-    .vh-heads span + span{display:none;}
-    .vh-work .pulse-tabs{overflow-x:auto;}
-  }
-  @media (max-width:340px){
-    .vh-work .pulse-tab{padding-left:10px;padding-right:10px;}
   }
 
-
-  /* autonomous: the whole page is dark */
+  /* the whole page is dark */
   :root{--classbar-h:0px;}
   .header-links{display:flex !important;}
   h1,h2,h3{text-wrap:balance;}
   .au-h2{font-weight:700;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.03em;color:var(--color-text-primary);}
-  .au-h3{font-weight:600;font-size:var(--type-heading-subsection-size);line-height:var(--type-heading-subsection-line-height);letter-spacing:-0.02em;color:var(--color-text-primary);}
   .au-lede{font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
 
   /* hero: one huge line, one sentence, one button, then the heartbeat */
@@ -353,7 +170,7 @@
   .au-copy .au-hero-lede{max-width:600px;}
   .au-hero-lede{font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
 
-  /* the heartbeat: events per second across every account, one minute per sweep, with the auto-close rate above it */
+  /* the heartbeat: events per second across every account, one minute per sweep, with the auto-close rate under it */
   .au-ekg{position:relative;flex:1;display:flex;flex-direction:column;margin:24px 0 0;}
   .au-ekg-svg{display:block;width:100%;flex:1 1 0;min-height:110px;max-height:240px;overflow:visible;}
   @media (orientation:portrait){.au-ekg-svg{flex:none;height:clamp(150px,42vw,220px);}}
@@ -409,9 +226,8 @@
   .au-cat-grid b::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--color-accent-default);}
   .au-cat-grid span{padding-left:18px;color:var(--color-text-secondary);}
   .au-call{display:block;margin-bottom:8px;font-weight:700;color:var(--color-text-primary);}
-  .au-price{margin-top:40px;color:var(--color-text-primary);}
 
-  /* never unattended, one price for all of it, and the member card */
+  /* unmanned, never unattended, and the member card */
   .au-people .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:80px;align-items:center;}
   .au-people-copy{display:flex;flex-direction:column;gap:16px;}
   .au-people-copy .au-h2{margin-bottom:8px;}
@@ -437,7 +253,6 @@
   .au-close{padding:160px 0;text-align:center;background:radial-gradient(60% 80% at 50% 100%,color-mix(in srgb,var(--color-accent-default) 22%,transparent),transparent 70%);}
   .au-close h2 span{display:block;color:var(--color-text-accent);}
   .au-close h2{max-width:1000px;margin:0 auto 40px;font-weight:800;font-size:clamp(40px,7vw,96px);line-height:.95;letter-spacing:-0.05em;color:var(--color-text-primary);}
-
 
   @media (max-width:1023px){
     .au-problem .wrap{grid-template-columns:minmax(0,1fr);gap:48px;}

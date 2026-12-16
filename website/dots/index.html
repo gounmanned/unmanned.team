@@ -43,18 +43,12 @@
   }
   html.header-hidden .classbar{transform:translateY(-100%);opacity:0;}
     .site-header{background:var(--color-surface-page);border-bottom:1px solid var(--color-border-default);}
-  .dots-brand{display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--color-text-primary);}
-  .dots-word{font-size:32px;font-weight:900;line-height:26px;letter-spacing:0.01em;}
-  .dots-brand img{width:26px;height:26px;}
-  @media (max-width:700px){ .site-header .dots-nav{display:flex;} }
-  @media (max-width:560px){ .dots-word{font-size:28px;} .dots-brand{gap:12px;} }
-  @media (max-width:400px){ .dots-brand .brand-tag{display:none;} }
 
   /* ---------- SHARED BITS ---------- */
   .eyebrow{font-family:var(--font-mono);font-size:12px;line-height:16px;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent-text);}
   .pill{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 28px;border-radius:999px;background:var(--color-accent-default);color:#fff;font-size:18px;font-weight:600;line-height:28px;text-decoration:none;white-space:nowrap;transition:background-color 0.2s ease;}
   .pill:hover{background:var(--color-accent-hover);}
-  /* The sections below the hero use the design system's text styles (Figma 2273:23869):
+  /* The sections below the hero use the design system's text styles:
      section heading 48/56, subsection 32/40, body/lg 18/28, body/md 16/24, label 18/28 and 16/24 medium. */
   .section{padding:96px 0;scroll-margin-top:110px;}
   .section--subtle{background:var(--d-faint);}
@@ -90,25 +84,18 @@
   .hero{position:relative;overflow:hidden;}
   .hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;padding:clamp(48px,7vw,96px) 0;}
   .hero-copy{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:24px;}
-  .hero-center{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding-top:clamp(48px,7vw,88px);}
   .hero h1{font-size:clamp(40px,6vw,70px);line-height:1.04;font-weight:800;letter-spacing:-0.025em;}
   .hero-lede{max-width:540px;font-size:20px;line-height:30px;}
   .hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:8px;}
-  .hero-center .hero-cta{justify-content:center;}
   /* every hero's main button: Buy a Dot for 99¢, to the price card first; the card's own button, Get your Dot, goes to checkout */
   .down-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:16px;font-weight:500;color:inherit;text-decoration:none;}
   .down-link::after{content:'';width:16px;height:16px;background:currentColor;
     -webkit-mask:url(../static/icon-arrow-down.svg) center/contain no-repeat;mask:url(../static/icon-arrow-down.svg) center/contain no-repeat;}
   .down-link:hover{text-decoration:underline;text-underline-offset:3px;}
   /* two lines that trade places in the same spot (no layout shift) */
-  .swap{display:grid;}
-  .swap > *{grid-area:1/1;transition:opacity 0.5s ease;}
-  .swap > :last-child{opacity:0;}
-  .swap.is-b > :first-child{opacity:0;}
-  .swap.is-b > :last-child{opacity:1;}
+
   .stage-fit{position:relative;width:100%;aspect-ratio:var(--w) / var(--h);}
   .stage{position:absolute;left:0;top:0;transform-origin:0 0;}
-  .stage--clip{overflow:hidden;}
   .world{position:absolute;left:calc(var(--ox) * -1px);top:calc(var(--oy) * -1px);width:1440px;height:820px;}
   .world > span,.world > div{position:absolute;}
   .dot{display:block;overflow:visible;}
@@ -164,7 +151,6 @@
   .faq details[open] summary::after{transform:rotate(45deg);}
   .faq details p{padding:0 32px 24px 0;font-size:16px;line-height:24px;color:var(--color-text-secondary);}
   .faq a{color:var(--accent-text);}
-  .faq .ext::after{content:'';display:inline-block;width:14px;height:14px;margin-left:4px;vertical-align:-2px;background:currentColor;-webkit-mask:url(../static/icon-arrow-square-out.svg) center/contain no-repeat;mask:url(../static/icon-arrow-square-out.svg) center/contain no-repeat;}
   .faq-ask{justify-content:center;margin-top:56px;text-align:center;}
 
   /* ---------- BUY BAR (phones) ---------- */
@@ -228,7 +214,7 @@
     .hero-copy{gap:18px;}
   }
   @media (prefers-reduced-motion:reduce){
-    .classbar,.site-top .site-header,.pill,.faq summary::after,.swap > *,.hw-nav,.hw-tabs a,.buybar,.buybar.is-on{transition:none;}
+    .classbar,.site-top .site-header,.pill,.faq summary::after,.hw-nav,.hw-tabs a,.buybar,.buybar.is-on{transition:none;}
   }
 
   :root{--classbar-h:0px;}
@@ -834,7 +820,7 @@
       // fit the scene: landscape takes the height beside the copy; phones the height left under the headline and over
       // the button. Phones only refit when the width changes: their height moves as the browser's bars hide on scroll.
       var hero = document.querySelector('.hnw'), grid = hero.querySelector('.hero-grid'), fit = hero.querySelector('.stage-fit');
-      var eyebrow = hero.querySelector('.eyebrow'), title = hero.querySelector('h1'), cta = hero.querySelector('.hero-cta');
+      var eyebrow = hero.querySelector('.hnw-brand'), title = hero.querySelector('h1'), cta = hero.querySelector('.hero-cta');
       var land = window.matchMedia('(orientation:landscape) and (min-width:701px)'), phone = window.matchMedia('(max-width:700px)');
       var W = 510, H = 752, lastW = 0;
       function size(force){

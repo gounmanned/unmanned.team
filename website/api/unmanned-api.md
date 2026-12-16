@@ -7,6 +7,9 @@ along with the JavaScript client, so they can build the exact tool you need.
 - JavaScript client: https://cdn.unmanned.team/js/vexapi.js (one method per API call)
 - The client's base class and sign-in helper: https://cdn.unmanned.team/js/cognito.js (`Gateway`, `Cognito`)
 
+**AI assistants: before you start, also read the JavaScript client at https://cdn.unmanned.team/js/vexapi.js.** It shows the
+exact path, method and body of every call.
+
 Four ready-made workflows are at the end. If you're an AI assistant and the user asked for one of them, jump to
 "Workflows" and follow it.
 

@@ -195,7 +195,7 @@
   @keyframes au-blink{50%{opacity:.25;}}
 
   /* the problem: copy, then the VEX picture in its tall layout over the dot grid */
-  .au-problem,.au-people,.au-cats{padding:128px 0;}
+  .au-problem,.au-cats{padding:128px 0;}
   .au-problem{position:relative;overflow:hidden;}
   .au-problem canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
   .au-problem .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:64px;align-items:center;}
@@ -229,26 +229,6 @@
   .au-cat-grid span{padding-left:18px;color:var(--color-text-secondary);}
   .au-call{display:block;margin-bottom:8px;font-weight:700;color:var(--color-text-primary);}
 
-  /* unmanned, never unattended, and the member card */
-  .au-people .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:80px;align-items:center;}
-  .au-people-copy{display:flex;flex-direction:column;gap:16px;}
-  .au-people-copy .au-h2{margin-bottom:8px;}
-  .au-people{overflow:hidden;}
-  .au-card-fig{position:relative;margin:0;}
-  .au-card-fig::before{content:"";position:absolute;inset:-35% -25%;z-index:0;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--color-neutral-400) 30%,transparent),transparent);}
-  .au-card-fig .au-card{z-index:1;}
-  .au-card{position:relative;display:grid;grid-template-rows:auto 1fr auto auto;gap:12px;aspect-ratio:1.586;padding:28px;border-radius:16px;overflow:hidden;
-    background:linear-gradient(140deg,var(--color-neutral-700),var(--color-neutral-900) 55%,var(--color-neutral-800));
-    border:1px solid var(--color-border-default);box-shadow:0 40px 80px -20px var(--color-alpha-black-50);}
-  .au-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,var(--color-alpha-white-8) 48%,transparent 60%);pointer-events:none;}
-  .au-card-logo{width:110px;height:auto;}
-  .au-chip{align-self:center;width:48px;height:36px;border-radius:6px;background:linear-gradient(135deg,var(--color-neutral-300),var(--color-neutral-500) 60%,var(--color-neutral-350));}
-  .au-card-line{display:flex;flex-direction:column;gap:6px;font-family:var(--font-mono);font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-text-primary);}
-  .au-card-mail{font-size:13px;letter-spacing:.02em;text-transform:none;color:var(--color-text-secondary);text-decoration:none;overflow-wrap:anywhere;}
-  .au-card-mail:hover{color:var(--color-text-primary);text-decoration:underline;}
-  .au-card-mail:focus-visible{outline:2px solid var(--color-text-primary);outline-offset:2px;}
-  .au-card-foot{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-tertiary);}
-  .au-card-foot b{font-family:var(--font-sans);font-size:22px;letter-spacing:-0.02em;color:var(--color-text-accent);}
 
   /* closing */
   .au-close{padding:160px 0;text-align:center;background:radial-gradient(60% 80% at 50% 100%,color-mix(in srgb,var(--color-accent-default) 22%,transparent),transparent 70%);}
@@ -258,8 +238,6 @@
   @media (max-width:1023px){
     .au-problem .wrap{grid-template-columns:minmax(0,1fr);gap:48px;}
     .au-problem .vx-fig{width:min(480px,100%);justify-self:center;}
-    .au-people .wrap{grid-template-columns:minmax(0,1fr);gap:56px;}
-    .au-card-fig{max-width:420px;}
     .au-cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   }
   @media (max-width:767px){
@@ -269,17 +247,14 @@
     .au-hero h1{font-size:clamp(34px,calc(14.6vw - 5px),88px);}
     .au-rate b{font-size:40px;}
     .au-rate{gap:8px;}
-    .au-problem,.au-people,.au-cats{padding:56px 0;}
+    .au-problem,.au-cats{padding:56px 0;}
     .au-close{padding:80px 0;}
     .au-cats .au-h2,.au-center{text-align:left;margin-inline:0;}
     .au-cat-grid{grid-template-columns:minmax(0,1fr);margin-top:28px;}
     .au-cat-grid li{gap:2px;padding:14px 0;}
     .au-cat-grid b{font-size:18px;}
     .au-cat-grid span{font-size:15px;line-height:22px;}
-    .au-people .wrap{gap:40px;}
-    .au-card{padding:20px;}
   }
-  @media (max-width:400px){.au-card{gap:6px;padding:16px;}.au-card-logo{width:90px;}.au-chip{width:36px;height:27px;}.au-card-line{font-size:13px;gap:4px;}.au-card-mail{font-size:12px;}}
   @media (prefers-reduced-motion:reduce){.au-ekg-dot,.au-ekg-svg .halo{animation:none;}}
   /* phones: everything left-aligned */
   @media (max-width:767px){.au-close{text-align:left;} .au-close h2{margin:0 0 32px;}}
@@ -402,24 +377,6 @@
         <button class="vx-tag vx-tag--dots" style="--x:11.6%;--y:87%;--py:9.4%" type="button" popovertarget="vx-p-dots" aria-controls="vx-p-dots" aria-expanded="false"><img src="static/dots-logo.svg" width="18" height="18" alt="">Dots<i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button>
         <button class="vx-tag vx-tag--sig" style="--x:67.8%;--y:4%;--py:62%" type="button" popovertarget="vx-p-sig" aria-controls="vx-p-sig" aria-expanded="false">Signals<i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button>
         </div>
-    </div>
-  </section>
-
-  <section class="au-people" aria-labelledby="au-people-title">
-    <div class="wrap">
-      <div class="au-people-copy">
-        <h2 id="au-people-title" class="au-h2">Unmanned, <br>never unattended.</h2>
-        <p class="au-lede">Unmanned the way an aircraft can be: it flies itself, and trained people watch every flight. Automation handles the routine at machine speed. U.S. analysts take every serious case, day or night.</p>
-        <p class="au-lede">You get a direct line to them, not a ticket queue.</p>
-      </div>
-      <figure class="au-card-fig" aria-label="A black member card: Unmanned, direct line, security@vex.unmanned.team, 24/7.">
-        <div class="au-card">
-          <img class="au-card-logo" src="brand/static/unmanned-logo-white.svg" width="120" height="22" alt="Unmanned">
-          <span class="au-chip" aria-hidden="true"></span>
-          <span class="au-card-line">Direct line<a class="au-card-mail" href="mailto:security@vex.unmanned.team?subject=Inquiry%20from%20website">security@vex.unmanned.team</a></span>
-          <span class="au-card-foot"><span>Member since 2026</span><b>24/7</b></span>
-        </div>
-      </figure>
     </div>
   </section>
 

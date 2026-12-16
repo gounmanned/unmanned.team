@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fully autonomous cybersecurity (experiment)</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Our autonomous security center is the security team you couldn’t hire, already at work. Nothing for you to watch, manage or learn.">
+<meta name="description" content="This isn’t an AI SOC. It’s the security harness your team needs but shouldn’t have to build, already at work.">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
@@ -336,25 +336,32 @@
 
   /* hero: one huge line, one sentence, one button, then the heartbeat */
   .au-hero{background:var(--color-surface-page);}
-  .au-hero .wrap{width:min(1312px,calc(100% - 2 * var(--gutter)));display:block;padding:56px 0 96px;}
-  .au-hero-top{display:flex;flex-direction:column;gap:32px;}
-  .au-hero h1{font-weight:800;font-size:clamp(34px,11.5vw,168px);line-height:.9;letter-spacing:-0.055em;color:var(--color-text-primary);}
-  .au-copy{display:flex;flex-direction:column;align-items:flex-start;gap:28px;max-width:560px;}
+  .au-hero .wrap{width:min(1312px,calc(100% - 2 * var(--gutter)));display:flex;flex-direction:column;align-items:stretch;padding:40px 0 56px;}
+  @media (orientation:landscape){.au-hero .wrap{min-height:calc(100svh - 61px);}}
+  .au-hero-top{display:flex;flex-direction:column;gap:28px;}
+  .au-hero h1{font-weight:800;font-size:clamp(28px,min(calc(12.1vw - 9px),calc((100svh - 420px) / 1.8)),160px);line-height:.9;letter-spacing:-0.055em;color:var(--color-text-primary);}
+  .au-copy{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:24px 40px;}
+  .au-copy .au-hero-lede{max-width:600px;}
   .au-hero-lede{font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
 
   /* the heartbeat: events per second across every account, one minute per sweep, with the auto-close rate above it */
-  .au-ekg{position:relative;margin:40px 0 0;}
-  .au-ekg-svg{display:block;width:100%;height:clamp(160px,22vw,300px);overflow:visible;}
-  .au-ekg-svg .ahead{stroke:var(--color-border-mid);stroke-width:1;stroke-width:2;stroke-dasharray:1 7;stroke-linecap:round;}
-  .au-ekg-svg .trace{fill:none;stroke:var(--color-accent-default);stroke-width:clamp(2px,.32vw,4.5px);stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 clamp(4px,.7vw,10px) color-mix(in srgb,var(--color-accent-default) 60%,transparent));}
-  .au-ekg-svg .scan{stroke:var(--color-accent-default);stroke-opacity:.3;stroke-width:1;}
+  .au-ekg{position:relative;flex:1;display:flex;flex-direction:column;margin:24px 0 0;}
+  .au-ekg-svg{display:block;width:100%;flex:1 1 0;min-height:110px;max-height:240px;overflow:visible;}
+  @media (orientation:portrait){.au-ekg-svg{flex:none;height:clamp(150px,42vw,220px);}}
+  .au-ekg-svg .ahead{stroke:var(--color-text-tertiary);stroke-width:2;stroke-dasharray:1 7;stroke-linecap:round;}
+  .au-ekg-svg .area{fill:url(#au-fill);stroke:none;}
+  .au-ekg-svg stop{stop-color:var(--color-accent-default);}
+  .au-ekg-svg .trace{fill:none;stroke:url(#au-fade);stroke-width:clamp(2px,.32vw,4.5px);stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 clamp(4px,.7vw,10px) color-mix(in srgb,var(--color-accent-default) 60%,transparent));}
+  .au-ekg-svg .scan{stroke:var(--color-accent-default);stroke-opacity:.5;stroke-width:1;}
   .au-ekg-svg .head{fill:var(--color-accent-default);stroke:var(--color-surface-page);stroke-width:2.5;}
   .au-ekg-svg .halo{fill:var(--color-accent-default);transform-box:fill-box;transform-origin:center;animation:au-halo 1.4s ease-out infinite;}
-  @keyframes au-halo{from{transform:scale(1);opacity:.5;}to{transform:scale(3.5);opacity:0;}}
-  .au-ekg figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px;margin-top:16px;}
-  .au-ekg-now{display:flex;align-items:center;gap:8px;font-size:var(--type-body-sm-size);line-height:var(--type-body-sm-line-height);color:var(--color-text-tertiary);}
-  .au-ekg-now b{font-weight:600;color:var(--color-text-secondary);font-variant-numeric:tabular-nums;}
-  .au-rate{display:flex;align-items:center;gap:12px;font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-tertiary);}
+  @keyframes au-halo{from{transform:scale(1);opacity:.9;}to{transform:scale(4.5);opacity:0;}}
+  .au-ekg figcaption{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px;}
+  .au-ekg-now{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .au-ekg-live{display:flex;align-items:center;gap:8px;font-size:var(--type-body-md-size);line-height:var(--type-body-md-line-height);color:var(--color-text-secondary);}
+  .au-ekg-live b{font-weight:700;color:var(--color-text-primary);font-variant-numeric:tabular-nums;}
+  .au-ekg-what{padding-left:16px;font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-tertiary);}
+  .au-rate{flex:none;display:flex;align-items:center;gap:12px;font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-tertiary);}
   .au-rate b{font-weight:800;font-size:clamp(40px,5vw,64px);line-height:1;letter-spacing:-0.04em;color:var(--color-text-accent);font-variant-numeric:tabular-nums;}
   .au-ekg-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--color-accent-default);animation:au-blink 1.4s ease-in-out infinite;}
   @keyframes au-blink{50%{opacity:.25;}}
@@ -381,6 +388,7 @@
   .au-problem .vx-tag--dots img{width:15px;height:15px;}
   .vx-fig .lbl{stroke:var(--color-surface-page);}
   .vx-fig .vx-halo{display:none;}
+  .vx-fig .vx-disc{fill:var(--color-neutral-800);stroke:var(--color-border-strong);stroke-width:1.5;}
   .vx-fig .src .bg{fill:var(--color-neutral-0);}
 
   /* call it whatever your budget calls it */
@@ -409,7 +417,10 @@
   .au-card-fig:hover .au-card{transform:none;}
   .au-card-logo{width:110px;height:auto;}
   .au-chip{align-self:center;width:48px;height:36px;border-radius:6px;background:linear-gradient(135deg,var(--color-neutral-300),var(--color-neutral-500) 60%,var(--color-neutral-350));}
-  .au-card-line{font-family:var(--font-mono);font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-text-primary);}
+  .au-card-line{display:flex;flex-direction:column;gap:6px;font-family:var(--font-mono);font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-text-primary);}
+  .au-card-mail{font-size:13px;letter-spacing:.02em;text-transform:none;color:var(--color-text-secondary);text-decoration:none;overflow-wrap:anywhere;}
+  .au-card-mail:hover{color:var(--color-text-primary);text-decoration:underline;}
+  .au-card-mail:focus-visible{outline:2px solid var(--color-text-primary);outline-offset:2px;}
   .au-card-foot{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-tertiary);}
   .au-card-foot b{font-family:var(--font-sans);font-size:22px;letter-spacing:-0.02em;color:var(--color-text-accent);}
 
@@ -419,7 +430,7 @@
   .au-close h2{max-width:1000px;margin:0 auto 40px;font-weight:800;font-size:clamp(40px,7vw,96px);line-height:.95;letter-spacing:-0.05em;color:var(--color-text-primary);}
 
   /* review switch: not part of the design */
-  .au-review{position:fixed;left:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px dashed var(--color-border-strong);border-radius:4px;background:var(--color-surface-band);font-size:12px;line-height:16px;color:var(--color-text-tertiary);}
+  .au-review{display:none !important;position:fixed;left:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px dashed var(--color-border-strong);border-radius:4px;background:var(--color-surface-band);font-size:12px;line-height:16px;color:var(--color-text-tertiary);}
   .au-review p{font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;}
   .au-review div{display:flex;align-items:center;gap:8px;}
   .au-review span{width:64px;}
@@ -435,7 +446,11 @@
   }
   @media (max-width:767px){
     .au-hero .wrap{padding:32px 0 64px;}
-    .au-ekg{margin-top:48px;}
+    .au-ekg{margin-top:32px;}
+    .au-copy{flex-direction:column;align-items:flex-start;}
+    .au-hero h1{font-size:clamp(34px,calc(14.6vw - 5px),88px);}
+    .au-rate b{font-size:40px;}
+    .au-rate{gap:8px;}
     .au-problem,.au-people,.au-cats{padding:72px 0;}
     .au-close{padding:96px 0;}
     .au-cat-grid{grid-template-columns:minmax(0,1fr);margin-top:40px;}
@@ -443,6 +458,7 @@
     .au-review{left:8px;bottom:8px;padding:8px;}
     .au-review p,.au-review span{display:none;}
   }
+  @media (max-width:400px){.au-card{gap:6px;padding:16px;}.au-card-logo{width:90px;}.au-chip{width:36px;height:27px;}.au-card-line{font-size:13px;gap:4px;}.au-card-mail{font-size:12px;}}
   @media (prefers-reduced-motion:reduce){.au-card{transition:none;}.au-ekg-dot,.au-ekg-svg .halo{animation:none;}}
 </style>
 </head>
@@ -473,27 +489,27 @@
       <div class="au-hero-top">
         <div class="au-copy">
           <h1 id="vx-title">Fully autonomous cybersecurity.</h1>
-          <p class="au-hero-lede">Our <span data-term="full">autonomous security center</span> is the security team you couldn’t hire, already at work. Nothing for you to watch, manage or learn.</p>
+          <p class="au-hero-lede">This isn’t an AI SOC. It’s the security harness your team needs but shouldn’t have to build, already at work.</p>
           <a class="pulse-btn pulse-btn--primary pulse-btn--lg" href="https://calendar.proton.me/bookings#SWBVC_uaPiZQ5kexRfSKUatHJDu2RJOugwIb-_woXBM=" target="_blank" rel="noopener">Schedule a chat</a>
         </div>
       </div>
-      <figure class="au-ekg" id="au-ekg" aria-label="Live from VEX">
+      <figure class="au-ekg" id="au-ekg" aria-label="Live from Unmanned">
         <svg class="au-ekg-svg" id="au-ekg-svg" aria-hidden="true"></svg>
-        <figcaption><span class="au-ekg-now"><span class="au-ekg-dot" aria-hidden="true"></span>Live: <b id="au-ekg-count">0</b> events across every VEX account this minute</span><span class="au-rate"><b id="au-close-rate">98%</b><span>auto-closed<br>last 30 days</span></span></figcaption>
+        <figcaption><span class="au-ekg-now"><span class="au-ekg-live"><span class="au-ekg-dot" aria-hidden="true"></span>Live: <b id="au-ekg-count">0</b></span><span class="au-ekg-what">events across every customer account this minute</span></span><span class="au-rate"><b id="au-close-rate">98%</b><span>auto-closed<br>last 30 days</span></span></figcaption>
       </figure>
     </div>
     <div class="pulse-popover pulse-popover--bottom vx-pop" id="vx-p-dots" popover role="dialog" aria-labelledby="vx-p-dots-t">
       <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-popover__close" type="button" popovertarget="vx-p-dots" popovertargetaction="hide" aria-label="Close"><i class="pulse-icon pulse-icon--x" aria-hidden="true"></i></button>
       <div class="pulse-popover__content">
         <h3 class="pulse-popover__title" id="vx-p-dots-t">Harden and test every device</h3>
-        <p class="pulse-popover__body">On laptops, servers, websites and code, Dots are red team agents. They attack to find what’s weak, fix what they can and report to VEX.</p>
+        <p class="pulse-popover__body">On laptops, servers, websites and code, Dots are red team agents. They attack to find what’s weak, fix what they can and report back.</p>
       </div>
     </div>
     <div class="pulse-popover pulse-popover--bottom vx-pop" id="vx-p-int" popover role="dialog" aria-labelledby="vx-p-int-t">
       <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-popover__close" type="button" popovertarget="vx-p-int" popovertargetaction="hide" aria-label="Close"><i class="pulse-icon pulse-icon--x" aria-hidden="true"></i></button>
       <div class="pulse-popover__content">
         <h3 class="pulse-popover__title" id="vx-p-int-t">Watch every platform</h3>
-        <p class="pulse-popover__body">VEX reads your platforms: Microsoft 365, Google Workspace, AWS, Cloudflare, anything your business connects to. <button class="pulse-link pulse-link--inline vx-more" type="button" aria-expanded="false" aria-controls="vx-all">View all</button></p>
+        <p class="pulse-popover__body">We read your platforms: Microsoft 365, Google Workspace, AWS, Cloudflare, anything your business connects to. <button class="pulse-link pulse-link--inline vx-more" type="button" aria-expanded="false" aria-controls="vx-all">View all</button></p>
         <div class="vx-all" id="vx-all" tabindex="-1" hidden><ul role="list">
           <li><span><img src="../../vex/static/logos/google.svg" width="22" height="22" alt=""></span>Google Workspace</li>
           <li><span><img src="../../vex/static/logos/microsoft.png" width="22" height="22" alt=""></span>Microsoft 365</li>
@@ -521,11 +537,29 @@
       <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-popover__close" type="button" popovertarget="vx-p-sig" popovertargetaction="hide" aria-label="Close"><i class="pulse-icon pulse-icon--x" aria-hidden="true"></i></button>
       <div class="pulse-popover__content">
         <h3 class="pulse-popover__title" id="vx-p-sig-t">What’s important, no noise</h3>
-        <p class="pulse-popover__body">VEX analyzes everything coming in and sends signals: threats to act on now and recommendations from continuous testing.</p>
+        <p class="pulse-popover__body">We analyze everything coming in and send signals: threats to act on now and recommendations from continuous testing.</p>
       </div>
     </div>
   </section>
   </div>
+
+  <section class="au-cats" aria-labelledby="au-cats-title">
+    <div class="wrap">
+      <h2 id="au-cats-title" class="au-h2">We’re not an acronym. We’re your security.</h2>
+      <p class="au-lede au-center"><b class="au-call">Call us whatever your budget calls it.</b> Most companies sell one of these and leave you to connect the rest. We built one product that does the job of all of them.</p>
+      <ul class="au-cat-grid" role="list">
+        <li><b>SOC</b><span>Eyes on everything, around the clock</span></li>
+        <li><b>MDR</b><span>Threats contained, not just reported</span></li>
+        <li><b>SIEM</b><span>Every log collected and made sense of</span></li>
+        <li><b>Endpoint</b><span>Laptops and servers watched and hardened</span></li>
+        <li><b>Identity</b><span>Every sign-in and account checked, day and night</span></li>
+        <li><b>Pen testing</b><span>Your setup attacked all the time, not once a year</span></li>
+        <li><b>Incident response</b><span>Analysts on a critical case within the hour</span></li>
+        <li><b>Vuln management</b><span>Gaps found by testing, then closed</span></li>
+        <li><b>Compliance</b><span>Evidence kept, ready for your audit</span></li>
+      </ul>
+    </div>
+  </section>
 
   <section class="au-problem" aria-labelledby="au-problem-title">
     <canvas id="vx-grid" aria-hidden="true"></canvas>
@@ -534,13 +568,13 @@
         <p class="pulse-eyebrow">The problem</p>
         <h2 id="au-problem-title" class="au-h2">Your security team is stretched thin.</h2>
         <p class="au-lede" id="au-problem-lede">If you have one at all. Alerts pile up, settings go unchecked and nobody knows what to fix first.</p>
-        <h3 class="au-hunt">Our <span data-term="full">autonomous security center</span> doesn’t just watch. <em>It hunts.</em></h3>
+        <h3 class="au-hunt">The security of the future doesn’t just watch. <em>It hunts.</em></h3>
         <ul class="au-steps" role="list">
-          <li><b>It watches</b><span>Everything you already use: Microsoft 365, Google Workspace, AWS, Cloudflare and more.</span></li>
-          <li><b>It hunts</b><span>It runs its own security checks and sends Dots to probe your laptops, servers, websites and code. What it finds, it fixes or hands to our analysts.</span></li>
+          <li><b>We watch</b><span>More surface area than anyone else. Dots reach your laptops, servers, websites and code, on top of every tool you already use.</span></li>
+          <li><b>We hunt</b><span>We run our own detection engine and send Dots to probe for weak spots. What we find, we fix or hand to our analysts.</span></li>
         </ul>
       </div>
-      <div class="vx-fig vx-eco"><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm vx-play" type="button" aria-label="Pause animation" hidden><i class="pulse-icon pulse-icon--pause" aria-hidden="true"></i></button><svg id="vx-svg" role="img" aria-label="Dots and connected sources such as Microsoft 365, Google Workspace, AWS, Cloudflare and GitHub feed into VEX. VEX sends out signals such as impossible travel, a brute-force attack and an end-of-life device, each with its outcome: handled by VEX, found by VEX or checked by our analyst."></svg>
+      <div class="vx-fig vx-eco"><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm vx-play" type="button" aria-label="Pause animation" hidden><i class="pulse-icon pulse-icon--pause" aria-hidden="true"></i></button><svg id="vx-svg" role="img" aria-label="Dots and connected sources such as Microsoft 365, Google Workspace, AWS, Cloudflare and GitHub feed into Unmanned. Signals come out, such as impossible travel, a brute-force attack and an end-of-life device, each with its outcome: handled automatically, found by testing or checked by our analyst."></svg>
         <button class="vx-tag vx-tag--int" style="--x:19.9%;--y:4%;--py:9.4%" type="button" popovertarget="vx-p-int" aria-controls="vx-p-int" aria-expanded="false">Integrations<i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button>
         <button class="vx-tag vx-tag--dots" style="--x:11.6%;--y:87%;--py:9.4%" type="button" popovertarget="vx-p-dots" aria-controls="vx-p-dots" aria-expanded="false"><img src="../../static/dots-logo.svg" width="18" height="18" alt="">Dots<i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button>
         <button class="vx-tag vx-tag--sig" style="--x:67.8%;--y:4%;--py:62%" type="button" popovertarget="vx-p-sig" aria-controls="vx-p-sig" aria-expanded="false">Signals<i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button>
@@ -548,34 +582,18 @@
     </div>
   </section>
 
-  <section class="au-cats" aria-labelledby="au-cats-title">
-    <div class="wrap">
-      <h2 id="au-cats-title" class="au-h2">Call it whatever your budget calls it.</h2>
-      <p class="au-lede au-center"><b class="au-call">We call it <span data-term="a-full">an autonomous security center</span> (<span data-term="abbr">ASC</span>).</b> Most companies sell one of these and leave you to connect the rest. We built one product that does the job of all of them.</p>
-      <ul class="au-cat-grid" role="list">
-        <li><b>SOC</b><span>Eyes on everything, around the clock</span></li>
-        <li><b>MDR</b><span>Threats contained, not just reported</span></li>
-        <li><b>SIEM</b><span>Every log collected and made sense of</span></li>
-        <li><b>Incident response</b><span>Analysts on a critical case within the hour</span></li>
-        <li><b>Vulnerability management</b><span>Gaps found by testing, then closed</span></li>
-        <li><b>Compliance</b><span>Evidence kept, ready for your audit</span></li>
-      </ul>
-      <p class="au-lede au-center au-price">One membership covers all of it, at one price, whether you use everything or just one part.</p>
-    </div>
-  </section>
-
   <section class="au-people" aria-labelledby="au-people-title">
     <div class="wrap">
       <div class="au-people-copy">
         <h2 id="au-people-title" class="au-h2">Unmanned, <br>never unattended.</h2>
-        <p class="au-lede">Unmanned the way an aircraft can be: it flies itself, and trained people watch every flight. VEX handles the routine at machine speed. U.S. analysts take every serious case, day or night.</p>
+        <p class="au-lede">Unmanned the way an aircraft can be: it flies itself, and trained people watch every flight. Automation handles the routine at machine speed. U.S. analysts take every serious case, day or night.</p>
         <p class="au-lede">You get a direct line to them, not a ticket queue.</p>
       </div>
-      <figure class="au-card-fig" aria-label="A black member card with the Unmanned logo, a chip and the words Direct line, 24/7.">
-        <div class="au-card" aria-hidden="true">
-          <img class="au-card-logo" src="../../brand/static/unmanned-logo-white.svg" width="120" height="22" alt="">
-          <span class="au-chip"></span>
-          <span class="au-card-line">Direct line</span>
+      <figure class="au-card-fig" aria-label="A black member card: Unmanned, direct line, security@vex.unmanned.team, 24/7.">
+        <div class="au-card">
+          <img class="au-card-logo" src="../../brand/static/unmanned-logo-white.svg" width="120" height="22" alt="Unmanned">
+          <span class="au-chip" aria-hidden="true"></span>
+          <span class="au-card-line">Direct line<a class="au-card-mail" href="mailto:security@vex.unmanned.team?subject=Inquiry%20from%20website">security@vex.unmanned.team</a></span>
           <span class="au-card-foot"><span>Member since 2026</span><b>24/7</b></span>
         </div>
       </figure>
@@ -587,7 +605,7 @@
       <div class="vx-head">
         <p class="pulse-eyebrow">Hackers make better defenders</p>
         <h2 id="vx-team-title">Built by people who know how attacks&nbsp;work.</h2>
-        <p class="vx-team-lede">VEX is built by people who’ve worked on both sides of the attack: offensive research, detection engineering and incident response. They bring attacker thinking to the judgment your defense needs.</p>
+        <p class="vx-team-lede">Unmanned is built by people who’ve worked on both sides of the attack: offensive research, detection engineering and incident response. They bring attacker thinking to the judgment your defense needs.</p>
       </div>
       <div class="vx-members">
         <div class="vx-member"><div class="vx-member-top"><img src="../../static/team-david-hunt.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Founder</p><p class="vx-person">David Hunt</p></div></div><p class="vx-past">MITRE · Mandiant · USG</p></div>
@@ -649,8 +667,10 @@
   (function(){
   const svg=document.getElementById('au-ekg-svg'),counter=document.getElementById('au-ekg-count'),NS='http://www.w3.org/2000/svg';
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  svg.innerHTML='<line class="ahead"/><path class="trace"/><line class="scan" y1="0"/><circle class="halo" r="6"/><circle class="head" r="6"/>';
-  const $=c=>svg.querySelector('.'+c),trace=$('trace'),ahead=$('ahead'),scan=$('scan'),dots=svg.querySelectorAll('circle');
+  svg.innerHTML='<defs><linearGradient id="au-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-opacity=".45"/><stop offset="1" stop-opacity="0"/></linearGradient>'
+   +'<linearGradient id="au-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-opacity=".35"/><stop offset="1" stop-opacity="1"/></linearGradient></defs>'
+   +'<line class="ahead"/><path class="area"/><path class="trace"/><line class="scan" y1="0"/><circle class="halo" r="6"/><circle class="head" r="6"/>';
+  const $=c=>svg.querySelector('.'+c),trace=$('trace'),area=$('area'),fade=svg.querySelector('#au-fade'),ahead=$('ahead'),scan=$('scan'),dots=svg.querySelectorAll('circle');
   let W=0,H=0,base=0,minute=0,slots=new Array(60).fill(0),filled=0;
   function resize(){W=svg.clientWidth;H=svg.clientHeight;base=H-8;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
    ahead.setAttribute('x2',W);ahead.setAttribute('y1',base);ahead.setAttribute('y2',base);scan.setAttribute('y2',base);draw();}
@@ -660,11 +680,18 @@
    const head=(t-m)/1000,drawn=Math.floor(head);
    if(drawn>filled){const add=LIVE.events(drawn-filled);for(let i=0;i<add.length;i++)slots[filled+i]=add[i];filled=drawn;counter.textContent=slots.reduce((a,b)=>a+b,0).toLocaleString();}
    if(!W)return;
-   const w=W/60,amp=base-8,max=Math.max(6,...slots),p=(x,y)=>x.toFixed(1)+','+y.toFixed(1),idle=i=>base-3*Math.sin(i*2.1)-1.5*Math.sin(i*4.3);
-   let d='M0,'+idle(0).toFixed(1);
-   for(let i=0;i<drawn;i++){const x=i*w,c=slots[i];if(!c){d+=' L'+p(x+w,idle(i+1));continue;}const hh=amp*Math.max(.25,c/max),y=idle(i);
-    d+=' L'+p(x+w*.3,y)+' L'+p(x+w*.45,y-hh)+' L'+p(x+w*.6,y+Math.min(hh*.4,8))+' L'+p(x+w*.75,y)+' L'+p(x+w,idle(i+1));}
-   const hx=head*w,hy=idle(head);trace.setAttribute('d',d+' L'+p(hx,hy));
+   const w=W/60,amp=base-8,p=(x,y)=>x.toFixed(1)+','+y.toFixed(1),idle=i=>base-3*Math.sin(i*2.1)-1.5*Math.sin(i*4.3);
+   // one beat (its height set by that second's events against a fixed scale, so it never changes once drawn): flat, a sharp rise, a dip below the line, back to the line. A few beats are two or three seconds wide;
+   // each beat's width is fixed when it starts, and the line is cut at the moving head
+   const rnd=n=>{const v=Math.sin(n*12.9898+m/60000*78.233)*43758.5453;return v-Math.floor(v);};
+   const hx=head*w,hy=idle(head),pts=[[0,idle(0)]];
+   for(let i=0;i<drawn;){const x=i*w,c=slots[i];if(!c){pts.push([x+w,idle(i+1)]);i++;continue;}
+    const k=rnd(i)<.25?2+Math.floor(rnd(i+.5)*2):1,bw=k*w,y=idle(i),hh=amp*Math.min(1,Math.max(.25,c/12));
+    pts.push([x+bw*.3,y],[x+bw*.45,y-hh],[x+bw*.6,y+Math.min(hh*.4,8)],[x+bw*.75,y],[x+bw,idle(i+k)]);i+=k;}
+   let d='M'+p(...pts[0]);
+   for(let n=1;n<pts.length;n++){const [x,y]=pts[n];if(x<=hx){d+=' L'+p(x,y);continue;}
+    const [x0,y0]=pts[n-1];d+=' L'+p(hx,y0+(y-y0)*(hx-x0)/(x-x0));break;}
+   const line=d+' L'+p(hx,hy);trace.setAttribute('d',line);area.setAttribute('d',line+' L'+p(hx,H)+' L0,'+H+' Z');fade.setAttribute('x2',Math.max(hx,1));
    ahead.setAttribute('x1',hx);scan.setAttribute('x1',hx);scan.setAttribute('x2',hx);dots.forEach(c=>{c.setAttribute('cx',hx);c.setAttribute('cy',hy);c.setAttribute('r',Math.min(6,Math.max(3.5,W/220)));});}
   new ResizeObserver(resize).observe(svg);
   if(still)setInterval(draw,1000);else{const loop=()=>{draw();requestAnimationFrame(loop);};loop();}
@@ -700,7 +727,7 @@
   const SIG=[['Impossible travel',904,58],['Brute-force attack',734,162],['Probable token replay',950,262],['Stale user account',734,362],['End-of-life device',904,466]];
   // what came of each signal; anything not listed was handled by VEX
   const OUT={'Impossible travel':'analyst','User excluded from MFA':'analyst','End-of-life device':'found','Missing DMARC record':'found'};
-  const SAY={vex:['check-circle','Handled by VEX','lightning'],found:['check-circle','Found by VEX','lightning'],analyst:['check-circle','Checked by our analyst','user']};
+  const SAY={vex:['check-circle','Handled automatically','lightning'],found:['check-circle','Found by testing','lightning'],analyst:['check-circle','Checked by our analyst','user']};
   // [kind, x, y]: a source logo, or a Dot as d:color:icon
   const LAY={
    wide:{W:1200,H:530,vex:[600,270],f:1,r:30,items:[['microsoft',370,209],['google',96,242],['aws',124,96],['cloudflare',330,96],['github',226,172],
@@ -737,17 +764,14 @@
      el('image',{href:'../../vex/static/logos/'+LOGO[kind],x:x-ls/2,y:y-ls/2,width:ls,height:ls,preserveAspectRatio:'xMidYMid meet','clip-path':'url(#vx-round)'},it);
      label(k==='tall'&&kind==='microsoft'?'MS 365':NAME[kind],x,y+r,it);}
    }
-   // VEX
+   // the center
    const R=56*f,vg=el('g',{class:'vx'});el('circle',{class:'rip',cx:vx,cy:vy,r:R},vg);el('circle',{class:'rip b',cx:vx,cy:vy,r:R},vg);
    el('circle',{class:'vx-halo',cx:vx,cy:vy,r:R+14*f,'stroke-width':6*f},vg);
-   // the same flat ball as the loop further down: a shaded edge, a lit face, a soft highlight and a few specks
-   const ball=el('g',{class:'vx-ball'},vg);el('circle',{r:R,cx:vx,cy:vy},el('clipPath',{id:'vx-clip'},defs));
-   el('circle',{class:'vx-core',cx:vx,cy:vy,r:R},ball);const face=el('g',{'clip-path':'url(#vx-clip)'},ball);
-   el('circle',{class:'vx-lit',cx:vx+R*.14,cy:vy-R*.16,r:R*.88},face);
-   const specks=el('g',{class:'vx-specks'},face);for(let i=0,q=3;i<26;i++){q=(q*9301+49297)%233280;const a=i*2.4,d=R*.9*Math.sqrt(q/233280);el('circle',{cx:vx+Math.cos(a)*d,cy:vy+Math.sin(a)*d,r:(i%3?.9:1.6)*f},specks)}
-   el('circle',{class:'vx-shine',cx:vx+R*.42,cy:vy-R*.42,r:R*.26},face);
-   el('text',{class:'vx-name',x:vx,y:vy+4*f,'text-anchor':'middle','font-size':27*f},ball).textContent='VEX';
-   el('text',{class:'vx-kind',x:vx,y:vy+23*f,'text-anchor':'middle','font-size':Math.max(14*f,10*g.W/(curW||g.W))},ball).textContent=TERM.abbr;
+   // the Unmanned mark on a dark disc
+   const ball=el('g',{class:'vx-ball'},vg);
+   el('circle',{class:'vx-disc',cx:vx,cy:vy,r:R},ball);
+   const mh=R*1.05,mw=mh*55/60;
+   el('image',{href:'../../brand/static/unmanned-mark-white.svg',x:vx-mw/2,y:vy-mh/2,width:mw,height:mh},ball);
    // signals, a live tally: each time a dot reaches a card, a new signal takes it over. Wide: five cards down the right,
    // each changing in place. Phones: two slots under VEX; the new signal takes the top one and pushes the last one down
    // and out (three cards, reused)
@@ -910,8 +934,8 @@
     <div class="foot-main">
       <a class="foot-logo" href="/"><img src="../../brand/static/unmanned-logo-white.svg" width="131" height="24" alt="Unmanned"></a>
       <nav class="flinks" aria-label="Site">
-        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/detections/">What VEX detects</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/api/">VEX API</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/slack">VEX for Slack</a></div><span class="fsep" aria-hidden="true">·</span>
-        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/team/">About us</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs fext" href="https://gounmanned.substack.com/" target="_blank" rel="noopener noreferrer">Our research</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/privacy/">Privacy</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/terms/">Terms of service</a></div>
+        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/api/">Developer API</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/team/">About us</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs fext" href="https://gounmanned.substack.com/" target="_blank" rel="noopener noreferrer">Our research</a></div><span class="fsep" aria-hidden="true">·</span>
+        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/privacy/">Privacy</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/terms/">Terms of service</a></div>
       </nav>
     </div>
     <span class="fcopy">© 2026 Unmanned, Inc.</span>

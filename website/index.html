@@ -52,7 +52,7 @@
   /* ---------- HOMEPAGE ---------- */
   h1,h2,h3,h4{text-wrap:balance;} p,li{text-wrap:pretty;}
   .vx-head{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;}
-  .vx-head h2{font-weight:600;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-primary);}
+  .vx-head h2{font-weight:700;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-primary);}
 
   /* the picture: Dots and sources feed in, signals come out, drawn over a dot grid (canvas) */
   .vx-hero{position:relative;background:var(--color-surface-band);overflow:hidden;}
@@ -124,7 +124,7 @@
   }
   /* ---------- TEAM ---------- */
 
-  .vx-team{background:var(--color-surface-subtle);}
+  .vx-team{background:var(--color-surface-page);}
   .vx-team .wrap{display:flex;flex-direction:column;align-items:center;gap:32px;padding:96px 0;}
   .vx-team h2{max-width:636px;text-align:center;}
   .vx-team-lede{max-width:700px;text-align:center;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
@@ -137,7 +137,8 @@
   .vx-past{font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-tertiary);}
 
   @media (max-width:767px){
-    .vx-team .wrap{gap:24px;padding:64px 0;}
+    .vx-team .wrap{gap:24px;padding:56px 0;align-items:flex-start;}
+    .vx-head,.vx-team h2,.vx-team-lede{align-items:flex-start;text-align:left;}
     .vx-members{flex-direction:column;gap:24px;align-self:stretch;}
     .vx-member{padding:0;border-left:0;}
     .vx-member img{width:72px;height:72px;}
@@ -233,14 +234,13 @@
   .au-people-copy{display:flex;flex-direction:column;gap:16px;}
   .au-people-copy .au-h2{margin-bottom:8px;}
   .au-people{overflow:hidden;}
-  .au-card-fig{position:relative;margin:0;perspective:1200px;}
+  .au-card-fig{position:relative;margin:0;}
   .au-card-fig::before{content:"";position:absolute;inset:-35% -25%;z-index:0;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--color-neutral-400) 30%,transparent),transparent);}
   .au-card-fig .au-card{z-index:1;}
   .au-card{position:relative;display:grid;grid-template-rows:auto 1fr auto auto;gap:12px;aspect-ratio:1.586;padding:28px;border-radius:16px;overflow:hidden;
     background:linear-gradient(140deg,var(--color-neutral-700),var(--color-neutral-900) 55%,var(--color-neutral-800));
-    border:1px solid var(--color-border-default);box-shadow:0 40px 80px -20px var(--color-alpha-black-50);transform:rotateY(-14deg) rotateX(6deg) rotate(-2deg);transition:transform .6s cubic-bezier(.2,.8,.2,1);}
+    border:1px solid var(--color-border-default);box-shadow:0 40px 80px -20px var(--color-alpha-black-50);}
   .au-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,var(--color-alpha-white-8) 48%,transparent 60%);pointer-events:none;}
-  .au-card-fig:hover .au-card{transform:none;}
   .au-card-logo{width:110px;height:auto;}
   .au-chip{align-self:center;width:48px;height:36px;border-radius:6px;background:linear-gradient(135deg,var(--color-neutral-300),var(--color-neutral-500) 60%,var(--color-neutral-350));}
   .au-card-line{display:flex;flex-direction:column;gap:6px;font-family:var(--font-mono);font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-text-primary);}
@@ -263,19 +263,24 @@
     .au-cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   }
   @media (max-width:767px){
-    .au-hero .wrap{padding:32px 0 64px;}
-    .au-ekg{margin-top:32px;}
+    .au-hero .wrap{padding:28px 0 40px;}
+    .au-ekg{margin-top:24px;}
     .au-copy{flex-direction:column;align-items:flex-start;}
     .au-hero h1{font-size:clamp(34px,calc(14.6vw - 5px),88px);}
     .au-rate b{font-size:40px;}
     .au-rate{gap:8px;}
-    .au-problem,.au-people,.au-cats{padding:72px 0;}
-    .au-close{padding:96px 0;}
-    .au-cat-grid{grid-template-columns:minmax(0,1fr);margin-top:40px;}
-    .au-card{padding:20px;transform:rotate(-2deg);}
+    .au-problem,.au-people,.au-cats{padding:56px 0;}
+    .au-close{padding:80px 0;}
+    .au-cats .au-h2,.au-center{text-align:left;margin-inline:0;}
+    .au-cat-grid{grid-template-columns:minmax(0,1fr);margin-top:28px;}
+    .au-cat-grid li{gap:2px;padding:14px 0;}
+    .au-cat-grid b{font-size:18px;}
+    .au-cat-grid span{font-size:15px;line-height:22px;}
+    .au-people .wrap{gap:40px;}
+    .au-card{padding:20px;}
   }
   @media (max-width:400px){.au-card{gap:6px;padding:16px;}.au-card-logo{width:90px;}.au-chip{width:36px;height:27px;}.au-card-line{font-size:13px;gap:4px;}.au-card-mail{font-size:12px;}}
-  @media (prefers-reduced-motion:reduce){.au-card{transition:none;}.au-ekg-dot,.au-ekg-svg .halo{animation:none;}}
+  @media (prefers-reduced-motion:reduce){.au-ekg-dot,.au-ekg-svg .halo{animation:none;}}
 </style>
 </head>
 <body>

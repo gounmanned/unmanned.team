@@ -2,19 +2,30 @@
 <html lang="en" data-theme="dark" data-surface="web">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fully autonomous cybersecurity (experiment)</title>
 <meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fully autonomous cybersecurity | Unmanned</title>
 <meta name="description" content="This isn’t an AI SOC. It’s the security harness your team needs but shouldn’t have to build, already at work.">
+<meta property="og:title" content="Fully autonomous cybersecurity." />
+<meta property="og:description" content="This isn’t an AI SOC. It’s the security harness your team needs but shouldn’t have to build, already at work." />
+<meta property="og:url" content="https://unmanned.team/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Unmanned" />
+<meta property="og:image" content="https://unmanned.team/static/og/home.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Fully autonomous cybersecurity. Unmanned" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
-<!-- shared:head --><link rel="preload" href="../../static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- shared:head --><link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-icons.css">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-components.css">
 <script src="https://cdn.unmanned.team/pulse/v1/pulse.js" defer></script>
-<link rel="stylesheet" href="../../static/site.css"><!-- /shared:head -->
+<link rel="stylesheet" href="/static/site.css">
+<link rel="stylesheet" href="/exp/autonomous/new-site.css"><!-- /shared:head -->
 <style>
   /* shared:basecss */ /* Base, class bar and header rules the main pages keep in their own <style> (API and detections style these
      their own way, so they are not in site.css). */
@@ -39,19 +50,15 @@
   html.header-hidden .classbar{transform:translateY(-100%);opacity:0;}
   /* /shared:basecss */
 
-  /* ---------- MEET VEX ---------- */
+  /* ---------- HOMEPAGE ---------- */
   h1,h2,h3,h4{text-wrap:balance;} p,li{text-wrap:pretty;}
   .vx-head{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;}
-  .vx-head h2,.vx-faq h2{font-weight:600;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-primary);}
+  .vx-head h2{font-weight:700;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-primary);}
 
-  /* hero: copy, the in > VEX > out picture on a dot grid (drawn in the canvas), then the three callouts overlapping its foot */
+  /* the picture: Dots and sources feed in, signals come out, drawn over a dot grid (canvas) */
   .vx-hero{position:relative;background:var(--color-surface-band);overflow:hidden;}
   .vx-hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
   .vx-hero .wrap{position:relative;display:flex;flex-direction:column;align-items:center;padding:64px 0 152px;}
-  .vx-copy{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;}
-  .vx-copy h1{font-weight:600;font-size:var(--type-display-size);line-height:var(--type-display-line-height);letter-spacing:-0.02em;color:var(--color-text-primary);}
-  .vx-copy .vx-lede{max-width:960px;font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
-  .vx-short{display:none;}
   .vx-fig{position:relative;width:min(950px,100%);aspect-ratio:1200/530;margin-top:40px;}
   .vx-fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
   /* pause / play for each animation: pause while it runs, play once it has stopped (paused or settled on its own) */
@@ -63,12 +70,7 @@
   .vx-fig .out{fill:none;stroke:var(--color-accent-default);stroke-width:1.5;opacity:.55;}
   .vx-fig .src .bg{fill:var(--color-surface-page);stroke:var(--color-border-strong);}
   .vx-fig .lbl{font-weight:500;fill:var(--color-text-secondary);stroke:var(--color-surface-band);stroke-width:.4em;stroke-linejoin:round;paint-order:stroke;}
-  .vx-fig .vx-core{fill:color-mix(in srgb,var(--color-pink-500),var(--color-pink-700) 55%);}
-  .vx-fig .vx-lit{fill:var(--color-accent-default);}
-  .vx-fig .vx-shine{fill:var(--color-text-on-accent);opacity:.16;}
-  .vx-fig .vx-specks{fill:var(--color-pink-300);opacity:.55;}
-  .vx-fig .vx-kind{fill:var(--color-text-on-accent);}
-  /* a signal: what VEX saw, then what came of it */
+  /* a signal: what was seen, then what came of it */
   .vx-eco{container-type:inline-size;}
   .vx-sig{position:absolute;box-sizing:border-box;translate:0 -50%;padding:.6em .95em .65em;background:var(--color-surface-page);border:1px solid var(--color-border-strong);border-radius:8px;
     font:500 max(11px,1.25cqi)/1.5 var(--font-sans);color:var(--color-text-primary);white-space:nowrap;overflow:hidden;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.9,.3,1.25),border-color .4s;}
@@ -99,7 +101,6 @@
   .vx-all li img{width:20px;height:20px;object-fit:contain;}
   .vx-more{font:inherit;}
   .vx-fig .vx-halo{fill:none;stroke:var(--color-pink-100);}
-  .vx-fig .vx-name{font-weight:700;fill:var(--color-text-on-accent);}
   .vx-fig .rip{fill:none;stroke:var(--color-accent-default);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:vx-rip 2.8s ease-out infinite;}
   .vx-fig .rip.b{animation-delay:1.4s;}
   .vx-fig.is-still .rip{animation:none;opacity:0;}   /* paused or settled: the rings rest too */
@@ -110,71 +111,21 @@
   .vx-fig .h{opacity:0 !important;}
   .vx-fig .src.h{transform:scale(.4);}
 
-  /* "View all": a Pulse popover with the sources VEX reads */
-  .vx-more{font:inherit;}
-
-  /* the loop: a close-up of VEX on a tilted orbit, on the hero's dot grid */
-  .vx-fig.vx-ring{width:100%;max-width:600px;aspect-ratio:590/305;margin:0;justify-self:center;}
-  .vx-ring::before{content:"";position:absolute;inset:-24px;opacity:.25;pointer-events:none;
-    background:radial-gradient(circle,var(--color-border-default) 1.5px,transparent 1.6px) center / 24px 24px;
-    -webkit-mask:radial-gradient(closest-side,#000 55%,transparent);mask:radial-gradient(closest-side,#000 55%,transparent);}
-  .vx-ring .vx-marble{position:absolute;pointer-events:none;}
-  .vx-ring .track{fill:none;stroke:var(--color-border-default);stroke-width:1.5;}
-  .vx-ring .chev{fill:none;stroke:var(--color-border-mid);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
-  .vx-ring .head{fill:var(--color-accent-default);}
-  .vx-ring .rip-out{fill:none;stroke:var(--color-accent-default);stroke-width:1.5;}
-  .vx-ring .card-shadow{fill:var(--color-shadow-offset);}
-  .vx-ring .card-face{fill:var(--color-surface-page);stroke:var(--color-border-mid);stroke-width:1;}
-  .vx-ring .card-label{font-weight:600;fill:var(--color-text-primary);}
-  .vx-ring .card-say{fill:var(--color-text-secondary);}
-  .vx-ring .card .d,.vx-ring .card .ic{fill:var(--color-neutral-400);transition:fill .3s;}
-  .vx-ring .card.lit .d,.vx-ring .card.lit .ic{fill:var(--color-accent-default);}
-  .vx-ring .card.lit .card-face{stroke:var(--color-accent-default);}
-
-  /* what VEX comes with */
-  .vx-prepared{background:var(--color-surface-subtle);}
-  .vx-prepared .wrap{display:flex;flex-direction:column;align-items:center;gap:56px;padding:96px 0;}
-  .vx-prepared .pulse-checklist{width:min(760px,100%);}
-
-  /* FAQ */
-  .vx-faq .wrap{display:flex;flex-direction:column;align-items:center;gap:56px;padding:96px 0;}
-  .vx-faq .pulse-accordion{width:min(760px,100%);}
-  .vx-faq h2{text-align:center;}
-  .vx-ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
-
-  /* closing band: a dark-theme section */
-  .vx-close{background:var(--color-surface-page);}
-  .vx-close .wrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding:112px 0;text-align:center;}
-  .vx-close-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 24px;}
-  .vx-close-row h2{font-weight:600;font-size:var(--type-heading-subsection-size);line-height:var(--type-heading-subsection-line-height);letter-spacing:-0.01em;color:var(--color-text-primary);}
-
-  /* below 900 the callouts and the loop stack: side by side, the loop picture would shrink to about 200px and its
-     labels to the 11px floor */
   @media (min-width:768px) and (max-width:900px){.vx-eco .vx-play{bottom:-36px;}}
   @media (max-width:767px){
     .vx-fig{aspect-ratio:600/710;width:min(480px,100%);margin-top:28px;}
-    .vx-copy h1{font-size:min(44px,9.6vw);line-height:1.12;}
-    .vx-long,.vx-how{display:none;}.vx-short{display:inline;}
     .vx-sig{left:50% !important;translate:-50% -50%;font-size:max(12px,3.5cqi);}
     /* the two groups' names sit in the top corners, Signals to the right above its cards */
     .vx-tag{top:var(--py);}
     .vx-tag--dots{left:0;translate:0 -50%;font-size:17px;line-height:20px;padding:8px 0;gap:5px;}
     .vx-tag--int,.vx-tag--sig{left:auto;right:0;padding:4px 0;}
     .vx-fig :is(.vx-tag--int,.vx-tag--sig){translate:0 -50%;}
-    .vx-tag--dots img{width:15px;height:15px;}
-    .vx-fig.vx-ring{max-width:420px;}   /* the phone loop layout stays phone-sized on small tablets */
+    .vx-tag--dots img{width:15px;height:15px;}   
     .vx-hero .wrap{padding-top:32px;}
-    .vx-prepared .wrap,.vx-faq .wrap{gap:40px;padding:64px 0;}
-    .vx-close .wrap{padding:64px 0;}
   }
-  /* ---------- VEX COMES PREPARED, TEAM, FAQ, GET STARTED ---------- */
-  .vx-prepared{background:var(--color-surface-page);}
-  .vx-prepared-lede{display:flex;flex-direction:column;align-items:center;margin-top:8px;font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
-  .vx-prepared-lede small{font-size:var(--type-body-sm-size);line-height:var(--type-body-sm-line-height);}
-  .vx-quiet.pulse-link{color:inherit;}
-  .vx-quiet.pulse-link:hover{color:var(--color-text-accent);}
-  button.vx-quiet{padding:0;border:0;background:none;text-align:left;cursor:pointer;}
-  .vx-team{background:var(--color-surface-subtle);}
+  /* ---------- TEAM ---------- */
+
+  .vx-team{background:var(--color-surface-page);}
   .vx-team .wrap{display:flex;flex-direction:column;align-items:center;gap:32px;padding:96px 0;}
   .vx-team h2{max-width:636px;text-align:center;}
   .vx-team-lede{max-width:700px;text-align:center;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
@@ -185,153 +136,31 @@
   .vx-member img{width:104px;height:104px;object-fit:cover;filter:grayscale(1);border:1px solid var(--color-border-default);border-radius:var(--radius-sm);box-sizing:border-box;}
   .vx-person{margin-top:4px;font-weight:600;font-size:var(--type-body-md-size);line-height:var(--type-body-md-line-height);color:var(--color-text-secondary);}
   .vx-past{font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-tertiary);}
-  .vx-faq{background:var(--color-surface-page);}
-  .vx-close .vx-close-row h2{color:var(--color-text-primary);}
-  /* the drawer behind "No third-party code" */
-  .vx-deps .pulse-drawer__body{display:flex;flex-direction:column;gap:24px;padding-bottom:40px;color:var(--color-text-secondary);font-size:var(--type-body-sm-size);line-height:var(--type-body-sm-line-height);}
-  .vx-deps-intro p + p{margin-top:8px;}
-  .vx-deps-pic{position:relative;margin:0;}
-  .vx-deps-pic > img{display:block;width:100%;height:auto;}
-  .vx-deps-tag{position:absolute;left:37.04%;top:4.37%;width:25.64%;}
-  .vx-deps-tag img{display:block;width:100%;height:auto;}
-  .vx-deps-tag b{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-on-contrast);}
-  .vx-deps-part{display:flex;flex-direction:column;gap:8px;}
-  .vx-deps-part .pulse-progress{max-width:320px;margin-top:8px;}
-  .vx-deps h3{font-weight:600;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);}
-  .vx-deps ul{margin:0;padding-left:21px;display:grid;gap:8px;}
-  .vx-deps li b,.vx-deps-one strong{display:block;font-weight:700;}
-  .vx-deps hr{width:100%;margin:0;border:0;border-top:1px solid var(--color-border-default);}
-  .vx-deps-one{display:flex;align-items:center;gap:16px;margin-top:8px;}
-  .vx-deps-one > b{font-weight:600;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-success);}
-  .vx-deps-note{margin-top:8px;font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);}
-  .vx-deps-by{display:flex;gap:16px;align-items:flex-start;}
-  .vx-deps-by img{width:80px;height:80px;object-fit:cover;filter:grayscale(1);border:1px solid var(--color-text-disabled);box-sizing:border-box;}
-  .vx-deps-by > div{display:flex;flex-direction:column;gap:4px;align-items:flex-start;}
-  .vx-deps-title{font-weight:600;font-size:var(--type-body-md-size);line-height:var(--type-body-md-line-height);}
-  .vx-deps-by .pulse-link{margin-top:12px;}
+
   @media (max-width:767px){
-    .vx-team .wrap{gap:24px;padding:64px 0;}
+    .vx-team .wrap{gap:24px;padding:56px 0;align-items:flex-start;}
+    .vx-head,.vx-team h2,.vx-team-lede{align-items:flex-start;text-align:left;}
     .vx-members{flex-direction:column;gap:24px;align-self:stretch;}
     .vx-member{padding:0;border-left:0;}
     .vx-member img{width:72px;height:72px;}
-    .vx-prepared-lede{font-size:18px;line-height:28px;}
   }
   @media (prefers-reduced-motion:reduce){.vx-fig .rip{animation:none;opacity:0;}.vx-sig,.vx-sig > span{animation:none;transition:none;}}
 
-  .vs-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 32px;margin-top:8px;}
-
   .vx-hero .wrap{padding-bottom:88px;}
 
-  /* the fake email: the outcome, in place of an explanation of DMARC */
-  .vs-look h2{font-weight:600;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-primary);}
-  /* who handles what: three points, each with a smaller ring, beside the rows they are about */
-  .vs-lower{width:100%;display:flex;flex-direction:column;align-items:center;}
-  .vs-who{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:24px;}
-  .vs-who li{position:relative;padding-left:56px;}
-  .vs-who li::before{content:"";position:absolute;left:17px;top:14px;box-sizing:border-box;width:34px;height:34px;transform:translate(-50%,-50%);border:3px solid var(--color-accent-default);border-radius:50%;}
-  .vs-who li:nth-child(2)::before{width:24px;height:24px;border-color:var(--color-neutral-600);}
-  .vs-who li:nth-child(3)::before{width:14px;height:14px;border-width:2px;border-color:var(--color-neutral-500);}
-  .vs-who li:not(:last-child)::after{content:"";position:absolute;left:16px;top:31px;bottom:-26px;width:2px;background:var(--color-neutral-300);transform-origin:50% 0;transition:transform .4s ease;}
-  .vs-who li:nth-child(2)::after{top:26px;bottom:-31px;}
-  .vs-who h3{font-weight:600;font-size:20px;line-height:28px;color:var(--color-text-primary);}
-  /* the script moves the copy beside the card, so it holds still: it slides up into place, waits, then fades up and away */
-  .vs-js .vs-who li{opacity:0;transform:translateY(12px);transition:opacity .35s ease,transform .35s ease;}
-  .vs-js .vs-who li:not(:has(+ .is-on))::after{transform:scaleY(0);}
-
-  /* look and watch */
-  .vs-look{position:relative;background:var(--color-surface-subtle);overflow-x:clip;}
-  .vs-look .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding:96px 0;}
-  .vs-look-copy{display:flex;flex-direction:column;gap:72px;}
-  .vs-look-copy p{margin-top:16px;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
-  .vs-look-copy b{font-weight:600;}
-  .vs-look-pic{display:flex;flex-direction:column;align-items:center;}
-  .vs-join{width:100%;max-width:534px;margin-top:-8px;fill:none;stroke:var(--color-accent-default);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 4;}
-  .vs-join .tip{stroke-dasharray:none;}
-  .vs-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:534px;}
-  .vs-box-cap{text-align:center;font-size:13px;line-height:18px;color:var(--color-text-secondary);padding-bottom:8px;}
-  .vs-boxes > div{display:flex;flex-direction:column;}
-  .vs-box{flex:1;padding:12px 16px 20px;background:var(--color-neutral-100);border-radius:var(--radius-sm);}
-  .vs-box .pulse-eyebrow{justify-content:center;text-align:center;padding-bottom:10px;border-bottom:1px solid var(--color-border-default);}
-  .vs-box ul{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 4px;}
-  .vs-box li{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;line-height:16px;color:var(--color-text-secondary);}
-  .vs-src{display:grid;place-items:center;box-sizing:border-box;width:36px;height:36px;border:1px solid var(--color-border-mid);border-radius:50%;background:var(--color-surface-page);}
-  .vs-src img{width:20px;height:20px;object-fit:contain;}
-  .vs-src[class*="vs-src--"]{border:0;color:var(--color-text-on-accent);}
-  .vs-src--g{background:var(--illo-dot-green);}.vs-src--a{background:var(--illo-dot-yellow);}.vs-src--c{background:var(--illo-dot-cyan);}.vs-src--p{background:var(--illo-dot-purple);}
-  @media (max-width:900px){.vs-look .wrap{grid-template-columns:minmax(0,1fr);gap:56px;padding:64px 0;}.vs-look-copy{gap:40px;}}
-  /* phones: the card holds the top of the screen and the copy for each step fades in place under it, so no copy ever slides
-     behind the card */
   @media (max-width:767px){
     .vx-hero .wrap{padding-bottom:48px;}
-      /* one point at a time, in the same place */
-    .vs-who{margin-top:4px;}
-    .vs-js .vs-who{gap:0;}
-    .vs-js .vs-who li{grid-area:1/1;transform:none;transition-duration:.2s;}
-    .vs-js .vs-who li::after{display:none;}
-    .vs-js .vs-who li:has(+ .is-on){opacity:0;}
-    .vs-who li{padding-left:46px;}
-    .vs-who h3{font-size:18px;}
   }
-  /* the narrowest phones are short too: tighter type so the card and the copy share one screen */
+  /* the narrowest phones: smaller group names in the picture */
   @media (max-width:340px){
     .vx-tag--int,.vx-tag--sig{font-size:11px;gap:4px;}
-    .vs-who h3{font-size:16px;line-height:28px;}
-  }
-  @media (max-height:700px) and (min-width:768px){.vs-who{gap:16px;margin-top:4px;}}
-
-  /* ---------- SECURITY THAT WORKS FOR YOU: who does the work, and a week of it ---------- */
-  .vh-resp{background:var(--color-surface-page);}
-  .vh-resp .wrap{display:flex;flex-direction:column;gap:48px;padding:80px 0;}
-  .vh-resp h2,.vs-look h2{font-weight:600;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.015em;color:var(--color-text-primary);}
-  .vh-resp-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,532px);gap:40px;align-items:start;}
-  .vh-resp .vs-who{margin:0;}
-  .vh-resp .vs-who h3{font-size:var(--type-heading-card-size);line-height:var(--type-heading-card-line-height);letter-spacing:-0.005em;}
-  .vh-resp .vs-who li p{margin-top:6px;font-size:16px;line-height:24px;color:var(--color-text-secondary);}
-  .vh-work{display:flex;flex-direction:column;gap:16px;}
-  .vh-table{padding-left:24px;font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-primary);}
-  .vh-heads,.vh-table li{display:grid;grid-template-columns:133px minmax(0,1fr);gap:16px;align-items:center;padding:0 16px 0 60px;border:1px solid var(--color-border-default);}
-  .vh-heads{min-height:33px;box-sizing:border-box;background:var(--color-surface-subtle);border-radius:12px 12px 0 0;font:400 var(--type-mono-eyebrow-size)/var(--type-mono-eyebrow-line-height) var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-tertiary);}
-  .vh-table ul{margin:0;padding:0;list-style:none;}
-  .vh-table li{position:relative;min-height:45px;box-sizing:border-box;padding-top:10px;padding-bottom:10px;border-top:0;background:var(--color-surface-page);}
-  .vh-table li:last-child{border-radius:0 0 12px 12px;}
-  .vh-table b{font-weight:600;}
-  .vh-who{position:absolute;left:-24px;top:50%;translate:0 -50%;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:var(--color-surface-band);border:1px solid var(--color-border-mid);border-radius:var(--radius-tag);font-weight:500;color:var(--color-text-secondary);}
-  /* ---------- WE DON'T JUST WATCH / WE LOOK: copy on the left, the loop and what it reaches on the right ---------- */
-  .vs-look .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"watch pic" "look pic";gap:40px 32px;padding:80px 0;}
-  .vs-look-copy{display:contents;}
-  .vh-watch{grid-area:watch;align-self:center;}.vh-look{grid-area:look;align-self:end;}
-  .vs-look-pic{grid-area:pic;}
-  .vs-look-copy .pulse-link{margin-top:16px;}
-  .vs-look-copy p{font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);}
-  @media (max-width:900px){
-    .vh-resp-cols{grid-template-columns:minmax(0,1fr);gap:48px;}
-    .vs-look .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"watch" "pic" "look";gap:40px;}
-    .vs-look-pic{display:contents;}
-    .vs-look-pic > .vx-ring{grid-area:pic;}
-    .vs-look-pic > .vs-lower{grid-row:4;}
-  }
-  @media (max-width:767px){
-    .vh-resp .wrap{gap:32px;padding:64px 0;}
-    .vs-look .wrap{padding:64px 0;gap:32px;}
-    .vh-resp h2,.vs-look h2{font-size:30px;line-height:36px;}
-    .vh-resp .vs-who h3{font-size:18px;line-height:28px;}
-    .vs-look-copy p{font-size:16px;line-height:24px;}
-    .vh-heads,.vh-table li{grid-template-columns:minmax(0,1fr);gap:2px;padding-left:60px;padding-right:12px;}
-    .vh-heads span + span{display:none;}
-    .vh-work .pulse-tabs{overflow-x:auto;}
-  }
-  @media (max-width:340px){
-    .vh-work .pulse-tab{padding-left:10px;padding-right:10px;}
   }
 
-
-  /* autonomous: the whole page is dark */
+  /* the whole page is dark */
   :root{--classbar-h:0px;}
   .header-links{display:flex !important;}
   h1,h2,h3{text-wrap:balance;}
-  main > section + section{border-top:1px solid var(--color-border-subtle);}
   .au-h2{font-weight:700;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.03em;color:var(--color-text-primary);}
-  .au-h3{font-weight:600;font-size:var(--type-heading-subsection-size);line-height:var(--type-heading-subsection-line-height);letter-spacing:-0.02em;color:var(--color-text-primary);}
   .au-lede{font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
 
   /* hero: one huge line, one sentence, one button, then the heartbeat */
@@ -344,7 +173,7 @@
   .au-copy .au-hero-lede{max-width:600px;}
   .au-hero-lede{font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
 
-  /* the heartbeat: events per second across every account, one minute per sweep, with the auto-close rate above it */
+  /* the heartbeat: events per second across every account, one minute per sweep, with the auto-close rate under it */
   .au-ekg{position:relative;flex:1;display:flex;flex-direction:column;margin:24px 0 0;}
   .au-ekg-svg{display:block;width:100%;flex:1 1 0;min-height:110px;max-height:240px;overflow:visible;}
   @media (orientation:portrait){.au-ekg-svg{flex:none;height:clamp(150px,42vw,220px);}}
@@ -400,21 +229,19 @@
   .au-cat-grid b::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--color-accent-default);}
   .au-cat-grid span{padding-left:18px;color:var(--color-text-secondary);}
   .au-call{display:block;margin-bottom:8px;font-weight:700;color:var(--color-text-primary);}
-  .au-price{margin-top:40px;color:var(--color-text-primary);}
 
-  /* never unattended, one price for all of it, and the member card */
+  /* unmanned, never unattended, and the member card */
   .au-people .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:80px;align-items:center;}
   .au-people-copy{display:flex;flex-direction:column;gap:16px;}
   .au-people-copy .au-h2{margin-bottom:8px;}
   .au-people{overflow:hidden;}
-  .au-card-fig{position:relative;margin:0;perspective:1200px;}
+  .au-card-fig{position:relative;margin:0;}
   .au-card-fig::before{content:"";position:absolute;inset:-35% -25%;z-index:0;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--color-neutral-400) 30%,transparent),transparent);}
   .au-card-fig .au-card{z-index:1;}
   .au-card{position:relative;display:grid;grid-template-rows:auto 1fr auto auto;gap:12px;aspect-ratio:1.586;padding:28px;border-radius:16px;overflow:hidden;
     background:linear-gradient(140deg,var(--color-neutral-700),var(--color-neutral-900) 55%,var(--color-neutral-800));
-    border:1px solid var(--color-border-default);box-shadow:0 40px 80px -20px var(--color-alpha-black-50);transform:rotateY(-14deg) rotateX(6deg) rotate(-2deg);transition:transform .6s cubic-bezier(.2,.8,.2,1);}
+    border:1px solid var(--color-border-default);box-shadow:0 40px 80px -20px var(--color-alpha-black-50);}
   .au-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,var(--color-alpha-white-8) 48%,transparent 60%);pointer-events:none;}
-  .au-card-fig:hover .au-card{transform:none;}
   .au-card-logo{width:110px;height:auto;}
   .au-chip{align-self:center;width:48px;height:36px;border-radius:6px;background:linear-gradient(135deg,var(--color-neutral-300),var(--color-neutral-500) 60%,var(--color-neutral-350));}
   .au-card-line{display:flex;flex-direction:column;gap:6px;font-family:var(--font-mono);font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-text-primary);}
@@ -429,14 +256,6 @@
   .au-close h2 span{display:block;color:var(--color-text-accent);}
   .au-close h2{max-width:1000px;margin:0 auto 40px;font-weight:800;font-size:clamp(40px,7vw,96px);line-height:.95;letter-spacing:-0.05em;color:var(--color-text-primary);}
 
-  /* review switch: not part of the design */
-  .au-review{display:none !important;position:fixed;left:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px dashed var(--color-border-strong);border-radius:4px;background:var(--color-surface-band);font-size:12px;line-height:16px;color:var(--color-text-tertiary);}
-  .au-review p{font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;}
-  .au-review div{display:flex;align-items:center;gap:8px;}
-  .au-review span{width:64px;}
-  .au-review a{padding:2px 8px;border-radius:999px;color:var(--color-text-secondary);text-decoration:none;}
-  .au-review a[aria-current]{background:var(--color-accent-default);color:var(--color-text-on-accent);}
-
   @media (max-width:1023px){
     .au-problem .wrap{grid-template-columns:minmax(0,1fr);gap:48px;}
     .au-problem .vx-fig{width:min(480px,100%);justify-self:center;}
@@ -445,21 +264,26 @@
     .au-cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   }
   @media (max-width:767px){
-    .au-hero .wrap{padding:32px 0 64px;}
-    .au-ekg{margin-top:32px;}
+    .au-hero .wrap{padding:28px 0 40px;}
+    .au-ekg{margin-top:24px;}
     .au-copy{flex-direction:column;align-items:flex-start;}
     .au-hero h1{font-size:clamp(34px,calc(14.6vw - 5px),88px);}
     .au-rate b{font-size:40px;}
     .au-rate{gap:8px;}
-    .au-problem,.au-people,.au-cats{padding:72px 0;}
-    .au-close{padding:96px 0;}
-    .au-cat-grid{grid-template-columns:minmax(0,1fr);margin-top:40px;}
-    .au-card{padding:20px;transform:rotate(-2deg);}
-    .au-review{left:8px;bottom:8px;padding:8px;}
-    .au-review p,.au-review span{display:none;}
+    .au-problem,.au-people,.au-cats{padding:56px 0;}
+    .au-close{padding:80px 0;}
+    .au-cats .au-h2,.au-center{text-align:left;margin-inline:0;}
+    .au-cat-grid{grid-template-columns:minmax(0,1fr);margin-top:28px;}
+    .au-cat-grid li{gap:2px;padding:14px 0;}
+    .au-cat-grid b{font-size:18px;}
+    .au-cat-grid span{font-size:15px;line-height:22px;}
+    .au-people .wrap{gap:40px;}
+    .au-card{padding:20px;}
   }
   @media (max-width:400px){.au-card{gap:6px;padding:16px;}.au-card-logo{width:90px;}.au-chip{width:36px;height:27px;}.au-card-line{font-size:13px;gap:4px;}.au-card-mail{font-size:12px;}}
-  @media (prefers-reduced-motion:reduce){.au-card{transition:none;}.au-ekg-dot,.au-ekg-svg .halo{animation:none;}}
+  @media (prefers-reduced-motion:reduce){.au-ekg-dot,.au-ekg-svg .halo{animation:none;}}
+  /* phones: everything left-aligned */
+  @media (max-width:767px){.au-close{text-align:left;} .au-close h2{margin:0 0 32px;}}
 </style>
 </head>
 <body>
@@ -467,11 +291,11 @@
   <!-- ============================================================
        HEADER (sticky)
        ============================================================ -->
-  <!-- shared:header --><div class="site-top">
+  <!-- shared:header --><div class="site-top" data-theme="dark">
     <header class="site-header">
       <div class="wrap header-inner">
         <div class="header-left">
-          <a href="/" class="brand"><img src="../../brand/static/unmanned-logo-white.svg" width="120" height="22" alt="Unmanned"></a>
+          <a href="/exp/autonomous/" class="brand"><img src="/brand/static/unmanned-logo-white.svg" width="120" height="22" alt="Unmanned"></a>
         </div>
         <nav class="header-links" aria-label="Main">
           <a class="pulse-link header-cta" href="https://calendar.proton.me/bookings#SWBVC_uaPiZQ5kexRfSKUatHJDu2RJOugwIb-_woXBM=" target="_blank" rel="noopener">Schedule a chat <i class="pulse-icon pulse-icon--arrow-right" aria-hidden="true"></i></a>
@@ -511,25 +335,25 @@
         <h3 class="pulse-popover__title" id="vx-p-int-t">Watch every platform</h3>
         <p class="pulse-popover__body">We read your platforms: Microsoft 365, Google Workspace, AWS, Cloudflare, anything your business connects to. <button class="pulse-link pulse-link--inline vx-more" type="button" aria-expanded="false" aria-controls="vx-all">View all</button></p>
         <div class="vx-all" id="vx-all" tabindex="-1" hidden><ul role="list">
-          <li><span><img src="../../vex/static/logos/google.svg" width="22" height="22" alt=""></span>Google Workspace</li>
-          <li><span><img src="../../vex/static/logos/microsoft.png" width="22" height="22" alt=""></span>Microsoft 365</li>
-          <li><span><img src="../../vex/static/logos/aws.svg" width="22" height="22" alt=""></span>AWS</li>
-          <li><span><img src="../../vex/static/logos/cloudflare.svg" width="22" height="22" alt=""></span>Cloudflare</li>
-          <li><span><img src="../../vex/static/logos/github.svg" width="22" height="22" alt=""></span>GitHub</li>
-          <li><span><img src="../../vex/static/logos/azure.png" width="22" height="22" alt=""></span>Azure</li>
-          <li><span><img src="../../vex/static/logos/constant-contact.png" width="22" height="22" alt=""></span>Constant Contact</li>
-          <li><span><img src="../../vex/static/logos/godaddy.png" width="22" height="22" alt=""></span>GoDaddy</li>
-          <li><span><img src="../../vex/static/logos/hubspot.png" width="22" height="22" alt=""></span>HubSpot</li>
-          <li><span><img src="../../vex/static/logos/jira.png" width="22" height="22" alt=""></span>Jira</li>
-          <li><span><img src="../../vex/static/logos/jumpcloud.png" width="22" height="22" alt=""></span>JumpCloud</li>
-          <li><span><img src="../../vex/static/logos/level.png" width="22" height="22" alt=""></span>Level</li>
-          <li><span><img src="../../vex/static/logos/microsoft-teams.png" width="22" height="22" alt=""></span>Microsoft Teams</li>
-          <li><span><img src="../../vex/static/logos/okta.png" width="22" height="22" alt=""></span>Okta</li>
-          <li><span><img src="../../vex/static/logos/ramp.png" width="22" height="22" alt=""></span>Ramp</li>
-          <li><span><img src="../../vex/static/logos/rapid7.png" width="22" height="22" alt=""></span>Rapid7</li>
-          <li><span><img src="../../vex/static/logos/shopify.png" width="22" height="22" alt=""></span>Shopify</li>
-          <li><span><img src="../../vex/static/logos/slack.png" width="22" height="22" alt=""></span>Slack</li>
-          <li><span><img src="../../vex/static/logos/square.png" width="22" height="22" alt=""></span>Square</li>
+          <li><span><img src="/vex/static/logos/google.svg" width="22" height="22" alt=""></span>Google Workspace</li>
+          <li><span><img src="/vex/static/logos/microsoft.png" width="22" height="22" alt=""></span>Microsoft 365</li>
+          <li><span><img src="/vex/static/logos/aws.svg" width="22" height="22" alt=""></span>AWS</li>
+          <li><span><img src="/vex/static/logos/cloudflare.svg" width="22" height="22" alt=""></span>Cloudflare</li>
+          <li><span><img src="/vex/static/logos/github.svg" width="22" height="22" alt=""></span>GitHub</li>
+          <li><span><img src="/vex/static/logos/azure.png" width="22" height="22" alt=""></span>Azure</li>
+          <li><span><img src="/vex/static/logos/constant-contact.png" width="22" height="22" alt=""></span>Constant Contact</li>
+          <li><span><img src="/vex/static/logos/godaddy.png" width="22" height="22" alt=""></span>GoDaddy</li>
+          <li><span><img src="/vex/static/logos/hubspot.png" width="22" height="22" alt=""></span>HubSpot</li>
+          <li><span><img src="/vex/static/logos/jira.png" width="22" height="22" alt=""></span>Jira</li>
+          <li><span><img src="/vex/static/logos/jumpcloud.png" width="22" height="22" alt=""></span>JumpCloud</li>
+          <li><span><img src="/vex/static/logos/level.png" width="22" height="22" alt=""></span>Level</li>
+          <li><span><img src="/vex/static/logos/microsoft-teams.png" width="22" height="22" alt=""></span>Microsoft Teams</li>
+          <li><span><img src="/vex/static/logos/okta.png" width="22" height="22" alt=""></span>Okta</li>
+          <li><span><img src="/vex/static/logos/ramp.png" width="22" height="22" alt=""></span>Ramp</li>
+          <li><span><img src="/vex/static/logos/rapid7.png" width="22" height="22" alt=""></span>Rapid7</li>
+          <li><span><img src="/vex/static/logos/shopify.png" width="22" height="22" alt=""></span>Shopify</li>
+          <li><span><img src="/vex/static/logos/slack.png" width="22" height="22" alt=""></span>Slack</li>
+          <li><span><img src="/vex/static/logos/square.png" width="22" height="22" alt=""></span>Square</li>
         </ul><p class="pulse-popover__body">More added all the time or as needed.</p></div>
       </div>
     </div>
@@ -576,7 +400,7 @@
       </div>
       <div class="vx-fig vx-eco"><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm vx-play" type="button" aria-label="Pause animation" hidden><i class="pulse-icon pulse-icon--pause" aria-hidden="true"></i></button><svg id="vx-svg" role="img" aria-label="Dots and connected sources such as Microsoft 365, Google Workspace, AWS, Cloudflare and GitHub feed into Unmanned. Signals come out, such as impossible travel, a brute-force attack and an end-of-life device, each with its outcome: handled automatically, found by testing or checked by our analyst."></svg>
         <button class="vx-tag vx-tag--int" style="--x:19.9%;--y:4%;--py:9.4%" type="button" popovertarget="vx-p-int" aria-controls="vx-p-int" aria-expanded="false">Integrations<i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button>
-        <button class="vx-tag vx-tag--dots" style="--x:11.6%;--y:87%;--py:9.4%" type="button" popovertarget="vx-p-dots" aria-controls="vx-p-dots" aria-expanded="false"><img src="../../static/dots-logo.svg" width="18" height="18" alt="">Dots<i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button>
+        <button class="vx-tag vx-tag--dots" style="--x:11.6%;--y:87%;--py:9.4%" type="button" popovertarget="vx-p-dots" aria-controls="vx-p-dots" aria-expanded="false"><img src="/static/dots-logo.svg" width="18" height="18" alt="">Dots<i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button>
         <button class="vx-tag vx-tag--sig" style="--x:67.8%;--y:4%;--py:62%" type="button" popovertarget="vx-p-sig" aria-controls="vx-p-sig" aria-expanded="false">Signals<i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button>
         </div>
     </div>
@@ -591,7 +415,7 @@
       </div>
       <figure class="au-card-fig" aria-label="A black member card: Unmanned, direct line, security@vex.unmanned.team, 24/7.">
         <div class="au-card">
-          <img class="au-card-logo" src="../../brand/static/unmanned-logo-white.svg" width="120" height="22" alt="Unmanned">
+          <img class="au-card-logo" src="/brand/static/unmanned-logo-white.svg" width="120" height="22" alt="Unmanned">
           <span class="au-chip" aria-hidden="true"></span>
           <span class="au-card-line">Direct line<a class="au-card-mail" href="mailto:security@vex.unmanned.team?subject=Inquiry%20from%20website">security@vex.unmanned.team</a></span>
           <span class="au-card-foot"><span>Member since 2026</span><b>24/7</b></span>
@@ -608,11 +432,11 @@
         <p class="vx-team-lede">Unmanned is built by people who’ve worked on both sides of the attack: offensive research, detection engineering and incident response. They bring attacker thinking to the judgment your defense needs.</p>
       </div>
       <div class="vx-members">
-        <div class="vx-member"><div class="vx-member-top"><img src="../../static/team-david-hunt.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Founder</p><p class="vx-person">David Hunt</p></div></div><p class="vx-past">MITRE · Mandiant · USG</p></div>
-        <div class="vx-member"><div class="vx-member-top"><img src="../../static/team-john-jackman.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Head of security</p><p class="vx-person">John Jackman</p></div></div><p class="vx-past">REDLattice · DoD</p></div>
-        <div class="vx-member"><div class="vx-member-top"><img src="../../static/team-phil-urquhart.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Head engineer</p><p class="vx-person">Phil Urquhart</p></div></div><p class="vx-past">Mandiant · DoD</p></div>
+        <div class="vx-member"><div class="vx-member-top"><img src="/static/team-david-hunt.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Founder</p><p class="vx-person">David Hunt</p></div></div><p class="vx-past">MITRE · Mandiant · USG</p></div>
+        <div class="vx-member"><div class="vx-member-top"><img src="/static/team-john-jackman.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Head of security</p><p class="vx-person">John Jackman</p></div></div><p class="vx-past">REDLattice · DoD</p></div>
+        <div class="vx-member"><div class="vx-member-top"><img src="/static/team-phil-urquhart.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Head engineer</p><p class="vx-person">Phil Urquhart</p></div></div><p class="vx-past">Mandiant · DoD</p></div>
       </div>
-      <a class="pulse-link" href="/team/">Meet the full team <i class="pulse-icon pulse-icon--arrow-right" aria-hidden="true"></i></a>
+      <a class="pulse-link" href="/exp/autonomous/team/">Meet the full team <i class="pulse-icon pulse-icon--arrow-right" aria-hidden="true"></i></a>
     </div>
   </section>
 
@@ -623,31 +447,11 @@
     </div>
   </section>
 
-  <nav class="au-review" aria-label="Review versions">
-    <p>Review only</p>
-    <div><span>Headline</span><a data-k="h" data-v="autonomous">Autonomous</a><a data-k="h" data-v="autopilot">Autopilot</a><a data-k="h" data-v="unmanned">Unmanned</a></div>
-    <div><span>Problem</span><a data-k="p" data-v="stretched">Stretched</a><a data-k="p" data-v="complicated">Complicated</a><a data-k="p" data-v="clock">Never clocks out</a></div>
-    <div><span>Name</span><a data-k="n" data-v="asc">ASC</a><a data-k="n" data-v="csoc">C-SOC</a></div>
-  </nav>
 
   </main>
 
 
   <script>
-  // Review versions: ?h= picks the headline, ?p= the problem headline, ?n= the name for what VEX is. Runs before the picture is drawn.
-  const TERMS={asc:{full:'autonomous security center','a-full':'an autonomous security center',abbr:'ASC'},
-   csoc:{full:'concierge SOC','a-full':'a concierge SOC',abbr:'C-SOC'}};
-  const TERM=(()=>{
-  const H={autonomous:'Fully autonomous cybersecurity.',autopilot:'Put your security on autopilot.',unmanned:'Unmanned cybersecurity.'};
-  const LEDE='If you have a security team at all, it’s stretched thin. Alerts pile up, settings go unchecked and nobody knows what to fix first.';
-  const P={stretched:['Your security team is stretched thin.',null],complicated:['Your relationship with security? It’s complicated.',LEDE],clock:['Security never clocks out. Your team has to.',LEDE]};
-  const q=new URLSearchParams(location.search),cur={h:H[q.get('h')]?q.get('h'):'autonomous',p:P[q.get('p')]?q.get('p'):'stretched',n:TERMS[q.get('n')]?q.get('n'):'asc'};
-  document.getElementById('au-problem-title').textContent=P[cur.p][0];if(P[cur.p][1])document.getElementById('au-problem-lede').textContent=P[cur.p][1];
-  document.getElementById('vx-title').textContent=H[cur.h];
-  const t=TERMS[cur.n];document.querySelectorAll('[data-term]').forEach(e=>{e.textContent=t[e.dataset.term];});
-  document.querySelectorAll('.au-review a').forEach(a=>{const p=new URLSearchParams(cur);p.set(a.dataset.k,a.dataset.v);a.href='?'+p;if(cur[a.dataset.k]===a.dataset.v)a.setAttribute('aria-current','true');});
-  return t;
-  })();
 
   // Live numbers. SAMPLE until VEX shares them: the auto-close rate and the events per second are made up here. With a
   // real feed, LIVE.rate() and LIVE.events() read it; nothing else changes.
@@ -761,7 +565,7 @@
      label(DOT[ic],x,y+r,it);
     }else{const r=g.r,ls=kind==='microsoft'?r*1.5:r*1.05;
      el('circle',{class:'bg',cx:x,cy:y,r,filter:'url(#vx-sh)'},it);
-     el('image',{href:'../../vex/static/logos/'+LOGO[kind],x:x-ls/2,y:y-ls/2,width:ls,height:ls,preserveAspectRatio:'xMidYMid meet','clip-path':'url(#vx-round)'},it);
+     el('image',{href:'/vex/static/logos/'+LOGO[kind],x:x-ls/2,y:y-ls/2,width:ls,height:ls,preserveAspectRatio:'xMidYMid meet','clip-path':'url(#vx-round)'},it);
      label(k==='tall'&&kind==='microsoft'?'MS 365':NAME[kind],x,y+r,it);}
    }
    // the center
@@ -771,7 +575,7 @@
    const ball=el('g',{class:'vx-ball'},vg);
    el('circle',{class:'vx-disc',cx:vx,cy:vy,r:R},ball);
    const mh=R*1.05,mw=mh*55/60;
-   el('image',{href:'../../brand/static/unmanned-mark-white.svg',x:vx-mw/2,y:vy-mh/2,width:mw,height:mh},ball);
+   el('image',{href:'/brand/static/unmanned-mark-white.svg',x:vx-mw/2,y:vy-mh/2,width:mw,height:mh},ball);
    // signals, a live tally: each time a dot reaches a card, a new signal takes it over. Wide: five cards down the right,
    // each changing in place. Phones: two slots under VEX; the new signal takes the top one and pushes the last one down
    // and out (three cards, reused)
@@ -930,16 +734,17 @@
   </script>
 
 
-  <!-- shared:footer --><footer>
+  <!-- shared:footer --><footer data-theme="dark">
     <div class="foot-main">
-      <a class="foot-logo" href="/"><img src="../../brand/static/unmanned-logo-white.svg" width="131" height="24" alt="Unmanned"></a>
+      <a class="foot-logo" href="/exp/autonomous/" aria-current="page"><img src="/brand/static/unmanned-logo-white.svg" width="131" height="24" alt="Unmanned"></a>
       <nav class="flinks" aria-label="Site">
-        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/api/">Developer API</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/team/">About us</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs fext" href="https://gounmanned.substack.com/" target="_blank" rel="noopener noreferrer">Our research</a></div><span class="fsep" aria-hidden="true">·</span>
-        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/privacy/">Privacy</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/terms/">Terms of service</a></div>
+        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/exp/autonomous/api/">Developer API</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/exp/autonomous/dots/">Dots</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/exp/autonomous/team/">About us</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs fext" href="https://gounmanned.substack.com/" target="_blank" rel="noopener noreferrer">Our research</a></div><span class="fsep" aria-hidden="true">·</span>
+        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/exp/autonomous/privacy/">Privacy</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/exp/autonomous/terms/">Terms of service</a></div>
       </nav>
     </div>
     <span class="fcopy">© 2026 Unmanned, Inc.</span>
   </footer><!-- /shared:footer -->
-  <!-- shared:scripts --><script src="../../static/site.js" defer></script><!-- /shared:scripts -->
+  <!-- shared:scripts --><script src="/static/site.js" defer></script>
+  <script src="/static/feedback.js" defer></script><!-- /shared:scripts -->
 </body>
 </html>

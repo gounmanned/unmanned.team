@@ -54,18 +54,10 @@
   .hero{position:relative;overflow:hidden;padding:64px 0 72px;background:var(--color-surface-page);color:var(--color-text-secondary);}
   .hero .wrap{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:20px;}
   .hero h1{font-weight:700;font-size:var(--type-display-size);line-height:var(--type-display-line-height);letter-spacing:-0.03em;color:var(--color-text-primary);}
-  .hero .lede{max-width:640px;color:var(--color-text-secondary);}
-  .base-url{
-    display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;max-width:100%;
-    background:var(--color-surface-sunken);border:1px solid var(--color-border-default);border-radius:4px;
-  }
-  .base-url-label{font-family:var(--font-mono);font-weight:400;font-size:var(--type-mono-eyebrow-size);line-height:var(--type-mono-eyebrow-line-height);letter-spacing:0.08em;text-transform:uppercase;color:var(--color-text-tertiary);white-space:nowrap;}   /* eyebrow style */
-  .base-url code{font-weight:500;font-size:14px;line-height:1.5;overflow-wrap:anywhere;}
+  .hero .lede{max-width:640px;color:var(--color-text-secondary);}   /* eyebrow style */
+
   @media (max-width:700px){
     .hero{padding:40px 0 56px;}
-    .base-url{flex-wrap:wrap;align-items:flex-start;gap:4px 12px;}
-    .base-url-label{flex-basis:100%;order:-1;}
-    .base-url code{flex:1;font-size:13px;}
   }
 
   /* ---------- COPY BUTTON (same pattern as the install page) ----------
@@ -108,20 +100,32 @@
   /* ---------- SITE NAV (as on the other pages) ---------- */   /* header links (4.8:1 on white) */
   a.brand{text-decoration:none;}   /* the pink dot: hero and closing band only */
 
-  /* ---------- ONE GUIDE + ONE CLIENT ---------- */
-  .ai-how{padding:72px 0 56px;}
-  .ai-examples{padding:56px 0 96px;border-top:1px solid var(--color-border-default);}
-  .ai-how .wrap,.ai-examples .wrap{display:flex;flex-direction:column;gap:24px;}
-  .ai-eq{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-weight:700;font-size:var(--type-heading-section-size);line-height:var(--type-heading-section-line-height);letter-spacing:-0.025em;color:var(--color-text-primary);}
+  /* ---------- HERO: the idea, the two files ---------- */
+  .hero-eyebrow{font-family:var(--font-mono);font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-tertiary);}
+  .hero .ai-eq{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-weight:600;font-size:var(--type-heading-subsection-size);line-height:var(--type-heading-subsection-line-height);letter-spacing:-0.02em;color:var(--color-text-primary);}
   .ai-op{color:var(--color-text-tertiary);font-weight:500;}
   .ai-result{color:var(--color-text-accent);}
-  .ai-lede{max-width:720px;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
-  .ai-files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:8px;}
-  .ai-file{display:flex;flex-direction:column;gap:12px;padding:24px;border:1px solid var(--color-border-default);border-radius:8px;background:var(--color-surface-page);}
-  .ai-file-name{font-family:var(--font-mono);font-weight:600;font-size:18px;line-height:28px;color:var(--color-text-primary);}
-  .ai-file p:not(.ai-file-name){color:var(--color-text-secondary);}
-  .ai-file-actions{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px;}
+  .hero .ai-files{align-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:880px;margin-top:8px;}
+  .ai-file{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--color-border-default);border-radius:8px;background:var(--color-surface-band);}
+  .ai-file-name{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-weight:600;font-size:16px;line-height:24px;color:var(--color-text-primary);}
+  .ai-file-name .pulse-icon{--pulse-icon-size:20px;color:var(--color-text-accent);}
+  .ai-file-desc{color:var(--color-text-secondary);}
+  .ai-file-actions{display:flex;align-items:center;gap:4px;margin-top:auto;padding-top:8px;}
+  .ai-file-actions .file-view{margin-right:4px;}
+  .dl-icon{display:block;width:16px;height:16px;background:currentColor;-webkit-mask:url(../static/icon-download.svg) center/contain no-repeat;mask:url(../static/icon-download.svg) center/contain no-repeat;}
   .ai-note{font-size:var(--type-body-sm-size);line-height:var(--type-body-sm-line-height);color:var(--color-text-tertiary);}
+  .file-drawer .pulse-drawer__head{gap:8px;}
+  .file-drawer-actions{display:flex;align-items:center;gap:4px;margin-left:auto;}
+  .file-drawer .pulse-drawer__title{font-family:var(--font-mono);font-size:16px;}
+  .file-text{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--color-text-primary);}
+  @media (max-width:767px){
+    .hero .ai-files{grid-template-columns:minmax(0,1fr);}
+  }
+  /* ---------- EXAMPLES ---------- */
+
+  .ai-examples{padding:64px 0 96px;}
+  .ai-examples .wrap{display:flex;flex-direction:column;gap:24px;}
+  .ai-lede{max-width:720px;font-size:var(--type-body-lg-size);line-height:var(--type-body-lg-line-height);color:var(--color-text-secondary);}
   .ai-examples h2{font-weight:700;font-size:var(--type-heading-subsection-size);line-height:var(--type-heading-subsection-line-height);letter-spacing:-0.02em;color:var(--color-text-primary);}
   .ai-ex-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:8px 0 0;padding:0;list-style:none;counter-reset:ex;}
   .ai-ex{display:flex;flex-direction:column;gap:12px;counter-increment:ex;}
@@ -129,10 +133,8 @@
   .ai-ex h3::before{content:counter(ex);font-family:var(--font-mono);font-size:14px;color:var(--color-text-accent);}
   .ai-prompt{display:flex;align-items:flex-start;gap:8px;flex:1;padding:14px 10px 14px 16px;border-radius:8px;background:var(--color-surface-subtle);border:1px solid var(--color-border-default);}
   .ai-prompt p{flex:1;font-family:var(--font-mono);font-size:13px;line-height:20px;color:var(--color-text-primary);}
-  @media (max-width:767px){
-    .ai-how{padding:48px 0 40px;} .ai-examples{padding:40px 0 64px;}
-    .ai-files,.ai-ex-list{grid-template-columns:minmax(0,1fr);}
-    .ai-eq{font-size:30px;line-height:36px;}
+  @media (max-width:767px){ .ai-examples{padding:40px 0 64px;}
+    .ai-ex-list{grid-template-columns:minmax(0,1fr);}
   }
 </style>
 </head>
@@ -159,35 +161,30 @@
   <!-- ============================================================
        HERO
        ============================================================ -->
-  <section class="hero" data-theme="dark">
+  <section class="hero" data-theme="dark" aria-labelledby="api-title">
     <div class="wrap">
-      <h1>Developer API.</h1>
-      <p class="lede">The system behind Unmanned’s autonomous security. This is its actual API, a handful of endpoints for everything we do: signals, sources, identities, notifications, files and the audit log.</p>
-      <div class="base-url">
-        <span class="base-url-label">Base URL</span>
-        <code id="base-url">https://us.unmanned.team</code>
-        <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm copy-btn pulse-tooltip-host" type="button" aria-label="Copy base URL to clipboard"><i class="pulse-icon pulse-icon--copy"></i><span class="pulse-tooltip pulse-tooltip--bottom" aria-hidden="true">Copy to clipboard</span></button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================================
-       ONE GUIDE + ONE CLIENT
-       ============================================================ -->
-  <section class="ai-how" aria-labelledby="ai-how-title">
-    <div class="wrap">
-      <h2 id="ai-how-title" class="ai-eq"><span>This MD file</span><span class="ai-op" aria-hidden="true">+</span><span>this JS file</span><span class="ai-op" aria-hidden="true">=</span><span class="ai-result">Make whatever you want.</span></h2>
-      <p class="ai-lede">Give both files to your AI assistant, or to a developer, and ask for the tool you need: a script, a dashboard, a Slack bot, a spreadsheet. The guide covers signing in, every endpoint and how the data fits together.</p>
+      <p class="hero-eyebrow">Developer API</p>
+      <h1 id="api-title">Make whatever you want.</h1>
+      <p class="ai-eq"><span>1 MD file</span><span class="ai-op" aria-hidden="true">+</span><span>1 JS file</span><span class="ai-op" aria-hidden="true">=</span><span class="ai-result">all you need</span></p>
+      <p class="lede">Give both to your AI assistant, or a developer, and build the tool your workflow needs: a script, a dashboard, a Slack bot, a spreadsheet. The guide covers signing in, every endpoint and how the data fits together.</p>
       <div class="ai-files">
-        <div class="ai-file">
-          <p class="ai-file-name">unmanned-api.md</p>
-          <p>The guide: sign-in, every endpoint, the data and four ready-made workflows.</p>
-          <div class="ai-file-actions"><a class="pulse-btn pulse-btn--primary" href="unmanned-api.md" download>Download</a><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm copy-btn pulse-tooltip-host" type="button" aria-label="Copy the link to unmanned-api.md" data-copy="https://unmanned.team/api/unmanned-api.md"><i class="pulse-icon pulse-icon--copy"></i><span class="pulse-tooltip pulse-tooltip--bottom" aria-hidden="true">Copy to clipboard</span></button></div>
+        <div class="ai-file" data-file="md">
+          <p class="ai-file-name"><i class="pulse-icon pulse-icon--file-md" aria-hidden="true"></i>unmanned-api.md</p>
+          <p class="ai-file-desc">The guide: sign-in, every endpoint, the data and four ready-made workflows.</p>
+          <div class="ai-file-actions">
+            <button class="pulse-btn pulse-btn--secondary pulse-btn--sm file-view" type="button">View file</button>
+            <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-tooltip-host file-download" type="button" aria-label="Download unmanned-api.md"><span class="dl-icon" aria-hidden="true"></span><span class="pulse-tooltip pulse-tooltip--bottom" aria-hidden="true">Download</span></button>
+            <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-tooltip-host file-copy" type="button" aria-label="Copy the contents of unmanned-api.md"><i class="pulse-icon pulse-icon--copy" aria-hidden="true"></i><span class="pulse-tooltip pulse-tooltip--bottom" aria-hidden="true">Copy contents</span></button>
+          </div>
         </div>
-        <div class="ai-file">
-          <p class="ai-file-name">vexapi.js</p>
-          <p>The client: one JavaScript method for each API call.</p>
-          <div class="ai-file-actions"><a class="pulse-btn pulse-btn--secondary" href="https://cdn.unmanned.team/js/vexapi.js" target="_blank" rel="noopener">Open<span class="visually-hidden"> (opens in a new tab)</span></a><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm copy-btn pulse-tooltip-host" type="button" aria-label="Copy the link to vexapi.js" data-copy="https://cdn.unmanned.team/js/vexapi.js"><i class="pulse-icon pulse-icon--copy"></i><span class="pulse-tooltip pulse-tooltip--bottom" aria-hidden="true">Copy to clipboard</span></button></div>
+        <div class="ai-file" data-file="js">
+          <p class="ai-file-name"><i class="pulse-icon pulse-icon--file-code" aria-hidden="true"></i>vexapi.js</p>
+          <p class="ai-file-desc">The client: one JavaScript method for each API call.</p>
+          <div class="ai-file-actions">
+            <button class="pulse-btn pulse-btn--secondary pulse-btn--sm file-view" type="button">View file</button>
+            <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-tooltip-host file-download" type="button" aria-label="Download vexapi.js"><span class="dl-icon" aria-hidden="true"></span><span class="pulse-tooltip pulse-tooltip--bottom" aria-hidden="true">Download</span></button>
+            <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-tooltip-host file-copy" type="button" aria-label="Copy the contents of vexapi.js"><i class="pulse-icon pulse-icon--copy" aria-hidden="true"></i><span class="pulse-tooltip pulse-tooltip--bottom" aria-hidden="true">Copy contents</span></button>
+          </div>
         </div>
       </div>
       <p class="ai-note">Need credentials? Email <a class="pulse-link pulse-link--inline" href="mailto:go@unmanned.team">go@unmanned.team</a>.</p>
@@ -221,6 +218,19 @@
 
   </main>
 
+  <dialog class="pulse-drawer pulse-drawer--xl file-drawer" id="file-drawer" aria-labelledby="file-drawer-title">
+    <div class="pulse-drawer__head">
+      <h2 class="pulse-drawer__title" id="file-drawer-title" tabindex="-1">File</h2>
+      <div class="file-drawer-actions">
+        <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-tooltip-host file-download" type="button" aria-label="Download this file"><span class="dl-icon" aria-hidden="true"></span><span class="pulse-tooltip pulse-tooltip--bottom" aria-hidden="true">Download</span></button>
+        <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-tooltip-host file-copy" type="button" aria-label="Copy the contents of this file"><i class="pulse-icon pulse-icon--copy" aria-hidden="true"></i><span class="pulse-tooltip pulse-tooltip--bottom" aria-hidden="true">Copy contents</span></button>
+        <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-drawer__close" type="button" aria-label="Close" data-pulse-close><i class="pulse-icon pulse-icon--x" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="pulse-drawer__body"><pre class="file-text"><code id="file-text">Loading…</code></pre></div>
+  </dialog>
+
+
 
   <!-- shared:footer --><footer data-theme="dark">
     <div class="foot-main">
@@ -239,7 +249,6 @@
 
   <script>
     (function(){
-      // copy buttons: the base URL, the file links and the prompts
       var status = document.getElementById('copy-status');
       function copyText(text, done){
         if(navigator.clipboard && window.isSecureContext){
@@ -255,18 +264,58 @@
         try { if(document.execCommand('copy')){ done(); } } catch(e){}
         document.body.removeChild(box);
       }
-      [].forEach.call(document.querySelectorAll('.copy-btn'), function(btn){
-        var timer, tip = btn.querySelector('.pulse-tooltip');
-        btn.addEventListener('click', function(){
-          var text = btn.getAttribute('data-copy') || document.getElementById('base-url').textContent;
-          copyText(text.trim(), function(){
-            tip.textContent = 'Copied';
-            status.textContent = 'Copied to clipboard';
-            tip.classList.add('is-open');
-            clearTimeout(timer);
-            timer = setTimeout(function(){ tip.classList.remove('is-open'); tip.textContent = 'Copy to clipboard'; status.textContent = ''; }, 1600);
-          });
-        });
+      function flash(btn, said){
+        var tip = btn.querySelector('.pulse-tooltip'), was = tip.getAttribute('data-label') || tip.textContent;
+        tip.setAttribute('data-label', was);
+        tip.textContent = said; status.textContent = said; tip.classList.add('is-open');
+        clearTimeout(btn._t);
+        btn._t = setTimeout(function(){ tip.classList.remove('is-open'); tip.textContent = was; status.textContent = ''; }, 1600);
+      }
+
+      // the two files: read once, then reused by the drawer, download and copy
+      var FILES = {
+        md: { name: 'unmanned-api.md', url: 'unmanned-api.md', type: 'text/markdown' },
+        js: { name: 'vexapi.js', url: 'https://cdn.unmanned.team/js/vexapi.js', type: 'text/javascript' }
+      };
+      function read(f){
+        if(!f.text){ f.text = fetch(f.url).then(function(r){ if(!r.ok){ throw r.status; } return r.text(); }); }
+        return f.text;
+      }
+      function download(f){
+        read(f).then(function(text){
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([text], { type: f.type }));
+          a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+        }, function(){ window.open(f.url, '_blank', 'noopener'); });
+      }
+      function copy(f, btn){
+        // the contents when the file can be read here, otherwise its address
+        read(f).then(function(text){ copyText(text, function(){ flash(btn, 'Copied'); }); },
+          function(){ copyText(new URL(f.url, location.href).href, function(){ flash(btn, 'Link copied'); }); });
+      }
+
+      var drawer = document.getElementById('file-drawer'), title = document.getElementById('file-drawer-title'), body = document.getElementById('file-text'), open = null;
+      function view(f){
+        open = f; title.textContent = f.name; body.textContent = 'Loading…';
+        drawer.showModal(); title.focus();
+        read(f).then(function(text){ if(open === f){ body.textContent = text; } },
+          function(){ if(open === f){ body.textContent = 'This file can’t be shown here. Download it or open it at ' + new URL(f.url, location.href).href; } });
+      }
+      drawer.addEventListener('click', function(e){ if(e.target === drawer){ drawer.close(); } });   // a click on the backdrop closes it
+      drawer.querySelector('.file-download').addEventListener('click', function(){ download(open); });
+      drawer.querySelector('.file-copy').addEventListener('click', function(e){ copy(open, e.currentTarget); });
+
+      [].forEach.call(document.querySelectorAll('.ai-file'), function(card){
+        var f = FILES[card.getAttribute('data-file')];
+        card.querySelector('.file-view').addEventListener('click', function(){ view(f); });
+        card.querySelector('.file-download').addEventListener('click', function(){ download(f); });
+        card.querySelector('.file-copy').addEventListener('click', function(e){ copy(f, e.currentTarget); });
+      });
+
+      // the example prompts
+      [].forEach.call(document.querySelectorAll('.copy-btn[data-copy]'), function(btn){
+        btn.addEventListener('click', function(){ copyText(btn.getAttribute('data-copy'), function(){ flash(btn, 'Copied'); }); });
       });
     })();
   </script>

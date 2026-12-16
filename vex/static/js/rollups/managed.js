@@ -495,7 +495,7 @@ class ManagedRollup {
             if (!asset) return;
             const counts = this.assets.get(asset.account) ?? { dots: 0, names: new Map() };
             const dot = !!asset.metadata?.runtime;
-            const key = identityKey(asset.name);
+            const key = identityKey(asset.asset);
             if (key) counts.names.set(key, counts.names.get(key) || dot);
             if (dot) counts.dots++;
             this.assets.set(asset.account, counts);

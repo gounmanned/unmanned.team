@@ -105,7 +105,7 @@ class IdentityRollup {
     // ── model ──────────────────────────────────────────────────────
 
     _merge(assets, sources) {
-        const groups = Map.groupBy(assets, a => a.name.toLowerCase());
+        const groups = Map.groupBy(assets, a => a.asset.toLowerCase());
 
         return new Map([...groups].map(([key, members]) => {
             const sourceOf = a => a.source && sources.find(s => s.includes(a.source));
@@ -121,7 +121,7 @@ class IdentityRollup {
 
             return [key, {
                 key,
-                name: (found ?? members[0]).name,
+                name: (found ?? members[0]).asset,
                 ref: found && SourceSidebar.parse(sourceOf(found)).ref,
                 origin: members[0].source,
                 devices,

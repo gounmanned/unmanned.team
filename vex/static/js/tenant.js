@@ -253,7 +253,7 @@ class TenantScreen {
 
     async countIdentities() {
         const assets = await this.api.inventory.list();
-        return new Set(assets.map(a => a.name.toLowerCase())).size;
+        return new Set(assets.map(a => a.asset.toLowerCase())).size;
     }
 
     async countAttacks() {

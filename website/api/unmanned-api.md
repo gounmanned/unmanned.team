@@ -145,7 +145,7 @@ an asset.
 Each workflow has a prompt a user can paste into their AI assistant, the calls it needs and what a good result looks
 like. All of them start by signing in (see "Sign in").
 
-### 1. Get me my signals
+### 1. Get all signals
 
 > Prompt: "Using the Unmanned API guide and vexapi.js, build me a script that lists my open signals, threats first, then
 > recommendations, newest first in each."
@@ -159,7 +159,7 @@ like. All of them start by signing in (see "Sign in").
 Managing several accounts? Use `GET /managed/signal` instead: every open signal across all of them, with `account` on
 each one.
 
-### 2. Get me my assets and identities
+### 2. Get all assets and identities
 
 > Prompt: "Using the Unmanned API guide and vexapi.js, build me a list of every person and device Unmanned is watching,
 > grouped by person, and show which ones are locked."
@@ -190,7 +190,7 @@ curl -X PATCH "https://us.unmanned.team/asset/$(jq -rn --arg k "$KEY" '$k|@uri')
 
 For an account you manage, add the `account` header with its domain.
 
-### 4. Give me all the recommendations
+### 4. Get all recommendations
 
 > Prompt: "Using the Unmanned API guide and vexapi.js, build me a report of every open recommendation, grouped by what
 > it's about, with the oldest first."

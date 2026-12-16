@@ -112,7 +112,8 @@
   .ai-file-desc{color:var(--color-text-secondary);}
   .ai-file-actions{display:flex;align-items:center;gap:4px;margin-top:auto;padding-top:8px;}
   .ai-file-url code{font-family:var(--font-mono);font-size:13px;line-height:20px;color:var(--color-text-tertiary);overflow-wrap:anywhere;}
-  .file-download{gap:6px;}
+  .file-download,.file-copy-url{gap:6px;}
+  .file-copy-url .pulse-icon{--pulse-icon-size:16px;}
   .dl-icon{display:block;width:16px;height:16px;background:currentColor;-webkit-mask:url(../static/icon-download.svg) center/contain no-repeat;mask:url(../static/icon-download.svg) center/contain no-repeat;}
   .ai-note{font-size:var(--type-body-sm-size);line-height:var(--type-body-sm-line-height);color:var(--color-text-tertiary);}
   @media (max-width:767px){
@@ -171,7 +172,7 @@
           <p class="ai-file-url"><code>https://unmanned.team/api/unmanned-api.md</code></p>
           <div class="ai-file-actions">
             <a class="pulse-btn pulse-btn--primary pulse-btn--sm file-download" href="unmanned-api.md" download="unmanned-api.md"><span class="dl-icon" aria-hidden="true"></span>Download</a>
-            <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-tooltip-host copy-btn" type="button" aria-label="Copy the URL of unmanned-api.md" data-copy="https://unmanned.team/api/unmanned-api.md"><i class="pulse-icon pulse-icon--copy" aria-hidden="true"></i><span class="pulse-tooltip pulse-tooltip--bottom" aria-hidden="true">Copy URL</span></button>
+            <button class="pulse-btn pulse-btn--secondary pulse-btn--sm copy-btn file-copy-url" type="button" data-copy="https://unmanned.team/api/unmanned-api.md"><i class="pulse-icon pulse-icon--copy" aria-hidden="true"></i><span class="copy-label">Copy URL</span><span class="visually-hidden"> of unmanned-api.md</span></button>
           </div>
         </div>
         <div class="ai-file" data-file="js">
@@ -179,8 +180,8 @@
           <p class="ai-file-desc">The client: one JavaScript method for each API call.</p>
           <p class="ai-file-url"><code>https://cdn.unmanned.team/js/vexapi.js</code></p>
           <div class="ai-file-actions">
-            <a class="pulse-btn pulse-btn--secondary pulse-btn--sm file-download" href="https://cdn.unmanned.team/js/vexapi.js" download="vexapi.js"><span class="dl-icon" aria-hidden="true"></span>Download</a>
-            <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-tooltip-host copy-btn" type="button" aria-label="Copy the URL of vexapi.js" data-copy="https://cdn.unmanned.team/js/vexapi.js"><i class="pulse-icon pulse-icon--copy" aria-hidden="true"></i><span class="pulse-tooltip pulse-tooltip--bottom" aria-hidden="true">Copy URL</span></button>
+            <a class="pulse-btn pulse-btn--primary pulse-btn--sm file-download" href="https://cdn.unmanned.team/js/vexapi.js" download="vexapi.js"><span class="dl-icon" aria-hidden="true"></span>Download</a>
+            <button class="pulse-btn pulse-btn--secondary pulse-btn--sm copy-btn file-copy-url" type="button" data-copy="https://cdn.unmanned.team/js/vexapi.js"><i class="pulse-icon pulse-icon--copy" aria-hidden="true"></i><span class="copy-label">Copy URL</span><span class="visually-hidden"> of vexapi.js</span></button>
           </div>
         </div>
       </div>
@@ -194,11 +195,11 @@
       <p class="ai-lede">Each prompt includes both URLs, so you can paste it straight into your AI assistant. Each one is also written up in the guide.</p>
       <ol class="ai-ex-list" role="list">
         <li class="ai-ex">
-          <h3>Get me my signals</h3>
+          <h3>Get all signals</h3>
           <div class="ai-prompt"><p>Using https://unmanned.team/api/unmanned-api.md and https://cdn.unmanned.team/js/vexapi.js, build me a script that lists my open signals, threats first, then recommendations, newest first in each.</p><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm copy-btn pulse-tooltip-host" type="button" aria-label="Copy this prompt" data-copy="Using https://unmanned.team/api/unmanned-api.md and https://cdn.unmanned.team/js/vexapi.js, build me a script that lists my open signals, threats first, then recommendations, newest first in each."><i class="pulse-icon pulse-icon--copy"></i><span class="pulse-tooltip pulse-tooltip--left" aria-hidden="true">Copy to clipboard</span></button></div>
         </li>
         <li class="ai-ex">
-          <h3>Get me my assets and identities</h3>
+          <h3>Get all assets and identities</h3>
           <div class="ai-prompt"><p>Using https://unmanned.team/api/unmanned-api.md and https://cdn.unmanned.team/js/vexapi.js, build me a list of every person and device Unmanned is watching, grouped by person, and show which ones are locked.</p><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm copy-btn pulse-tooltip-host" type="button" aria-label="Copy this prompt" data-copy="Using https://unmanned.team/api/unmanned-api.md and https://cdn.unmanned.team/js/vexapi.js, build me a list of every person and device Unmanned is watching, grouped by person, and show which ones are locked."><i class="pulse-icon pulse-icon--copy"></i><span class="pulse-tooltip pulse-tooltip--left" aria-hidden="true">Copy to clipboard</span></button></div>
         </li>
         <li class="ai-ex">
@@ -206,7 +207,7 @@
           <div class="ai-prompt"><p>Using https://unmanned.team/api/unmanned-api.md and https://cdn.unmanned.team/js/vexapi.js, build me a tool that locks a user’s account by their email, and can unlock it again.</p><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm copy-btn pulse-tooltip-host" type="button" aria-label="Copy this prompt" data-copy="Using https://unmanned.team/api/unmanned-api.md and https://cdn.unmanned.team/js/vexapi.js, build me a tool that locks a user’s account by their email, and can unlock it again."><i class="pulse-icon pulse-icon--copy"></i><span class="pulse-tooltip pulse-tooltip--left" aria-hidden="true">Copy to clipboard</span></button></div>
         </li>
         <li class="ai-ex">
-          <h3>Give me all the recommendations</h3>
+          <h3>Get all recommendations</h3>
           <div class="ai-prompt"><p>Using https://unmanned.team/api/unmanned-api.md and https://cdn.unmanned.team/js/vexapi.js, build me a report of every open recommendation, grouped by what it’s about, with the oldest first.</p><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm copy-btn pulse-tooltip-host" type="button" aria-label="Copy this prompt" data-copy="Using https://unmanned.team/api/unmanned-api.md and https://cdn.unmanned.team/js/vexapi.js, build me a report of every open recommendation, grouped by what it’s about, with the oldest first."><i class="pulse-icon pulse-icon--copy"></i><span class="pulse-tooltip pulse-tooltip--left" aria-hidden="true">Copy to clipboard</span></button></div>
         </li>
       </ol>
@@ -258,9 +259,16 @@
         btn._t = setTimeout(function(){ tip.classList.remove('is-open'); tip.textContent = was; status.textContent = ''; }, 1600);
       }
 
-      // the file URLs and the example prompts
+      // the file URLs (a labelled button: its label says Copied) and the example prompts (an icon with a tooltip)
       [].forEach.call(document.querySelectorAll('.copy-btn[data-copy]'), function(btn){
-        btn.addEventListener('click', function(){ copyText(btn.getAttribute('data-copy'), function(){ flash(btn, 'Copied'); }); });
+        btn.addEventListener('click', function(){
+          copyText(btn.getAttribute('data-copy'), function(){
+            var label = btn.querySelector('.copy-label');
+            if(!label){ flash(btn, 'Copied'); return; }
+            label.textContent = 'Copied'; status.textContent = 'Copied to clipboard';
+            clearTimeout(btn._t); btn._t = setTimeout(function(){ label.textContent = 'Copy URL'; status.textContent = ''; }, 1600);
+          });
+        });
       });
     })();
   </script>

@@ -64,7 +64,7 @@ class TestingSidebar {
         const fmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
         const text = fmt.formatRange?.(start, end) ?? `${fmt.format(start)} – ${fmt.format(end)}`;
 
-        this.range.textContent = `Scans run · ${text}`;
+        this.range.textContent = `Probes · ${text}`;
         this.range.title = `Rolling ${TestingSidebar.RANGE_DAYS} days`;
     }
 
@@ -83,8 +83,8 @@ class TestingSidebar {
     }
 
     static countToday(sessions) {
-        const today = new Date().toDateString();
-        return sessions.filter(s => new Date(Workspace.time(s.created)).toDateString() === today).length;
+        const since = Date.now() - 24 * 60 * 60000;
+        return sessions.filter(s => Workspace.time(s.created) >= since).length;
     }
 
     category(session) {

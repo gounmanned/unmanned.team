@@ -9,10 +9,7 @@ class TestingSidebar {
           desc: 'Hands-on testing of your web apps in a headless browser, working through logins, forms and workflows the way an attacker would.' },
         { source: 'vex',    kind: 'Red team',      label: 'Red team',
           desc: 'Continuous internal engagements run from your dots, acting like an attacker who already has a foothold. They test everything on MITRE ATT&CK.' },
-        { source: null,     kind: 'Posture',       label: 'Posture',
-          desc: 'Configuration checks across your connected data sources, such as missing MFA or overly broad sharing. They identify preventable gaps.' },
     ];
-    static POSTURE = this.CATEGORIES.find(c => !c.source);
 
     static DATE_FMT = new Intl.DateTimeFormat(undefined, {
         month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit',
@@ -75,8 +72,9 @@ class TestingSidebar {
         const leases = await this.api.audit.sessions() ?? [];
         if (token !== this.token) return;
 
-        // Newest first, for the list.
-        this.sessions = [...leases]
+        // Known test types only, newest first.
+        this.sessions = leases
+            .filter(s => TestingSidebar.category(s))
             .sort((a, b) => Workspace.time(b.created) - Workspace.time(a.created));
         this.renderStats();
         this.renderList();
@@ -84,12 +82,11 @@ class TestingSidebar {
 
     static countToday(sessions) {
         const since = Date.now() - 24 * 60 * 60000;
-        return sessions.filter(s => Workspace.time(s.created) >= since).length;
+        return sessions.filter(s => this.category(s) && Workspace.time(s.created) >= since).length;
     }
 
-    category(session) {
-        return TestingSidebar.CATEGORIES.find(c => c.source && c.source === session.source)
-            ?? TestingSidebar.POSTURE;
+    static category(session) {
+        return this.CATEGORIES.find(c => c.source === session.source);
     }
 
     // ── stats / filter ─────────────────────────────────────────────
@@ -106,9 +103,10 @@ class TestingSidebar {
         this.desc.replaceChildren();
         if (!cat) return;
 
-        // Posture has no single source (rows show each vendor's logo), so no logo here.
-        if (cat.source) this.desc.append(this.logoImg(cat.source));
-        this.desc.append(Object.assign(document.createElement('p'), { textContent: cat.desc }));
+        this.desc.append(
+            this.logoImg(cat.source),
+            Object.assign(document.createElement('p'), { textContent: cat.desc }),
+        );
     }
 
     buildStats() {
@@ -130,7 +128,7 @@ class TestingSidebar {
         if (!this.statEls.size) this.buildStats();
 
         for (const [cat, stat] of this.statEls) {
-            const n = this.sessions.filter(s => this.category(s) === cat).length;
+            const n = this.sessions.filter(s => TestingSidebar.category(s) === cat).length;
             stat.classList.toggle('is-zero', !n);
             stat.querySelector('b').textContent = n.toLocaleString();
         }
@@ -140,7 +138,7 @@ class TestingSidebar {
         this.rows = new Map(this.sessions.map(s => [s.id, this.rows.get(s.id) ?? this.row(s)]));
 
         const shown = this.filter
-            ? this.sessions.filter(s => this.category(s) === this.filter)
+            ? this.sessions.filter(s => TestingSidebar.category(s) === this.filter)
             : this.sessions;
 
         if (!shown.length) {
@@ -159,7 +157,7 @@ class TestingSidebar {
         const li = Object.assign(document.createElement('li'), { className: 'testing-session' });
         const details = document.createElement('details');
         const summary = document.createElement('summary');
-        const cat = this.category(session);
+        const cat = TestingSidebar.category(session);
 
         const created = Workspace.time(session.created);
         const when = Object.assign(document.createElement('time'), {

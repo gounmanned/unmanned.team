@@ -5,8 +5,8 @@ This guide is written to be handed to an AI assistant or a developer, so they ca
 
 Reference these code files to understand how to authenticate and use the API:
 
-- Sample API JavaScript client: https://cdn.unmanned.team/js/vexapi.js
-- Sample API JavaScript auth client, used by the above client code: https://cdn.unmanned.team/js/cognito.js
+- Sample API JavaScript client: https://github.com/gounmanned/unmanned.team/blob/master/cdn/js/vexapi.js
+- Sample API JavaScript auth client, used by the above client code: https://github.com/gounmanned/unmanned.team/blob/master/cdn/js/cognito.js
 
 ## Sign in (OPTION 1: raw)
 

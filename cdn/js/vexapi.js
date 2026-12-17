@@ -207,12 +207,14 @@ class InventoryApi extends Gateway {
     }
 
     /**
-     * Return an array of actions associated with an asset.
+     * Return an array of actions associated with an asset, with an optional date range.
      * @param {string} asset - Asset key.
+     * @param {string} [start] - RFC3339 timestamp, defaults to 7 days ago.
+     * @param {string} [end] - RFC3339 timestamp, defaults to now.
      * @returns {Promise<Action[]>}
      */
-    async get(asset) {
-        return await this.call("GET", `asset/${encodeURIComponent(asset)}`);
+    async get(asset, start = new Date(Date.now() - 7 * 864e5).toISOString(), end = new Date().toISOString()) {
+        return await this.call("GET", `asset/${encodeURIComponent(asset)}?start=${start}&end=${end}`);
     }
 
     /**

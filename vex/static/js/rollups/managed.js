@@ -94,7 +94,7 @@ class ManagedRollup {
         return {
             threats: threats.length,
             peak: Math.max(0, ...threats.map(s => Number(s.metadata?.threat ?? 0))),
-            recs: all.filter(s => s.status === 'OB').length,
+            advisories: all.filter(s => s.status === 'OB').length,
             identities: names.size,
             covered: [...names.values()].filter(Boolean).length,
             dots,
@@ -119,7 +119,7 @@ class ManagedRollup {
             .filter(domain => domain.includes(this.query))
             .map(domain => [domain, this.stats(domain)])
             .sort(([a, x], [b, y]) =>
-                !!y.threats - !!x.threats || y.peak - x.peak || y.recs - x.recs || a.localeCompare(b));
+                !!y.threats - !!x.threats || y.peak - x.peak || y.advisories - x.advisories || a.localeCompare(b));
     }
 
     // ── render ──────────────────────────────────────────────────────────────
@@ -224,26 +224,26 @@ class ManagedRollup {
             </button>`;
     }
 
-    row(domain, { threats, recs, identities, covered, dots }) {
+    row(domain, { threats, advisories, identities, covered, dots }) {
         const esc = Workspace.esc;
-        const { noun, plural, pending } = ManagedRollup;
+        const { plural, pending } = ManagedRollup;
         const share = this.counting || !identities ? 0 : covered / identities * 100;
         const pct = share > 0 && share < 0.5 ? '<1%' : share >= 99.5 && share < 100 ? '>99%' : `${Math.round(share)}%`;
 
         const sub = this.counting ? pending(120) : [
             threats && `<b>${threats.toLocaleString()} active</b>`,
             identities ? plural(identities, 'identity', 'identities') : 'No identities yet',
-            identities && !threats && `${esc(pct)} coverage`,
+            identities && !threats && `${esc(pct)} dots`,
         ].filter(Boolean).join(' · ');
 
-        const status = recs ? `<span class="acct-recs"><b>${recs.toLocaleString()}</b>${noun(recs, 'recommendation')}</span>`
+        const status = advisories ? `<span class="acct-recs"><b>${advisories.toLocaleString()}</b>advisories</span>`
             : threats ? '<span></span>'
-            : '<span class="material-symbols-outlined acct-clear" role="img" aria-label="All clear" title="No threats or recommendations">check_circle</span>';
+            : '<span class="material-symbols-outlined acct-clear" role="img" aria-label="All clear" title="No threats or advisories">check_circle</span>';
 
         return `
             <li class="acct" data-domain="${esc(domain)}" tabindex="0" aria-selected="${domain === this.managing}">
                 <span class="acct-ring" style="--covered:${share}%"
-                      title="${identities ? `${covered.toLocaleString()} of ${plural(identities, 'identity', 'identities')} coverage · ${plural(dots, 'dot')}` : ''}">${this.mark(domain)}</span>
+                      title="${identities ? `${covered.toLocaleString()} of ${plural(identities, 'identity', 'identities')} dots · ${plural(dots, 'dot')}` : ''}">${this.mark(domain)}</span>
                 <div class="acct-main">
                     <span class="acct-name" title="${esc(domain)}">${esc(domain)}</span>
                     <span class="acct-sub">${sub}</span>

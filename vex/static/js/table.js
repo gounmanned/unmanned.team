@@ -1,7 +1,7 @@
 class Table {
     static LANES = {
         active: { label: 'Active', empty: 'No active threats' },
-        recommendations: { label: 'Recommendations', empty: 'No recommendations' },
+        advisories: { label: 'Advisories', empty: 'No advisories' },
         accepted: { label: 'Accepted risk', empty: 'No accepted risks' },
         resolved: { label: 'Resolved', empty: 'No issues resolved' },
     };
@@ -14,7 +14,7 @@ class Table {
 
     static EVENTS = {
         OR: 'Marked as an active threat',
-        OB: 'Moved to recommendations',
+        OB: 'Moved to advisories',
         CH: 'Resolved',
         CR: 'Risk accepted',
         CV: 'Auto-closed',
@@ -124,7 +124,7 @@ class Table {
 
     async reload() {
         await Promise.all([
-            this.load('status=O', ['active', 'recommendations']),
+            this.load('status=O', ['active', 'advisories']),
             this.load('status=CR', ['accepted']),
             this.loadResolved(),
         ]);
@@ -288,7 +288,7 @@ class Table {
         this.jobs.delete(key);
         this.schedule();
 
-        const [text, lane] = signal?.status === 'OB' ? ['is now a recommendation', 'recommendations']
+        const [text, lane] = signal?.status === 'OB' ? ['moved to advisories', 'advisories']
             : signal?.status === 'CR' ? ['was accepted as a risk', 'accepted']
             : signal?.status.startsWith('C') ? ['was closed', 'resolved']
             : [];
@@ -331,7 +331,7 @@ class Table {
         const lanes = {
             active: all.filter(s => this.isThreat(s)).sort((a, b) =>
                 (b.metadata?.threat ?? 0) - (a.metadata?.threat ?? 0) || Workspace.time(a.created) - Workspace.time(b.created)),
-            recommendations: all.filter(s => s.status === 'OB').sort((a, b) => ended(b) - ended(a)),
+            advisories: all.filter(s => s.status === 'OB').sort((a, b) => ended(b) - ended(a)),
             accepted: all.filter(s => s.status === 'CR').sort((a, b) => ended(b) - ended(a)),
             resolved: closed.filter(s => s.status !== 'CR').sort((a, b) => ended(b) - ended(a)),
         };
@@ -380,11 +380,11 @@ class Table {
         this.schedule();
     }
 
-    reveal({ active, recommendations }) {
+    reveal({ active, advisories }) {
         if (this.revealed || this.pending.has('active')) return;
         this.revealed = true;
 
-        if (!this.linked && !active.length && recommendations.length) this.show('recommendations');
+        if (!this.linked && !active.length && advisories.length) this.show('advisories');
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
         [...this.lists[this.lane].children].slice(0, 14).forEach((li, i) => li.animate(
@@ -408,7 +408,7 @@ class Table {
             return signals.map(s => this.incident(s)).join('');
         }
 
-        if (lane === 'recommendations') return signals.map(s => this.row(s, this.recommendation(s))).join('');
+        if (lane === 'advisories') return signals.map(s => this.row(s, this.advisories(s))).join('');
 
         return signals.map(s => this.row(s, this.outcome(s))).join('');
     }
@@ -493,7 +493,7 @@ class Table {
             </li>`;
     }
 
-    recommendation(signal) {
+    advisories(signal) {
         const plural = (n, unit) => `${n} ${unit}${n === 1 ? '' : 's'}`;
         const age = Date.now() - Workspace.time(signal.updated);
         const hours = Math.max(0, Math.floor(age / 3600000));

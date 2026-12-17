@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://cdn.unmanned.team/img/logo.png" alt="Vex" width="96" />
+  <img src="https://cdn.unmanned.team/img/unmanned.png" alt="Vex" width="96" />
 </p>
 
 <h1 align="center">VEX</h1>

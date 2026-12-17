@@ -349,8 +349,9 @@ class Table {
         }
 
         if (!this.pending.has('resolved')) {
-            const auto = closed.filter(s => s.status === 'CV').length;
-            this.onAutoclosed(closed.length ? `${Math.round(auto / closed.length * 100)}%` : '—');
+            const { length } = lanes.resolved;
+            const auto = lanes.resolved.filter(s => s.status === 'CV').length;
+            this.onAutoclosed(length ? `${Math.round(auto / length * 100)}%` : '—');
         }
 
         this.mark();

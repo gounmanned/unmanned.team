@@ -26,7 +26,7 @@ class ManagedRollup {
         this.panel = document.getElementById('managed-detail');
 
         this.members = new Map();    // domain -> admin emails
-        this.assets = new Map();     // domain -> { names: identity -> protected, dots }
+        this.assets = new Map();     // domain -> { names: identity -> coverage, dots }
         this.threats = new Set();    // signals seen as threats
         this.rejected = null;
         this.managing = null;
@@ -234,7 +234,7 @@ class ManagedRollup {
         const sub = this.counting ? pending(120) : [
             threats && `<b>${threats.toLocaleString()} active</b>`,
             identities ? plural(identities, 'identity', 'identities') : 'No identities yet',
-            identities && !threats && `<span data-level="${level}">${esc(pct)} protected</span>`,
+            identities && !threats && `<span data-level="${level}">${esc(pct)} coverage</span>`,
         ].filter(Boolean).join(' · ');
 
         const status = recs ? `<span class="acct-recs"><b>${recs.toLocaleString()}</b>${noun(recs, 'recommendation')}</span>`
@@ -244,7 +244,7 @@ class ManagedRollup {
         return `
             <li class="acct" data-domain="${esc(domain)}" tabindex="0" aria-selected="${domain === this.managing}">
                 <span class="acct-ring" data-level="${level}" style="--covered:${share}%"
-                      title="${identities ? `${covered.toLocaleString()} of ${plural(identities, 'identity', 'identities')} protected · ${plural(dots, 'dot')}` : ''}">${this.mark(domain)}</span>
+                      title="${identities ? `${covered.toLocaleString()} of ${plural(identities, 'identity', 'identities')} coverage · ${plural(dots, 'dot')}` : ''}">${this.mark(domain)}</span>
                 <div class="acct-main">
                     <span class="acct-name" title="${esc(domain)}">${esc(domain)}</span>
                     <span class="acct-sub">${sub}</span>

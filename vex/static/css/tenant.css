@@ -257,7 +257,7 @@
   color: var(--text-faint);
 }
 
-/* recommendations + ready to close: always-visible, boxed controls */
+/* prevent future attacks: always-visible, boxed controls */
 
 .q-item.rec .q-actions { opacity: 1; }
 
@@ -276,10 +276,10 @@
 .q-actions .boxed:focus-visible { outline-color: var(--tone); }
 .q-actions .boxed .material-symbols-outlined { font-weight: 600; }
 
-/* recommendations stay neutral until the row is hovered or focused */
+/* controls stay neutral until the row is hovered or focused */
 
 @media (hover: hover) {
-  .q-item.rec:not(.stale, :hover, :focus-within) .boxed {
+  .q-item.rec:not(:hover, :focus-within) .boxed {
     --tone: var(--text-faint);
     border-color: var(--line);
   }

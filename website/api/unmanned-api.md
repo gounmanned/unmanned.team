@@ -22,7 +22,7 @@ Four ready-made workflows are at the end. If you're an AI assistant and the user
 ## Sign in
 
 Accounts sign in with AWS Cognito. Exchange the user's email and password for an `IdToken`, then send that token on
-every request. Email go@unmanned.team for credentials.
+every request. Use your Unmanned account; to create one, sign up at https://vex.unmanned.team/.
 
 ```sh
 curl https://cognito-idp.us-east-2.amazonaws.com/ \

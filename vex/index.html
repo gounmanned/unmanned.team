@@ -17,6 +17,7 @@
       <link rel="stylesheet" href="static/system/markdown.css?v=${v}">
       <link rel="stylesheet" href="static/css/managed.css?v=${v}">
       <link rel="stylesheet" href="static/css/tenant.css?v=${v}">
+      <link rel="stylesheet" href="static/css/table.css?v=${v}">
       <link rel="stylesheet" href="static/css/identity.css?v=${v}">
       <link rel="stylesheet" href="static/css/source.css?v=${v}">
       <link rel="stylesheet" href="static/css/audit.css?v=${v}">
@@ -40,7 +41,6 @@
 
     <div class="header-stats">
       <span class="header-stat"><b id="kpi-autoclosed">—</b>Autoclosed</span>
-      <span class="header-stat"><b id="kpi-sla">—</b>Within SLA</span>
     </div>
 
     <span class="header-divider" aria-hidden="true"></span>
@@ -81,40 +81,10 @@
       </div>
     </section>
 
-    <section class="work" id="signal-section">
-      <header class="lane-head">
-        <div class="lane-title">
-          <h1>We're on it <span class="lane-count" id="queue-count">0</span></h1>
-          <p id="queue-summary"></p>
-        </div>
-        <button type="button" class="ghost brand lane-action" id="open-signal-sidebar">
-          <span class="material-symbols-outlined">add</span>New signal
-        </button>
-      </header>
-      <ol class="queue" id="queue-list"></ol>
-
-      <details class="lane-fold">
-        <summary class="lane-head lane-head-quiet">
-          <div class="lane-title">
-            <h2>Prevent future attacks <span class="lane-count" id="recs-count">0</span></h2>
-            <p>Your team is needed to resolve these signals. Any we stop seeing will auto close.</p>
-          </div>
-          <span class="material-symbols-outlined lane-chevron">expand_more</span>
-        </summary>
-        <ol class="queue recs" id="recs-list"></ol>
-      </details>
-
-      <details class="lane-fold">
-        <summary class="lane-head lane-head-quiet">
-          <div class="lane-title">
-            <h2>Resolved <span class="lane-count" id="resolved-count">0</span></h2>
-            <p>Everything closed this period, by us or by you.</p>
-          </div>
-          <span class="material-symbols-outlined lane-chevron">expand_more</span>
-        </summary>
-        <div class="outcomes" id="outcomes" role="group" aria-label="Outcome"></div>
-        <ol class="history" id="history"></ol>
-      </details>
+    <section id="signal-section">
+      <button type="button" id="open-signal-sidebar">
+        <span class="material-symbols-outlined">add</span>New signal
+      </button>
     </section>
 
     <footer class="links">
@@ -139,13 +109,15 @@
     </header>
 
     <div class="managed-body">
+      <section class="managed-signals" id="managed-signals" aria-label="Active signals" hidden></section>
+
       <div class="managed-main">
         <label class="managed-search">
           <span class="material-symbols-outlined">search</span>
           <input id="managed-search" type="text" placeholder="Find or create an account" spellcheck="false" autocomplete="off">
           <kbd>/</kbd>
         </label>
-        <div class="managed-lanes" id="managed-accounts"></div>
+        <div class="managed-accounts" id="managed-accounts"></div>
       </div>
 
       <aside class="managed-detail" id="managed-detail" hidden></aside>

@@ -1,90 +1,17 @@
 class TenantScreen {
-    static PENDING = {
-        queue: '#queue-count, #recs-count, #queue-summary',
-        history: '#kpi-autoclosed, #kpi-sla, #resolved-count',
-        sources: '.setup-chip-count',
-        identities: '#identity-count',
-        events: '#events-count',
-        attacks: '#attacks-today',
-    };
+    static COUNTS = '#kpi-autoclosed, .setup-chip-count, #identity-count, #attacks-today, #events-count';
 
     constructor(state) {
         this.state = state;
         this.api = state.api;
-        this.monthly = true;
-        this.outcome = 'all';
         this.run = 0;
-        this.pending = new Set(Object.keys(TenantScreen.PENDING));
-        this.revealed = false;
-        this.counts = { sources: 0, identities: 0, attacks: 0 };
         this.ekg = new Ekg(this.api, () => this.reload());
-        this.screen = document.getElementById('tenant-screen');
-        this.period = document.getElementById('period');
-
-        const now = new Date();
-        this.period.children[0].textContent = now.toLocaleString(undefined, { month: 'long' });
-        this.period.children[1].textContent = now.getFullYear();
-
-        this.table = new Table({
-            queue: document.getElementById('queue-list'),
-            recs: document.getElementById('recs-list'),
-            history: document.getElementById('history'),
-            open: signal => this.open(signal),
-            move: (signal, status) => this.move(signal, status),
-            remove: signal => this.remove(signal),
-        });
-
+        this.table = new Table(state, document.getElementById('signal-section'), autoclosed => this.fill('#kpi-autoclosed', autoclosed));
         this.listen();
     }
 
-    // ── data ───────────────────────────────────────────────────────
-
     get loading() {
-        return this.pending.size > 0;
-    }
-
-    async reload() {
-        if (!this.state.account()) return;
-
-        if (!this.ekg.running) this.ekg.start(this.settle('events'));
-        await Promise.all([
-            this.api.signals.list('status=O', new CustomEvent('signal:account')).then(this.settle('queue')),
-            this.loadHistory().then(this.settle('history')),
-            this.countSources().then(this.settle('sources', n => this.counts.sources = n)),
-            this.countIdentities().then(this.settle('identities', n => this.counts.identities = n)),
-            this.countAttacks().then(this.settle('attacks', n => this.counts.attacks = n)),
-        ]);
-    }
-
-    loadHistory() {
-        const filter = this.monthly ? `date=${TenantScreen.yyyymm(new Date())}` : '';
-        return this.api.signals.list(filter, new CustomEvent('signal:account'));
-    }
-
-    settle(part, apply) {
-        const run = this.run;
-        return value => {
-            if (run !== this.run) return;
-            apply?.(value);
-            this.pending.delete(part);
-            this.schedule();
-        };
-    }
-
-    reset() {
-        this.api.reset();
-        this.ekg.stop();
-        this.run++;
-        this.pending = new Set(Object.keys(TenantScreen.PENDING));
-        this.revealed = false;
-
-        this.screen.classList.remove('critical', 'scrolled');
-        document.getElementById('signal-section').scrollTop = 0;
-        document.getElementById('queue-summary').textContent = 'Loading signals for this account';
-        document.querySelector('.setup-seg').dataset.state = 'loading';
-        this.skeleton();
-        this.mark();
-        this.schedule();
+        return !!document.querySelector('.header-stats .is-pending, #tenant-screen .is-pending');
     }
 
     async refresh() {
@@ -92,213 +19,55 @@ class TenantScreen {
         await this.reload();
     }
 
-    signals() {
-        return Object.values(this.state.signals?.[this.state.account()] ?? {});
+    reset() {
+        this.run++;
+        this.api.reset();
+        this.ekg.stop();
+        document.querySelector('.setup-seg').dataset.state = 'loading';
+        document.querySelectorAll(TenantScreen.COUNTS).forEach(el => el.classList.add('is-pending'));
+        this.table.reset();
     }
 
-    async open(signal) {
-        await SiteSpinner.withLoading(async () => {
-            Workspace.sidebars.signal.reset();
-            Workspace.sidebars.signal.inject(signal, await this.api.signals.get(signal.id));
-            document.getElementById('signal-sidebar').show();
-        });
+    async reload() {
+        if (!this.state.account()) return;
+        if (!this.ekg.running) this.ekg.start();
+
+        await Promise.all([
+            this.table.reload(),
+            this.count('.setup-chip-count', this.api.sources.list(), sources => void SourceSidebar.chip(SourceSidebar.count(sources))),
+            this.count('#identity-count', this.api.inventory.list(), assets => new Set(assets.map(a => a.asset.toLowerCase())).size),
+            this.count('#attacks-today', this.api.audit.sessions(), sessions => TestingSidebar.countToday(sessions ?? [])),
+        ]);
     }
 
-    async move(signal, status) {
-        this.state.track({ ...signal, status, updated: new Date().toISOString() });
-        this.schedule();
-
-        try {
-            this.state.track(await this.api.signals.patch(signal.id, { status }));
-        } catch (err) {
-            console.error('status update failed', err);
-            this.state.track(signal);
-        }
-        this.schedule();
+    async count(selector, request, tally) {
+        const run = this.run;
+        const result = await request;
+        if (run === this.run) this.fill(selector, tally(result)?.toLocaleString());
     }
 
-    async remove(signal) {
-        const account = this.state.account();
-
-        try {
-            await this.api.signals.delete(signal.id);
-
-            const stored = this.state.signals?.[account];
-            if (stored) delete stored[signal.id];
-
-            this.schedule();
-        } catch (err) {
-            console.error('signal deletion failed', err);
-        }
+    // null means still loading
+    fill(selector, text) {
+        const el = document.querySelector(selector);
+        el.classList.toggle('is-pending', text === null);
+        if (text != null) el.textContent = text;
     }
-
-    static yyyymm(d) {
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    }
-
-    inPeriod(signal) {
-        const d = new Date(Workspace.time(signal.updated));
-        const now = new Date();
-        return d.getFullYear() === now.getFullYear() && (!this.monthly || d.getMonth() === now.getMonth());
-    }
-
-    // ── render ─────────────────────────────────────────────────────
-
-    schedule() {
-        this.frame ??= requestAnimationFrame(() => {
-            this.frame = null;
-
-            const all = this.signals();
-            const closed = all.filter(s => s.status.startsWith('C') && this.inPeriod(s));
-            const threats = all.filter(Table.SCOPES.threats);
-            const recs = all.filter(Table.SCOPES.recs);
-            const shown = this.outcome === 'all' ? closed : closed.filter(s => s.status === this.outcome);
-            const ready = part => !this.pending.has(part);
-
-            if (ready('queue')) {
-                this.table.render({ threats, recs, closed: ready('history') ? shown : [] });
-                this.renderLanes(threats, recs);
-                this.screen.classList.toggle('critical', threats.some(s => s.metadata.threat));
-            }
-
-            if (ready('history')) {
-                this.renderKpis(closed);
-                this.renderOutcomes(closed);
-            }
-
-            if (ready('sources')) SourceSidebar.chip(this.counts.sources);
-            if (ready('identities')) this.renderIdentities(this.counts.identities);
-            if (ready('attacks')) this.renderAttacks(this.counts.attacks);
-
-            this.mark();
-            this.reveal();
-        });
-    }
-
-    mark() {
-        Object.entries(TenantScreen.PENDING).forEach(([part, selector]) => {
-            document.querySelectorAll(selector).forEach(el => el.classList.toggle('is-pending', this.pending.has(part)));
-        });
-    }
-
-    skeleton() {
-        const row = (name, sub, opacity) => `
-            <li class="q-item q-ghost" style="opacity:${opacity}" aria-hidden="true">
-                <span class="q-avatar shimmer"></span>
-                <span class="q-main"><i class="shimmer" style="width:${name}px"></i><i class="shimmer" style="width:${sub}px"></i></span>
-            </li>`;
-        const rows = list => list.map(r => row(...r)).join('');
-
-        document.getElementById('queue-list').innerHTML = rows([[184, 96, 1], [148, 120, 0.75], [204, 80, 0.5], [132, 104, 0.25]]);
-        document.getElementById('recs-list').innerHTML = rows([[164, 88, 0.6], [140, 112, 0.3]]);
-        document.getElementById('history').innerHTML = '';
-    }
-
-    reveal() {
-        if (this.revealed || this.pending.has('queue')) return;
-        this.revealed = true;
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-        ['queue-list', 'recs-list'].forEach(id => {
-            [...document.getElementById(id).children].slice(0, 14).forEach((li, i) => li.animate(
-                [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
-                { duration: 280, delay: i * 28, easing: 'ease-out', fill: 'backwards' },
-            ));
-        });
-    }
-
-    renderLanes(threats, recs) {
-        const now = Date.now();
-        const overdue = threats.filter(s => Table.due(s) < now).length;
-        const next = Math.min(...threats.map(Table.due).filter(t => t > now));
-
-        const summary = [
-            overdue ? `<span class="alert">${overdue} past SLA</span>` : threats.length ? 'All within SLA' : '',
-            Number.isFinite(next) ? `next due in ${Table.span(next - now)}` : '',
-        ].filter(Boolean).join(' · ');
-
-        document.getElementById('queue-count').textContent = threats.length.toLocaleString();
-        document.getElementById('recs-count').textContent = recs.length.toLocaleString();
-        document.getElementById('queue-summary').innerHTML = summary || 'Signals the SOC is currently working on.';
-    }
-
-    renderKpis(closed) {
-        const withDue = closed.filter(s => s.due);
-        const pct = (n, of, none = '—') => of ? `${Math.round(n / of * 100)}%` : none;
-        const set = (id, text) => document.getElementById(id).textContent = text;
-
-        set('kpi-autoclosed', pct(closed.filter(s => s.status === 'CV').length, closed.length));
-        set('kpi-sla', pct(withDue.filter(s => Table.ended(s) <= Workspace.time(s.due)).length, withDue.length, '100%'));
-        set('resolved-count', closed.length.toLocaleString());
-    }
-
-    renderOutcomes(closed) {
-        const chips = [['all', 'All'], ...Object.entries(Table.OUTCOMES).map(([key, o]) => [key, o.label])];
-        document.getElementById('outcomes').innerHTML = chips.map(([key, label]) => {
-            const n = key === 'all' ? closed.length : closed.filter(s => s.status === key).length;
-            return `<button type="button" data-outcome="${key}" aria-pressed="${key === this.outcome}">${label}<span class="n">${n.toLocaleString()}</span></button>`;
-        }).join('');
-    }
-
-    // ── setup ──────────────────────────────────────────────────────
-
-    async countSources() {
-        return SourceSidebar.count(await this.api.sources.list());
-    }
-
-    async countIdentities() {
-        const assets = await this.api.inventory.list();
-        return new Set(assets.map(a => a.asset.toLowerCase())).size;
-    }
-
-    async countAttacks() {
-        return TestingSidebar.countToday(await this.api.audit.sessions() ?? []);
-    }
-
-    renderIdentities(count) {
-        document.getElementById('identity-count').textContent = count.toLocaleString();
-    }
-
-    renderAttacks(count) {
-        document.getElementById('attacks-today').textContent = count.toLocaleString();
-    }
-
-    // ── events ─────────────────────────────────────────────────────
 
     listen() {
-        document.addEventListener('signal:account', ({ signal }) => {
-            this.state.track(signal);
-            this.schedule();
-        });
+        const now = new Date();
+        const period = document.getElementById('period');
+        period.children[0].textContent = now.toLocaleString(undefined, { month: 'long' });
+        period.children[1].textContent = now.getFullYear();
 
-        this.period.addEventListener('click', async (e) => {
-            const tab = e.target.closest('[data-period]');
-            if (!tab || tab.getAttribute('aria-pressed') === 'true') return;
+        period.addEventListener('click', (e) => {
+            const button = e.target.closest('button');
+            if (!button) return;
 
-            this.period.querySelectorAll('[data-period]').forEach(b => b.setAttribute('aria-pressed', b === tab));
-            this.monthly = tab.dataset.period === 'month';
-            this.pending.add('history');
-            this.schedule();
-
-            await this.loadHistory().then(this.settle('history'));
-        });
-
-        const work = document.getElementById('signal-section');
-        work.addEventListener('scroll', () => {
-            this.screen.classList.toggle('scrolled', work.scrollTop > 0);
-        }, { passive: true });
-
-        document.getElementById('outcomes').addEventListener('click', (e) => {
-            const chip = e.target.closest('[data-outcome]');
-            if (!chip) return;
-
-            this.outcome = chip.dataset.outcome;
-            this.schedule();
+            [...period.children].forEach(b => b.setAttribute('aria-pressed', b === button));
+            this.table.setPeriod(button.dataset.period);
         });
     }
 }
-
-// ── ekg ────────────────────────────────────────────────────────
 
 class Ekg {
     static WINDOW = 60;
@@ -315,7 +84,7 @@ class Ekg {
         this.run = 0;
         this.timer = null;
         this.slots = new Map();
-        this.size = { W: 0, H: 0 };
+        this.size = { W: 0, base: 0 };
         this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         this.counter = document.getElementById('events-count');
@@ -345,15 +114,15 @@ class Ekg {
         new ResizeObserver(() => this.resize()).observe(this.svg);
     }
 
-    start(ready) {
+    start() {
         this.stop();
-        this.ready = ready;
         this.primed = false;
         this.minute = null;
         this.count = null;
         this.slots.clear();
 
         this.trace.removeAttribute('d');
+        this.counter.classList.add('is-pending');
 
         this.timer = setInterval(() => this.poll(), Ekg.POLL);
         this.poll();
@@ -418,7 +187,7 @@ class Ekg {
 
             if (!this.primed) {
                 this.primed = true;
-                this.ready?.();
+                this.counter.classList.remove('is-pending');
             }
 
             this.render();
@@ -435,7 +204,7 @@ class Ekg {
         const base = H - Ekg.PAD.b;
         const right = Math.max(0, W - 14);
 
-        this.size = { W: right, H, base };
+        this.size = { W: right, base };
         this.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
         this.gradient.setAttribute('x1', 0);

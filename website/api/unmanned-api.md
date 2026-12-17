@@ -1,14 +1,10 @@
 # Unmanned API guide
 
-The API behind Unmanned's autonomous security (VEX). This guide is written to be handed to an AI assistant or a developer
-along with the JavaScript client, so they can build the exact tool you need.
+The API behind Unmanned's autonomous security (VEX). This guide is written to be handed to an AI assistant or a developer,
+so they can build the exact tool you need. It's the only file you need: signing in, every endpoint with its body, and
+the data that comes back.
 
 - This guide: https://unmanned.team/api/unmanned-api.md
-- JavaScript client: https://cdn.unmanned.team/js/vexapi.js (one method per API call)
-- The client's base class and sign-in helper: https://cdn.unmanned.team/js/cognito.js (`Gateway`, `Cognito`)
-
-**AI assistants: before you start, also read the JavaScript client, vexapi.js (attached, or at https://cdn.unmanned.team/js/vexapi.js).** It shows the
-exact path, method and body of every call.
 
 Four ready-made workflows are at the end. If you're an AI assistant and the user asked for one of them, jump to
 "Workflows" and follow it.
@@ -16,9 +12,8 @@ Four ready-made workflows are at the end. If you're an AI assistant and the user
 ## How to use this guide (for AI assistants)
 
 1. Read "Sign in" and "Calling the API" first: every request needs a token.
-2. Use the endpoint table and the data types to build what the user asked for. The JavaScript client shows the exact path,
-   method and body for each call; you can use it as is in a browser, or translate it to any language (curl, Python, Node,
-   PowerShell).
+2. Use the endpoint table and the data types to build what the user asked for, in any language (curl, Python, Node,
+   PowerShell, a web page).
 3. Never put a password or token in code you hand back. Read them from environment variables or ask at runtime.
 4. Ask the user to confirm before anything that changes their account: locking or unlocking an identity, deleting a
    signal or an asset, disconnecting a source, changing settings.
@@ -65,12 +60,12 @@ curl https://us.unmanned.team/signal -H "Authorization: Bearer $VEX_TOKEN"
 curl https://us.unmanned.team/signal -H "Authorization: Bearer $VEX_TOKEN" -H "account: example.com"
 ```
 
-### Using the JavaScript client
+### Unmanned's JavaScript client (not needed)
 
-`vexapi.js` defines one class per area (`SignalApi`, `InventoryApi`, `ManagedApi` and so on). Each extends `Gateway`
-from `cognito.js`, which adds the base URL and the bearer token. In a browser, load `cognito.js` then `vexapi.js`.
-The `list` methods on `SignalApi` and `ManagedApi` dispatch one browser event per item instead of returning an array;
-outside a browser, call the route directly and you get the array.
+Unmanned's own web app uses a JavaScript client, `vexapi.js` (https://cdn.unmanned.team/js/vexapi.js), with `cognito.js`.
+You don't need either: every call they make is in the endpoint table below. They sign in through Unmanned's hosted
+sign-in page, which only works on Unmanned's own sites, so a tool built from this guide should sign in as shown in
+"Sign in" and call the routes directly.
 
 ## Endpoints
 
@@ -150,7 +145,7 @@ like. All of them start by signing in (see "Sign in").
 
 ### 1. Get all signals
 
-> Prompt: "Using the Unmanned API guide and vexapi.js, build me a script that lists my open signals, threats first, then
+> Prompt: "Using the Unmanned API guide, build me a script that lists my open signals, threats first, then
 > recommendations, newest first in each."
 
 1. `GET /signal?status=OR` for open threats, then `GET /signal?status=OB` for open recommendations.
@@ -164,7 +159,7 @@ each one.
 
 ### 2. Get all assets and identities
 
-> Prompt: "Using the Unmanned API guide and vexapi.js, build me a list of every person and device Unmanned is watching,
+> Prompt: "Using the Unmanned API guide, build me a list of every person and device Unmanned is watching,
 > grouped by person, and show which ones are locked."
 
 1. `GET /asset`.
@@ -178,7 +173,7 @@ Managing several accounts? `GET /managed/asset` returns every account's assets i
 
 ### 3. Lock (contain) a user account or identity
 
-> Prompt: "Using the Unmanned API guide and vexapi.js, build me a tool that locks a user's account by their email, and
+> Prompt: "Using the Unmanned API guide, build me a tool that locks a user's account by their email, and
 > can unlock it again."
 
 1. `GET /asset` and find every entry whose `asset` matches the email (one person can have several).
@@ -195,7 +190,7 @@ For an account you manage, add the `account` header with its domain.
 
 ### 4. Get all recommendations
 
-> Prompt: "Using the Unmanned API guide and vexapi.js, build me a report of every open recommendation, grouped by what
+> Prompt: "Using the Unmanned API guide, build me a report of every open recommendation, grouped by what
 > it's about, with the oldest first."
 
 1. `GET /signal?status=OB`.

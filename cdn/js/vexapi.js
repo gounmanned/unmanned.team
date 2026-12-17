@@ -218,7 +218,7 @@ class InventoryApi extends Gateway {
     /**
      * Create a net-new asset object.
      * @param {{asset: string, source: string}} asset
-     * @returns {Promise<null>}
+     * @returns {Promise<Asset>}
      */
     async create(asset) {
         return await this.call("POST", "asset", asset);

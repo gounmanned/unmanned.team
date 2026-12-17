@@ -143,59 +143,63 @@ an asset.
 Each workflow has a prompt a user can paste into their AI assistant, the calls it needs and what a good result looks
 like. All of them start by signing in (see "Sign in").
 
-### 1. Get all signals
+### 1. Get open signals with curl
 
-> Prompt: "Using the Unmanned API guide, build me a script that lists my open signals, threats first, then
-> recommendations, newest first in each."
+> Prompt: "Using the Unmanned API guide, give me the curl commands to sign in and list all my open signals."
 
-1. `GET /signal?status=OR` for open threats, then `GET /signal?status=OB` for open recommendations.
-   (Or `GET /signal` with no filter for everything, including closed signals.)
-2. Sort each list by `created`, newest first.
-3. For each signal, show `value` (what happened), `asset` (who it's about), `source`, `created` and the status in words.
-4. Optional: `GET /signal/{id}` for the updates on any signal the user wants to look into.
-
-Managing several accounts? Use `GET /managed/signal` instead: every open signal across all of them, with `account` on
-each one.
-
-### 2. Get all assets and identities
-
-> Prompt: "Using the Unmanned API guide, build me a list of every person and device Unmanned is watching,
-> grouped by person, and show which ones are locked."
-
-1. `GET /asset`.
-2. Group the results by `asset` (the person, usually an email). Each group is one identity; its entries are that
-   person's accounts and devices across sources.
-3. For each identity, show the name, its `source` list, when it was last `updated` and whether it's locked (`status` is
-   `1`). An identity counts as locked when all its entries are locked.
-4. Optional: `GET /asset/{key}` for the actions run on one entry.
-
-Managing several accounts? `GET /managed/asset` returns every account's assets in one call.
-
-### 3. Lock (contain) a user account or identity
-
-> Prompt: "Using the Unmanned API guide, build me a tool that locks a user's account by their email, and
-> can unlock it again."
-
-1. `GET /asset` and find every entry whose `asset` matches the email (one person can have several).
-2. Show the user what will be locked (the email and each entry's `source`) and **ask them to confirm**.
-3. For each entry: `PATCH /asset/{key}/1`, with the entry's `key` URL-encoded. To unlock, use `/0`.
-4. `GET /asset` again and confirm every entry now has `status` `1`.
+1. Sign in as shown in "Sign in" and keep the `IdToken` in `VEX_TOKEN`.
+2. `GET /signal?status=OR` for open threats and `GET /signal?status=OB` for open recommendations.
+3. Pipe through `jq` to show `value`, `asset`, `source` and `created` for each.
 
 ```sh
-curl -X PATCH "https://us.unmanned.team/asset/$(jq -rn --arg k "$KEY" '$k|@uri')/1" \
-  -H "Authorization: Bearer $VEX_TOKEN"
+for s in OR OB; do
+  curl -s "https://us.unmanned.team/signal?status=$s" -H "Authorization: Bearer $VEX_TOKEN" \
+    | jq -r '.[] | [.status, .created, .asset, .value] | @tsv'
+done
 ```
 
-For an account you manage, add the `account` header with its domain.
+Managing several accounts? `GET /managed/signal` returns every open signal across all of them.
 
-### 4. Get all recommendations
+### 2. Schedule an action on an asset
 
-> Prompt: "Using the Unmanned API guide, build me a report of every open recommendation, grouped by what
-> it's about, with the oldest first."
+> Prompt: "Using the Unmanned API guide, build me a simple web page where I can pick any asset and schedule an
+> action on it."
 
-1. `GET /signal?status=OB`.
-2. Group by `asset` (or by `name` to see the same issue across people), oldest `created` first: the ones waiting longest.
-3. For each, show `value` (the recommendation in plain words), `asset`, `source` and how long it's been open.
-4. Optional: once one is fixed, `PATCH /signal/{id}` with `{"status": "CH"}` to close it, after the user confirms.
+The API accepts calls from any web page (CORS is open), so a single HTML file opened in a browser works.
 
-Managing several accounts? `GET /managed/signal` and keep the entries with `status` `OB`.
+1. A sign-in form: email and password, sent to Cognito as in "Sign in". Keep the token in memory only.
+2. `GET /asset` and show the assets grouped by `asset` (the person or device), with each entry's `source`.
+3. When the user picks an entry, `GET /asset/{key}` to show the actions already run on it, newest first, with
+   `status` and `value` (the output).
+4. To schedule, `PUT /asset/{key}` with `{"name": ..., "id": ...}`: an Action's `name` and numeric `id`. Re-running one
+   from step 3 is the simplest case.
+5. Show what will run and on which asset and **ask the user to confirm** before sending.
+6. `GET /asset/{key}` again: the new action appears with `status` `PENDING` until the Dot on that device picks it up.
+
+Actions run on devices with a Dot (endpoint agent) installed.
+
+### 3. Watch the audit log
+
+> Prompt: "Using the Unmanned API guide, write me a Python script that checks the audit log every 15 minutes and
+> prints anything new."
+
+1. Sign in, and sign in again whenever a call returns 401.
+2. Every 15 minutes: `GET /audit?start=<last check>&end=<now>` (RFC 3339 times). Add `q=` to filter by a search term.
+3. Print each AuditEvent's `timestamp`, `source` and `message`, oldest first.
+4. Remember the newest `timestamp` seen and skip anything at or before it next time, so nothing prints twice.
+
+One call returns at most 250 lines; with a 15-minute window that's rarely a limit.
+
+### 4. Get notified of new signals
+
+> Prompt: "Using the Unmanned API guide, write me a script that checks for new signals every 5 minutes and shows a
+> notification on my computer when one comes in."
+
+1. Sign in, and sign in again whenever a call returns 401.
+2. Every 5 minutes: `GET /signal?status=OR` and `GET /signal?status=OB`.
+3. Keep the `id` of every signal already seen (in a small file, so a restart doesn't repeat them). On the first run,
+   record what's there without notifying.
+4. For each new signal, show a desktop notification with `value` as the text and `asset` as the title: `osascript`
+   on macOS, `notify-send` on Linux, a toast on Windows.
+
+Managing several accounts? Use `GET /managed/signal` and include `account` in the notification.

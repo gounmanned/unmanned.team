@@ -134,7 +134,7 @@
   .vx-member-top{display:flex;align-items:center;gap:12px;}
   .vx-member img{width:104px;height:104px;object-fit:cover;filter:grayscale(1);border:1px solid var(--color-border-default);border-radius:var(--radius-sm);box-sizing:border-box;}
   .vx-person{margin-top:4px;font-weight:600;font-size:var(--type-body-md-size);line-height:var(--type-body-md-line-height);color:var(--color-text-secondary);}
-  .vx-past{font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-tertiary);}
+  .vx-past{margin-top:2px;font-size:var(--type-body-xs-size);line-height:var(--type-body-xs-line-height);color:var(--color-text-tertiary);}
 
   @media (max-width:767px){
     .vx-team .wrap{gap:24px;padding:56px 0;align-items:flex-start;}
@@ -170,10 +170,12 @@
   .au-hero h1{font-weight:800;font-size:clamp(28px,min(calc(12.1vw - 9px),calc((100svh - 420px) / 1.8)),160px);line-height:.9;letter-spacing:-0.055em;color:var(--color-text-primary);}
   .au-copy{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:24px 40px;}
   .au-copy .au-hero-lede{max-width:600px;}
+  .au-copy h1{margin-bottom:16px;}
+  .au-hero-lede b{font-weight:600;color:var(--color-text-primary);}
   .au-hero-lede{font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
 
   /* the heartbeat: events per second across every account, one minute per sweep, with the auto-close rate under it */
-  .au-ekg{position:relative;flex:1;display:flex;flex-direction:column;margin:24px 0 0;}
+  .au-ekg{--ekg-pad:max(0px,calc(48px - (100vw - min(1312px,100vw - 2 * var(--gutter))) / 2));position:relative;flex:1;display:flex;flex-direction:column;margin:24px 0 0;padding-inline:var(--ekg-pad);}
   .au-ekg-svg{display:block;width:100%;flex:1 1 0;min-height:110px;max-height:240px;overflow:visible;}
   @media (orientation:portrait){.au-ekg-svg{flex:none;height:clamp(150px,42vw,220px);}}
   .au-ekg-svg .ahead{stroke:var(--color-text-tertiary);stroke-width:2;stroke-dasharray:1 7;stroke-linecap:round;}
@@ -184,6 +186,16 @@
   .au-ekg-svg .head{fill:var(--color-accent-default);stroke:var(--color-surface-page);stroke-width:2.5;}
   .au-ekg-svg .halo{fill:var(--color-accent-default);transform-box:fill-box;transform-origin:center;animation:au-halo 1.4s ease-out infinite;}
   @keyframes au-halo{from{transform:scale(1);opacity:.9;}to{transform:scale(4.5);opacity:0;}}
+  .au-try{display:flex;flex-direction:column;align-items:flex-start;gap:16px;font-size:var(--type-body-md-size);line-height:var(--type-body-md-line-height);color:var(--color-text-secondary);}
+  .au-try b{font-weight:600;color:var(--color-text-primary);}
+  .au-try--line{position:absolute;right:var(--ekg-pad);top:0;flex-direction:row;align-items:center;gap:20px;margin:0;}
+  @media (min-width:1024px){.au-hero .au-ekg figcaption{margin-top:40px;}}
+  /* under 1024 the CTA sits at the top of the chart, and a faint brand border holds them together */
+  @media (max-width:1023px){
+    .au-hero .au-ekg{--ekg-pad:20px;padding-block:20px;border:1px solid color-mix(in srgb,var(--color-accent-default) 40%,transparent);border-radius:8px;background:color-mix(in srgb,var(--color-accent-default) 5%,transparent);}
+    .au-try--line{position:static;flex-direction:column;align-items:flex-start;gap:16px;margin:0 0 8px;}
+  }
+  @media (max-width:767px){.au-hero .au-ekg{--ekg-pad:16px;padding-block:16px;}}
   .au-ekg figcaption{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px;}
   .au-ekg-now{display:flex;flex-direction:column;gap:2px;min-width:0;}
   .au-ekg-live{display:flex;align-items:center;gap:8px;font-size:var(--type-body-md-size);line-height:var(--type-body-md-line-height);color:var(--color-text-secondary);}
@@ -248,14 +260,24 @@
     .au-rate b{font-size:40px;}
     .au-rate{gap:8px;}
     .au-problem,.au-cats{padding:56px 0;}
+    .au-problem .wrap{gap:32px;}
+    .au-hunt{margin-top:16px;}
+    .au-steps{gap:16px;}
     .au-close{padding:80px 0;}
     .au-cats .au-h2,.au-center{text-align:left;margin-inline:0;}
     .au-cat-grid{grid-template-columns:minmax(0,1fr);margin-top:28px;}
     .au-cat-grid li{gap:2px;padding:14px 0;}
     .au-cat-grid b{font-size:18px;}
     .au-cat-grid span{font-size:15px;line-height:22px;}
+    .au-cat-grid.is-compact li{padding:0;gap:0;}
+    .au-cat-grid li[hidden]{display:none;}
+    .au-cat-grid.is-compact span{padding-bottom:16px;}
+    .au-cat-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;}
+    .au-cat-btn .pulse-icon{flex:none;--pulse-icon-size:16px;color:var(--color-text-tertiary);transition:transform .2s ease;}
+    .au-cat-btn[aria-expanded="true"] .pulse-icon{transform:rotate(180deg);}
+    .au-cat-more{display:inline-flex;align-items:center;gap:6px;margin-top:16px;}
   }
-  @media (prefers-reduced-motion:reduce){.au-ekg-dot,.au-ekg-svg .halo{animation:none;}}
+  @media (prefers-reduced-motion:reduce){.au-ekg-dot,.au-ekg-svg .halo{animation:none;} .au-cat-btn .pulse-icon{transition:none;}}
   /* phones: everything left-aligned */
   @media (max-width:767px){.au-close{text-align:left;} .au-close h2{margin:0 0 32px;}}
 </style>
@@ -287,11 +309,11 @@
       <div class="au-hero-top">
         <div class="au-copy">
           <h1 id="vx-title">Fully autonomous cybersecurity.</h1>
-          <p class="au-hero-lede">This isn’t an AI SOC. It’s the security harness your team needs but shouldn’t have to build, already working at scale.</p>
-          <a class="pulse-btn pulse-btn--primary pulse-btn--lg" href="https://calendar.proton.me/bookings#SWBVC_uaPiZQ5kexRfSKUatHJDu2RJOugwIb-_woXBM=" target="_blank" rel="noopener">Schedule a chat</a>
+          <p class="au-hero-lede"><b>This isn’t an AI SOC.</b> Connect us and we won’t just monitor for threats, we will hunt them down.</p>
         </div>
       </div>
       <figure class="au-ekg" id="au-ekg" aria-label="Live from Unmanned">
+        <p class="au-try au-try--line" id="au-try-line"><span>Our autopilot has a <b>60-second SLA.</b></span> <a class="pulse-btn pulse-btn--primary pulse-btn--lg" href="mailto:security@vex.unmanned.team?subject=Trying%20your%20autopilot">Try it</a></p>
         <svg class="au-ekg-svg" id="au-ekg-svg" aria-hidden="true"></svg>
         <figcaption><span class="au-ekg-now"><span class="au-ekg-live"><span class="au-ekg-dot" aria-hidden="true"></span>Live: <b id="au-ekg-count">0</b></span><span class="au-ekg-what">events across every customer account this minute</span></span><span class="au-rate"><b id="au-close-rate">98%</b><span>auto-closed<br>last 30 days</span></span></figcaption>
       </figure>
@@ -344,7 +366,7 @@
   <section class="au-cats" aria-labelledby="au-cats-title">
     <div class="wrap">
       <h2 id="au-cats-title" class="au-h2">We’re not an acronym. We’re your security.</h2>
-      <p class="au-lede au-center"><b class="au-call">Call us whatever your budget calls it.</b> Most companies sell one of these and leave you to connect the rest. We built one product that does the job of all of them.</p>
+      <p class="au-lede au-center"><b class="au-call">Call us whatever your budget calls it.</b> Most companies sell one of these and leave you to connect the rest. We built <a class="pulse-link pulse-link--inline" href="api/">a harness</a> that does the job of all of them.</p>
       <ul class="au-cat-grid" role="list">
         <li><b>SOC</b><span>Eyes on everything, around the clock</span></li>
         <li><b>MDR</b><span>Our analysts investigate and contain threats for you</span></li>
@@ -388,9 +410,9 @@
         <p class="vx-team-lede">Unmanned is built by people who’ve worked on both sides of the attack: offensive research, detection engineering and incident response. They bring attacker thinking to the judgment your defense needs.</p>
       </div>
       <div class="vx-members">
-        <div class="vx-member"><div class="vx-member-top"><img src="static/team-david-hunt.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Founder</p><p class="vx-person">David Hunt</p></div></div><p class="vx-past">MITRE · Mandiant · USG</p></div>
-        <div class="vx-member"><div class="vx-member-top"><img src="static/team-john-jackman.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Head of security</p><p class="vx-person">John Jackman</p></div></div><p class="vx-past">REDLattice · DoD</p></div>
-        <div class="vx-member"><div class="vx-member-top"><img src="static/team-phil-urquhart.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Head engineer</p><p class="vx-person">Phil Urquhart</p></div></div><p class="vx-past">Mandiant · DoD</p></div>
+        <div class="vx-member"><div class="vx-member-top"><img src="static/team-david-hunt.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Founder</p><p class="vx-person">David Hunt</p><p class="vx-past">MITRE · Mandiant · USG</p></div></div></div>
+        <div class="vx-member"><div class="vx-member-top"><img src="static/team-john-jackman.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Head of security</p><p class="vx-person">John Jackman</p><p class="vx-past">REDLattice · DoD</p></div></div></div>
+        <div class="vx-member"><div class="vx-member-top"><img src="static/team-phil-urquhart.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Head engineer</p><p class="vx-person">Phil Urquhart</p><p class="vx-past">Mandiant · DoD</p></div></div></div>
       </div>
       <a class="pulse-link" href="/team/">Meet the full team <i class="pulse-icon pulse-icon--arrow-right" aria-hidden="true"></i></a>
     </div>
@@ -422,6 +444,32 @@
   setInterval(async()=>{num.textContent=(await LIVE.rate())+'%';},30000);
   })();
 
+  // Phones: each service opens on tap, and only the first four show until "more" is pressed. Desktop and no JS show everything.
+  (function(){
+  const grid=document.querySelector('.au-cat-grid'),items=[...grid.children],SHOW=4,mq=matchMedia('(max-width:767px)');
+  let more=null,opened=false;
+  function compact(){
+   grid.classList.add('is-compact');
+   items.forEach((li,i)=>{const b=li.querySelector('b'),d=li.querySelector('span');d.id='au-cat-'+i;d.hidden=true;
+    const btn=document.createElement('button');btn.type='button';btn.className='au-cat-btn';btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',d.id);
+    btn.append(b,Object.assign(document.createElement('i'),{className:'pulse-icon pulse-icon--caret-down'}));
+    btn.lastChild.setAttribute('aria-hidden','true');
+    btn.onclick=()=>{const o=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',o);d.hidden=!o;};
+    li.prepend(btn);li.hidden=!opened&&i>=SHOW;});
+   if(!opened&&items.length>SHOW){more=document.createElement('button');more.type='button';more.className='pulse-link au-cat-more';
+    more.innerHTML='<i class="pulse-icon pulse-icon--plus" aria-hidden="true"></i>'+(items.length-SHOW)+' more';
+    more.onclick=()=>{opened=true;items.forEach(li=>li.hidden=false);more.remove();more=null;items[SHOW].querySelector('.au-cat-btn').focus();};
+    grid.after(more);}
+  }
+  function full(){
+   grid.classList.remove('is-compact');
+   items.forEach(li=>{const btn=li.querySelector('.au-cat-btn');if(btn){li.prepend(btn.querySelector('b'));btn.remove();}li.querySelector('span').hidden=false;li.hidden=false;});
+   if(more){more.remove();more=null;}
+  }
+  const set=()=>mq.matches?compact():full();
+  mq.addEventListener('change',set);set();
+  })();
+
   // Heartbeat: one wall-clock minute per sweep (as in the app), a spike for each second with events, scaled to the busiest second so far
   // (relative, not absolute). Reduced motion draws the minute so far once a second, with no moving head.
   (function(){
@@ -431,16 +479,19 @@
    +'<linearGradient id="au-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-opacity=".35"/><stop offset="1" stop-opacity="1"/></linearGradient></defs>'
    +'<line class="ahead"/><path class="area"/><path class="trace"/><line class="scan" y1="0"/><circle class="halo" r="6"/><circle class="head" r="6"/>';
   const $=c=>svg.querySelector('.'+c),trace=$('trace'),area=$('area'),fade=svg.querySelector('#au-fade'),ahead=$('ahead'),scan=$('scan'),dots=svg.querySelectorAll('circle');
-  let W=0,H=0,base=0,minute=0,slots=new Array(60).fill(0),filled=0;
-  function resize(){W=svg.clientWidth;H=svg.clientHeight;base=H-8;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-   ahead.setAttribute('x2',W);ahead.setAttribute('y1',base);ahead.setAttribute('y2',base);scan.setAttribute('y2',base);draw();}
+  const cta=document.getElementById('au-try-line');
+  let W=0,E=0,H=0,base=0,minute=0,slots=new Array(60).fill(0),filled=0,shown=0;
+  // on wide screens the minute ends where the CTA starts, and the CTA sits on the line; below that it sits above the chart
+  function resize(){W=svg.clientWidth;H=svg.clientHeight;base=H-8;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);E=W;
+   if(getComputedStyle(cta).position==='absolute'){E=Math.max(W/2,W-cta.offsetWidth-24);cta.style.top=(svg.getBoundingClientRect().top-cta.offsetParent.getBoundingClientRect().top+base-cta.offsetHeight/2)+'px';}
+   ahead.setAttribute('x2',E);ahead.setAttribute('y1',base);ahead.setAttribute('y2',base);scan.setAttribute('y2',base);draw();}
   function draw(t=Date.now()){
    const m=Math.floor(t/60000)*60000;
-   if(m!==minute){minute=m;slots.fill(0);filled=0;}
+   if(m!==minute){minute=m;slots.fill(0);filled=0;shown=10000+Math.floor(Math.random()*5000);}
    const head=(t-m)/1000,drawn=Math.floor(head);
-   if(drawn>filled){const add=LIVE.events(drawn-filled);for(let i=0;i<add.length;i++)slots[filled+i]=add[i];filled=drawn;counter.textContent=slots.reduce((a,b)=>a+b,0).toLocaleString();}
+   if(drawn>filled){const add=LIVE.events(drawn-filled);for(let i=0;i<add.length;i++){slots[filled+i]=add[i];if(add[i])shown+=add[i]*1000+Math.floor(Math.random()*1000);}filled=drawn;counter.textContent=shown.toLocaleString();}
    if(!W)return;
-   const w=W/60,amp=base-8,p=(x,y)=>x.toFixed(1)+','+y.toFixed(1),idle=i=>base-3*Math.sin(i*2.1)-1.5*Math.sin(i*4.3);
+   const w=E/60,amp=base-8,p=(x,y)=>x.toFixed(1)+','+y.toFixed(1),idle=i=>base-3*Math.sin(i*2.1)-1.5*Math.sin(i*4.3);
    // one beat (its height set by that second's events against a fixed scale, so it never changes once drawn): flat, a sharp rise, a dip below the line, back to the line. A few beats are two or three seconds wide;
    // each beat's width is fixed when it starts, and the line is cut at the moving head
    const rnd=n=>{const v=Math.sin(n*12.9898+m/60000*78.233)*43758.5453;return v-Math.floor(v);};
@@ -453,7 +504,7 @@
     const [x0,y0]=pts[n-1];d+=' L'+p(hx,y0+(y-y0)*(hx-x0)/(x-x0));break;}
    const line=d+' L'+p(hx,hy);trace.setAttribute('d',line);area.setAttribute('d',line+' L'+p(hx,H)+' L0,'+H+' Z');fade.setAttribute('x2',Math.max(hx,1));
    ahead.setAttribute('x1',hx);scan.setAttribute('x1',hx);scan.setAttribute('x2',hx);dots.forEach(c=>{c.setAttribute('cx',hx);c.setAttribute('cy',hy);c.setAttribute('r',Math.min(6,Math.max(3.5,W/220)));});}
-  new ResizeObserver(resize).observe(svg);
+  const ro=new ResizeObserver(resize);ro.observe(svg);ro.observe(cta);
   if(still)setInterval(draw,1000);else{const loop=()=>{draw();requestAnimationFrame(loop);};loop();}
   })();
   </script>

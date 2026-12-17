@@ -261,8 +261,15 @@
     .au-cat-grid li{gap:2px;padding:14px 0;}
     .au-cat-grid b{font-size:18px;}
     .au-cat-grid span{font-size:15px;line-height:22px;}
+    .au-cat-grid.is-compact li{padding:0;gap:0;}
+    .au-cat-grid li[hidden]{display:none;}
+    .au-cat-grid.is-compact span{padding-bottom:16px;}
+    .au-cat-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;}
+    .au-cat-btn .pulse-icon{flex:none;--pulse-icon-size:16px;color:var(--color-text-tertiary);transition:transform .2s ease;}
+    .au-cat-btn[aria-expanded="true"] .pulse-icon{transform:rotate(180deg);}
+    .au-cat-more{display:inline-flex;align-items:center;gap:6px;margin-top:16px;}
   }
-  @media (prefers-reduced-motion:reduce){.au-ekg-dot,.au-ekg-svg .halo{animation:none;}}
+  @media (prefers-reduced-motion:reduce){.au-ekg-dot,.au-ekg-svg .halo{animation:none;} .au-cat-btn .pulse-icon{transition:none;}}
   /* phones: everything left-aligned */
   @media (max-width:767px){.au-close{text-align:left;} .au-close h2{margin:0 0 32px;}}
 </style>
@@ -428,6 +435,32 @@
   (function(){
   const num=document.getElementById('au-close-rate');
   setInterval(async()=>{num.textContent=(await LIVE.rate())+'%';},30000);
+  })();
+
+  // Phones: each service opens on tap, and only the first four show until "more" is pressed. Desktop and no JS show everything.
+  (function(){
+  const grid=document.querySelector('.au-cat-grid'),items=[...grid.children],SHOW=4,mq=matchMedia('(max-width:767px)');
+  let more=null,opened=false;
+  function compact(){
+   grid.classList.add('is-compact');
+   items.forEach((li,i)=>{const b=li.querySelector('b'),d=li.querySelector('span');d.id='au-cat-'+i;d.hidden=true;
+    const btn=document.createElement('button');btn.type='button';btn.className='au-cat-btn';btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',d.id);
+    btn.append(b,Object.assign(document.createElement('i'),{className:'pulse-icon pulse-icon--caret-down'}));
+    btn.lastChild.setAttribute('aria-hidden','true');
+    btn.onclick=()=>{const o=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',o);d.hidden=!o;};
+    li.prepend(btn);li.hidden=!opened&&i>=SHOW;});
+   if(!opened&&items.length>SHOW){more=document.createElement('button');more.type='button';more.className='pulse-link au-cat-more';
+    more.innerHTML='<i class="pulse-icon pulse-icon--plus" aria-hidden="true"></i>'+(items.length-SHOW)+' more';
+    more.onclick=()=>{opened=true;items.forEach(li=>li.hidden=false);more.remove();more=null;items[SHOW].querySelector('.au-cat-btn').focus();};
+    grid.after(more);}
+  }
+  function full(){
+   grid.classList.remove('is-compact');
+   items.forEach(li=>{const btn=li.querySelector('.au-cat-btn');if(btn){li.prepend(btn.querySelector('b'));btn.remove();}li.querySelector('span').hidden=false;li.hidden=false;});
+   if(more){more.remove();more=null;}
+  }
+  const set=()=>mq.matches?compact():full();
+  mq.addEventListener('change',set);set();
   })();
 
   // Heartbeat: one wall-clock minute per sweep (as in the app), a spike for each second with events, scaled to the busiest second so far

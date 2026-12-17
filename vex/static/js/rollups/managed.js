@@ -228,13 +228,12 @@ class ManagedRollup {
         const esc = Workspace.esc;
         const { noun, plural, pending } = ManagedRollup;
         const share = this.counting || !identities ? 0 : covered / identities * 100;
-        const level = !share ? 'none' : share === 100 ? 'full' : 'some';
         const pct = share > 0 && share < 0.5 ? '<1%' : share >= 99.5 && share < 100 ? '>99%' : `${Math.round(share)}%`;
 
         const sub = this.counting ? pending(120) : [
             threats && `<b>${threats.toLocaleString()} active</b>`,
             identities ? plural(identities, 'identity', 'identities') : 'No identities yet',
-            identities && !threats && `<span data-level="${level}">${esc(pct)} coverage</span>`,
+            identities && !threats && `${esc(pct)} coverage`,
         ].filter(Boolean).join(' · ');
 
         const status = recs ? `<span class="acct-recs"><b>${recs.toLocaleString()}</b>${noun(recs, 'recommendation')}</span>`
@@ -243,7 +242,7 @@ class ManagedRollup {
 
         return `
             <li class="acct" data-domain="${esc(domain)}" tabindex="0" aria-selected="${domain === this.managing}">
-                <span class="acct-ring" data-level="${level}" style="--covered:${share}%"
+                <span class="acct-ring" style="--covered:${share}%"
                       title="${identities ? `${covered.toLocaleString()} of ${plural(identities, 'identity', 'identities')} coverage · ${plural(dots, 'dot')}` : ''}">${this.mark(domain)}</span>
                 <div class="acct-main">
                     <span class="acct-name" title="${esc(domain)}">${esc(domain)}</span>

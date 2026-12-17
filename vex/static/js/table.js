@@ -22,7 +22,6 @@ class Table {
     };
 
     static DAY = 24 * 3600000;
-    static CLOSED_LIMIT = 200;
     static DETAIL_TTL = 60000;
     static INVESTIGATE = 'R2';
     static INVESTIGATE_POLL = 10000;
@@ -332,7 +331,7 @@ class Table {
         const lanes = {
             active: all.filter(s => this.isThreat(s)).sort((a, b) =>
                 (b.metadata?.threat ?? 0) - (a.metadata?.threat ?? 0) || Workspace.time(a.created) - Workspace.time(b.created)),
-            recommendations: all.filter(s => s.status === 'OB').sort((a, b) => ended(a) - ended(b)),
+            recommendations: all.filter(s => s.status === 'OB').sort((a, b) => ended(b) - ended(a)),
             accepted: all.filter(s => s.status === 'CR').sort((a, b) => ended(b) - ended(a)),
             resolved: closed.filter(s => s.status !== 'CR').sort((a, b) => ended(b) - ended(a)),
         };
@@ -410,9 +409,7 @@ class Table {
 
         if (lane === 'recommendations') return signals.map(s => this.row(s, this.recommendation(s))).join('');
 
-        const shown = signals.slice(0, Table.CLOSED_LIMIT);
-        return shown.map(s => this.row(s, this.outcome(s))).join('')
-            + (shown.length < signals.length ? `<li class="more">Showing ${shown.length} of ${signals.length.toLocaleString()}</li>` : '');
+        return signals.map(s => this.row(s, this.outcome(s))).join('');
     }
 
     // Redraws only on change, then puts focus and drafts back

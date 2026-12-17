@@ -237,9 +237,8 @@ class ManagedRollup {
             identities && !threats && `<span data-level="${level}">${esc(pct)} protected</span>`,
         ].filter(Boolean).join(' · ');
 
-        // No identities may only mean nothing is connected, so that isn't called clear
         const status = recs ? `<span class="acct-recs"><b>${recs.toLocaleString()}</b>${noun(recs, 'recommendation')}</span>`
-            : threats || !identities ? '<span></span>'
+            : threats ? '<span></span>'
             : '<span class="material-symbols-outlined acct-clear" role="img" aria-label="All clear" title="No threats or recommendations">check_circle</span>';
 
         return `

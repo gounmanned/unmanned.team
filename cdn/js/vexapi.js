@@ -235,7 +235,7 @@ class InventoryApi extends Gateway {
     }
 
     /**
-     * Send an email invitation to install an endpoint agent.
+     * Send an email invitation to install our endpoint agent.
      * @param {{key: string}} asset
      * @returns {Promise<null>}
      */
@@ -244,7 +244,8 @@ class InventoryApi extends Gateway {
     }
 
     /**
-     * Schedule an action on an asset.
+     * Schedule an action on an asset
+     * Important: Upload a file named <id>.sh or <id>.ps1, depending on the asset.metadata.runtime, before scheduling an action
      * @param {string} asset - Asset key.
      * @param {{name: string, id: number}} payload
      * @returns {Promise<null>}

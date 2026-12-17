@@ -1,39 +1,29 @@
-# Unmanned API guide
+# API guide
 
-The API behind Unmanned's autonomous security (VEX). This guide is written to be handed to an AI assistant or a developer,
-so they can build the exact tool you need. It's the only file you need: signing in, every endpoint with its body, and
-the data that comes back.
+The API behind Unmanned's autonomous security (VEX).
+This guide is written to be handed to an AI assistant or a developer, so they can build the exact tool you need. 
 
-- This guide: https://unmanned.team/api/unmanned-api.md
+Reference these code files to understand how to authenticate and use the API:
 
-Four ready-made workflows are at the end. If you're an AI assistant and the user asked for one of them, jump to
-"Workflows" and follow it.
+- Sample API JavaScript client: https://cdn.unmanned.team/js/vexapi.js
+- Sample API JavaScript auth client, used by the above client code: https://cdn.unmanned.team/js/cognito.js
 
-## How to use this guide (for AI assistants)
+## Sign in (OPTION 1: raw)
 
-1. Read "Sign in" and "Calling the API" first: every request needs a token.
-2. Use the endpoint table and the data types to build what the user asked for, in any language (curl, Python, Node,
-   PowerShell, a web page).
-3. Never put a password or token in code you hand back. Read them from environment variables or ask at runtime.
-4. Ask the user to confirm before anything that changes their account: locking or unlocking an identity, deleting a
-   signal or an asset, disconnecting a source, changing settings.
-5. Show results in plain language: what happened, who or what it's about, and what to do next.
-
-## Sign in
-
-Accounts sign in with AWS Cognito. Exchange the user's email and password for an `IdToken`, then send that token on
-every request. Email go@unmanned.team for credentials.
+Accounts sign in with AWS Cognito.
+The client ID is: "2314edi18c3o3t8sroh2u2hucf"
+Exchange the user's email and password for an `IdToken`, then send that token on every request. 
 
 ```sh
 curl https://cognito-idp.us-east-2.amazonaws.com/ \
   -H "Content-Type: application/x-amz-json-1.1" \
   -H "X-Amz-Target: AWSCognitoIdentityProviderService.InitiateAuth" \
-  -d '{"AuthFlow": "USER_PASSWORD_AUTH", "ClientId": "2314edi18c3o3t8sroh2u2hucf",
+  -d '{"AuthFlow": "USER_PASSWORD_AUTH", "ClientId": <CLIENT_ID>,
        "AuthParameters": {"USERNAME": "you@yourcompany.com", "PASSWORD": "your-password"}}'
 ```
 
-The response has `AuthenticationResult.IdToken`. It lasts 8 hours (`ExpiresIn: 28800`): cache it and sign in again when
-it expires or a call returns 401. The `AccessToken` and `RefreshToken` aren't needed.
+The response has `AuthenticationResult.IdToken`. It lasts 8 hours (`ExpiresIn: 28800`): cache it and sign in again when it expires or a call returns 401. 
+The `AccessToken` and `RefreshToken` aren't needed.
 
 Save it for the examples below:
 
@@ -41,102 +31,65 @@ Save it for the examples below:
 export VEX_TOKEN=$(curl -s https://cognito-idp.us-east-2.amazonaws.com/ \
   -H "Content-Type: application/x-amz-json-1.1" \
   -H "X-Amz-Target: AWSCognitoIdentityProviderService.InitiateAuth" \
-  -d '{"AuthFlow": "USER_PASSWORD_AUTH", "ClientId": "2314edi18c3o3t8sroh2u2hucf",
+  -d '{"AuthFlow": "USER_PASSWORD_AUTH", "ClientId": <CLIENT_ID>,
        "AuthParameters": {"USERNAME": "'"$VEX_USER"'", "PASSWORD": "'"$VEX_PASSWORD"'"}}' \
   | jq -r '.AuthenticationResult.IdToken')
 ```
+
+## Sign in (OPTION 2: javascript)
+
+Before loading the JavaScript files from the CDN (``vexapi.js`` and ``cognito.js``), you can authenticate by setting ``APP.client`` before it is used:
+
+```javascript
+class Auth {
+    static async init(code) {
+        const backend = "us.unmanned.team";
+        const client = APP.client;
+        const domain = "lock-unmanned.auth.us-east-2.amazoncognito.com";
+        const redirect = window.location.origin; 
+
+        Cognito.init(backend, client, domain, redirect);
+        return Cognito.exchange(code);
+    }
+}
+```
+
+To log in:
+
+```javascript
+Auth.init(Cognito.code()).then(user => // user is the JWT response
+```
+
+If creating a web interface, make sure it is served on port 8080.
+http://localhost:8080 is an allowed Cognito callback address.
 
 ## Calling the API
 
 - Base URL: `https://us.unmanned.team`
 - Headers on every request: `Authorization: Bearer <IdToken>` and `Content-Type: application/json`
 - Responses are JSON. A 401 means the token expired: sign in again.
-- **Managing other accounts:** add an `account` header with the account's domain (for example `account: example.com`)
-  to run any call inside that account. Leave it out to use your own account. You need permission on that account.
-- **Every account at once:** the `/managed` routes return data from all the accounts you manage in one call.
+- **Managing other accounts:** add an `account` header with the account's domain (for example `account: example.com`) to run any call inside that account. Leave it out to use your own account. You need permission on that account.
+- **Every account at once:** the `/managed` routes return data from all the accounts you manage in a single call.
+
+Examples:
 
 ```sh
 curl https://us.unmanned.team/signal -H "Authorization: Bearer $VEX_TOKEN"
 curl https://us.unmanned.team/signal -H "Authorization: Bearer $VEX_TOKEN" -H "account: example.com"
 ```
 
-### Unmanned's JavaScript client (not needed)
-
-Unmanned's own web app uses a JavaScript client, `vexapi.js` (https://cdn.unmanned.team/js/vexapi.js), with `cognito.js`.
-You don't need either: every call they make is in the endpoint table below. They sign in through Unmanned's hosted
-sign-in page, which only works on Unmanned's own sites, so a tool built from this guide should sign in as shown in
-"Sign in" and call the routes directly.
-
-## Endpoints
-
-Paths are relative to `https://us.unmanned.team`. `{asset}` is an asset's `key`, URL-encoded.
-
-| Area | Method and path | What it does | Body |
-|---|---|---|---|
-| Signals | `GET /signal?status=OB` or `?date=YYYY-MM-DD` | Signals, filtered by status or by the date they were found; no filter returns all | |
-| | `GET /signal/{id}` | The updates on one signal | |
-| | `POST /signal` | Create a signal | `{source, status, value, asset, metadata?}` |
-| | `POST /signal/{id}` | Add an update to a signal | `{value}` |
-| | `PATCH /signal/{id}` | Change a signal's status | `{status}` |
-| | `DELETE /signal/{id}` | Delete a signal and its updates | |
-| Assets and identities | `GET /asset` | Every asset VEX knows about: people (identities) and the devices and accounts tied to them | |
-| | `GET /asset/{asset}` | The actions run on one asset | |
-| | `POST /asset` | Add an asset | `{asset, source}` |
-| | `PATCH /asset/{asset}/1` | **Lock** an asset (`/0` unlocks) | |
-| | `PUT /asset/invite` | Email an invitation to install a Dot (endpoint agent) | `{key}` |
-| | `PUT /asset/{asset}` | Schedule an action on an asset | `{name, id}` |
-| | `POST /asset/{asset}` | Run a pen test or red team action against an asset now | `{}` |
-| | `DELETE /asset/{asset}` | Permanently delete an asset | |
-| Sources | `GET /source` | Connected sources, as `/account/vendor/index` keys | |
-| | `POST /source/{vendor}` | Connect a source (for example `google`, `microsoft`) | the vendor's credentials JSON |
-| | `DELETE /source/{vendor}/{index}` | Disconnect a source | |
-| Managed | `GET /managed/signal` | Every open signal (`OB` and `OR`) across all your accounts | |
-| | `GET /managed/asset` | Every asset across all your accounts | |
-| | `GET /managed/grants` | The accounts you can access | |
-| | `POST /managed/grants/{account}/{email}` | Give someone access to an account | |
-| | `DELETE /managed/grants/{account}/{email}` | Remove someone's access | |
-| Audit | `GET /audit?q=&start=&end=` | The last 250 raw log lines matching a search, in a date range (RFC 3339; defaults to the last 30 days) | |
-| | `GET /audit/session` | Offensive security test sessions, newest first | |
-| Settings | `GET /settings` | Settings that are turned off | |
-| | `POST /settings/{name}` | Turn a setting off | |
-| | `DELETE /settings/{name}` | Turn a setting back on | |
-| Files | `GET /file/{folder}` | Files in a folder | |
-| | `GET /file/{folder}?name={file}` | A short-lived download link (`url`) for one file | |
-| | `POST /file/{folder}?name={file}` | A short-lived upload link (`url`); `PUT` the file there | |
-| Compliance | `GET /compliance/{framework}` | Controls with their owners and evidence (for example `cmmc`) | |
-| | `POST /compliance/{framework}/{objective}` | Save a policy's owner and evidence | `{source: owner, value: evidence}` |
-| | `DELETE /compliance/{framework}/{objective}` | Remove a policy | |
-
 ## Signal status codes
+
+Signals are independent events that bubble up from normal event log telemetry.
+Signals represent either an emerging security incident or a preventative recommendation.
 
 | Code | Meaning |
 |---|---|
 | `OR` | Open threat: needs a response |
 | `OB` | Open recommendation: a weakness to fix |
-| `CV` | Closed automatically by VEX |
+| `CV` | Closed automatically by Unmanned |
 | `CH` | Closed by a person |
 | `CR` | Closed as an accepted risk |
-
-## Data types
-
-**Signal**: `id`, `key`, `account`, `name` (the detection, for example `mfa.disabled`), `source` (for example `google`),
-`value` (what happened, in plain words), `asset` (who or what it's about, usually an email), `status` (see above),
-`due`, `created`, `updated`, `metadata` (key/value strings), `ttl`, and sometimes `updates` (a list of Update).
-
-**Update**: `id`, `key`, `account`, `source`, `value`, `updated`, `ttl`. A note added to a signal over time.
-
-**Asset**: `key` (use this in `/asset/{asset}` paths), `account`, `asset` (the person or device, usually an email),
-`status` (`0` unlocked, `1` locked), `source`, `token`, `updated`, `metadata`, `ttl`. One person can have several assets,
-one per source or device; they share the same `asset` value.
-
-**Action**: `id`, `key`, `account`, `name`, `status`, `value`, `created`, `updated`, `metadata`, `ttl`. Something run on
-an asset.
-
-**Lease**: `id`, `key`, `account`, `source`, `created`, `metadata`, `ttl`. A test session.
-
-**AuditEvent**: `timestamp`, `session`, `group`, `source`, `message`.
-
-**Control**: `family`, `practice_id`, `objective_id`, `requirement_text`, `assessment_objective`, `owner`, `evidence`.
 
 ## Workflows
 

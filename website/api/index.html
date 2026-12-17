@@ -109,9 +109,7 @@
   .ai-file-name .pulse-icon{--pulse-icon-size:20px;color:var(--color-text-accent);}
   .ai-file-desc{color:var(--color-text-secondary);}
   .ai-file-actions{display:flex;align-items:center;gap:4px;margin-top:auto;padding-top:8px;}
-  .ai-file-url code{font-family:var(--font-mono);font-size:13px;line-height:20px;color:var(--color-text-tertiary);overflow-wrap:anywhere;}
-  .file-download,.file-copy-url{gap:6px;}
-  .file-copy-url .pulse-icon{--pulse-icon-size:16px;}
+  .file-download{gap:6px;}
   .dl-icon{display:block;width:16px;height:16px;background:currentColor;-webkit-mask:url(../static/icon-download.svg) center/contain no-repeat;mask:url(../static/icon-download.svg) center/contain no-repeat;}
   .ai-note{font-size:var(--type-body-sm-size);line-height:var(--type-body-sm-line-height);color:var(--color-text-tertiary);}
   @media (max-width:767px){
@@ -162,24 +160,20 @@
       <p class="hero-eyebrow">Developer API</p>
       <h1 id="api-title">Make whatever you want.</h1>
       <p class="ai-eq"><span>1 MD file</span><span class="ai-op" aria-hidden="true">+</span><span>1 JS file</span><span class="ai-op" aria-hidden="true">=</span><span class="ai-result">all you need</span></p>
-      <p class="lede">Download both files and give them to your AI assistant, or a developer, to build the tool your workflow needs: a script, a dashboard, a Slack bot, a spreadsheet. The guide covers signing in, every endpoint and how the data fits together.</p>
+      <p class="lede">Give both files to your AI assistant, or a developer, to build the tool your workflow needs: a script, a dashboard, a Slack bot, a spreadsheet. The guide covers signing in, every endpoint and how the data fits together.</p>
       <div class="ai-files">
         <div class="ai-file" data-file="md">
           <p class="ai-file-name"><i class="pulse-icon pulse-icon--file-md" aria-hidden="true"></i>unmanned-api.md</p>
           <p class="ai-file-desc">The guide: sign-in, every endpoint, the data and four ready-made workflows.</p>
-          <p class="ai-file-url"><code>https://unmanned.team/api/unmanned-api.md</code></p>
           <div class="ai-file-actions">
             <a class="pulse-btn pulse-btn--primary pulse-btn--sm file-download" href="unmanned-api.md" download="unmanned-api.md"><span class="dl-icon" aria-hidden="true"></span>Download</a>
-            <button class="pulse-btn pulse-btn--secondary pulse-btn--sm copy-btn file-copy-url" type="button" data-copy="https://unmanned.team/api/unmanned-api.md"><i class="pulse-icon pulse-icon--copy" aria-hidden="true"></i><span class="copy-label">Copy URL</span><span class="visually-hidden"> of unmanned-api.md</span></button>
           </div>
         </div>
         <div class="ai-file" data-file="js">
           <p class="ai-file-name"><i class="pulse-icon pulse-icon--file-code" aria-hidden="true"></i>vexapi.js</p>
           <p class="ai-file-desc">The client: one JavaScript method for each API call.</p>
-          <p class="ai-file-url"><code>https://cdn.unmanned.team/js/vexapi.js</code></p>
           <div class="ai-file-actions">
-            <a class="pulse-btn pulse-btn--primary pulse-btn--sm file-download" href="https://cdn.unmanned.team/js/vexapi.js" download="vexapi.js" target="_blank" rel="noopener"><span class="dl-icon" aria-hidden="true"></span>Download</a>
-            <button class="pulse-btn pulse-btn--secondary pulse-btn--sm copy-btn file-copy-url" type="button" data-copy="https://cdn.unmanned.team/js/vexapi.js"><i class="pulse-icon pulse-icon--copy" aria-hidden="true"></i><span class="copy-label">Copy URL</span><span class="visually-hidden"> of vexapi.js</span></button>
+            <a class="pulse-btn pulse-btn--primary pulse-btn--sm" href="https://cdn.unmanned.team/js/vexapi.js" target="_blank" rel="noopener"><i class="pulse-icon pulse-icon--arrow-square-out" aria-hidden="true"></i>Open in new tab</a>
           </div>
         </div>
       </div>
@@ -257,28 +251,10 @@
         btn._t = setTimeout(function(){ tip.classList.remove('is-open'); tip.textContent = was; status.textContent = ''; }, 1600);
       }
 
-      // the file URLs (a labelled button: its label says Copied) and the example prompts (an icon with a tooltip)
+      // the example prompts
       [].forEach.call(document.querySelectorAll('.copy-btn[data-copy]'), function(btn){
         btn.addEventListener('click', function(){
-          copyText(btn.getAttribute('data-copy'), function(){
-            var label = btn.querySelector('.copy-label');
-            if(!label){ flash(btn, 'Copied'); return; }
-            label.textContent = 'Copied'; status.textContent = 'Copied to clipboard';
-            clearTimeout(btn._t); btn._t = setTimeout(function(){ label.textContent = 'Copy URL'; status.textContent = ''; }, 1600);
-          });
-        });
-      });
-
-      // a file on another site downloads only if that site allows the page to fetch it; otherwise it opens in a new tab
-      [].forEach.call(document.querySelectorAll('.file-download[target]'), function(a){
-        a.addEventListener('click', function(e){
-          if(!window.fetch) return;
-          e.preventDefault();
-          fetch(a.href).then(function(r){ if(!r.ok) throw r; return r.blob(); }).then(function(b){
-            var u = URL.createObjectURL(b), t = document.createElement('a');
-            t.href = u; t.download = a.getAttribute('download'); document.body.appendChild(t); t.click(); t.remove();
-            setTimeout(function(){ URL.revokeObjectURL(u); }, 1000);
-          }).catch(function(){ window.open(a.href, '_blank', 'noopener'); });
+          copyText(btn.getAttribute('data-copy'), function(){ flash(btn, 'Copied'); });
         });
       });
     })();

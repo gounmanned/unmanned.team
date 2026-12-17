@@ -138,13 +138,17 @@
 
   .more { padding: 12px; font-size: 11.5px; text-align: center; color: var(--text-faint); }
 
+  /* an empty lane fills the scroller so its message sits in the middle */
+  .lane-scroll:has(section:not([hidden]) .empty) { display: flex; flex-direction: column; }
+  section:not([hidden]):has(.empty) { flex: 1; display: grid; }
+
   .empty {
-    display: grid; justify-items: center; gap: 12px;
-    padding: 72px 16px;
+    display: grid; place-content: center; justify-items: center; gap: 16px;
+    height: 100%; box-sizing: border-box; padding: 16px;
     text-align: center;
 
-    .material-symbols-outlined { font-size: 36px; color: var(--clear); }
-    h3 { margin: 0; font-size: 17px; font-weight: 600; color: var(--text-body); }
+    .material-symbols-outlined { font-size: 56px; color: var(--clear); }
+    h3 { margin: 0; font-size: 20px; font-weight: 600; color: var(--text-body); }
   }
 
   .is-pending, .is-ghost > * {

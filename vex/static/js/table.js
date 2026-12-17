@@ -3,7 +3,7 @@ class Table {
         active: { label: 'Active', empty: 'No active threats' },
         recommendations: { label: 'Recommendations', empty: 'No recommendations' },
         accepted: { label: 'Accepted risk', empty: 'No accepted risks' },
-        resolved: { label: 'Resolved', empty: 'No resolved signals' },
+        resolved: { label: 'Resolved', empty: 'No issues resolved' },
     };
 
     static OUTCOMES = {
@@ -395,12 +395,10 @@ class Table {
 
     rows(lane, signals) {
         if (!signals.length) {
-            const now = new Date();
-            const period = this.monthly ? now.toLocaleString(undefined, { month: 'long' }) : now.getFullYear();
             return `
                 <li class="empty">
                     <span class="material-symbols-outlined">verified_user</span>
-                    <h3>${Table.LANES[lane].empty}${lane === 'resolved' ? ` in ${period}` : ''}</h3>
+                    <h3>${Table.LANES[lane].empty}</h3>
                 </li>`;
         }
 

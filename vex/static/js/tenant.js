@@ -5,6 +5,8 @@ class TenantScreen {
         this.state = state;
         this.api = state.api;
         this.run = 0;
+        this.screen = document.getElementById('tenant-screen');
+        this.onboarding = new Onboarding(state);
         this.ekg = new Ekg(this.api, () => this.reload());
         this.table = new Table(state, document.getElementById('signal-section'), autoclosed => this.fill('#kpi-autoclosed', autoclosed));
         this.listen();
@@ -15,8 +17,18 @@ class TenantScreen {
     }
 
     async refresh() {
+        const account = this.state.account();
         this.reset();
-        await this.reload();
+        this.screen.classList.toggle('is-settling', !!account);
+        if (!account) return;
+
+        const run = this.run;
+        const loaded = this.reload();
+
+        await SiteSpinner.withLoading(() => Promise.allSettled([this.inventory]));
+        if (run === this.run) this.screen.classList.remove('is-settling');
+
+        await loaded;
     }
 
     reset() {
@@ -26,16 +38,22 @@ class TenantScreen {
         document.querySelector('.setup-seg').dataset.state = 'loading';
         document.querySelectorAll(TenantScreen.COUNTS).forEach(el => el.classList.add('is-pending'));
         this.table.reset();
+        this.onboarding.reset();
     }
 
     async reload() {
         if (!this.state.account()) return;
         if (!this.ekg.running) this.ekg.start();
 
+        this.inventory = this.api.inventory.list();
+
         await Promise.all([
             this.table.reload(),
             this.count('.setup-chip-count', this.api.sources.list(), sources => void SourceSidebar.chip(SourceSidebar.count(sources))),
-            this.count('#identity-count', this.api.inventory.list(), assets => new Set(assets.map(a => a.asset.toLowerCase())).size),
+            this.count('#identity-count', this.inventory, assets => {
+                this.onboarding.update(assets);
+                return assets && new Set(assets.map(a => a.asset.toLowerCase())).size;
+            }),
             this.count('#attacks-today', this.api.audit.sessions(), sessions => TestingSidebar.countToday(sessions ?? [])),
         ]);
     }
@@ -46,7 +64,6 @@ class TenantScreen {
         if (run === this.run) this.fill(selector, tally(result)?.toLocaleString());
     }
 
-    // null means still loading
     fill(selector, text) {
         const el = document.querySelector(selector);
         el.classList.toggle('is-pending', text === null);
@@ -277,5 +294,65 @@ class Ekg {
         }
 
         this.trace.setAttribute('d', `${d} L${pt(W, base)}`);
+    }
+}
+
+class Onboarding {
+    static LOCKED = '#tenant-screen > :not(.onboard), site-header > :not([slot])';
+
+    constructor(state) {
+        this.state = state;
+    }
+
+    reset() {
+        this.section?.remove();
+        this.section = null;
+        this.lock(false);
+    }
+
+    update(assets) {
+        if (!assets) return;
+
+        if (assets.length) return this.reset();
+
+        this.show();
+        this.lock(true);
+    }
+
+    show() {
+        if (this.section) return;
+
+        const template = document.getElementById('onboard-template');
+        this.section = template.content.firstElementChild.cloneNode(true);
+
+        const [connect, agent] = this.section.querySelectorAll('button');
+        connect.addEventListener('click', () => document.getElementById('open-source-sidebar').click());
+        agent.addEventListener('click', () => this.invite(agent));
+        template.after(this.section);
+    }
+
+    lock(locked) {
+        document.querySelectorAll(Onboarding.LOCKED).forEach(el => el.inert = locked);
+    }
+
+    async invite(agent) {
+        const { user, api } = this.state;
+        const status = this.section.querySelector('.onboard-status');
+
+        agent.disabled = true;
+        status.textContent = '';
+
+        try {
+            await SiteSpinner.withLoading(async () => {
+                const asset = await api.inventory.create({ asset: user.email, source: APP.name });
+                await api.inventory.invite({ key: asset.key });
+            });
+
+            document.dispatchEvent(new CustomEvent('page:reload'));
+        } catch (err) {
+            console.error('agent invite failed', err);
+            agent.disabled = false;
+            status.textContent = "We couldn't send your invite. Please try again.";
+        }
     }
 }

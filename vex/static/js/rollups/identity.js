@@ -47,6 +47,7 @@ class IdentityRollup {
         this.open = null;
         this.runs = null;
         this.expanded = null;
+        this.outputs = new Map();
 
         this.listen();
         setInterval(() => this.loaded && this.screen.checkVisibility() && this._tick(), 60000);
@@ -243,6 +244,7 @@ class IdentityRollup {
         this.open = { key, device: device ?? this.items.get(key).top.key };
         this.runs = null;
         this.expanded = null;
+        this.outputs = new Map();
 
         this.screen.classList.add('drawer-open');
         this._renderDrawer();
@@ -332,6 +334,7 @@ class IdentityRollup {
         this.runs.forEach(r => this._see(this._device(), r.created));
         this._renderDrawer();
         this._render();
+        if (this.expanded) this._loadOutput(this.expanded);
     }
 
     _runsView() {
@@ -362,12 +365,11 @@ class IdentityRollup {
     }
 
     _runOutput(run) {
-        const output = this._output(run).trim();
-        const text = run.status === 'PENDING' ? 'Still running…' : output ? Workspace.esc(output) : 'No output.';
-        return `<pre class="identity-output">${text}</pre>`;
+        const text = run.status === 'PENDING' ? 'Still running…' : this.outputs.get(run.key)?.text ?? 'Loading…';
+        return `<pre class="identity-output">${Workspace.esc(text)}</pre>`;
     }
 
-    _toggleRun(key, li) {
+    async _toggleRun(key, li) {
         this.drawer.querySelector('.identity-run.is-open')?.classList.remove('is-open');
         this.drawer.querySelector('.identity-output')?.remove();
         this.expanded = this.expanded === key ? null : key;
@@ -375,6 +377,32 @@ class IdentityRollup {
 
         li.classList.add('is-open');
         li.insertAdjacentHTML('beforeend', this._runOutput(this.runs.find(r => r.key === key)));
+        await this._loadOutput(key);
+    }
+
+    static OUTPUT_TTL = 60000;
+
+    async _loadOutput(key) {
+        const run = this.runs?.find(r => r.key === key);
+        if (!run || run.status === 'PENDING') return;
+
+        const hit = this.outputs.get(key);
+        if (hit && hit.stamp === run.updated && Date.now() - hit.at < IdentityRollup.OUTPUT_TTL) return;
+
+        const { device } = this.open;
+        let text;
+        try {
+            const [action] = await this.api.inventory.getAction(device, key) ?? [];
+            text = this._decode(action?.value) || 'No output.';
+            if (action) this.outputs.set(key, { text, stamp: run.updated, at: Date.now() });
+        } catch {
+            text = 'Failed to load output.';
+        }
+
+        // The user may have collapsed this run or switched devices while we waited.
+        if (this.open?.device !== device || this.expanded !== key) return;
+        const pre = this.drawer.querySelector('.identity-output');
+        if (pre) pre.textContent = text;
     }
 
     // ── actions ────────────────────────────────────────────────────
@@ -466,8 +494,8 @@ class IdentityRollup {
 
     // ── helpers ────────────────────────────────────────────────────
 
-    _output(run) {
-        return run.value ? new TextDecoder().decode(Uint8Array.from(run.value, c => c.charCodeAt(0))) : '';
+    _decode(value) {
+        return value ? new TextDecoder().decode(Uint8Array.from(value, c => c.charCodeAt(0))).trim() : '';
     }
 
     _ago(ts) {

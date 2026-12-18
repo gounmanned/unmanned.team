@@ -216,6 +216,16 @@ class InventoryApi extends Gateway {
     }
 
     /**
+     * Return an individual action associated with an asset.
+     * @param {string} asset - Asset key.
+     * @param {string} action - Action key.
+     * @returns {Promise<Action[]>}
+     */
+    async getAction(asset, action) {
+        return await this.call("GET", `asset/${encodeURIComponent(asset)}/${encodeURIComponent(action)}`);
+    }
+
+    /**
      * Create a net-new asset object.
      * @param {{asset: string, source: string}} asset
      * @returns {Promise<Asset>}

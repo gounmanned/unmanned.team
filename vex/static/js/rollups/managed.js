@@ -232,7 +232,7 @@ class ManagedRollup {
 
         const sub = this.counting ? pending(120) : [
             threats && `<b>${threats.toLocaleString()} active</b>`,
-            identities ? plural(identities, 'identity', 'identities') : 'No identities yet',
+            plural(identities, 'identity', 'identities'),
             identities && !threats && `${esc(pct)} dots`,
         ].filter(Boolean).join(' · ');
 

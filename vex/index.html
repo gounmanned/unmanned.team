@@ -39,7 +39,7 @@
       <span class="material-symbols-outlined">keyboard_arrow_down</span>
     </button>
 
-    <button type="button" class="ghost aof" id="open-testing-sidebar" title="Advanced offensive security testing">
+    <button type="button" class="ghost aof" id="open-testing-rollup" title="Advanced offensive security testing">
       <span class="aof-orb" aria-hidden="true"></span>Agentic offensive framework
     </button>
   </site-header>
@@ -93,11 +93,11 @@
     </section>
 
     <footer class="links">
-      <button type="button" class="ghost" id="open-settings-sidebar" title="Tune what the AI handles on its own">
-        <span class="material-symbols-outlined">settings</span>Autopilot
-      </button>
       <button type="button" class="ghost" id="open-compliance-sidebar">
         <span class="material-symbols-outlined">verified_user</span>Compliance
+      </button>
+      <button type="button" class="ghost" id="open-settings-sidebar" title="Tune what the AI handles on its own">
+        <span class="material-symbols-outlined">settings</span>Autopilot
       </button>
     </footer>
   </main>
@@ -113,7 +113,6 @@
 
       <span class="managed-divider"></span>
       <h2 class="managed-greeting">Welcome back</h2>
-      <a class="ghost developers" href="https://unmanned.team/api" target="_blank" rel="noopener">Developers</a>
       <div class="managed-totals" id="managed-totals"></div>
     </header>
 
@@ -170,6 +169,59 @@
     </form>
 
     <ul class="audit-results" id="audit-results"></ul>
+  </site-rollup>
+
+  <site-rollup id="testing-screen">
+    <div class="testing-shell">
+      <header class="testing-head">
+        <div class="testing-name">
+          <h2>Active tests</h2>
+          <p id="testing-range"></p>
+        </div>
+
+        <form class="testing-form" id="testing-form" autocomplete="off">
+          <div class="testing-field">
+            <input type="text" id="testing-target" placeholder="Tests run daily. Enter a domain to run one on demand." aria-label="Domain to test" inputmode="url" enterkeyhint="go"
+                   spellcheck="false" autocapitalize="off" aria-describedby="testing-error">
+            <button type="submit" class="testing-run" id="testing-run">Begin</button>
+          </div>
+          <p class="testing-error" id="testing-error" role="alert"></p>
+        </form>
+      </header>
+
+      <div class="testing-body">
+        <aside class="testing-aside" aria-label="Tests">
+          <ol class="testing-sessions" id="testing-sessions"></ol>
+        </aside>
+
+        <section class="testing-main">
+          <div class="testing-intro" id="testing-intro">
+            <h3 class="testing-aof" aria-label="Agentic offensive framework">AOF</h3>
+          </div>
+
+          <div class="testing-detail" id="testing-detail" hidden>
+            <header class="testing-detail-head">
+              <div class="testing-detail-name">
+                <h3 id="testing-title"></h3>
+                <p class="testing-facts" id="testing-facts"></p>
+              </div>
+              <div class="testing-detail-run">
+                <b id="testing-elapsed"></b>
+                <span id="testing-count"></span>
+              </div>
+            </header>
+            <canvas class="testing-scope" id="testing-scope" aria-hidden="true"></canvas>
+            <div class="testing-trace" id="testing-trace" tabindex="0" aria-label="Steps">
+              <div class="testing-steps" id="testing-steps"></div>
+              <p class="testing-tail">
+                <span class="testing-node"></span>
+                <span id="testing-tail-text"></span>
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
   </site-rollup>
 
   <!-- Sidebars -->
@@ -380,18 +432,6 @@
     </div>
   </site-sidebar>
 
-  <site-sidebar id="testing-sidebar">
-    <div class="testing-wrap">
-      <div class="testing-range" id="testing-range"></div>
-      <header class="testing-head">
-        <div class="testing-stats" id="testing-stats" aria-label="Attacks run by type"></div>
-        <div class="testing-desc" id="testing-desc" aria-live="polite" hidden></div>
-      </header>
-
-      <ol class="testing-sessions" id="testing-sessions" aria-label="Sessions"></ol>
-    </div>
-  </site-sidebar>
-
 </body>
 
 <script src="https://cdn.unmanned.team/js/components.js"></script>
@@ -407,10 +447,10 @@
     <script src="static/js/sidebars/source.js?v=${v}"><\/script>
     <script src="static/js/sidebars/compliance.js?v=${v}"><\/script>
     <script src="static/js/sidebars/settings.js?v=${v}"><\/script>
-    <script src="static/js/sidebars/testing.js?v=${v}"><\/script>
     <script src="static/js/rollups/managed.js?v=${v}"><\/script>
     <script src="static/js/rollups/identity.js?v=${v}"><\/script>
     <script src="static/js/rollups/audit.js?v=${v}"><\/script>
+    <script src="static/js/rollups/testing.js?v=${v}"><\/script>
   `);
 </script>
 

@@ -1,4 +1,3 @@
-/* Share of the 10s wait before the next check; registered so it can transition */
 @property --wait {
   syntax: '<number>';
   inherits: true;
@@ -26,7 +25,7 @@
   --raised: var(--surface-alt);
   --active: #171717;
   --edge: #333;
-  --testing-live: oklch(from var(--brand, #e01280) max(l, 0.66) c h);   /* brand, lifted if needed to read on black; means "running now" */
+  --testing-live: oklch(from var(--brand, #e01280) max(l, 0.66) c h);
   --bad: #ff6a55;
   --warn: #f0b440;
   --ok: #6fbf7d;
@@ -38,7 +37,6 @@
 
   color-scheme: dark;
 
-  /* Clear app-wide control styles so light-theme buttons and inputs don't leak in */
   .testing-shell :where(button, input) {
     box-sizing: border-box;
     width: auto;
@@ -77,8 +75,6 @@
     text-align: left;
     container: testing / inline-size;
   }
-
-  /* ── HEADER ─────────────────────────────────────────────────── */
 
   .testing-head {
     flex-shrink: 0;
@@ -169,8 +165,6 @@
     &:empty { display: none; }
   }
 
-  /* ── BODY ───────────────────────────────────────────────────── */
-
   .testing-body {
     flex: 1;
     min-height: 0;
@@ -178,8 +172,6 @@
     grid-template-columns: var(--aside) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
-
-  /* ── SIDEBAR ────────────────────────────────────────────────── */
 
   .testing-aside {
     min-height: 0;
@@ -222,16 +214,13 @@
     text-align: center;
     color: var(--text-faint);
 
-    /* logos are drawn for a light page, so they keep a white plate */
     img {
       display: block;
-      box-sizing: border-box;
       width: 100%;
       height: 100%;
-      padding: 4px;
-      border-radius: 50%;
-      background: #fff;
       object-fit: contain;
+
+      &.is-dark { filter: invert(1) hue-rotate(180deg); }
     }
   }
 
@@ -268,8 +257,6 @@
   }
 
   .testing-none { padding: 16px 12px; color: var(--mute); }
-
-  /* ── MAIN ───────────────────────────────────────────────────── */
 
   .testing-main { min-width: 0; min-height: 0; }
 
@@ -358,8 +345,6 @@
     margin: 24px var(--pad) 0;
   }
 
-  /* ── TIMELINE ───────────────────────────────────────────────── */
-
   .testing-trace {
     flex: 1;
     min-height: 0;
@@ -375,7 +360,6 @@
 
   .testing-steps-list { counter-reset: testing-step; }
 
-  /* number | time | node | message | who or what it ran as */
   .testing-step,
   .testing-tail {
     display: grid;
@@ -469,8 +453,6 @@
   }
 
   .testing-detail:not(.is-live) .testing-steps:not(:has(li)) + .testing-tail { display: flex; gap: 14px; .testing-node { display: none; } }
-
-  /* ── NARROW ─────────────────────────────────────────────────── */
 
   @container testing (max-width: 1080px) {
     .testing-shell { --pad: 28px; }

@@ -2,11 +2,12 @@ class TestingRollup {
     static RANGE_DAYS = 30;
     static SESSION_WINDOW = 60 * 60000;
     static POLL_INTERVAL = 10 * 1000;
-    static WATCH_WINDOW = 15 * 60000;     // stop checking a test after this long
-    static IDLE = 60 * 1000;              // no new steps for this long means the test is over
+    static WATCH_WINDOW = 15 * 60000;
+    static IDLE = 60 * 1000;
     static DONE = /\b(scan (is )?(complete|completed|finished)|(completed|finished) [\w ]*\bscan|session (closed|ended))\b/i;
-    static TICK = 7;                      // px between bars in the activity strip
+    static TICK = 7;
     static SOURCE_IMG = 'static/img/source';
+    static DARK = new Map();
     static CATEGORIES = [
         { source: 'chrome', kind: 'Pentest',  icon: 'bug_report' },
         { source: 'vex',    kind: 'Red team', icon: 'swords' },
@@ -69,8 +70,6 @@ class TestingRollup {
         new ResizeObserver(() => this.animateScope()).observe(this.scope);
     }
 
-    // ── lifecycle ──────────────────────────────────────────────────
-
     reset() {
         this.token++;
         clearInterval(this.clock);
@@ -87,8 +86,6 @@ class TestingRollup {
         this.renderRange();
         await this.loadSessions();
     }
-
-    // ── sessions ───────────────────────────────────────────────────
 
     static countToday(sessions) {
         const since = Date.now() - 24 * 60 * 60000;
@@ -108,7 +105,7 @@ class TestingRollup {
         return {
             session,
             target: null,
-            listed: true,       // false until /audit/session returns it
+            listed: true,
             steps: new Map(),
             list: this.el('ol', 'testing-steps-list'),
             loaded: false,
@@ -117,7 +114,7 @@ class TestingRollup {
             starting: false,
             enteredAt: null,
             watch: null,
-            ended: null,        // why polling stopped: done | idle | window
+            ended: null,
             polled: 0,
             ...extra,
         };
@@ -154,8 +151,6 @@ class TestingRollup {
         this.renderList();
         if (this.selected) this.renderHead();
     }
-
-    // ── run a test ─────────────────────────────────────────────────
 
     async launch() {
         if (this.run.disabled) return;
@@ -259,8 +254,6 @@ class TestingRollup {
         return null;
     }
 
-    // ── selection ──────────────────────────────────────────────────
-
     select(test) {
         this.selected = test;
         this.intro.hidden = true;
@@ -286,8 +279,6 @@ class TestingRollup {
         this.intro.hidden = false;
         this.markSelected();
     }
-
-    // ── steps ──────────────────────────────────────────────────────
 
     watch(test) {
         const now = Date.now();
@@ -363,7 +354,6 @@ class TestingRollup {
         return logs.filter(log => log.session === session.id);
     }
 
-    // Add only the steps not already on screen, so scroll position and text selection survive a poll.
     merge(test, logs) {
         const repeats = new Map();
         const fresh = [];
@@ -448,8 +438,6 @@ class TestingRollup {
         return li;
     }
 
-    // ── launch effects ─────────────────────────────────────────────
-
     pulse() {
         this.pulseAt = performance.now();
         this.animateScope(1400);
@@ -474,8 +462,6 @@ class TestingRollup {
         requestAnimationFrame(frame);
     }
 
-    // ── activity strip ─────────────────────────────────────────────
-
     animateScope(ms = 0) {
         this.scopeUntil = Math.max(this.scopeUntil, performance.now() + ms);
         this.raf ??= requestAnimationFrame(now => this.scopeFrame(now));
@@ -494,9 +480,10 @@ class TestingRollup {
 
     bars(test) {
         const live = !!test.watch || test.starting;
-        const start = Workspace.time(test.session.created);
+        const span = TestingRollup.span(test);
+        const start = span?.first ?? Workspace.time(test.session.created);
         const elapsed = Math.max(0, Date.now() - start);
-        const end = live ? Math.max(60000, elapsed * 1.15) : TestingRollup.took(test);
+        const end = live ? Math.max(60000, elapsed * 1.15) : span ? span.last - span.first : 0;
         const n = Math.floor(this.scope.clientWidth / TestingRollup.TICK);
         const rank = ['', 'ok', 'warn', 'bad'];
         const bins = new Map();
@@ -536,7 +523,7 @@ class TestingRollup {
         const rows = bin.steps.slice().sort((a, b) => a.time - b.time).map(s => s.el);
         const top = rows[0].getBoundingClientRect().top - this.trace.getBoundingClientRect().top + this.trace.scrollTop;
         const to = Math.max(0, top - this.trace.clientHeight * 0.25);
-        const near = Math.abs(to - this.trace.scrollTop) < this.trace.clientHeight * 2;   // a long smooth scroll would outlast the highlight
+        const near = Math.abs(to - this.trace.scrollTop) < this.trace.clientHeight * 2;
         this.trace.scrollTo({ top: to, behavior: near && !this.still.matches ? 'smooth' : 'instant' });
 
         for (const row of this.steps.querySelectorAll('.is-located')) row.classList.remove('is-located');
@@ -614,12 +601,14 @@ class TestingRollup {
         }
     }
 
-    static took(test) {
+    static span(test) {
         const times = [...test.steps.values()].map(s => s.time).filter(Number.isFinite);
-        return times.length ? Math.max(0, times.reduce((a, b) => Math.max(a, b)) - Workspace.time(test.session.created)) : 0;
+        if (!times.length) return null;
+        return {
+            first: times.reduce((a, b) => Math.min(a, b)),
+            last: times.reduce((a, b) => Math.max(a, b)),
+        };
     }
-
-    // ── render: sidebar ────────────────────────────────────────────
 
     renderRange() {
         const end = new Date();
@@ -669,7 +658,6 @@ class TestingRollup {
         const li = document.createElement('li');
         li.append(button);
 
-        // The list is rebuilt on every refresh, so resume the entrance where it left off.
         const age = performance.now() - (test.enteredAt ?? -Infinity);
         if (age < 1600) {
             li.className = 'is-entering';
@@ -692,8 +680,6 @@ class TestingRollup {
         return this.DAY_FMT.format(time);
     }
 
-    // ── render: main ───────────────────────────────────────────────
-
     renderHead() {
         const { session, target } = this.selected;
         const kind = TestingRollup.type(session).kind;
@@ -714,7 +700,8 @@ class TestingRollup {
         const live = !!test.watch || test.starting;
 
         this.detail.classList.toggle('is-live', live);
-        const ms = live ? now - Workspace.time(test.session.created) : R.took(test);
+        const span = R.span(test);
+        const ms = span ? (live ? now : span.last) - span.first : 0;
         const steps = `${n.toLocaleString()} ${n === 1 ? 'step' : 'steps'}`;
         this.elapsed.textContent = live || n ? R.duration(ms) : '';
         this.count.textContent = test.starting ? 'Starting' : test.watch ? `${steps}, running` : n ? steps : '';
@@ -743,8 +730,6 @@ class TestingRollup {
         return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`;
     }
 
-    // ── helpers ────────────────────────────────────────────────────
-
     el(tag, className = '', text = '') {
         return Object.assign(document.createElement(tag), { className, textContent: text });
     }
@@ -758,7 +743,8 @@ class TestingRollup {
 
         const img = this.el('img');
         img.alt = '';
-        img.decoding = 'sync';   // the list is rebuilt on refresh; don't let cached logos blink
+        img.decoding = 'sync';
+        img.onload = () => img.classList.toggle('is-dark', TestingRollup.isDark(img, source));
         img.onerror = () => {
             icon.classList.add('material-symbols-outlined');
             icon.textContent = type.icon;
@@ -766,5 +752,26 @@ class TestingRollup {
         img.src = `${TestingRollup.SOURCE_IMG}/${encodeURIComponent(source)}.png`;
         icon.append(img);
         return icon;
+    }
+
+    static isDark(img, source) {
+        if (this.DARK.has(source)) return this.DARK.get(source);
+
+        const size = 24;
+        const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size });
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, size, size);
+        const { data } = ctx.getImageData(0, 0, size, size);
+
+        let light = 0;
+        let solid = 0;
+        for (let i = 0; i < data.length; i += 4) {
+            const alpha = data[i + 3] / 255;
+            solid += alpha;
+            light += alpha * (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]);
+        }
+        const dark = solid > 0 && solid < size * size * 0.95 && light / solid < 80;
+        this.DARK.set(source, dark);
+        return dark;
     }
 }

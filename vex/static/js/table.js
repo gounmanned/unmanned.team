@@ -496,10 +496,11 @@ class Table {
     advisories(signal) {
         const plural = (n, unit) => `${n} ${unit}${n === 1 ? '' : 's'}`;
         const age = Date.now() - Workspace.time(signal.updated);
-        const hours = Math.max(0, Math.floor(age / 3600000));
+        const hours = Math.floor(age / 3600000);
         const days = Math.ceil((7 * Table.DAY - age) / Table.DAY);
 
-        const seen = age <= 2 * Table.DAY ? `Last seen ${hours ? plural(hours, 'hour') : 'less than an hour'} ago`
+        const seen = age < Table.DAY ? 'Last seen today'
+            : age <= 2 * Table.DAY ? `Last seen ${hours} hours ago`
             : `Will auto close ${days > 0 ? `in ${plural(days, 'day')}` : 'soon'}`;
         const button = (status, icon, label) => `
             <button type="button" data-do="move" data-arg="${status}" title="${label}" aria-label="${label}">

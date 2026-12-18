@@ -1,6 +1,6 @@
 class Table {
     static LANES = {
-        active: { label: 'Incidents', empty: 'No incidents' },
+        active: { label: 'Incidents', empty: 'No open incidents' },
         advisories: { label: 'Advisories', empty: 'No advisories' },
         accepted: { label: 'Accepted risk', empty: 'No accepted risks' },
         resolved: { label: 'Resolved', empty: 'No issues resolved' },
@@ -606,7 +606,7 @@ class Table {
 
         return `
             <section class="inc-finding">
-                <h4>Latest finding ${latest ? `<span>${esc(latest.source)}, ${Table.stamp(latest.updated)}</span>` : ''}</h4>
+                <h4>Latest update ${latest ? `<span>${esc(latest.source)}, ${Table.stamp(latest.updated)}</span>` : ''}</h4>
                 ${problem ? `<p class="inc-error" role="alert">${esc(problem)}</p>` : ''}
                 ${latest ? this.text(`${signal.id}:${index}`, latest.value) : problem ? '' : `<p class="inc-none">${none}</p>`}
             </section>`;

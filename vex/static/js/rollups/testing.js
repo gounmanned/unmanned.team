@@ -1,7 +1,7 @@
 class TestingRollup {
     static RANGE_DAYS = 30;
-    static SESSION_WINDOW = 60 * 60000;   // logs are searched from session.created to +60 minutes
-    static POLL_INTERVAL = 10 * 1000;     // how often a running test is checked for new steps
+    static SESSION_WINDOW = 60 * 60000;
+    static POLL_INTERVAL = 10 * 1000;
     static WATCH_WINDOW = 15 * 60000;     // stop checking a test after this long
     static IDLE = 60 * 1000;              // no new steps for this long means the test is over
     static DONE = /\b(scan (is )?(complete|completed|finished)|(completed|finished) [\w ]*\bscan|session (closed|ended))\b/i;
@@ -25,7 +25,7 @@ class TestingRollup {
         this.state = state;
         this.api = state.api;
         this.token = 0;
-        this.tests = new Map();     // session id -> test (see newTest)
+        this.tests = new Map();
         this.selected = null;
         this.clock = null;
 
@@ -48,10 +48,10 @@ class TestingRollup {
         this.tailText = document.getElementById('testing-tail-text');
 
         this.raf = null;
-        this.scopeUntil = 0;        // keep animating the strip until then, even if nothing is running
-        this.pulseAt = -Infinity;   // when the launch pulse was fired
-        this.openedAt = -Infinity;  // when the strip was last opened
-        this.hovered = null;        // bar under the pointer
+        this.scopeUntil = 0;
+        this.pulseAt = -Infinity;
+        this.openedAt = -Infinity;
+        this.hovered = null;
         this.still = matchMedia('(prefers-reduced-motion: reduce)');
 
         this.listen();
@@ -107,16 +107,16 @@ class TestingRollup {
     newTest(session, extra = {}) {
         return {
             session,
-            target: null,       // what was typed, for tests launched from this screen
+            target: null,
             listed: true,       // false until /audit/session returns it
-            steps: new Map(),   // log key -> { time, el }
+            steps: new Map(),
             list: this.el('ol', 'testing-steps-list'),
             loaded: false,
             loading: false,
             failed: false,
-            starting: false,    // launch request sent, no session id yet
-            enteredAt: null,    // when its row was added to the sidebar by a launch
-            watch: null,        // { since, last } while polling
+            starting: false,
+            enteredAt: null,
+            watch: null,
             ended: null,        // why polling stopped: done | idle | window
             polled: 0,
             ...extra,
@@ -139,7 +139,6 @@ class TestingRollup {
         }
         if (token !== this.token) return;
 
-        // Known test types, plus anything launched from here whatever its source.
         const previous = this.tests;
         this.tests = new Map();
         for (const session of sessions) {
@@ -164,7 +163,6 @@ class TestingRollup {
         const target = TestingRollup.target(this.input.value);
         if (!target) return this.setError('Enter a full domain, like example.com.');
 
-        // Show the test right away; the session id arrives when the launch request returns.
         const token = this.token;
         const previous = this.selected;
         const test = this.newTest({ id: null, created: new Date().toISOString() }, { target, listed: false, starting: true });
@@ -215,7 +213,6 @@ class TestingRollup {
         this.input.setAttribute('aria-invalid', String(!!text));
     }
 
-    // Pull a scannable host or email address out of whatever was typed or pasted, or null.
     static target(raw) {
         const s = String(raw ?? '')
             .normalize('NFKC')
@@ -248,7 +245,6 @@ class TestingRollup {
         return isHost(host) ? host : null;
     }
 
-    // Accept whatever shape the gateway hands back: object, JSON string, array, or a wrapper.
     static session(res) {
         if (typeof res === 'string') {
             try { res = JSON.parse(res); } catch { return null; }
@@ -278,7 +274,6 @@ class TestingRollup {
         this.animateScope(900);
         if (test.starting) return this.renderStatus(test);
 
-        // Anything started recently may still be running, so keep checking it.
         const age = Date.now() - Workspace.time(test.session.created);
         const recent = test.target || age < TestingRollup.WATCH_WINDOW;
         if (recent && !test.watch && !test.ended) this.watch(test);
@@ -296,6 +291,7 @@ class TestingRollup {
 
     watch(test) {
         const now = Date.now();
+        // A test we didn't see start is judged by its own timestamps, so one that is already over doesn't show as running.
         const last = test.target ? now : Workspace.time(test.session.created);
         test.watch = { since: now, last };
         test.ended = null;
@@ -331,7 +327,7 @@ class TestingRollup {
                 due ||= !test.listed;
             }
         }
-        if (due) this.loadSessions();   // a new test isn't in /audit/session yet, so ask again
+        if (due) this.loadSessions();
         if (this.selected?.watch) this.renderStatus(this.selected);
     }
 
@@ -367,10 +363,11 @@ class TestingRollup {
         return logs.filter(log => log.session === session.id);
     }
 
+    // Add only the steps not already on screen, so scroll position and text selection survive a poll.
     merge(test, logs) {
         const repeats = new Map();
         const fresh = [];
-        const arriving = test.watch && (test.loaded || test.target);   // animate steps that turn up while watching
+        const arriving = test.watch && (test.loaded || test.target);
         for (const log of logs) {
             let key = log.id;
             if (key == null) {
@@ -415,6 +412,8 @@ class TestingRollup {
         }
     }
 
+    // "Step #2: network_requests (Check for failed HTTP requests)" says what is about to be
+    // tried, so words like "failed" in it are not a result.
     static isAction(message) {
         return /^\s*Step #\d+:/i.test(message);
     }
@@ -475,7 +474,7 @@ class TestingRollup {
         requestAnimationFrame(frame);
     }
 
-    // ── activity strip: steps over time, with a sweep while running ─
+    // ── activity strip ─────────────────────────────────────────────
 
     animateScope(ms = 0) {
         this.scopeUntil = Math.max(this.scopeUntil, performance.now() + ms);
@@ -537,7 +536,7 @@ class TestingRollup {
         const rows = bin.steps.slice().sort((a, b) => a.time - b.time).map(s => s.el);
         const top = rows[0].getBoundingClientRect().top - this.trace.getBoundingClientRect().top + this.trace.scrollTop;
         const to = Math.max(0, top - this.trace.clientHeight * 0.25);
-        const near = Math.abs(to - this.trace.scrollTop) < this.trace.clientHeight * 2;
+        const near = Math.abs(to - this.trace.scrollTop) < this.trace.clientHeight * 2;   // a long smooth scroll would outlast the highlight
         this.trace.scrollTo({ top: to, behavior: near && !this.still.matches ? 'smooth' : 'instant' });
 
         for (const row of this.steps.querySelectorAll('.is-located')) row.classList.remove('is-located');
@@ -721,8 +720,8 @@ class TestingRollup {
         this.count.textContent = test.starting ? 'Starting' : test.watch ? `${steps}, running` : n ? steps : '';
 
         let text = '';
-        if (test.starting) text = 'Starting the test';
-        else if (test.watch) text = test.failed ? 'The last check failed, trying again' : n ? 'Waiting for the next step' : 'Waiting for the first step';
+        if (test.starting) text = '';
+        else if (test.watch) text = test.failed ? 'The last check failed, trying again' : n ? 'Waiting for the next step' : '';
         else if (!test.loaded && !test.failed) text = 'Loading steps…';
         else if (test.failed) text = 'Steps could not be loaded. Select the test again to retry.';
         else if (!n) text = 'This test recorded no steps.';
@@ -752,7 +751,7 @@ class TestingRollup {
 
     icon(session) {
         const type = TestingRollup.type(session);
-        const source = session.source ?? type.source;   // not known yet for a test that was just launched
+        const source = session.source ?? type.source;
 
         const icon = this.el('span', 'testing-icon');
         icon.setAttribute('aria-hidden', 'true');

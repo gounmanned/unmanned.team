@@ -1,15 +1,19 @@
+/* Share of the 10s wait before the next check; registered so it can transition */
 @property --wait {
   syntax: '<number>';
   inherits: true;
   initial-value: 0;
 }
 
+/* Registered as a color so the canvas reads a resolved value */
 @property --testing-live {
   syntax: '<color>';
   inherits: true;
   initial-value: #e01280;
 }
 
+/* Black theme. The app's own tokens are redefined on the host, so the rollup panel
+   inside <site-rollup> picks them up along with the content. */
 #testing-screen {
   --surface: #000;
   --surface-alt: #0c0c0c;
@@ -22,7 +26,7 @@
   --raised: var(--surface-alt);
   --active: #171717;
   --edge: #333;
-  --testing-live: oklch(from var(--brand, #e01280) max(l, 0.66) c h);
+  --testing-live: oklch(from var(--brand, #e01280) max(l, 0.66) c h);   /* brand, lifted if needed to read on black; means "running now" */
   --bad: #ff6a55;
   --warn: #f0b440;
   --ok: #6fbf7d;
@@ -34,6 +38,7 @@
 
   color-scheme: dark;
 
+  /* Clear app-wide control styles so light-theme buttons and inputs don't leak in */
   .testing-shell :where(button, input) {
     box-sizing: border-box;
     width: auto;
@@ -73,7 +78,7 @@
     container: testing / inline-size;
   }
 
-  /* ── HEADER: title over the sidebar, target over the timeline ── */
+  /* ── HEADER ─────────────────────────────────────────────────── */
 
   .testing-head {
     flex-shrink: 0;
@@ -217,6 +222,7 @@
     text-align: center;
     color: var(--text-faint);
 
+    /* logos are drawn for a light page, so they keep a white plate */
     img {
       display: block;
       box-sizing: border-box;
@@ -282,7 +288,7 @@
     line-height: 1;
     color: var(--surface);
     -webkit-text-stroke: 3px color-mix(in srgb, var(--brand, #e01280) 50%, #000);
-    paint-order: stroke fill;
+    paint-order: stroke fill;   /* the fill hides the inner half, leaving a clean 1.5px outline */
     user-select: none;
   }
 
@@ -369,6 +375,7 @@
 
   .testing-steps-list { counter-reset: testing-step; }
 
+  /* number | time | node | message | who or what it ran as */
   .testing-step,
   .testing-tail {
     display: grid;
@@ -481,7 +488,6 @@
     .testing-scope { height: 48px; margin-top: 14px; }
     .testing-trace { margin-top: 8px; }
 
-    /* node beside the message; number dropped, time and group below it */
     .testing-step { grid-template-columns: 9px max-content minmax(0, 1fr); column-gap: 14px; }
     .testing-step::before { display: none; }
     .testing-node { grid-area: 1 / 1; }

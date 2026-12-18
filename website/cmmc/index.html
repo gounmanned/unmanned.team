@@ -98,7 +98,9 @@
   .cm-form fieldset{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0;padding:0;border:0;}
   .cm-form legend{width:100%;margin-bottom:8px;}
   .cm-form .pulse-btn{align-self:flex-start;}
-  .cm-form [hidden]{display:none;}
+  .cm-form [hidden],.cm-sent[hidden]{display:none;}
+  .cm-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
+  .cm-sent{align-self:start;}
 
   @media (max-width:1023px){
     .cm-hero .wrap,.cm-own .wrap,.cm-contact .wrap{grid-template-columns:minmax(0,1fr);gap:48px;}
@@ -203,15 +205,18 @@
       <form class="cm-form" id="cm-form" novalidate>
         <div class="pulse-field">
           <label class="pulse-field__label" for="cm-name">Name</label>
-          <input class="pulse-input" id="cm-name" name="name" type="text" autocomplete="name" required>
+          <input class="pulse-input" id="cm-name" name="name" type="text" autocomplete="name" required aria-describedby="cm-name-help">
+          <span class="pulse-field__help" id="cm-name-help" hidden>Enter your name.</span>
         </div>
         <div class="pulse-field">
           <label class="pulse-field__label" for="cm-email">Work email</label>
-          <input class="pulse-input" id="cm-email" name="email" type="email" autocomplete="email" required>
+          <input class="pulse-input" id="cm-email" name="email" type="email" autocomplete="email" required aria-describedby="cm-email-help">
+          <span class="pulse-field__help" id="cm-email-help" hidden>Enter a full work email, like name@company.com.</span>
         </div>
         <div class="pulse-field">
           <label class="pulse-field__label" for="cm-company">Company</label>
-          <input class="pulse-input" id="cm-company" name="company" type="text" autocomplete="organization" required>
+          <input class="pulse-input" id="cm-company" name="company" type="text" autocomplete="organization" required aria-describedby="cm-company-help">
+          <span class="pulse-field__help" id="cm-company-help" hidden>Enter your company’s name.</span>
         </div>
         <fieldset>
           <legend class="pulse-field__label">Do you handle CUI?</legend>
@@ -231,15 +236,23 @@
             </select>
           </div>
         </div>
+        <div class="cm-trap" aria-hidden="true"><label for="cm-website">Website</label><input id="cm-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <button class="pulse-btn pulse-btn--primary pulse-btn--lg" type="submit">Send</button>
-        <div class="pulse-alert pulse-alert--warning" id="cm-form-note" role="status" hidden>
-          <i class="pulse-icon pulse-icon--info pulse-icon--fill" aria-hidden="true"></i>
+        <div class="pulse-alert pulse-alert--danger" id="cm-form-failed" role="alert" hidden>
+          <i class="pulse-icon pulse-icon--warning-octagon pulse-icon--fill" aria-hidden="true"></i>
           <div class="pulse-alert__body">
-            <span class="pulse-alert__title">Preview</span>
-            <span class="pulse-alert__text">This form isn’t connected yet, so nothing was sent.</span>
+            <span class="pulse-alert__title">That didn’t send</span>
+            <span class="pulse-alert__text">Check your connection and try again.</span>
           </div>
         </div>
       </form>
+      <div class="pulse-alert pulse-alert--success cm-sent" id="cm-form-sent" role="status" tabindex="-1" hidden>
+        <i class="pulse-icon pulse-icon--check-circle pulse-icon--fill" aria-hidden="true"></i>
+        <div class="pulse-alert__body">
+          <span class="pulse-alert__title">Thanks, we’ve got it</span>
+          <span class="pulse-alert__text">We’ll be in touch at the email you gave us.</span>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -258,11 +271,59 @@
   <!-- shared:scripts --><script src="../static/site.js" defer></script><!-- /shared:scripts -->
 
   <script>
-    // not connected to a backend yet: say so instead of pretending to send
-    document.getElementById('cm-form').addEventListener('submit', function(e){
-      e.preventDefault();
-      document.getElementById('cm-form-note').hidden = false;
-    });
+    (function(){
+      // the Apps Script web app behind the leads sheet; empty until it's deployed
+      var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzIlFy1Q48HKS4iIXYtimQ5ia3rWsHtoalebG-nbF_tz3zvC1U5JYddwP20GgZ2WHOqKw/exec';
+      var form = document.getElementById('cm-form'), sent = document.getElementById('cm-form-sent'),
+          failed = document.getElementById('cm-form-failed'), button = form.querySelector('[type="submit"]'), opened = Date.now();
+
+      function check(input, ok){
+        var field = input.closest('.pulse-field'), help = document.getElementById(input.id + '-help');
+        field.classList.toggle('pulse-field--error', !ok);
+        input.setAttribute('aria-invalid', ok ? 'false' : 'true');
+        help.hidden = ok;
+        return ok;
+      }
+      function valid(){
+        var name = form.elements.name, email = form.elements.email, company = form.elements.company;
+        var results = [
+          check(name, name.value.trim() !== ''),
+          check(email, /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())),
+          check(company, company.value.trim() !== '')
+        ];
+        var first = [name, email, company][results.indexOf(false)];
+        if(first) first.focus();
+        return !first;
+      }
+      [].forEach.call(form.querySelectorAll('[aria-describedby]'), function(input){
+        input.addEventListener('input', function(){ if(input.getAttribute('aria-invalid') === 'true') valid(); });
+      });
+
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        failed.hidden = true;
+        if(!valid()) return;
+        var cui = form.querySelector('[name="cui"]:checked');
+        var data = {
+          page: location.pathname,
+          name: form.elements.name.value, email: form.elements.email.value, company: form.elements.company.value,
+          cui: cui ? cui.value : '', team: form.elements.team.value,
+          website: form.elements.website.value, elapsed: Date.now() - opened
+        };
+        if(!ENDPOINT){ failed.hidden = false; return; }
+        button.disabled = true;
+        // no-cors: Apps Script can't be read cross-origin, so a request that leaves counts as sent
+        fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: JSON.stringify(data) }).then(function(){
+          button.disabled = false;
+          form.reset(); opened = Date.now();
+          if(window.Pulse && Pulse.toast){
+            Pulse.toast({ title: 'Thanks, we’ve got it', text: 'We’ll be in touch at the email you gave us.', tone: 'success', duration: 8000 });
+          } else { form.hidden = true; sent.hidden = false; sent.focus(); }
+        }, function(){
+          button.disabled = false; failed.hidden = false;
+        });
+      });
+    })();
   </script>
 </body>
 </html>

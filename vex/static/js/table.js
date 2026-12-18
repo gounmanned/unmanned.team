@@ -51,7 +51,7 @@ class Table {
     }
 
     mount() {
-        const newSignal = this.root.querySelector('#open-signal-sidebar');
+        const tools = this.root.querySelector('.lane-tools');
         const lanes = Object.entries(Table.LANES);
 
         this.root.innerHTML = `
@@ -72,7 +72,7 @@ class Table {
         const find = id => this.root.querySelector(id);
         const each = fn => Object.fromEntries(lanes.map(([lane]) => [lane, fn(lane)]));
 
-        find('.lane-bar').append(newSignal);   // moved, not redrawn, so its click listener survives
+        find('.lane-bar').append(tools);   // moved, not redrawn, so Import signal's click listener and the autoclosed stat survive
         this.scroller = find('.lane-scroll');
         this.notice = find('.lane-notice');
         this.tabs = each(lane => find(`#tab-${lane}`));

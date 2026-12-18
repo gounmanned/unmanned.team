@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style id="auth-gate">html { visibility: hidden; }</style>
+  <link rel="apple-touch-icon">
+  <link rel="icon" type="image/png">
+  <link href="https://cdn.unmanned.team/css/global.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <script>const v = Date.now();</script>
+  <script>
+    document.write(`<script src="whitelabel.js?v=${v}"><\/script>`);
+  </script>
+  <title>Hack the planet</title>
+
+  <style>
+    /* Local tokens. Each falls back through common names so whitelabel/global.css colors win when present. */
+    :root {
+      --scan-accent: var(--brand, var(--primary, #e0177a));
+      --scan-fg: var(--text, var(--fg, #14161c));
+      --scan-muted: var(--muted, var(--text-muted, #6b7180));
+      --scan-surface: var(--surface, var(--bg-raised, #ffffff));
+      --scan-bg: var(--background, var(--bg, #f5f6f8));
+      --scan-line: var(--border, rgba(20, 22, 28, .08));
+      --scan-soft: color-mix(in srgb, var(--scan-accent) 9%, transparent);
+      --scan-ok: #17955c;
+      --scan-warn: #c97f0a;
+      --scan-bad: #d43d3d;
+      --scan-ease: cubic-bezier(.2, .8, .2, 1);
+    }
+
+    @property --scan-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    html:has(body.scan-page) { height: auto; }
+    body.scan-page {
+      margin: 0;
+      padding: 0;
+      height: auto;
+      min-height: 0;
+      background: var(--scan-bg);
+      color: var(--scan-fg);
+      overflow-x: hidden;
+    }
+
+    /* Faint dot grid + brand glow behind everything */
+    body.scan-page::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(900px 420px at 50% -8%, color-mix(in srgb, var(--scan-accent) 14%, transparent), transparent 70%),
+        radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--scan-fg) 11%, transparent) 1px, transparent 0) 0 0 / 22px 22px;
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 30%, transparent 80%);
+              mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 30%, transparent 80%);
+    }
+
+    /* ── stage ───────────────────────────────────────────── */
+    .stage {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px 64px;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-top: 24vh;
+      transition: padding-top .7s var(--scan-ease);
+    }
+    /* ── active layout: wide, compact top row, console fills the window ── */
+    .stage.active {
+      max-width: 1600px;
+      height: 100vh;
+      height: 100dvh;
+      padding: 0 32px 24px;
+    }
+    .stage.active .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 760px) minmax(0, 1fr);
+      align-items: center;
+      gap: 24px;
+      padding-top: 20px;
+      text-align: left;
+      animation: settle .5s var(--scan-ease) both;
+    }
+    .stage.active .headline, .stage.active .tagline { display: none; }
+    .stage.active .brand { margin: 0; transform: none; justify-self: start; }
+    .stage.active .bar-wrap { max-width: none; }
+    .stage.active .bar { height: 52px; }
+    .stage.active .go { height: 40px; }
+    .stage.active .hint { margin: 0; justify-self: end; text-align: right; }
+    @keyframes settle { from { opacity: 0; transform: translateY(-6px); } }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      transition: margin .7s var(--scan-ease), transform .7s var(--scan-ease);
+    }
+    .brand img { height: 34px; width: auto; }
+    .brand span { font-size: 21px; font-weight: 600; letter-spacing: -.01em; }
+
+    .headline {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4.2vw, 40px);
+      font-weight: 650;
+      letter-spacing: -.025em;
+      line-height: 1.1;
+    }
+    .tagline {
+      margin: 0 0 30px;
+      color: var(--scan-muted);
+      font-size: 16px;
+    }
+    .headline, .tagline {
+      max-height: 90px;
+      overflow: hidden;
+      transition: opacity .35s, max-height .6s var(--scan-ease), margin .6s var(--scan-ease);
+    }
+
+    /* ── search bar ───────────────────────────────────────── */
+    .bar-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      padding: 1.5px;
+      border-radius: 999px;
+      background: var(--scan-line);
+      box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 32px -8px rgba(0,0,0,.12);
+      transition: background .3s, box-shadow .3s;
+    }
+    .bar-wrap:focus-within {
+      background: color-mix(in srgb, var(--scan-accent) 55%, transparent);
+      box-shadow: 0 0 0 5px var(--scan-soft), 0 12px 32px -8px rgba(0,0,0,.14);
+    }
+    /* While scanning, a light travels around the border */
+    .stage.running .bar-wrap {
+      background: conic-gradient(from var(--scan-angle),
+        var(--scan-line) 0 62%,
+        color-mix(in srgb, var(--scan-accent) 35%, transparent) 76%,
+        var(--scan-accent) 88%,
+        var(--scan-line) 100%);
+      animation: orbit 2.6s linear infinite;
+    }
+    @keyframes orbit { to { --scan-angle: 360deg; } }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 60px;
+      padding: 0 7px 0 22px;
+      background: var(--scan-surface);
+      border-radius: 999px;
+    }
+    .bar > .material-symbols-outlined { color: var(--scan-muted); font-size: 22px; }
+    .bar input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 18px;
+      padding: 0;
+    }
+    .bar input::placeholder { color: var(--scan-muted); opacity: .7; }
+
+    .go {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 46px;
+      padding: 0 20px 0 16px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--scan-accent);
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--scan-accent) 70%, transparent);
+      transition: transform .15s, filter .15s, opacity .2s;
+    }
+    .go .material-symbols-outlined { font-size: 20px; }
+    .go:hover { filter: brightness(1.07); }
+    .go:active { transform: scale(.97); }
+    .go:disabled { opacity: .6; cursor: default; }
+    .go.spinning .material-symbols-outlined { animation: spin 1s linear infinite; }
+    /* One scan at a time: the bar is locked while a scan runs */
+    .stage.locked .bar input { cursor: not-allowed; color: var(--scan-muted); }
+    .stage.locked .go { opacity: .85; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hint {
+      margin: 14px 0 0;
+      min-height: 20px;
+      font-size: 13px;
+      color: var(--scan-muted);
+    }
+    .hint kbd {
+      font: inherit;
+      font-size: 11px;
+      padding: 1px 6px;
+      border: 1px solid var(--scan-line);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      background: var(--scan-surface);
+    }
+    .hint.error { color: var(--scan-bad); animation: shake .35s; }
+    @keyframes shake {
+      20%, 60% { transform: translateX(-4px); }
+      40%, 80% { transform: translateX(4px); }
+    }
+
+    /* ── console card ────────────────────────────────────── */
+    /* Flat, full-bleed: no card. Sections sit on the page, split by hairlines. */
+    .console {
+      margin-top: 26px;
+      min-width: 0;
+    }
+    /* Out of the layout entirely until a scan starts, so the idle page never scrolls */
+    .stage:not(.active) .console { display: none; }
+    .stage.active .console {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin-top: 20px;
+    }
+    .stage.active .console { animation: rise .6s var(--scan-ease) .15s both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.99); } }
+
+    .console-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 0 16px;
+    }
+
+    /* radar badge */
+    .radar {
+      position: relative;
+      flex: none;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(circle, transparent 0 7px, color-mix(in srgb, var(--scan-accent) 18%, transparent) 7px 8px),
+        var(--scan-soft);
+      overflow: hidden;
+    }
+    .radar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0 75%, color-mix(in srgb, var(--scan-accent) 55%, transparent) 99%, var(--scan-accent) 100%);
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .radar::after {
+      content: "";
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 8px; height: 8px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--scan-accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--scan-surface) 80%, transparent);
+    }
+    .radar .material-symbols-outlined {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      color: #fff;
+      opacity: 0;
+      transform: scale(.6);
+      transition: opacity .3s, transform .4s var(--scan-ease);
+    }
+    .stage.running .radar::before { opacity: 1; animation: spin 2s linear infinite; }
+    .stage.done .radar { background: var(--scan-ok); }
+    .stage.done .radar::after { opacity: 0; }
+    .stage.done .radar .material-symbols-outlined { opacity: 1; transform: none; }
+
+    .console-title { flex: 1; min-width: 0; }
+    .console-title strong {
+      display: block;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .console-sub {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--scan-muted);
+      min-width: 0;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+      padding: 2px 9px 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: .02em;
+      background: color-mix(in srgb, var(--scan-muted) 12%, transparent);
+      color: var(--scan-muted);
+    }
+    .pill::before {
+      content: "";
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .stage.running .pill { background: var(--scan-soft); color: var(--scan-accent); }
+    .stage.running .pill::before { animation: beacon 1.4s ease-out infinite; }
+    .stage.done .pill { background: color-mix(in srgb, var(--scan-ok) 12%, transparent); color: var(--scan-ok); }
+    @keyframes beacon {
+      0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--scan-accent) 60%, transparent); }
+      100% { box-shadow: 0 0 0 7px transparent; }
+    }
+    .session-id {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: copy;
+      font-variant-numeric: tabular-nums;
+    }
+    .session-id:hover { color: var(--scan-fg); }
+
+    .metrics {
+      display: flex;
+      align-items: stretch;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric { padding: 0 16px; text-align: right; }
+    .metric + .metric { border-left: 1px solid var(--scan-line); }
+    .metric b { display: block; font-size: 18px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+    .metric span { font-size: 10.5px; color: var(--scan-muted); text-transform: uppercase; letter-spacing: .08em; }
+    .metric b.bump { animation: bump .4s var(--scan-ease); }
+    @keyframes bump { 40% { transform: scale(1.18); color: var(--scan-accent); } }
+
+    /* window progress: fills over the 15-minute window, with a shimmer while live */
+    .progress {
+      position: relative;
+      height: 3px;
+      background: var(--scan-line);
+      overflow: hidden;
+    }
+    .progress i {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--scan-accent) 45%, transparent), var(--scan-accent));
+      transition: width 1s linear;
+    }
+    .stage.running .progress::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 25%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent);
+      animation: shimmer 1.8s ease-in-out infinite;
+    }
+    .stage.done .progress i { background: var(--scan-ok); }
+    @keyframes shimmer { from { left: -25%; } to { left: 100%; } }
+
+    /* ── log body ────────────────────────────────────────── */
+    .body {
+      position: relative;
+      flex: 1;
+      min-height: 240px;
+      overflow-y: auto;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 28px), transparent 100%);
+              mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 28px), transparent 100%);
+      scroll-behavior: smooth;
+    }
+
+    .empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 24px;
+      text-align: center;
+      transition: opacity .3s;
+    }
+    .empty[hidden] { display: flex; opacity: 0; pointer-events: none; }
+    .empty .radar { width: 84px; height: 84px; margin-bottom: 14px;
+      background:
+        repeating-radial-gradient(circle, transparent 0 13px, color-mix(in srgb, var(--scan-accent) 16%, transparent) 13px 14px),
+        var(--scan-soft);
+    }
+    .empty .radar::before { opacity: 1; animation: spin 2s linear infinite; }
+    .empty .radar::after { width: 10px; height: 10px; }
+    .empty .blip {
+      position: absolute;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--scan-accent);
+      opacity: 0;
+      animation: blip 2s ease-out infinite;
+    }
+    .empty .blip:nth-child(2) { left: 64%; top: 26%; animation-delay: .3s; }
+    .empty .blip:nth-child(3) { left: 24%; top: 58%; animation-delay: 1.1s; }
+    .empty .blip:nth-child(4) { left: 60%; top: 70%; animation-delay: 1.6s; }
+    @keyframes blip { 0% { opacity: 0; } 8% { opacity: 1; transform: scale(1.4); } 60% { opacity: 0; transform: scale(1); } }
+    .empty strong { font-size: 15px; font-weight: 600; }
+    .empty p { margin: 0; font-size: 13px; color: var(--scan-muted); }
+
+    /* timeline rows */
+    .logs {
+      list-style: none;
+      margin: 0;
+      padding: 14px 0 10px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .logs li {
+      position: relative;
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      column-gap: 18px;
+      padding: 7px 0;
+    }
+    /* rail */
+    .logs li::before {
+      content: "";
+      position: absolute;
+      left: 78px;
+      top: 0; bottom: 0;
+      width: 1.5px;
+      background: var(--scan-line);
+    }
+    .logs li:first-child::before { top: 15px; }
+    .logs li:last-child::before { bottom: calc(100% - 15px); }
+    /* node */
+    .logs li::after {
+      content: "";
+      position: absolute;
+      left: 74px;
+      top: 12px;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--scan-bg);
+      border: 2px solid color-mix(in srgb, var(--scan-muted) 45%, transparent);
+      box-sizing: border-box;
+    }
+    .logs li.bad::after  { border-color: var(--scan-bad);  background: var(--scan-bad); }
+    .logs li.warn::after { border-color: var(--scan-warn); background: var(--scan-warn); }
+    .logs li.ok::after   { border-color: var(--scan-ok);   background: var(--scan-ok); }
+    .stage.running .logs li:last-child::after {
+      border-color: var(--scan-accent);
+      background: var(--scan-accent);
+      animation: beacon 1.4s ease-out infinite;
+    }
+
+    .logs time {
+      color: var(--scan-muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      padding-top: 1px;
+    }
+    .logs .entry { padding-left: 16px; min-width: 0; }
+    .logs .group {
+      display: inline-block;
+      margin: 0 8px 2px 0;
+      padding: 0 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      line-height: 18px;
+      background: color-mix(in srgb, var(--scan-fg) 5%, transparent);
+      color: var(--scan-muted);
+      vertical-align: 1px;
+    }
+    .logs .group:empty { display: none; }
+    .logs .msg { word-break: break-word; white-space: pre-wrap; }
+    .logs li.bad  .msg { color: var(--scan-bad); }
+    .logs li.warn .msg { color: var(--scan-warn); }
+
+    .logs li.new { animation: enter .5s var(--scan-ease) both; }
+    .logs li.new .entry { animation: wash 2s ease-out both; border-radius: 8px; }
+    @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+    @keyframes wash { from { background: var(--scan-soft); } to { background: transparent; } }
+
+    /* trailing "listening" row */
+    .listening {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 0 18px 98px;
+      font-size: 12.5px;
+      color: var(--scan-muted);
+    }
+    .listening[hidden], .stage:not(.running) .listening { display: none; }
+    .dots { display: inline-flex; gap: 3px; }
+    .dots i {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--scan-accent);
+      animation: dot 1.2s ease-in-out infinite;
+    }
+    .dots i:nth-child(2) { animation-delay: .15s; }
+    .dots i:nth-child(3) { animation-delay: .3s; }
+    @keyframes dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+    .console-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--scan-line);
+      font-size: 12px;
+      color: var(--scan-muted);
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding-top: 14vh; }
+      .stage.active { padding: 0 14px 14px; }
+      .stage.active .hero { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 14px; }
+      .stage.active .brand, .stage.active .hint { justify-self: center; text-align: center; }
+      .metrics, .session-id { display: none; }
+      .go .label { display: none; }
+      .go { padding: 0 13px; }
+      .logs li { grid-template-columns: 1fr; padding-left: 22px; }
+      .logs li::before { left: 4px; }
+      .logs li::after { left: 0; }
+      .logs time { font-size: 11px; }
+      .logs .entry { padding-left: 0; }
+      .listening { padding-left: 22px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="scan-page">
+
+  <site-spinner></site-spinner>
+
+  <main class="stage" id="stage">
+    <section class="hero">
+      <div class="brand">
+        <img data-brand-logo alt="">
+        <span data-brand-name></span>
+      </div>
+      <h1 class="headline">Hack the planet</h1>
+      <p class="tagline">Enter a domain or an email address to run a live security assessment.</p>
+
+      <form class="bar-wrap" id="scan-form" autocomplete="off" role="search">
+        <label class="bar">
+          <span class="material-symbols-outlined" id="scan-kind-icon">language</span>
+          <input id="scan-input" type="text" inputmode="email" enterkeyhint="go"
+                 placeholder="example.com" spellcheck="false" autocapitalize="off"
+                 aria-label="Domain or email address to scan">
+          <button class="go" id="scan-go" type="submit">
+            <span class="material-symbols-outlined">radar</span><span class="label" id="scan-go-label">Start</span>
+          </button>
+        </label>
+      </form>
+      <p class="hint" id="scan-hint">Press <kbd>Enter</kbd> to start · <kbd>/</kbd> to focus</p>
+    </section>
+
+    <section class="console" aria-live="polite">
+      <header class="console-head">
+        <div class="radar" aria-hidden="true"><span class="material-symbols-outlined" id="scan-badge">check</span></div>
+        <div class="console-title">
+          <strong id="scan-target">—</strong>
+          <div class="console-sub">
+            <span class="pill" id="scan-status">Idle</span>
+            <span class="session-id" id="scan-session" title="Click to copy session id"></span>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><b id="scan-events">0</b><span>Events</span></div>
+          <div class="metric"><b id="scan-elapsed">0:00</b><span>Elapsed</span></div>
+        </div>
+      </header>
+
+      <div class="progress" aria-hidden="true"><i id="scan-progress"></i></div>
+
+      <div class="body" id="scan-body">
+        <div class="empty" id="scan-empty">
+          <div class="radar" aria-hidden="true"><span class="blip"></span><span class="blip"></span><span class="blip"></span></div>
+          <strong id="scan-empty-title">Probing…</strong>
+          <p>Results stream in here as the scan finds them.</p>
+        </div>
+        <ol class="logs" id="scan-logs"></ol>
+        <div class="listening" id="scan-listening" hidden>
+          <span class="dots"><i></i><i></i><i></i></span>Listening for more
+        </div>
+      </div>
+
+      <footer class="console-foot">
+        <span id="scan-foot-left">Live · checks every few seconds</span>
+        <span id="scan-foot-right"></span>
+      </footer>
+    </section>
+  </main>
+
+</body>
+
+<script src="https://cdn.unmanned.team/js/components.js"></script>
+<script src="https://cdn.unmanned.team/js/cognito.js"></script>
+<script src="https://cdn.unmanned.team/js/vexapi.js"></script>
+
+<script>
+  class ScanPage {
+    static POLL_INTERVAL = 10000;            // ms between audit polls
+    static WINDOW = 15 * 60 * 1000;          // search window and polling duration: submit → +15 minutes
+    static IDLE = 90 * 1000;                 // end early if no new events arrive for this long
+    static DONE = /\b(scan (is )?(complete|completed|finished)|session (closed|ended))\b/i; // adjust to your real final log line
+    static CLOCK = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+
+    constructor(user) {
+      // Minimal state compatible with the vexapi constructors.
+      this.state = { user, account() {} };
+      this.inventory = new InventoryApi();
+      this.audit = new AuditApi(this.state);
+
+      const $ = id => document.getElementById(id);
+      this.stage = $('stage');
+      this.form = $('scan-form');
+      this.input = $('scan-input');
+      this.go = $('scan-go');
+      this.goLabel = $('scan-go-label');
+      this.hint = $('scan-hint');
+      this.body = $('scan-body');
+      this.logs = $('scan-logs');
+      this.empty = $('scan-empty');
+      this.emptyTitle = $('scan-empty-title');
+      this.listening = $('scan-listening');
+      this.target = $('scan-target');
+      this.status = $('scan-status');
+      this.sessionEl = $('scan-session');
+      this.badge = $('scan-badge');
+      this.events = $('scan-events');
+      this.elapsed = $('scan-elapsed');
+      this.progress = $('scan-progress');
+      this.footLeft = $('scan-foot-left');
+      this.footRight = $('scan-foot-right');
+      this.kindIcon = $('scan-kind-icon');
+
+      this.run = null;
+      this.busy = false;   // set on submit; stays set for the life of the page unless the scan fails to start
+      this.listen();
+      this.input.focus();
+    }
+
+    // ── helpers ──────────────────────────────────────────────
+
+    static esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    }
+
+    static time(v) {
+      return Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(v) ? v : `${v}Z`);
+    }
+
+    // Shared cleanup for anything pasted into the bar.
+    static clean(raw) {
+      return String(raw ?? '')
+        .normalize('NFKC')                          // full-width chars → ASCII (incl. ＠)
+        .replace(/[​-‍﻿\s]/g, '')    // zero-width + whitespace from copy/paste
+        .replace(/[。．｡]/g, '.')                    // ideographic dots
+        .replace(/^<(.*)>$/, '$1');                  // "<name@example.com>" from mail clients
+    }
+
+    // Any TLD, IDN (punycode), underscores; just needs at least one dot and sane characters.
+    static isHost(host) {
+      return /^[a-z0-9_-]+(\.[a-z0-9_-]+)*\.[a-z0-9-]{2,}$/.test(host);
+    }
+
+    // True when the input should be treated as an email (has an @ and no URL scheme other than mailto:).
+    static looksLikeEmail(s) {
+      return /^mailto:/i.test(s) || (s.includes('@') && !/^[a-z][a-z0-9+.-]*:\/\//i.test(s));
+    }
+
+    // Light cleanup only: pull the host out of whatever was pasted and let the backend decide if it's scannable.
+    static domain(raw) {
+      const s = ScanPage.clean(raw);
+      if (!s) return null;
+
+      let host;
+      try {
+        host = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : `http://${s}`).hostname;
+      } catch {
+        host = s.split(/[\/?#:]/)[0];
+      }
+      host = host.toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
+      return ScanPage.isHost(host) ? host : null;
+    }
+
+    // Email: strip mailto: and any ?subject=…, keep the local part as typed, lowercase the domain.
+    static email(raw) {
+      const s = ScanPage.clean(raw).replace(/^mailto:/i, '').split('?')[0];
+      const at = s.lastIndexOf('@');
+      if (at < 1) return null;
+
+      const local = s.slice(0, at);
+      const host = s.slice(at + 1).toLowerCase().replace(/\.$/, '');
+      const localOk = local.length <= 64
+        && /^[a-z0-9!#$%&'*+/=?^_`{|}~.-]+$/i.test(local)
+        && !/^\.|\.$|\.\./.test(local);
+
+      return localOk && ScanPage.isHost(host) ? `${local}@${host}` : null;
+    }
+
+    // Decide what was entered: { kind: 'email' | 'domain', value } or null.
+    static target(raw) {
+      const s = ScanPage.clean(raw);
+      if (!s) return null;
+      if (ScanPage.looksLikeEmail(s)) {
+        const value = ScanPage.email(s);
+        return value ? { kind: 'email', value } : null;
+      }
+      const value = ScanPage.domain(s);
+      return value ? { kind: 'domain', value } : null;
+    }
+
+    // Accept whatever shape Gateway.call() hands back: object, JSON string, array, or a wrapper.
+    static session(res) {
+      if (typeof res === 'string') {
+        try { res = JSON.parse(res); } catch { return null; }
+      }
+      if (Array.isArray(res)) res = res[0];
+      if (!res || typeof res !== 'object') return null;
+      if (res.id) return res;
+      for (const key of ['session', 'data', 'body', 'result']) {
+        const inner = ScanPage.session(res[key]);
+        if (inner) return inner;
+      }
+      return null;
+    }
+
+    static tone(message) {
+      const m = String(message);
+      if (/\b(error|fail(ed|ure)?|critical|high severity|vulnerab\w*|exploit(ed|able)?)\b/i.test(m)) return 'bad';
+      if (/\b(warn(ing)?|medium severity|open port|outdated|deprecated)\b/i.test(m)) return 'warn';
+      if (/\b(complete(d)?|finished|success|passed|no issues)\b/i.test(m)) return 'ok';
+      return '';
+    }
+
+    setHint(text, error = false) {
+      this.hint.className = 'hint';
+      void this.hint.offsetWidth; // restart shake animation
+      if (error) this.hint.classList.add('error');
+      this.hint.innerHTML = text;
+    }
+
+    // Swap the bar icon as the user types: globe for domains, @ for emails.
+    updateKind() {
+      const isEmail = ScanPage.looksLikeEmail(ScanPage.clean(this.input.value));
+      this.kindIcon.textContent = isEmail ? 'alternate_email' : 'language';
+    }
+
+    setPhase(phase, label) {
+      this.stage.classList.remove('running', 'done');
+      if (phase) this.stage.classList.add(phase);
+      this.status.textContent = label;
+    }
+
+    lock(label) {
+      this.busy = true;
+      this.stage.classList.add('locked');
+      this.input.readOnly = true;
+      this.go.disabled = true;
+      this.go.classList.add('spinning');
+      this.goLabel.textContent = label;
+    }
+
+    unlock() {
+      this.busy = false;
+      this.stage.classList.remove('locked');
+      this.input.readOnly = false;
+      this.go.disabled = false;
+      this.go.classList.remove('spinning');
+      this.goLabel.textContent = 'Scan';
+    }
+
+    setCount(n) {
+      this.events.textContent = n;
+      this.events.classList.remove('bump');
+      void this.events.offsetWidth;
+      this.events.classList.add('bump');
+    }
+
+    // ── scan lifecycle ───────────────────────────────────────
+
+    async start() {
+      if (this.busy) return;   // one test per page load; refresh to run another
+
+      const target = ScanPage.target(this.input.value);
+      if (!target) {
+        return this.setHint(
+          ScanPage.looksLikeEmail(ScanPage.clean(this.input.value))
+            ? 'That doesn’t look like a valid email address. Try something like <b>name@example.com</b>.'
+            : 'Enter a domain or an email address, like <b>example.com</b> or <b>name@example.com</b>.',
+          true);
+      }
+      const asset = target.value;
+      const noun = target.kind === 'email' ? 'email address' : 'domain';
+
+      this.halt();
+      this.input.value = asset;
+      this.updateKind();
+      this.lock('Starting');
+      this.setHint('Starting scan…');
+
+      const submitted = new Date();
+      let res, failure;
+      try {
+        res = await this.inventory.scan(asset);
+      } catch (err) {
+        console.error(err);
+        failure = err?.message || String(err);
+      }
+      const session = ScanPage.session(res);
+      if (!session) {
+        this.unlock();
+        console.warn('scan() returned', res);
+        const why = failure || res?.message || res?.error
+          || (res == null ? 'the API returned nothing' : 'no session id in the response (see console)');
+        return this.setHint(`The scan for the ${noun} <b>${ScanPage.esc(asset)}</b> didn’t start: ${ScanPage.esc(why)}`, true);
+      }
+
+      const run = this.run = {
+        asset,
+        kind: target.kind,
+        session,
+        start: submitted,
+        end: new Date(submitted.getTime() + ScanPage.WINDOW),
+        lastActivity: Date.now(),   // reset whenever new events arrive
+        seen: new Set(),
+        count: 0,
+        inflight: false,
+        timer: null,
+        clock: null,
+      };
+
+      this.stage.classList.add('active');
+      this.target.textContent = asset;
+      this.sessionEl.textContent = `Session ${session.id}`;
+      this.events.textContent = '0';
+      this.logs.innerHTML = '';
+      this.empty.hidden = false;
+      this.emptyTitle.textContent = target.kind === 'email' ? `Checking ${asset}…` : `Probing ${asset}…`;
+      this.listening.hidden = true;
+      this.progress.style.width = '0';
+      this.footLeft.textContent = `Live · checks every ${ScanPage.POLL_INTERVAL / 1000}s · ends after ${ScanPage.IDLE / 1000}s with no activity`;
+      this.footRight.textContent = `Window closes ${ScanPage.CLOCK.format(run.end)}`;
+      this.setPhase('running', 'Scanning');
+      this.lock('Scanning');
+      this.setHint(`Scanning ${noun} · ends no later than ${ScanPage.CLOCK.format(run.end)}`);
+
+      run.clock = setInterval(() => this.tick(run), 1000);
+      run.timer = setInterval(() => this.poll(run), ScanPage.POLL_INTERVAL);
+      this.tick(run);
+      this.poll(run);
+    }
+
+    // Internal only: clears the timers. There is no user-facing stop.
+    halt() {
+      const run = this.run;
+      if (!run) return;
+      clearInterval(run.timer);
+      clearInterval(run.clock);
+      run.timer = run.clock = null;
+    }
+
+    finish(run, label, foot) {
+      if (run !== this.run) return;
+      this.halt();
+      this.settle('done', label, foot);
+      this.progress.style.width = '100%';
+    }
+
+    settle(phase, label, foot) {
+      this.setPhase(phase, label);
+      this.go.classList.remove('spinning');
+      this.goLabel.textContent = 'Done';
+      this.footLeft.textContent = foot;
+      if (!this.run?.count) {
+        this.emptyTitle.textContent = 'No events came back';
+      }
+    }
+
+    tick(run) {
+      if (run !== this.run) return;
+      const ms = Date.now() - run.start.getTime();
+      const s = Math.floor(ms / 1000);
+      this.elapsed.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      this.progress.style.width = `${Math.min(100, (ms / ScanPage.WINDOW) * 100)}%`;
+      if (Date.now() >= run.end.getTime()) {
+        this.finish(run, 'Window closed', `Watched for ${ScanPage.WINDOW / 60000} minutes`);
+      } else if (Date.now() - run.lastActivity >= ScanPage.IDLE) {
+        this.finish(run, 'Idle', `No activity for ${ScanPage.IDLE / 1000}s · ended at ${ScanPage.CLOCK.format(new Date())}`);
+      }
+    }
+
+    async poll(run) {
+      if (run !== this.run || !run.timer || run.inflight) return;
+      run.inflight = true;
+
+      let logs = [];
+      try {
+        logs = await this.audit.search(run.session.id, run.start.toISOString(), run.end.toISOString()) ?? [];
+      } catch (err) {
+        console.error(err);
+      } finally {
+        run.inflight = false;
+      }
+      if (run !== this.run || !run.timer) return;
+
+      const fresh = logs
+        .filter(log => {
+          const key = log.id ?? `${log.timestamp}|${log.group}|${log.message}`;
+          if (run.seen.has(key)) return false;
+          run.seen.add(key);
+          return true;
+        })
+        .sort((a, b) => ScanPage.time(a.timestamp) - ScanPage.time(b.timestamp));
+
+      if (fresh.length) {
+        run.lastActivity = Date.now();
+        this.append(run, fresh);
+      }
+
+      if (fresh.some(log => ScanPage.DONE.test(log.message))) {
+        this.finish(run, 'Complete', `Scan finished · ${run.seen.size} events`);
+      }
+    }
+
+    append(run, logs) {
+      const atBottom = this.body.scrollHeight - this.body.scrollTop - this.body.clientHeight < 60;
+
+      // Stagger entries so a batch streams in rather than appearing all at once.
+      logs.forEach((log, i) => {
+        setTimeout(() => {
+          if (run !== this.run) return;
+          const li = document.createElement('li');
+          li.className = `new ${ScanPage.tone(log.message)}`;
+          const t = new Date(ScanPage.time(log.timestamp));
+          li.innerHTML =
+            `<time datetime="${ScanPage.esc(log.timestamp)}">${ScanPage.CLOCK.format(t)}</time>` +
+            `<div class="entry"><span class="group">${ScanPage.esc(log.group)}</span>` +
+            `<span class="msg">${ScanPage.esc(log.message)}</span></div>`;
+          this.logs.appendChild(li);
+          li.addEventListener('animationend', e => e.animationName === 'enter' && li.classList.remove('new'));
+
+          this.empty.hidden = true;
+          this.listening.hidden = false;
+          this.setCount(++run.count);
+          if (atBottom) this.body.scrollTop = this.body.scrollHeight;
+        }, Math.min(i * 110, 1800));
+      });
+    }
+
+    listen() {
+      this.form.addEventListener('submit', e => {
+        e.preventDefault();
+        this.start();
+      });
+      this.input.addEventListener('input', () => this.updateKind());
+      this.sessionEl.addEventListener('click', async () => {
+        const id = this.run?.session?.id;
+        if (!id) return;
+        try {
+          await navigator.clipboard.writeText(id);
+          const prev = this.sessionEl.textContent;
+          this.sessionEl.textContent = 'Session id copied';
+          setTimeout(() => (this.sessionEl.textContent = prev), 1200);
+        } catch {}
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === '/' && document.activeElement !== this.input) {
+          e.preventDefault();
+          this.input.focus();
+          this.input.select();
+        }
+      });
+    }
+  }
+
+  window.onload = () => {
+    Auth.init(Cognito.code())
+      .then(user => {
+        window.scanPage = new ScanPage(user);
+        document.getElementById('auth-gate').remove();
+        document.documentElement.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+      })
+      .catch(err => console.error(err));
+  };
+</script>
+</html>

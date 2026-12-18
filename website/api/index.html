@@ -103,10 +103,12 @@
   .hero .ai-eq{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-weight:600;font-size:var(--type-heading-subsection-size);line-height:var(--type-heading-subsection-line-height);letter-spacing:-0.02em;color:var(--color-text-primary);}
   .ai-op{color:var(--color-text-tertiary);font-weight:500;}
   .ai-result{color:var(--color-text-accent);}
-  .hero .ai-files{align-self:stretch;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:432px;margin-top:8px;}
+  .ai-note{font-size:var(--type-body-sm-size);line-height:var(--type-body-sm-line-height);color:var(--color-text-tertiary);}
+  .hero .ai-files{align-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:720px;margin-top:8px;}
   .ai-file{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--color-border-default);border-radius:8px;background:var(--color-surface-band);}
   .ai-file-name{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-weight:600;font-size:16px;line-height:24px;color:var(--color-text-primary);}
   .ai-file-name .pulse-icon{--pulse-icon-size:20px;color:var(--color-text-accent);}
+  .ai-file-name--sans{font-family:var(--font-sans);}
   .ai-file-desc{color:var(--color-text-secondary);}
   .ai-file-actions{display:flex;align-items:center;gap:4px;margin-top:auto;padding-top:8px;}
   .file-download{gap:6px;}
@@ -158,17 +160,25 @@
     <div class="wrap">
       <p class="hero-eyebrow">Developer API</p>
       <h1 id="api-title">Make whatever you want.</h1>
-      <p class="ai-eq"><span>1 file</span><span class="ai-op" aria-hidden="true">=</span><span class="ai-result">all you need</span></p>
-      <p class="lede">Give the guide to your AI assistant, or a developer, to build the tool your workflow needs: a script, a dashboard, a Slack bot, a spreadsheet. The guide covers signing in, every endpoint and how the data fits together.</p>
+      <p class="ai-eq"><span>1 file</span><span class="ai-op" aria-hidden="true">=</span><span class="ai-result">everything to start</span></p>
+      <p class="lede">Give the guide to your AI assistant, or a developer, to build the tool your workflow needs: a script, a dashboard, a Slack bot, a spreadsheet. The guide covers signing in and how the API works, and points your AI to the full list of calls.</p>
       <div class="ai-files">
         <div class="ai-file" data-file="md">
           <p class="ai-file-name"><i class="pulse-icon pulse-icon--file-md" aria-hidden="true"></i>unmanned-api.md</p>
-          <p class="ai-file-desc">The guide: sign-in, every endpoint, the data and four ready-made workflows.</p>
+          <p class="ai-file-desc">The guide: sign-in, how the API works and four ready-made workflows.</p>
           <div class="ai-file-actions">
             <a class="pulse-btn pulse-btn--primary pulse-btn--sm file-download" href="unmanned-api.md" download="unmanned-api.md"><span class="dl-icon" aria-hidden="true"></span>Download</a>
           </div>
         </div>
+        <div class="ai-file">
+          <p class="ai-file-name ai-file-name--sans"><i class="pulse-icon pulse-icon--user" aria-hidden="true"></i>Unmanned account</p>
+          <p class="ai-file-desc">You’ll need one to start. If you don’t have one yet, create it first.</p>
+          <div class="ai-file-actions">
+            <a class="pulse-btn pulse-btn--secondary pulse-btn--sm" href="https://vex.unmanned.team/" target="_blank" rel="noopener">Sign up</a>
+          </div>
+        </div>
       </div>
+      <p class="ai-note">Requires an AI assistant that can open web links.</p>
     </div>
   </section>
 
@@ -178,20 +188,20 @@
       <p class="ai-lede">Attach the guide to your AI assistant, then paste a prompt. Each one is also written up in the guide.</p>
       <ol class="ai-ex-list" role="list">
         <li class="ai-ex">
-          <h3>Get all signals</h3>
-          <div class="ai-prompt"><p>Using the attached unmanned-api.md, build me a script that lists my open signals, threats first, then recommendations, newest first in each.</p><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm copy-btn pulse-tooltip-host" type="button" aria-label="Copy this prompt" data-copy="Using the attached unmanned-api.md, build me a script that lists my open signals, threats first, then recommendations, newest first in each."><i class="pulse-icon pulse-icon--copy"></i><span class="pulse-tooltip pulse-tooltip--left" aria-hidden="true">Copy to clipboard</span></button></div>
+          <h3>Get open signals with curl</h3>
+          <div class="ai-prompt"><p>Using the attached unmanned-api.md, give me the curl commands to sign in and list all my open signals.</p><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm copy-btn pulse-tooltip-host" type="button" aria-label="Copy this prompt" data-copy="Using the attached unmanned-api.md, give me the curl commands to sign in and list all my open signals."><i class="pulse-icon pulse-icon--copy"></i><span class="pulse-tooltip pulse-tooltip--left" aria-hidden="true">Copy to clipboard</span></button></div>
         </li>
         <li class="ai-ex">
-          <h3>Get all assets and identities</h3>
-          <div class="ai-prompt"><p>Using the attached unmanned-api.md, build me a list of every person and device Unmanned is watching, grouped by person, and show which ones are locked.</p><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm copy-btn pulse-tooltip-host" type="button" aria-label="Copy this prompt" data-copy="Using the attached unmanned-api.md, build me a list of every person and device Unmanned is watching, grouped by person, and show which ones are locked."><i class="pulse-icon pulse-icon--copy"></i><span class="pulse-tooltip pulse-tooltip--left" aria-hidden="true">Copy to clipboard</span></button></div>
+          <h3>Schedule an action on an asset</h3>
+          <div class="ai-prompt"><p>Using the attached unmanned-api.md, build me a simple web page where I can pick any asset and schedule an action on it.</p><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm copy-btn pulse-tooltip-host" type="button" aria-label="Copy this prompt" data-copy="Using the attached unmanned-api.md, build me a simple web page where I can pick any asset and schedule an action on it."><i class="pulse-icon pulse-icon--copy"></i><span class="pulse-tooltip pulse-tooltip--left" aria-hidden="true">Copy to clipboard</span></button></div>
         </li>
         <li class="ai-ex">
-          <h3>Lock a user account or identity</h3>
-          <div class="ai-prompt"><p>Using the attached unmanned-api.md, build me a tool that locks a user’s account by their email, and can unlock it again.</p><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm copy-btn pulse-tooltip-host" type="button" aria-label="Copy this prompt" data-copy="Using the attached unmanned-api.md, build me a tool that locks a user’s account by their email, and can unlock it again."><i class="pulse-icon pulse-icon--copy"></i><span class="pulse-tooltip pulse-tooltip--left" aria-hidden="true">Copy to clipboard</span></button></div>
+          <h3>Watch the audit log</h3>
+          <div class="ai-prompt"><p>Using the attached unmanned-api.md, write me a Python script that checks the audit log every 15 minutes and prints anything new.</p><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm copy-btn pulse-tooltip-host" type="button" aria-label="Copy this prompt" data-copy="Using the attached unmanned-api.md, write me a Python script that checks the audit log every 15 minutes and prints anything new."><i class="pulse-icon pulse-icon--copy"></i><span class="pulse-tooltip pulse-tooltip--left" aria-hidden="true">Copy to clipboard</span></button></div>
         </li>
         <li class="ai-ex">
-          <h3>Get all recommendations</h3>
-          <div class="ai-prompt"><p>Using the attached unmanned-api.md, build me a report of every open recommendation, grouped by what it’s about, with the oldest first.</p><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm copy-btn pulse-tooltip-host" type="button" aria-label="Copy this prompt" data-copy="Using the attached unmanned-api.md, build me a report of every open recommendation, grouped by what it’s about, with the oldest first."><i class="pulse-icon pulse-icon--copy"></i><span class="pulse-tooltip pulse-tooltip--left" aria-hidden="true">Copy to clipboard</span></button></div>
+          <h3>Get notified of new signals</h3>
+          <div class="ai-prompt"><p>Using the attached unmanned-api.md, write me a script that checks for new signals every 5 minutes and shows a notification on my computer when one comes in.</p><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm copy-btn pulse-tooltip-host" type="button" aria-label="Copy this prompt" data-copy="Using the attached unmanned-api.md, write me a script that checks for new signals every 5 minutes and shows a notification on my computer when one comes in."><i class="pulse-icon pulse-icon--copy"></i><span class="pulse-tooltip pulse-tooltip--left" aria-hidden="true">Copy to clipboard</span></button></div>
         </li>
       </ol>
     </div>

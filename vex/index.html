@@ -39,13 +39,9 @@
       <span class="material-symbols-outlined">keyboard_arrow_down</span>
     </button>
 
-    <div class="header-stats">
-      <span class="header-stat"><b id="kpi-autoclosed">—</b>Autoclosed</span>
-    </div>
-
-    <span class="header-divider" aria-hidden="true"></span>
-
-    <button type="button" class="ghost autopilot chevron" id="open-settings-sidebar" title="Tune what the AI handles on its own">Autopilot</button>
+    <button type="button" class="ghost aof" id="open-testing-sidebar" title="Advanced offensive security testing">
+      <span class="aof-orb" aria-hidden="true"></span>Agentic offensive framework
+    </button>
   </site-header>
 
   <main class="container loading" id="tenant-screen">
@@ -63,17 +59,16 @@
             <b id="identity-count">0</b>Identities
           </button>
           <span class="stat-divider" aria-hidden="true"></span>          
-          <button type="button" class="ghost stat stat-link stat-icon chevron" id="open-testing-sidebar" data-icon="swords" title="Advanced offensive security testing">
-            <b id="attacks-today">0</b>Tests today
-          </button>
-          <span class="stat-divider" aria-hidden="true"></span> 
           <button type="button" class="ghost stat stat-link stat-live chevron" id="open-audit-rollup" title="Audit events so far this minute.">
             <b id="events-count">0</b>Real-time events
           </button>
         </div>
-        <div class="segmented" id="period" role="group" aria-label="Period">
-          <button type="button" data-period="month" aria-pressed="true"></button>
-          <button type="button" data-period="year" aria-pressed="false"></button>
+        <div class="segmented">
+          <div id="period" role="group" aria-label="Period">
+            <button type="button" data-period="month" aria-pressed="true"></button>
+            <button type="button" data-period="year" aria-pressed="false"></button>
+          </div>
+          <span class="autoclosed"><b id="kpi-autoclosed">—</b>autoclosed</span>
         </div>
       </header>
       <div class="ekg" id="ekg">
@@ -84,18 +79,23 @@
     <template id="onboard-template">
       <section class="onboard">
         <h2>Bring in your assets</h2>
-        <p>Connect your identity provider and we'll import your people and devices.</p>
+        <p>Connect your IdP and we'll import your people and devices.</p>
         <button type="button" class="onboard-connect">Get started</button>
       </section>
     </template>
 
     <section id="signal-section">
-      <button type="button" id="open-signal-sidebar">
-        <span class="material-symbols-outlined">add</span>Import signal
-      </button>
+      <div class="lane-tools">
+        <button type="button" id="open-signal-sidebar">
+          <span class="material-symbols-outlined">add</span>Import signal
+        </button>
+      </div>
     </section>
 
     <footer class="links">
+      <button type="button" class="ghost" id="open-settings-sidebar" title="Tune what the AI handles on its own">
+        <span class="material-symbols-outlined">settings</span>Autopilot
+      </button>
       <button type="button" class="ghost" id="open-compliance-sidebar">
         <span class="material-symbols-outlined">verified_user</span>Compliance
       </button>
@@ -113,6 +113,7 @@
 
       <span class="managed-divider"></span>
       <h2 class="managed-greeting">Welcome back</h2>
+      <a class="ghost developers" href="https://unmanned.team/api" target="_blank" rel="noopener">Developers</a>
       <div class="managed-totals" id="managed-totals"></div>
     </header>
 

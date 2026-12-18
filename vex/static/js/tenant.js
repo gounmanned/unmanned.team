@@ -1,5 +1,5 @@
 class TenantScreen {
-    static COUNTS = '#kpi-autoclosed, .setup-chip-count, #identity-count, #attacks-today, #events-count';
+    static COUNTS = '#kpi-autoclosed, .setup-chip-count, #identity-count, #events-count';
 
     constructor(state) {
         this.state = state;
@@ -54,7 +54,6 @@ class TenantScreen {
                 this.onboarding.update(assets);
                 return assets && new Set(assets.map(a => a.asset.toLowerCase())).size;
             }),
-            this.count('#attacks-today', this.api.audit.sessions(), sessions => TestingSidebar.countToday(sessions ?? [])),
         ]);
     }
 

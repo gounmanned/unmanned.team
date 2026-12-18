@@ -6,7 +6,7 @@ class TenantScreen {
         this.api = state.api;
         this.run = 0;
         this.screen = document.getElementById('tenant-screen');
-        this.onboarding = new Onboarding(state);
+        this.onboarding = new Onboarding();
         this.ekg = new Ekg(this.api, () => this.reload());
         this.table = new Table(state, document.getElementById('signal-section'), autoclosed => this.fill('#kpi-autoclosed', autoclosed));
         this.listen();
@@ -300,10 +300,6 @@ class Ekg {
 class Onboarding {
     static LOCKED = '#tenant-screen > :not(.onboard), site-header > :not([slot])';
 
-    constructor(state) {
-        this.state = state;
-    }
-
     reset() {
         this.section?.remove();
         this.section = null;
@@ -325,34 +321,11 @@ class Onboarding {
         const template = document.getElementById('onboard-template');
         this.section = template.content.firstElementChild.cloneNode(true);
 
-        const [connect, agent] = this.section.querySelectorAll('button');
-        connect.addEventListener('click', () => document.getElementById('open-source-sidebar').click());
-        agent.addEventListener('click', () => this.invite(agent));
+        this.section.querySelector('.onboard-connect').addEventListener('click', () => document.getElementById('open-source-sidebar').click());
         template.after(this.section);
     }
 
     lock(locked) {
         document.querySelectorAll(Onboarding.LOCKED).forEach(el => el.inert = locked);
-    }
-
-    async invite(agent) {
-        const { user, api } = this.state;
-        const status = this.section.querySelector('.onboard-status');
-
-        agent.disabled = true;
-        status.textContent = '';
-
-        try {
-            await SiteSpinner.withLoading(async () => {
-                const asset = await api.inventory.create({ asset: user.email, source: APP.name });
-                await api.inventory.invite({ key: asset.key });
-            });
-
-            document.dispatchEvent(new CustomEvent('page:reload'));
-        } catch (err) {
-            console.error('agent invite failed', err);
-            agent.disabled = false;
-            status.textContent = "We couldn't send your invite. Please try again.";
-        }
     }
 }

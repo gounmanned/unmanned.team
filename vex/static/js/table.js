@@ -1,6 +1,6 @@
 class Table {
     static LANES = {
-        active: { label: 'Incidents', empty: 'No open incidents' },
+        active: { label: 'Incidents', empty: 'No incidents' },
         advisories: { label: 'Advisories', empty: 'No advisories' },
         accepted: { label: 'Accepted risk', empty: 'No accepted risks' },
         resolved: { label: 'Resolved', empty: 'No issues resolved' },

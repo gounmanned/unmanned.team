@@ -47,7 +47,7 @@ class Table {
 
         this.mount();
         this.listen();
-        this.show(this.linked ?? 'active');
+        this.show('active');
     }
 
     mount() {
@@ -81,11 +81,6 @@ class Table {
 
     // ── lanes ──────────────────────────────────────────────────────
 
-    get linked() {
-        const lane = location.hash.slice(1);
-        return Object.hasOwn(Table.LANES, lane) ? lane : null;
-    }
-
     show(lane) {
         this.lane = lane;
 
@@ -99,7 +94,7 @@ class Table {
     }
 
     choose(lane) {
-        history.replaceState(history.state, '', `#${lane}`);
+        this.revealed = true;   // a lane picked while loading sticks
         this.show(lane);
         this.tabs[lane].focus();
     }
@@ -107,18 +102,12 @@ class Table {
     // ── data ───────────────────────────────────────────────────────
 
     reset() {
-        const account = this.state.account();
-        if (this.account && this.account !== account) {
-            history.replaceState(history.state, '', location.pathname + location.search);
-        }
-
-        this.account = account;
         this.run++;
         this.threats = [];
         this.details.clear();
         this.revealed = false;
         this.notice.replaceChildren();
-        this.show(this.linked ?? 'active');
+        this.show('active');
         this.wait(Object.keys(Table.LANES));
     }
 
@@ -380,11 +369,14 @@ class Table {
         this.schedule();
     }
 
-    reveal({ active, advisories }) {
-        if (this.revealed || this.pending.has('active')) return;
+    reveal(lanes) {
+        if (this.revealed) return;
+
+        const lane = Object.keys(Table.LANES).find(name => this.pending.has(name) || lanes[name].length) ?? 'active';
+        if (this.pending.has(lane)) return;
         this.revealed = true;
 
-        if (!this.linked && !active.length && advisories.length) this.show('advisories');
+        if (lane !== this.lane) this.show(lane);
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
         [...this.lists[this.lane].children].slice(0, 14).forEach((li, i) => li.animate(
@@ -684,7 +676,6 @@ class Table {
             this.schedule();
         });
 
-        window.addEventListener('hashchange', () => this.linked && this.show(this.linked));
         setInterval(() => this.tick(), 30000);
         new ResizeObserver(() => this.measure()).observe(this.lists.active);
 

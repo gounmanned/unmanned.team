@@ -55,12 +55,12 @@ class ComplianceSidebar {
         const generation = this.generation;
         this.strip.style.setProperty('--pct', '0%');
         this.strip.setAttribute('aria-valuenow', '0');
-        this.headline.textContent = 'Your compliance head start';
+        this.headline.textContent = '';
         this.total.textContent = '';
         this.families.textContent = '—';
         this.review.disabled = true;
         this.review.hidden = false;
-        this.progress.textContent = 'Loading your objectives…';
+        this.progress.textContent = '';
         this.list.replaceChildren();
         this.list.setAttribute('aria-busy', 'true');
         try {

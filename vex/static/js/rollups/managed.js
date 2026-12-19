@@ -33,7 +33,6 @@ class ManagedRollup {
         this.loading = true;
         this.scanning = true;
         this.counting = true;
-        this.scanned = false;
 
         this.listen();
         setInterval(() => this.list.checkVisibility() && this.schedule(), 30000);
@@ -155,18 +154,16 @@ class ManagedRollup {
 
     renderList() {
         this.search.closest('.managed-search').hidden = !this.loading && !this.members.size;
-        this.renderSignals();
 
         if (this.loading) return this.draw(this.skeleton());
         if (!this.members.size) return this.draw(this.empty());
-        if (this.scanning) return this.scanned || this.draw(this.skeleton());
-        this.scanned = true;
 
         const { query } = this;
         const accounts = this.accounts();
         const create = query && !this.members.has(query) ? this.createRow(query, !accounts.length) : '';
 
         this.draw(`<ol class="acct-list">${create}${accounts.map(([domain, stats]) => this.row(domain, stats)).join('')}</ol>`);
+        this.renderSignals();
     }
 
     renderSignals() {
@@ -189,6 +186,7 @@ class ManagedRollup {
         const focused = this.list.contains(document.activeElement) && key(document.activeElement.closest(ManagedRollup.ROWS));
         const before = new Map(rows().map(row => [key(row), row.getBoundingClientRect()]));
 
+        this.renderSignals();   // can resize the list, so after measuring
         this.list.innerHTML = html;
         if (focused) rows().find(row => key(row) === focused)?.focus({ preventScroll: true });
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -240,6 +238,7 @@ class ManagedRollup {
 
         const status = advisories ? `<span class="acct-recs"><b>${advisories.toLocaleString()}</b>advisories</span>`
             : threats ? '<span></span>'
+            : this.scanning ? pending(20)   // not all clear until the scan says so
             : '<span class="material-symbols-outlined acct-clear" role="img" aria-label="All clear" title="No threats or advisories">check_circle</span>';
 
         return `
@@ -424,7 +423,8 @@ class ManagedRollup {
     listen() {
         document.addEventListener('signal:managed', (ev) => {
             this.state.track(ev.signal);
-            if (!this.scanning) this.schedule();
+            if (!this.scanning) return this.schedule();
+            this.shuffling ??= setTimeout(() => { this.shuffling = null; this.schedule(); }, 600);   // lets each slide land
         });
 
         document.addEventListener('managed:asset', ({ asset }) => {

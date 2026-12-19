@@ -142,12 +142,14 @@ class ManagedRollup {
         const { noun, pending } = ManagedRollup;
         const assets = [...this.assets.values()];
         const sum = pick => assets.reduce((n, a) => n + pick(a), 0);
+        const advisories = [...this.members.keys()].reduce((n, domain) => n + this.stats(domain).advisories, 0);
         const total = (n, busy, one, many) => `<span class="total"><b>${busy ? pending(18) : n.toLocaleString()}</b>${noun(n, one, many)}</span>`;
 
         document.getElementById('managed-totals').innerHTML = [
             total(this.members.size, this.loading, 'account'),
             total(sum(a => a.names.size), this.counting, 'identity', 'identities'),
             total(sum(a => a.dots), this.counting, 'dot'),
+            total(advisories, this.scanning, 'advisory', 'advisories'),
         ].join('<span class="total-divider"></span>');
     }
 

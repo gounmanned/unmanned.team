@@ -127,6 +127,8 @@ class SignalSidebar {
             </div>`;
 
         const avatar = li.querySelector(".avatar");
+        avatar.classList.remove("is-agent");
+        avatar.onerror = () => Workspace.agent(avatar);
         avatar.src = Workspace.avatar(source);
 
         const timestamp = li.querySelector(".timestamp");

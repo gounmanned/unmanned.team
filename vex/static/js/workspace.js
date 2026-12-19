@@ -134,6 +134,12 @@ class Workspace {
         return `static/img/source/${s}.png`;
     }
 
+    static agent(img) {
+        if (!img.src.includes("static/img/source/")) return;
+        img.classList.add("is-agent");
+        img.src = APP.logo;
+    }
+
     static time(v) {
         return Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(v) ? v : `${v}Z`);
     }

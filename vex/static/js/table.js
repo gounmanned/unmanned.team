@@ -468,7 +468,7 @@ class Table {
 
     static avatar(source) {
         const esc = Workspace.esc;
-        return `<img class="avatar" src="${esc(Workspace.avatar(source))}" alt="${esc(source)}" title="${esc(source)}">`;
+        return `<img class="avatar" src="${esc(Workspace.avatar(source))}" alt="${esc(source)}" title="${esc(source)}" onerror="Workspace.agent(this)">`;
     }
 
     row(signal, { sub = signal.asset, end }) {

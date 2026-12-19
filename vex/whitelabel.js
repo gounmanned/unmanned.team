@@ -26,7 +26,4 @@ document.addEventListener("DOMContentLoaded", () => {
         el.src = APP.logo;
         el.alt = APP.name;
     });
-    document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(el => {
-        el.href = APP.logo;
-    });
 });

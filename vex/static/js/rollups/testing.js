@@ -2,15 +2,15 @@ class TestingRollup {
     static RANGE_DAYS = 30;
     static SESSION_WINDOW = 60 * 60000;
     static POLL_INTERVAL = 10 * 1000;
-    static WATCH_WINDOW = 15 * 60000;
-    static IDLE = 60 * 1000;
+    static QUIET = 5 * 60000;
+    static QUIET_AFTER_DONE = 60 * 1000;
     static DONE = /\b(scan (is )?(complete|completed|finished)|(completed|finished) [\w ]*\bscan|session (closed|ended))\b/i;
     static TICK = 7;
     static SOURCE_IMG = 'static/img/source';
     static DARK = new Map();
     static CATEGORIES = [
-        { source: 'chrome', kind: 'Pentest',  icon: 'bug_report' },
-        { source: 'vex',    kind: 'Red team', icon: 'swords' },
+        { source: 'chrome', icon: 'bug_report' },
+        { source: 'vex',    icon: 'swords' },
     ];
 
     static DAY_FMT = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
@@ -37,9 +37,7 @@ class TestingRollup {
         this.error = document.getElementById('testing-error');
         this.range = document.getElementById('testing-range');
         this.list = document.getElementById('testing-sessions');
-        this.intro = document.getElementById('testing-intro');
         this.detail = document.getElementById('testing-detail');
-        this.title = document.getElementById('testing-title');
         this.facts = document.getElementById('testing-facts');
         this.elapsed = document.getElementById('testing-elapsed');
         this.count = document.getElementById('testing-count');
@@ -47,6 +45,8 @@ class TestingRollup {
         this.trace = document.getElementById('testing-trace');
         this.steps = document.getElementById('testing-steps');
         this.tailText = document.getElementById('testing-tail-text');
+
+        this.shell = this.form.closest('.testing-shell');
 
         this.raf = null;
         this.scopeUntil = 0;
@@ -83,8 +83,10 @@ class TestingRollup {
     }
 
     async reload() {
+        const open = this.selected;
         this.renderRange();
         await this.loadSessions();
+        if (open && open === this.selected && !open.starting) this.load(open);
     }
 
     static countToday(sessions) {
@@ -113,8 +115,8 @@ class TestingRollup {
             failed: false,
             starting: false,
             enteredAt: null,
-            watch: null,
-            ended: null,
+            watch: false,
+            seen: 0,
             polled: 0,
             ...extra,
         };
@@ -149,7 +151,10 @@ class TestingRollup {
         }
 
         this.renderList();
+        const [latest] = this.newestFirst();
         if (this.selected) this.renderHead();
+        else if (latest) this.select(latest);
+        else this.shell.classList.add('is-empty');
     }
 
     async launch() {
@@ -165,7 +170,6 @@ class TestingRollup {
         this.setError('');
         this.select(test);
         this.pulse();
-        this.decode(this.title, target);
 
         try {
             const inventory = this.api.inventory ?? new InventoryApi();
@@ -180,7 +184,9 @@ class TestingRollup {
             test.enteredAt = performance.now();
             this.tests.set(session.id, test);
             this.input.value = '';
+            test.seen = Date.now();
             this.watch(test);
+            this.load(test);
             if (this.selected === test) {
                 this.renderHead();
                 this.list.scrollTop = 0;
@@ -190,7 +196,10 @@ class TestingRollup {
             console.error(`test against ${target} failed to start`, err);
             if (token !== this.token) return;
             this.setError(`The test against ${target} didn’t start: ${err?.message || err}`);
-            if (this.selected === test) previous && !previous.starting ? this.select(previous) : this.deselect();
+            if (this.selected !== test) return;
+            if (previous) return this.select(previous);
+            this.deselect();
+            this.loadSessions();
         } finally {
             this.setLaunching(false);
         }
@@ -256,8 +265,8 @@ class TestingRollup {
 
     select(test) {
         this.selected = test;
-        this.intro.hidden = true;
         this.detail.hidden = false;
+        this.shell.classList.remove('is-empty');
         this.steps.replaceChildren(test.list);
         this.trace.scrollTop = 0;
         this.hovered = null;
@@ -266,36 +275,41 @@ class TestingRollup {
         this.openedAt = performance.now();
         this.animateScope(900);
         if (test.starting) return this.renderStatus(test);
-
-        const age = Date.now() - Workspace.time(test.session.created);
-        const recent = test.target || age < TestingRollup.WATCH_WINDOW;
-        if (recent && !test.watch && !test.ended) this.watch(test);
-        else this.load(test);
+        this.load(test);
     }
 
     deselect() {
         this.selected = null;
         this.detail.hidden = true;
-        this.intro.hidden = false;
+        this.shell.classList.remove('is-empty');
         this.markSelected();
     }
 
-    watch(test) {
-        const now = Date.now();
-        // A test we didn't see start is judged by its own timestamps, so one that is already over doesn't show as running.
-        const last = test.target ? now : Workspace.time(test.session.created);
-        test.watch = { since: now, last };
-        test.ended = null;
-        this.clock ??= setInterval(() => this.tick(), 1000);
-        this.renderList();
-        this.load(test);
+    newestFirst() {
+        const created = test => Workspace.time(test.session.created);
+        return [...this.tests.values()].sort((a, b) => created(b) - created(a));
     }
 
-    unwatch(test, reason) {
-        test.watch = null;
-        test.ended = reason;
+    watch(test) {
+        test.watch = true;
+        this.clock ??= setInterval(() => this.tick(), 1000);
+        this.renderList();
+    }
+
+    unwatch(test) {
+        test.watch = false;
         this.renderList();
         this.renderStatus(test);
+    }
+
+    // Nothing marks a test as over, so it counts as running until it has been quiet for a while.
+    // "Scan complete" only shortens the wait: one scan finishing doesn't mean the test has.
+    static isRunning(test) {
+        const now = Date.now();
+        const created = Workspace.time(test.session.created);
+        const last = [...test.steps.values()].reduce((a, b) => b.time >= (a?.time ?? -Infinity) ? b : a, null);
+        const quiet = now - Math.max(test.seen, last?.time ?? created);
+        return now - created < this.SESSION_WINDOW && quiet < (last?.done ? this.QUIET_AFTER_DONE : this.QUIET);
     }
 
     tick() {
@@ -309,10 +323,8 @@ class TestingRollup {
 
         let due = false;
         for (const test of live) {
-            if (now - test.watch.since >= TestingRollup.WATCH_WINDOW) {
-                this.unwatch(test, 'window');
-            } else if ((test.loaded || test.target) && now - test.watch.last >= TestingRollup.IDLE) {
-                this.unwatch(test, 'idle');
+            if (!test.loading && !TestingRollup.isRunning(test)) {
+                this.unwatch(test);
             } else if (now - test.polled >= TestingRollup.POLL_INTERVAL) {
                 this.load(test);
                 due ||= !test.listed;
@@ -335,6 +347,10 @@ class TestingRollup {
             test.failed = false;
             this.merge(test, logs);
             test.loaded = true;
+            if (!test.watch && TestingRollup.isRunning(test)) {
+                this.watch(test);
+                if (test === this.selected) this.trace.scrollTop = this.trace.scrollHeight;
+            }
         } catch (err) {
             console.error(`logs for ${test.session.id} failed`, err);
             test.failed = true;
@@ -357,7 +373,7 @@ class TestingRollup {
     merge(test, logs) {
         const repeats = new Map();
         const fresh = [];
-        const arriving = test.watch && (test.loaded || test.target);
+        const arriving = test.loaded || test.target;
         for (const log of logs) {
             let key = log.id;
             if (key == null) {
@@ -370,6 +386,7 @@ class TestingRollup {
             test.steps.set(key, {
                 time: Workspace.time(log.timestamp),
                 tone: TestingRollup.tone(String(log.message ?? '')),
+                done: !TestingRollup.isAction(log.message) && TestingRollup.DONE.test(log.message),
                 born: arriving ? performance.now() : -Infinity,
                 el: this.step(log),
             });
@@ -395,11 +412,7 @@ class TestingRollup {
         }
         for (const s of ordered) s.shown = true;
         if (follow) this.trace.scrollTop = this.trace.scrollHeight;
-
-        if (test.watch) {
-            test.watch.last = arriving ? Date.now() : Math.max(...fresh.map(log => Workspace.time(log.timestamp)).filter(Number.isFinite), test.watch.last);
-            if (fresh.some(log => !TestingRollup.isAction(log.message) && TestingRollup.DONE.test(log.message))) this.unwatch(test, 'done');
-        }
+        if (arriving) test.seen = Date.now();
     }
 
     // "Step #2: network_requests (Check for failed HTTP requests)" says what is about to be
@@ -441,25 +454,6 @@ class TestingRollup {
     pulse() {
         this.pulseAt = performance.now();
         this.animateScope(1400);
-    }
-
-    decode(node, text) {
-        if (this.still.matches) return;
-        const glyphs = 'abcdefghijklmnopqrstuvwxyz0123456789';
-        const began = performance.now();
-        node.setAttribute('aria-label', text);
-        const frame = now => {
-            const done = Math.floor((now - began) / 750 * text.length);
-            if (done >= text.length || this.selected?.target !== text) {
-                node.removeAttribute('aria-label');
-                if (this.selected) this.renderHead();
-                return;
-            }
-            node.textContent = [...text].map((c, i) =>
-                i < done || /[.@-]/.test(c) ? c : glyphs[Math.floor(Math.random() * glyphs.length)]).join('');
-            requestAnimationFrame(frame);
-        };
-        requestAnimationFrame(frame);
     }
 
     animateScope(ms = 0) {
@@ -621,22 +615,14 @@ class TestingRollup {
     }
 
     renderList() {
-        const created = test => Workspace.time(test.session.created);
-        const shown = [...this.tests.values()]
-            .sort((a, b) => created(b) - created(a));
-
-        if (!shown.length) {
-            return this.list.replaceChildren(this.el('li', 'testing-none', `No tests in the last ${TestingRollup.RANGE_DAYS} days.`));
-        }
-
         const focused = this.list.contains(document.activeElement) ? document.activeElement.dataset.id : null;
-        this.list.replaceChildren(...shown.map(t => this.row(t)));
+        this.list.replaceChildren(...this.newestFirst().map(t => this.row(t)));
         this.markSelected();
         if (focused) this.list.querySelector(`[data-id="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
     }
 
     row(test) {
-        const { session, target } = test;
+        const { session } = test;
         const created = Workspace.time(session.created);
 
         const button = this.el('button', 'testing-session');
@@ -646,13 +632,11 @@ class TestingRollup {
         button.classList.toggle('is-live', !!test.watch);
         button.addEventListener('click', () => this.select(test));
 
-        const when = test.watch
-            ? this.el('span', '', 'Running')
-            : this.el('time', '', `${TestingRollup.day(created)}, ${TestingRollup.HOUR_FMT.format(created)}`);
-        if (!test.watch) when.dateTime = new Date(created).toISOString();
-
         const name = this.el('span', 'testing-session-name');
-        name.append(this.el('b', '', target ?? TestingRollup.type(session).kind), when);
+        name.append(
+            this.el('b', '', TestingRollup.day(created)),
+            this.el('span', '', test.watch ? 'Running' : TestingRollup.HOUR_FMT.format(created)),
+        );
         button.append(this.icon(session), name);
 
         const li = document.createElement('li');
@@ -682,11 +666,8 @@ class TestingRollup {
 
     renderHead() {
         const { session, target } = this.selected;
-        const kind = TestingRollup.type(session).kind;
-
-        if (!this.title.hasAttribute('aria-label')) this.title.textContent = target ?? kind;   // else decode() is writing it
         this.facts.replaceChildren(...[
-            target && kind,
+            target,
             TestingRollup.DATE_FMT.format(Workspace.time(session.created)),
         ].filter(Boolean).map(text => this.el('span', '', text)));
         if (session.id) this.facts.append(this.el('span', 'testing-id', session.id));
@@ -712,8 +693,8 @@ class TestingRollup {
         else if (!test.loaded && !test.failed) text = 'Loading steps…';
         else if (test.failed) text = 'Steps could not be loaded. Select the test again to retry.';
         else if (!n) text = 'This test recorded no steps.';
-        else if (test.ended === 'done' || test.ended === 'idle') text = 'Test finished.';
-        else if (test.ended === 'window') text = `Checking stopped after ${R.WATCH_WINDOW / 60000} minutes.`;
+        else if (span.last > Workspace.time(test.session.created) + R.SESSION_WINDOW - R.QUIET) text = `Only the first ${R.SESSION_WINDOW / 60000} minutes are shown.`;
+        else text = 'Test finished.';
 
         const tail = this.tailText.parentElement;
         tail.hidden = !text;

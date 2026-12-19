@@ -94,6 +94,30 @@
 
   .testing-form { padding: 0 var(--pad); }
 
+  /* Nothing has run yet: the launch form is the whole screen. */
+  .testing-welcome { display: none; }
+
+  .testing-shell.is-empty {
+    .testing-name, .testing-body { display: none; }
+
+    .testing-head {
+      flex: 1;
+      grid-template-columns: minmax(0, 560px);
+      place-content: center;
+      gap: 28px;
+      padding: 0 24px 8vh;
+      border-bottom: 0;
+    }
+    .testing-form { padding: 0; }
+
+    .testing-welcome {
+      display: block;
+
+      h2 { font-size: 28px; font-weight: 600; line-height: 36px; letter-spacing: -0.02em; color: var(--ink); }
+      p { margin-top: 8px; color: var(--mute); text-wrap: pretty; }
+    }
+  }
+
   .testing-field {
     position: relative;
     min-width: 0;
@@ -259,25 +283,6 @@
   .testing-none { padding: 16px 12px; color: var(--mute); }
 
   .testing-main { min-width: 0; min-height: 0; }
-
-  .testing-intro {
-    box-sizing: border-box;
-    height: 100%;
-    display: grid;
-    place-items: center;
-    padding: var(--pad);
-    background: radial-gradient(circle, color-mix(in srgb, var(--brand, #e01280) 38%, #000) 1px, transparent 1.5px) center / 24px 24px;
-  }
-
-  .testing-aof {
-    font-size: clamp(96px, 24cqi, 400px);
-    font-weight: 700;
-    line-height: 1;
-    color: var(--surface);
-    -webkit-text-stroke: 3px color-mix(in srgb, var(--brand, #e01280) 50%, #000);
-    paint-order: stroke fill;   /* the fill hides the inner half, leaving a clean 1.5px outline */
-    user-select: none;
-  }
 
   .testing-detail {
     height: 100%;

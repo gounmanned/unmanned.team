@@ -2,7 +2,8 @@ const isOpen = (status) => !status.startsWith("C");
 
 class SignalSidebar {
     static RECOMMEND = [
-        { status: "R2", label: "Run investigation", when: isOpen },
+        { status: "R2", label: "Run investigation", when: isOpen, primary: true },
+        { status: "R3", label: "Attempt fix", when: isOpen },
     ];
 
     static CLOSES = [
@@ -215,7 +216,7 @@ class SignalSidebar {
             <img class="avatar" alt="">
             <div class="message">
                 <div class="meta"><span class="sender"></span></div>
-                <div class="body thinking">${SiteSpinner.inline} Thinking…</div>
+                <div class="body thinking">${SiteSpinner.inline} Working...</div>
             </div>`;
 
         thinking.querySelector(".avatar").src = APP.logo;

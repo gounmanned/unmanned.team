@@ -30,7 +30,6 @@ class Api {
         this.audit = new AuditApi(state);
         this.file = new FileApi(state);
         this.sources = new SourceApi(state);
-        this.settings = new SettingsApi(state);
         this.compliance = new ComplianceApi(state);
     }
 
@@ -41,7 +40,6 @@ class Api {
         this.audit.set("account", this.state.account());
         this.file.set("account", this.state.account());
         this.sources.set("account", this.state.account());
-        this.settings.set("account", this.state.account());
         this.compliance.set("account", this.state.account());
     }
 }
@@ -67,7 +65,6 @@ class Workspace {
                     signal: new SignalSidebar(state),
                     source: new SourceSidebar(state),
                     compliance: new ComplianceSidebar(state),
-                    settings: new SettingsSidebar(state),
                 };
 
                 this.tenant = new TenantScreen(state);

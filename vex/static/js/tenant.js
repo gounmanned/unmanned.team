@@ -111,7 +111,7 @@ class Offense {
         this.draw();
     }
 
-    // The API only lists settings that are off. Everything else is on.
+    // The API only lists settings that are off
     async load() {
         const run = ++this.run;
         let enabled = null;

@@ -2,7 +2,8 @@ const isOpen = (status) => !status.startsWith("C");
 
 class SignalSidebar {
     static RECOMMEND = [
-        { status: "R2", label: "Run investigation", when: isOpen },
+        { status: "R2", label: "Run investigation", when: isOpen, primary: true },
+        { status: "R3", label: "Fix", when: isOpen },
     ];
 
     static CLOSES = [
@@ -109,7 +110,7 @@ class SignalSidebar {
         remove.dataset.delete = "";
         remove.textContent = "Delete";
 
-        document.getElementById("next-turn-closes").replaceChildren(open ? "Close it out: " : "", ...closes, " · ", remove);
+        document.getElementById("next-turn-closes").replaceChildren(...closes, " · ", remove);
     }
 
     add(update, when = update.updated) {
@@ -215,7 +216,7 @@ class SignalSidebar {
             <img class="avatar" alt="">
             <div class="message">
                 <div class="meta"><span class="sender"></span></div>
-                <div class="body thinking">${SiteSpinner.inline} Thinking…</div>
+                <div class="body thinking">${SiteSpinner.inline} Working...</div>
             </div>`;
 
         thinking.querySelector(".avatar").src = APP.logo;

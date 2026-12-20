@@ -191,58 +191,25 @@
   align-self: center;
   gap: 8px;
   padding: 4px 8px;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-body);
+}
+
+.aof::after { margin-left: -4px; }
+
+.aof-orb {
+  flex: none;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
   color: var(--text-faint);
 }
 
-.aof-orb {
-  position: relative;
-  flex: none;
-  width: 20px;
-  height: 20px;
-}
-
-.aof-orb::before, .aof-orb::after {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border-radius: 50%;
-}
-
-.aof-orb::before {
-  background: #0a0c0e;
-  opacity: 0.2;
-  animation: orb-halo 4.3s ease-in-out infinite;
-}
-
-.aof-orb::after {
-  background: radial-gradient(circle at 35% 30%, #4a4f55, #0a0c0e 60%);
-  animation: orb-beat 3.1s ease-in-out infinite;
-}
-
-@keyframes orb-beat {
-  0%, 100% { transform: scale(0.85); }
-  9%  { transform: scale(1.1); }
-  16% { transform: scale(0.8); }
-  22% { transform: scale(1); }
-  41% { transform: scale(0.75); }
-  47% { transform: scale(1.15); }
-  68% { transform: scale(0.9); }
-  74% { transform: scale(1.05); }
-  81% { transform: scale(0.78); }
-}
-
-@keyframes orb-halo {
-  0%, 100% { transform: scale(1); }
-  13% { transform: scale(1.5); }
-  24% { transform: scale(1.1); }
-  52% { transform: scale(1.6); }
-  61% { transform: scale(1.2); }
-  70% { transform: scale(1.45); }
-}
+.aof[data-state="off"] .aof-orb { background: currentColor; }
+.aof[data-state="on"] .aof-orb { color: #16a34a; background: currentColor; animation: live-ping 1.8s ease-out infinite; }
 
 /* ── ekg ────────────────────────────────────────────────────────── */
 
@@ -337,7 +304,7 @@ body:has(.is-settling) site-header > :not([slot]) { visibility: hidden; }
 /* ── reduced motion ─────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .stat-live::before, #ekg-svg .ekg-halo, .aof-orb::before, .aof-orb::after { animation: none !important; }
+  .stat-live::before, #ekg-svg .ekg-halo, .aof .aof-orb { animation: none !important; }
   .ghost { transition: none; }
   .is-pending { animation: none !important; }
 }

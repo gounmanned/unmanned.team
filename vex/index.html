@@ -38,8 +38,8 @@
       <span class="material-symbols-outlined">keyboard_arrow_down</span>
     </button>
 
-    <button type="button" class="ghost aof" id="open-testing-rollup" title="Advanced offensive security testing">
-      <span class="aof-orb" aria-hidden="true"></span>Agentic offensive framework
+    <button type="button" class="ghost aof chevron" id="open-testing-rollup" data-state="loading">
+      <span class="aof-orb" aria-hidden="true"></span>Offensive testing
     </button>
   </site-header>
 
@@ -169,10 +169,16 @@
 
   <site-rollup id="testing-screen">
     <div class="testing-shell">
+      <div class="testing-power" id="aof-bar" data-state="loading">
+        <span class="testing-power-dot" aria-hidden="true"></span>
+        <p id="aof-text" role="status"></p>
+        <button type="button" id="aof-action" aria-describedby="aof-text" hidden></button>
+      </div>
+
       <header class="testing-head">
         <div class="testing-welcome">
           <h2>Run a test</h2>
-          <p>Test your domain for weaknesses. Tests also run automatically.</p>
+          <p>Test your domain for weaknesses.</p>
         </div>
 
         <div class="testing-name">
@@ -325,6 +331,7 @@
 <script>
   document.write(`
     <script src="static/system/markdown.js?v=${v}"><\/script>
+    <script src="static/js/settings.js?v=${v}"><\/script>
     <script src="static/js/workspace.js?v=${v}"><\/script>
     <script src="static/js/table.js?v=${v}"><\/script>
     <script src="static/js/tenant.js?v=${v}"><\/script>

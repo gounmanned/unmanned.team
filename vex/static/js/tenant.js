@@ -7,6 +7,7 @@ class TenantScreen {
         this.run = 0;
         this.screen = document.getElementById('tenant-screen');
         this.onboarding = new Onboarding();
+        this.offense = new Offense(state.settings);
         this.ekg = new Ekg(this.api, () => this.reload());
         this.table = new Table(state, document.getElementById('signal-section'), autoclosed => this.fill('#kpi-autoclosed', autoclosed));
         this.listen();
@@ -49,6 +50,7 @@ class TenantScreen {
 
         await Promise.all([
             this.table.reload(),
+            this.state.settings.load(),
             this.count('.setup-chip-count', this.api.sources.list(), sources => void SourceSidebar.chip(SourceSidebar.count(sources))),
             this.count('#identity-count', this.inventory, assets => {
                 this.onboarding.update(assets);
@@ -82,6 +84,62 @@ class TenantScreen {
             [...period.children].forEach(b => b.setAttribute('aria-pressed', b === button));
             this.table.setPeriod(button.dataset.period);
         });
+    }
+}
+
+class Offense {
+    static SETTING = 'E7';
+    static NAME = 'Continuous offensive testing';
+
+    constructor(settings) {
+        this.settings = settings;
+        this.header = document.getElementById('open-testing-rollup');
+        this.bar = document.getElementById('aof-bar');
+        this.text = document.getElementById('aof-text');
+        this.action = document.getElementById('aof-action');
+
+        this.action.addEventListener('click', () => this.flip());
+        settings.onChange(() => this.draw());
+        this.draw();
+    }
+
+    async flip() {
+        if (this.saving) return;
+
+        const enabled = !this.settings.get(Offense.SETTING);
+        let failed = false;
+        this.saving = enabled ? 'on' : 'off';
+        this.draw();
+
+        try {
+            await this.settings.set(Offense.SETTING, enabled);
+        } catch (err) {
+            console.error('offensive testing update failed', err);
+            failed = !!this.saving;
+        }
+
+        this.saving = null;
+        this.draw(failed);
+    }
+
+    draw(failed = false) {
+        const { NAME, SETTING } = Offense;
+        const enabled = this.settings.get(SETTING);
+        const known = enabled !== null;
+        const state = known ? (enabled ? 'on' : 'off') : 'unknown';
+        if (!known) this.saving = null;
+
+        let text = `${NAME} is ${state}`;
+        if (!known) text = `${NAME} status is unavailable`;
+        else if (this.saving) text = `Turning ${this.saving}…`;
+        else if (failed) text = `That didn’t save. ${NAME} is still ${state}`;
+
+        this.header.dataset.state = this.bar.dataset.state = state;
+        this.header.title = text;
+        if (this.text.textContent !== text) this.text.textContent = text;
+        this.action.textContent = enabled ? 'Turn off' : 'Turn on';
+        this.action.hidden = !known;
+        this.action.setAttribute('aria-disabled', !!this.saving);
     }
 }
 

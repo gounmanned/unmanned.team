@@ -110,7 +110,7 @@ class SignalSidebar {
         remove.dataset.delete = "";
         remove.textContent = "Delete";
 
-        document.getElementById("next-turn-closes").replaceChildren(open ? "Close it out: " : "", ...closes, " · ", remove);
+        document.getElementById("next-turn-closes").replaceChildren(...closes, " · ", remove);
     }
 
     add(update, when = update.updated) {

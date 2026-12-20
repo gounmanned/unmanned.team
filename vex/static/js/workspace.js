@@ -4,7 +4,6 @@ class AppState {
         this.delegate;
         this.signals = {};
         this.api = new Api(this);
-        this.settings = new Settings(this.api.settings);
     }
 
     account(){
@@ -14,7 +13,6 @@ class AppState {
     reset() {
         this.signals = {};
         this.api.reset();
-        this.settings.reset();
     }
 
     track(signal) {

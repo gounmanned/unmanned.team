@@ -7,7 +7,7 @@ class TenantScreen {
         this.run = 0;
         this.screen = document.getElementById('tenant-screen');
         this.onboarding = new Onboarding();
-        this.offense = new Offense(state.settings);
+        this.offense = new Offense(this.api);
         this.ekg = new Ekg(this.api, () => this.reload());
         this.table = new Table(state, document.getElementById('signal-section'), autoclosed => this.fill('#kpi-autoclosed', autoclosed));
         this.listen();
@@ -40,6 +40,7 @@ class TenantScreen {
         document.querySelectorAll(TenantScreen.COUNTS).forEach(el => el.classList.add('is-pending'));
         this.table.reset();
         this.onboarding.reset();
+        this.offense.reset();
     }
 
     async reload() {
@@ -50,7 +51,7 @@ class TenantScreen {
 
         await Promise.all([
             this.table.reload(),
-            this.state.settings.load(),
+            this.offense.load(),
             this.count('.setup-chip-count', this.api.sources.list(), sources => void SourceSidebar.chip(SourceSidebar.count(sources))),
             this.count('#identity-count', this.inventory, assets => {
                 this.onboarding.update(assets);
@@ -91,43 +92,68 @@ class Offense {
     static SETTING = 'E7';
     static NAME = 'Continuous offensive testing';
 
-    constructor(settings) {
-        this.settings = settings;
+    constructor(api) {
+        this.api = api;
+        this.run = 0;
         this.header = document.getElementById('open-testing-rollup');
         this.bar = document.getElementById('aof-bar');
         this.text = document.getElementById('aof-text');
         this.action = document.getElementById('aof-action');
 
         this.action.addEventListener('click', () => this.flip());
-        settings.onChange(() => this.draw());
+        this.reset();
+    }
+
+    reset() {
+        this.run++;
+        this.enabled = null;
+        this.saving = null;
+        this.draw();
+    }
+
+    // The API only lists settings that are off. Everything else is on.
+    async load() {
+        const run = ++this.run;
+        let enabled = null;
+
+        try {
+            const off = await this.api.settings.list() ?? [];
+            enabled = !off.some(s => s.name === Offense.SETTING);
+        } catch (err) {
+            console.error('offensive testing status failed', err);
+        }
+
+        if (run !== this.run) return;
+        this.enabled = enabled;
         this.draw();
     }
 
     async flip() {
         if (this.saving) return;
 
-        const enabled = !this.settings.get(Offense.SETTING);
+        const { settings } = this.api;
+        const enabled = !this.enabled;
         let failed = false;
         this.saving = enabled ? 'on' : 'off';
         this.draw();
 
         try {
-            await this.settings.set(Offense.SETTING, enabled);
+            await (enabled ? settings.enable(Offense.SETTING) : settings.disable(Offense.SETTING));
         } catch (err) {
             console.error('offensive testing update failed', err);
             failed = !!this.saving;
         }
 
+        await this.load();
         this.saving = null;
         this.draw(failed);
     }
 
     draw(failed = false) {
-        const { NAME, SETTING } = Offense;
-        const enabled = this.settings.get(SETTING);
+        const { NAME } = Offense;
+        const { enabled } = this;
         const known = enabled !== null;
         const state = known ? (enabled ? 'on' : 'off') : 'unknown';
-        if (!known) this.saving = null;
 
         let text = `${NAME} is ${state}`;
         if (!known) text = `${NAME} status is unavailable`;

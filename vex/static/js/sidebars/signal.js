@@ -3,7 +3,7 @@ const isOpen = (status) => !status.startsWith("C");
 class SignalSidebar {
     static RECOMMEND = [
         { status: "R2", label: "Run investigation", when: isOpen, primary: true },
-        { status: "R3", label: "Attempt fix", when: isOpen },
+        { status: "R3", label: "Fix", when: isOpen },
     ];
 
     static CLOSES = [

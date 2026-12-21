@@ -51,20 +51,20 @@
     &.is-pending { border-radius: 4px; color: transparent; }
   }
 
+  /* Import signal, moved into the tab bar by table.js */
   .lane-tools {
     flex: none;
     margin-bottom: 8px;
   }
 
   #open-signal-sidebar {
-    flex: none;
     display: inline-flex; align-items: center; gap: 4px;
-    padding: 4px 10px 4px 6px; border-radius: 6px;
+    padding: 4px 0;
     font-size: 12.5px; font-weight: 500; white-space: nowrap;
     color: var(--text-faint);
-    transition: background 0.15s, color 0.15s;
+    transition: color 0.15s;
 
-    &:hover { background: color-mix(in srgb, var(--brand) 10%, transparent); color: var(--brand); }
+    &:hover { color: var(--text-body); }
     .material-symbols-outlined { font-size: 18px; }
   }
 
@@ -306,7 +306,6 @@
     pre { white-space: pre-wrap; }
 
     &.is-json {
-      font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
       font-size: 13px; white-space: pre-wrap;
 
       i { font-style: normal; color: var(--text-faint); }
@@ -433,10 +432,13 @@
     .row-note, .row-outcome, .row-actions { grid-column: 3; justify-self: end; width: auto; }
   }
 
-  @media (max-width: 560px) {
+  @media (max-width: 1000px) {
     .lane-bar { flex-direction: column-reverse; align-items: stretch; gap: 0; }
-    .lane-tabs { gap: 18px; }
     .lane-tools { align-self: flex-end; margin-bottom: 0; }
+  }
+
+  @media (max-width: 560px) {
+    .lane-tabs { gap: 18px; }
   }
 
   @media (prefers-reduced-motion: reduce) {

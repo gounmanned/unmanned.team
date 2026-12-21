@@ -1,3 +1,5 @@
+/* The data sources sidebar: connected integrations, the ones available to set up, a connect form
+   per vendor and the account's SOC mailbox. Source keys arrive as "/account/vendor/id"; id 0 is SOC-managed. */
 const NOTIFICATION_SOURCES = new Set(['teams', 'slack', 'jira', 'rapid7']);
 
 const CONNECTABLE = {
@@ -91,15 +93,15 @@ class SourceSidebar {
     reset() {
         this.loaded = false;
         this.conns = [];
-        this._show('list');
+        this.show('list');
     }
 
     async reload() {
-        await this._load();
-        this._render();
+        await this.load();
+        this.render();
     }
 
-    async _load() {
+    async load() {
         const sources = await this.api.sources.list();
 
         this.conns = sources
@@ -111,29 +113,29 @@ class SourceSidebar {
 
     // ── render ─────────────────────────────────────────────────────
 
-    _show(kind, vendor) {
+    show(kind, vendor) {
         this.view = { kind, vendor };
         this.error = null;
         this.confirming = null;
         if (kind !== 'connect') this.draft = '';
 
-        this._render();
+        this.render();
         if (kind === 'connect') this.wrap.querySelector('[data-cred]').focus();
     }
 
-    _render() {
+    render() {
         if (this.loaded) SourceSidebar.chip(this.conns.filter(c => !c.system).length);
 
         const { kind, vendor } = this.view;
-        this.wrap.innerHTML = kind === 'connect' ? this._connectView(vendor)
-            : kind === 'mailbox' ? this._mailboxView()
-            : this._listView();
+        this.wrap.innerHTML = kind === 'connect' ? this.connectView(vendor)
+            : kind === 'mailbox' ? this.mailboxView()
+            : this.listView();
     }
 
-    _detailHead(title, { logo = '', sub = '' } = {}) {
+    detailHead(title, { logo = '', sub = '' } = {}) {
         return `
             <header class="source-detail-head">
-                ${this._iconBtn('back', 'arrow_back', 'All integrations')}
+                ${this.iconBtn('back', 'arrow_back', 'All integrations')}
                 ${logo}
                 <div class="source-detail-title">
                     <h3>${title}</h3>
@@ -142,13 +144,13 @@ class SourceSidebar {
             </header>`;
     }
 
-    _iconBtn(act, icon, title) {
+    iconBtn(act, icon, title) {
         return `<button type="button" class="source-icon-btn" data-act="${act}" title="${title}"><span class="material-symbols-outlined">${icon}</span></button>`;
     }
 
-    // ── views: list ──
+    // ── views ──────────────────────────────────────────────────────
 
-    _listView() {
+    listView() {
         if (!this.loaded) return '';
 
         const connected = new Set(this.conns.filter(c => !c.system).map(c => c.vendor));
@@ -166,27 +168,27 @@ class SourceSidebar {
                         <span class="source-item-meta">Managed by your SOC</span>
                         <span class="material-symbols-outlined source-conn-end">lock</span>
                     </li>
-                    ${this.conns.map(c => this._connected(c)).join('')}
+                    ${this.conns.map(c => this.connected(c)).join('')}
                 </ul>
             </section>
 
             ${available.length ? `
                 <section>
                     <h3 class="source-section-head">Available <span>${available.length}</span></h3>
-                    <ul class="source-list">${available.map(v => this._available(v)).join('')}</ul>
+                    <ul class="source-list">${available.map(v => this.available(v)).join('')}</ul>
                 </section>` : ''}`;
     }
 
-    _available(vendor) {
+    available(vendor) {
         return `
             <li class="source-item is-link" data-connect="${vendor}">
                 ${SourceSidebar.logo(vendor, 'source-item-logo')}
                 <span class="source-item-name">${CONNECTABLE[vendor]}</span>
-                <span class="source-item-go">Set up<span class="material-symbols-outlined">arrow_forward</span></span>
+                <span class="source-item-go">Set up<span class="material-symbols-outlined">chevron_right</span></span>
             </li>`;
     }
 
-    _connected(conn) {
+    connected(conn) {
         const end = conn.system
             ? '<span class="material-symbols-outlined source-conn-end" title="Managed by your SOC">lock</span>'
             : this.confirming === conn.ref
@@ -202,14 +204,12 @@ class SourceSidebar {
             </li>`;
     }
 
-    // ── views: connect ──
-
-    _connectView(vendor) {
+    connectView(vendor) {
         const name = CONNECTABLE[vendor];
         const disabled = this.connecting ? 'disabled' : '';
 
         return `
-            ${this._detailHead(`Connect ${name}`, { logo: SourceSidebar.logo(vendor, 'source-detail-logo') })}
+            ${this.detailHead(`Connect ${name}`, { logo: SourceSidebar.logo(vendor, 'source-detail-logo') })}
             <div class="source-field">
                 <div class="source-field-head">
                     <label for="source-cred">Credentials</label>
@@ -219,7 +219,7 @@ class SourceSidebar {
                           placeholder="Paste the JSON from the setup guide">${Workspace.esc(this.draft)}</textarea>
                 <p class="source-field-hint${this.error ? ' is-error' : ''}">${this.error ?? "You won't be able to view it again after connecting."}</p>
             </div>
-            ${this._capabilities(vendor)}
+            ${this.capabilities(vendor)}
             <footer class="source-connect-footer">
                 ${NOTIFICATION_SOURCES.has(vendor) ? '' : `
                     <p class="source-collection-note">
@@ -230,7 +230,7 @@ class SourceSidebar {
             </footer>`;
     }
 
-    _capabilities(vendor) {
+    capabilities(vendor) {
         if (NOTIFICATION_SOURCES.has(vendor)) return `
             <section class="source-capabilities">
                 <h4>Notification capabilities</h4>
@@ -256,15 +256,13 @@ class SourceSidebar {
             </section>`;
     }
 
-    // ── views: mailbox ──
-
-    _mailbox() {
+    mailbox() {
         return `${Workspace.encode(this.state.account())}@vex.unmanned.team`;
     }
 
-    _mailboxView() {
+    mailboxView() {
         return `
-            ${this._detailHead('SOC mailbox', {
+            ${this.detailHead('SOC mailbox', {
                 logo: '<span class="material-symbols-outlined source-detail-logo">alternate_email</span>',
                 sub: 'Collect signals from tools that can only send email.',
             })}
@@ -272,7 +270,7 @@ class SourceSidebar {
                 <p>Every alert sent to this address becomes a signal for this account. Use it wherever a tool can email you but can't be connected directly.</p>
 
                 <button type="button" class="source-address" data-act="copy" title="Click to copy">
-                    <code>${this._mailbox()}</code>
+                    <code>${this.mailbox()}</code>
                     <span><span class="material-symbols-outlined">content_copy</span>Copy</span>
                 </button>
 
@@ -288,53 +286,53 @@ class SourceSidebar {
 
     // ── actions ────────────────────────────────────────────────────
 
-    _submitCredentials() {
+    submit() {
         if (!this.draft.trim()) {
             this.error = 'Paste your credentials first.';
-            return this._render();
+            return this.render();
         }
-        this._connect(this.view.vendor, this.draft.trim());
+        this.connect(this.view.vendor, this.draft.trim());
     }
 
-    async _connect(vendor, value) {
+    async connect(vendor, value) {
         this.connecting = true;
         this.error = null;
-        this._render();
+        this.render();
 
         try {
             await this.api.sources.connect(vendor, value);
         } catch {
             this.connecting = false;
             this.error = "Those credentials weren't accepted. If they're JSON, check that every quote is a straight double quote.";
-            return this._render();
+            return this.render();
         }
         this.connecting = false;
 
         const before = this.conns.map(c => c.ref);
-        await this._load();
+        await this.load();
         const added = this.conns.map(c => c.ref).find(ref => !before.includes(ref));
 
-        this._show('list');
+        this.show('list');
         this.wrap.querySelector(`[data-ref="${added}"]`)?.classList.add('is-fresh');
-        this._toast(`${CONNECTABLE[vendor]} connected`);
+        this.notify(`${CONNECTABLE[vendor]} connected`);
         document.dispatchEvent(new CustomEvent('page:reset'));
     }
 
-    _disconnect(ref) {
+    disconnect(ref) {
         const name = SourceSidebar.name(this.conns.find(c => c.ref === ref), this.conns);
         this.api.sources.disconnect(ref);
         this.conns = this.conns.filter(c => c.ref !== ref);
         this.confirming = null;
-        this._render();
-        this._toast(`${name} disconnected`);
+        this.render();
+        this.notify(`${name} disconnected`);
     }
 
-    async _copyMailbox() {
-        await navigator.clipboard.writeText(this._mailbox());
-        this._toast('Mailbox address copied');
+    async copyMailbox() {
+        await navigator.clipboard.writeText(this.mailbox());
+        this.notify('Mailbox address copied');
     }
 
-    _toast(message) {
+    notify(message) {
         this.toast.textContent = message;
         this.toast.classList.add('is-shown');
         clearTimeout(this.toastTimer);
@@ -345,22 +343,22 @@ class SourceSidebar {
 
     listen() {
         const acts = {
-            back: () => !this.connecting && this._show('list'),
-            mailbox: () => this._show('mailbox'),
-            copy: () => this._copyMailbox(),
-            submit: () => !this.connecting && this._submitCredentials(),
+            back: () => !this.connecting && this.show('list'),
+            mailbox: () => this.show('mailbox'),
+            copy: () => this.copyMailbox(),
+            submit: () => !this.connecting && this.submit(),
         };
 
         this.wrap.addEventListener('click', (e) => {
             const disconnect = e.target.closest('[data-disconnect]')?.dataset.disconnect;
             if (disconnect) {
-                if (this.confirming === disconnect) return this._disconnect(disconnect);
+                if (this.confirming === disconnect) return this.disconnect(disconnect);
                 this.confirming = disconnect;
-                return this._render();
+                return this.render();
             }
             if (this.confirming) {
                 this.confirming = null;
-                this._render();
+                this.render();
             }
 
             const target = e.target.closest('[data-act], [data-connect]');
@@ -368,7 +366,7 @@ class SourceSidebar {
             const { act, connect } = target.dataset;
 
             if (act) return acts[act]();
-            if (connect) this._show('connect', connect);
+            if (connect) this.show('connect', connect);
         });
 
         this.wrap.addEventListener('input', (e) => {

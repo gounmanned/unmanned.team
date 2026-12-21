@@ -1,3 +1,5 @@
+/* The account switcher: every account the user can manage, opened on login and from the header's
+   account name. Entering an account sets state.delegate and resets the dashboard (TenantScreen). */
 class ManagedRollup {
     static ROWS = '[data-domain], [data-create]';
 
@@ -26,8 +28,8 @@ class ManagedRollup {
         this.panel = document.getElementById('managed-detail');
 
         this.members = new Map();    // domain -> admin emails
-        this.assets = new Map();     // domain -> { names: identity -> coverage, dots }
-        this.threats = new Set();    // signals seen as threats
+        this.assets = new Map();     // domain -> { names: identity -> has a dot, dots }
+        this.threats = new Set();    // signal keys seen as OR, so they stay threats while re-investigated
         this.rejected = null;
         this.managing = null;
         this.loading = true;
@@ -35,7 +37,7 @@ class ManagedRollup {
         this.counting = true;
 
         this.listen();
-        setInterval(() => this.list.checkVisibility() && this.schedule(), 30000);
+        setInterval(() => this.list.checkVisibility() && this.schedule(), 30000);   // keeps "started … ago" fresh
     }
 
     get me() {
@@ -56,7 +58,7 @@ class ManagedRollup {
     }
 
     async load() {
-        const grants = await this.api.managed.grants(this.me);
+        const grants = await this.api.managed.grants();
         this.members = new Map(Object.entries(grants));
         this.loading = false;
         if (!this.members.has(this.managing)) this.managing = null;
@@ -163,7 +165,6 @@ class ManagedRollup {
         const create = query && !this.members.has(query) ? this.createRow(query, !accounts.length) : '';
 
         this.draw(`<ol class="acct-list">${create}${accounts.map(([domain, stats]) => this.row(domain, stats)).join('')}</ol>`);
-        this.renderSignals();
     }
 
     renderSignals() {
@@ -178,7 +179,7 @@ class ManagedRollup {
 
     // Redraws only on change, keeps focus, and slides rows to their new places
     draw(html) {
-        if (html === this.drawn) return;
+        if (html === this.drawn) return this.renderSignals();
         this.drawn = html;
 
         const key = row => row?.dataset.domain ?? row?.dataset.create;
@@ -427,12 +428,12 @@ class ManagedRollup {
             this.shuffling ??= setTimeout(() => { this.shuffling = null; this.schedule(); }, 600);   // lets each slide land
         });
 
+        // An identity counts as covered once any of its assets runs a dot
         document.addEventListener('managed:asset', ({ asset }) => {
-            if (!asset) return;
             const counts = this.assets.get(asset.account) ?? { dots: 0, names: new Map() };
             const dot = !!asset.metadata?.runtime;
-            const key = asset.asset?.toLowerCase();
-            if (key) counts.names.set(key, counts.names.get(key) || dot);
+            const key = asset.asset.toLowerCase();
+            counts.names.set(key, counts.names.get(key) || dot);
             if (dot) counts.dots++;
             this.assets.set(asset.account, counts);
         });

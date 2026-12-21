@@ -6,13 +6,22 @@
   --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
   background: var(--surface);
 
+  [hidden] { display: none !important; }
+
   /* ── Header ─────────────────────────────────────────────────────────────── */
 
+  /* Black, and sized like site-header, so it matches the dashboard header it covers */
   .managed-head {
+    --surface: #000;
+    --line: #262626;
+    --text-body: #f2f2f0;
+    --text-faint: #8b8b88;
+    color-scheme: dark;
+
     flex-shrink: 0;
     display: flex; align-items: center; gap: 24px;
-    height: 72px; padding: 0 var(--pad);
-    border-bottom: 1px solid var(--line);
+    height: var(--header-h, 52px); padding: 0 40px;
+    background: var(--surface);
   }
 
   .managed-brand {
@@ -20,20 +29,20 @@
     flex-shrink: 0;
     color: var(--text-body);
 
-    img { display: block; width: 24px; height: 24px; object-fit: contain; }
-    span { font-size: 17px; font-weight: 800; letter-spacing: 0.06em; line-height: 1; }
+    img { display: block; width: 20px; height: 20px; object-fit: contain; filter: invert(1); }   /* the logo is drawn black */
+    span { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; line-height: 1; }
   }
 
   .managed-divider {
     flex-shrink: 0;
-    width: 1px; height: 24px;
+    width: 1px; height: 20px;
     background: var(--line);
   }
 
   .managed-greeting {
     min-width: 0; margin: 0;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    font-size: 18px; font-weight: 700; letter-spacing: -0.015em;
+    font-size: 15px; font-weight: 600;
     color: var(--text-body);
   }
 
@@ -48,7 +57,7 @@
   .total {
     display: inline-flex; align-items: baseline; gap: 6px;
 
-    b { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-body); }
+    b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-body); }
   }
 
   .total-divider {
@@ -75,8 +84,6 @@
     border-left: 1px solid var(--line);
     background: color-mix(in srgb, var(--surface-alt) 60%, var(--surface));
     overflow: hidden;
-
-    &[hidden] { display: none; }
   }
 
   /* ── Search ─────────────────────────────────────────────────────────────── */
@@ -100,7 +107,6 @@
 
     &:focus-within { color: var(--text-body); }
     &:focus-within kbd { visibility: hidden; }
-    &[hidden] { display: none; }
   }
 
   kbd {
@@ -133,7 +139,7 @@
     outline: none;
     cursor: pointer;
     user-select: none;
-    transition: background 0.12s ease, box-shadow 0.12s ease;
+    transition: background 0.12s, box-shadow 0.12s;
 
     &:hover, &[aria-selected="true"] { background: var(--surface-alt); }
     &:focus-visible { box-shadow: inset 0 0 0 2px var(--brand); }
@@ -178,6 +184,24 @@
     .mark { width: 36px; height: 36px; background: var(--surface); box-shadow: 0 0 0 1px var(--surface); font-size: 11px; }
   }
 
+  .acct-create {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    min-height: 56px;
+    grid-column: 1 / -1;
+    margin: 8px 20px 12px; padding: 0 12px;
+    border: 1px dashed var(--line);
+
+    .mark { background: none; .material-symbols-outlined { font-size: 16px; } }
+    .acct-name { font-weight: 400; color: var(--text-faint); }
+    .acct-name b { font-weight: 600; color: var(--text-body); }
+
+    &.is-taken {
+      cursor: default;
+      &:hover { background: none; }
+      .mark, .acct-name { color: var(--threat); }
+    }
+  }
+
   /* ── Active signals ─────────────────────────────────────────────────────── */
 
   .managed-signals {
@@ -185,8 +209,6 @@
     padding: 20px 20px 32px var(--pad);
     border-right: 1px solid var(--line);
     overflow-y: auto;
-
-    &[hidden] { display: none; }
   }
 
   .sig {
@@ -196,7 +218,7 @@
     border-radius: 18px;
     background: linear-gradient(160deg, color-mix(in srgb, var(--threat) 10%, var(--surface)), color-mix(in srgb, var(--threat) 4%, var(--surface)));
     cursor: pointer;
-    transition: box-shadow 0.15s ease;
+    transition: box-shadow 0.15s;
 
     & + & { margin-top: 12px; }
     &:hover { box-shadow: 0 6px 20px -10px color-mix(in srgb, var(--threat) 45%, transparent); }
@@ -231,7 +253,7 @@
     background: var(--text-body);
     font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--surface);
 
-    .material-symbols-outlined { font-size: 17px; transition: transform 0.12s ease; }
+    .material-symbols-outlined { font-size: 17px; transition: transform 0.12s; }
     .sig:hover & .material-symbols-outlined { transform: translateX(2px); }
   }
 
@@ -247,24 +269,6 @@
     .material-symbols-outlined { font-size: 18px; }
     &:hover { background: var(--line); color: var(--text-body); }
     &:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
-  }
-
-  .acct-create {
-    grid-template-columns: 36px minmax(0, 1fr) auto;
-    min-height: 56px;
-    grid-column: 1 / -1;
-    margin: 8px 20px 12px; padding: 0 12px;
-    border: 1px dashed var(--line);
-
-    .mark { background: none; .material-symbols-outlined { font-size: 16px; } }
-    .acct-name { font-weight: 400; color: var(--text-faint); }
-    .acct-name b { font-weight: 600; color: var(--text-body); }
-
-    &.is-taken {
-      cursor: default;
-      &:hover { background: none; }
-      .mark, .acct-name { color: var(--threat); }
-    }
   }
 
   .mark {
@@ -320,14 +324,13 @@
       max-width: 420px; margin: 8px auto 0;
       font-size: 13px; line-height: 1.55; color: var(--text-faint);
     }
-
   }
 
   .managed-start {
     display: flex; align-items: center; gap: 12px;
     max-width: 420px; margin: 36px auto 0;
     border-bottom: 1.5px solid var(--line);
-    transition: border-color 0.12s ease;
+    transition: border-color 0.12s;
 
     input {
       flex: 1; min-width: 0; height: 52px; padding: 0;
@@ -345,7 +348,7 @@
       font: inherit; font-size: 12.5px; font-weight: 500; color: #fff;
       cursor: pointer;
       opacity: 0.2;
-      transition: opacity 0.12s ease;
+      transition: opacity 0.12s;
 
       .material-symbols-outlined { font-size: 15px; }
     }
@@ -425,7 +428,7 @@
     height: 22px; padding: 0 4px; border-radius: 4px;
     color: var(--text-faint); cursor: pointer;
     opacity: 0;
-    transition: opacity 0.1s ease;
+    transition: opacity 0.1s;
 
     .material-symbols-outlined { font-size: 14px; }
 
@@ -452,7 +455,7 @@
     border: 1px solid var(--line); border-radius: 8px;
     background: var(--surface);
     color: var(--text-faint);
-    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    transition: border-color 0.12s, box-shadow 0.12s;
 
     > .material-symbols-outlined { font-size: 17px; }
 
@@ -470,7 +473,7 @@
       font: inherit; font-size: 12px; font-weight: 500; color: #fff;
       cursor: pointer;
       opacity: 0.25;
-      transition: opacity 0.12s ease;
+      transition: opacity 0.12s;
     }
 
     &:focus-within {

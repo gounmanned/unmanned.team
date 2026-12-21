@@ -1,3 +1,4 @@
+/* The signal table under the console: four lanes as tabs, built inside #signal-section. */
 class Table {
     static LANES = {
         active: { label: 'Incidents', empty: 'No incidents' },
@@ -27,13 +28,11 @@ class Table {
     static INVESTIGATE_POLL = 10000;
     static INVESTIGATE_LIMIT = 6 * 60000;
 
-    constructor(state, root, onAutoclosed) {
+    constructor(state, root) {
         this.state = state;
         this.api = state.api;
         this.root = root;
-        this.onAutoclosed = onAutoclosed;
 
-        this.monthly = true;
         this.run = 0;
         this.pending = new Set(Object.keys(Table.LANES));
         this.signals = new Map();
@@ -72,7 +71,7 @@ class Table {
         const find = id => this.root.querySelector(id);
         const each = fn => Object.fromEntries(lanes.map(([lane]) => [lane, fn(lane)]));
 
-        find('.lane-bar').append(tools);   // moved, not redrawn, so Import signal's click listener and the autoclosed stat survive
+        find('.lane-bar').append(tools);   // moved, not redrawn, so Import signal's click listener survives
         this.scroller = find('.lane-scroll');
         this.notice = find('.lane-notice');
         this.tabs = each(lane => find(`#tab-${lane}`));
@@ -111,18 +110,15 @@ class Table {
         this.wait(Object.keys(Table.LANES));
     }
 
+    // Open signals fill Incidents and Advisories; this month's signals fill Accepted risk and Resolved
     async reload() {
-        await Promise.all([
-            this.load('status=O', ['active', 'advisories']),
-            this.load('status=CR', ['accepted']),
-            this.loadResolved(),
-        ]);
-    }
-
-    loadResolved() {
         const now = new Date();
         const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-        return this.load(this.monthly ? `date=${month}` : '', ['resolved']);
+
+        await Promise.all([
+            this.load('status=O', ['active', 'advisories']),
+            this.load(`date=${month}`, ['accepted', 'resolved']),
+        ]);
     }
 
     async load(filter, lanes) {
@@ -134,19 +130,10 @@ class Table {
         this.schedule();
     }
 
-    async setPeriod(period) {
-        const monthly = period === 'month';
-        if (monthly === this.monthly) return;
-
-        this.monthly = monthly;
-        this.wait(['resolved']);
-        await this.loadResolved();
-    }
-
-    inPeriod(signal) {
+    static thisMonth(signal) {
         const now = new Date();
         const date = new Date(Workspace.time(signal.updated));
-        return date.getFullYear() === now.getFullYear() && (!this.monthly || date.getMonth() === now.getMonth());
+        return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
     }
 
     async open(signal) {
@@ -314,14 +301,14 @@ class Table {
 
     render() {
         const all = Object.values(this.state.signals?.[this.state.account()] ?? {});
-        const closed = all.filter(s => s.status.startsWith('C') && this.inPeriod(s));
+        const closed = all.filter(s => s.status.startsWith('C') && Table.thisMonth(s));
         const ended = s => Workspace.time(s.updated);
 
         const lanes = {
             active: all.filter(s => this.isThreat(s)).sort((a, b) =>
                 (b.metadata?.threat ?? 0) - (a.metadata?.threat ?? 0) || Workspace.time(a.created) - Workspace.time(b.created)),
             advisories: all.filter(s => s.status === 'OB').sort((a, b) => ended(b) - ended(a)),
-            accepted: all.filter(s => s.status === 'CR').sort((a, b) => ended(b) - ended(a)),
+            accepted: closed.filter(s => s.status === 'CR').sort((a, b) => ended(b) - ended(a)),
             resolved: closed.filter(s => s.status !== 'CR').sort((a, b) => ended(b) - ended(a)),
         };
         this.signals = new Map(Object.values(lanes).flat().map(s => [String(s.id), s]));
@@ -335,12 +322,6 @@ class Table {
             if (this.pending.has(lane)) continue;
             this.tabs[lane].lastElementChild.textContent = lanes[lane].length.toLocaleString();
             this.draw(lane, this.rows(lane, lanes[lane]));
-        }
-
-        if (!this.pending.has('resolved')) {
-            const { length } = lanes.resolved;
-            const auto = lanes.resolved.filter(s => s.status === 'CV').length;
-            this.onAutoclosed(length ? `${Math.round(auto / length * 100)}%` : '—');
         }
 
         this.mark();
@@ -364,7 +345,6 @@ class Table {
             this.drawn[lane] = null;
             this.lists[lane].innerHTML = [280, 240, 300, 220].map(ghost).join('');
         });
-        if (lanes.includes('resolved')) this.onAutoclosed(null);
         this.mark();
         this.schedule();
     }

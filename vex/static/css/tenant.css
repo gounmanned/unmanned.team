@@ -1,252 +1,313 @@
 :root {
-  --header-h: 72px;
-  --footer-h: 42px;
+  --header-h: 52px;   /* site-header's own height (components.js) */
 }
 
-#tenant-screen, site-header { --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface)); }
+/* ── black chrome ─────────────────────────────────────────────────
+   The console and header counts redefine the theme tokens dark, so
+   everything inside them reads the tokens without special cases. */
 
-/* ── shared controls ────────────────────────────────────────────── */
+#overview, .header-stats {
+  --surface: #000;
+  --surface-alt: #1a1a1a;
+  --line: #262626;
+  --text-body: #f2f2f0;
+  --text-faint: #8b8b88;
+  color-scheme: dark;
+}
 
-.ghost {
+/* site-header renders in a shadow root (logo included) that can't be restyled from here.
+   Inverting it while light makes it black with a white logo; solid, so it joins the console. */
+site-header {
+  --surface: #fff;
+  --surface-alt: #ececec;
+  --line: #fff;
+  --text-body: #0b0c0d;
+  --glass-opacity: 100%;
+  --glass-blur: none;
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Setup counts and live events, laid over the header's right side. Outside <site-header>
+   so its invert filter can't shift brand colors. */
+.header-stats {
+  position: fixed;
+  top: 0;
+  right: 34px;
+  z-index: 11;   /* site-header is 10; rollups and sidebars (1000+) still cover it */
+  display: flex;
+  align-items: center;
+  height: var(--header-h);
+  color: var(--text-body);
+}
+
+.setup-link {
   all: unset;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  border-radius: 6px;
+  gap: 7px;
+  height: 32px;
+  padding: 0 6px 0 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
   white-space: nowrap;
+  color: var(--text-faint);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
+
+  .setup-seg { display: contents; }
+  .material-symbols-outlined { font-size: 16px; }
+
+  b {
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-body);
+  }
+
+  &:hover { background: var(--surface-alt); color: var(--text-body); }
+  &:hover .setup-go { transform: translateX(2px); }
+  &:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 }
 
-.ghost:hover { background: color-mix(in srgb, var(--text-faint) 10%, transparent); color: var(--text-body); }
-.ghost:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-
-.chevron::after {
-  content: 'keyboard_arrow_down';
-  align-self: center;
-  font-family: 'Material Symbols Outlined';
-  font-size: 16px;
-  line-height: 1;
-  font-feature-settings: 'liga';
-  color: var(--text-faint);
-  transition: color 0.15s, transform 0.15s;
-}
-
-.chevron:hover::after { color: var(--brand); transform: translateY(1px); }
-
-.segmented {
-  display: inline-flex;
-  padding: 2px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--text-faint) 12%, transparent);
-}
-
-.segmented button {
-  all: unset;
-  padding: 4px 12px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-faint);
-  cursor: pointer;
-  transition: color 0.15s, background 0.15s;
-}
-
-.segmented button:hover { color: var(--text-body); }
-.segmented button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
-
-.segmented button[aria-pressed="true"] {
-  background: var(--surface);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-  font-weight: 600;
-  color: var(--text-body);
-}
-
-#period { display: flex; }
-
-/* read-only, so no hover, pointer or pressed state */
-.autoclosed {
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  margin-left: 8px;
-  padding: 4px 12px;
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-  color: var(--text-faint);
-  cursor: default;
-}
-
-.autoclosed::before {
+.setup-link + .setup-link::before {
   content: '';
-  position: absolute;
-  left: 0;
-  top: calc(50% - 6px);
-  width: 1px;
-  height: 12px;
-  background: color-mix(in srgb, var(--text-faint) 35%, transparent);
-}
-
-.autoclosed b {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-body);
-}
-
-/* ── layout ─────────────────────────────────────────────────────── */
-
-#tenant-screen {
-  position: fixed;
-  inset: var(--header-h) 0 var(--footer-h);
-  margin: 10px;
-  padding: 16px 20px 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-/* ── pulse ──────────────────────────────────────────────────────── */
-
-.pulse { padding-bottom: 8px; }
-
-.pulse-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 14px;
-}
-
-.pulse-stats {
-  display: flex;
-  align-items: baseline;
-  gap: 28px;
-  font-size: 12px;
-  color: var(--text-faint);
-}
-
-.stat, .setup-seg {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.stat b {
-  font-size: 18px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-body);
-}
-
-.stat-link {
-  margin: -2px -8px;
-  padding: 2px 8px;
-}
-
-.stat-link::after { margin-left: -2px; }
-
-.stat-divider {
-  align-self: center;
   width: 1px;
   height: 14px;
-  margin: 0 -8px;
+  margin: 0 6px 0 -12px;
   background: var(--line);
 }
 
-.stat-icon::before {
-  content: attr(data-icon);
-  align-self: center;
-  font-family: 'Material Symbols Outlined';
-  font-size: 18px;
-  line-height: 1;
-  font-feature-settings: 'liga';
-  color: var(--text-faint);
-  transition: color 0.15s;
+/* The chevron is the "this opens something" cue */
+.setup-go {
+  margin-left: -3px;
+  font-size: 16px !important;
+  transition: transform 0.15s;
 }
 
-.stat-icon:hover::before { color: var(--text-body); }
+.setup-seg[data-state="empty"] .setup-chip-count { color: var(--text-faint); }
 
-.stat-live::before {
-  content: '';
-  align-self: center;
+/* Live events: the one count that moves, pulsing like the EKG's leading dot */
+.live-dot {
+  flex: none;
   width: 8px;
   height: 8px;
+  margin-right: 2px;
   border-radius: 50%;
   color: var(--brand);
   background: currentColor;
   animation: live-ping 1.8s ease-out infinite;
 }
 
+.header-stats:is([data-state="active"], [data-state="alert"]) .setup-live b { color: var(--brand); }
+.header-stats[data-health="stale"] .live-dot { color: var(--text-faint); animation: none; }
+
 @keyframes live-ping {
   from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); }
   to   { box-shadow: 0 0 0 8px transparent; }
 }
 
-.setup-seg[data-state="empty"] .setup-chip-count { color: var(--text-faint); }
+/* ── layout ─────────────────────────────────────────────────────── */
 
-/* ── header: agentic offense ────────────────────────────────────── */
-
-.aof {
-  align-self: center;
-  gap: 8px;
-  padding: 4px 8px;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--text-faint);
+#tenant-screen {
+  position: fixed;
+  inset: var(--header-h) 0 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-.aof-orb {
+#signal-section { padding: 6px 30px 0; }
+
+/* ── console ────────────────────────────────────────────────────── */
+
+.console {
   position: relative;
   flex: none;
-  width: 20px;
-  height: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "clocks" "ekg";
+  row-gap: 26px;
+  padding: 26px 30px 6px;
+  background: var(--surface);
+  color: var(--text-body);
 }
 
-.aof-orb::before, .aof-orb::after {
+/* a thin brand-colored line where the console meets the white page */
+.console::after {
   content: '';
   position: absolute;
-  inset: 3px;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--brand) 55%, transparent) 50%, transparent);
+  pointer-events: none;
+}
+
+/* Alert swaps --brand to red: the EKG, running clocks and live count follow */
+:is(.console, .header-stats)[data-state="alert"] { --brand: #ff4b4b; }
+
+.console[data-state="alert"] {
+  background:
+    radial-gradient(70% 170% at 0% 0%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 70%),
+    var(--surface);
+}
+
+/* ── clocks: one countdown ring per scheduled job; brand color only while running ── */
+
+.console-clocks {
+  grid-area: clocks;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  /* the wall they hang on */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 20px 0 auto;   /* the rings' center */
+    height: 1px;
+    background: var(--line);
+  }
+}
+
+.clock {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 76px;
+  cursor: default;
+}
+
+:where(button.clock-face) { all: unset; }
+
+.clock-face {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  max-width: 100%;
+}
+
+.clock-ring {
+  --done: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
+  background: var(--surface);   /* hides the wall line behind it */
+
+  /* the ring itself: elapsed share of the interval, filling toward the next run */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(color-mix(in srgb, var(--text-body) 60%, transparent) calc(var(--done) * 1turn), #333 0);
+    mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  }
+
+  /* a tick at 12 o'clock, like a clock face */
+  &::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: calc(50% - 0.5px);
+    width: 1px;
+    height: 2px;
+    background: var(--text-faint);
+  }
 }
 
-.aof-orb::before {
-  background: #0a0c0e;
-  opacity: 0.2;
-  animation: orb-halo 4.3s ease-in-out infinite;
+.clock-left {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--text-body) 88%, transparent);
 }
 
-.aof-orb::after {
-  background: radial-gradient(circle at 35% 30%, #4a4f55, #0a0c0e 60%);
-  animation: orb-beat 3.1s ease-in-out infinite;
+.clock-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text-body) 62%, transparent);
 }
 
-@keyframes orb-beat {
-  0%, 100% { transform: scale(0.85); }
-  9%  { transform: scale(1.1); }
-  16% { transform: scale(0.8); }
-  22% { transform: scale(1); }
-  41% { transform: scale(0.75); }
-  47% { transform: scale(1.15); }
-  68% { transform: scale(0.9); }
-  74% { transform: scale(1.05); }
-  81% { transform: scale(0.78); }
+.clock.is-running {
+  .clock-ring::before {
+    background: conic-gradient(transparent 30%, var(--brand));
+    animation: clock-spin 1.1s linear infinite;
+  }
+  .clock-left, .clock-name { color: var(--brand); }
 }
 
-@keyframes orb-halo {
-  0%, 100% { transform: scale(1); }
-  13% { transform: scale(1.5); }
-  24% { transform: scale(1.1); }
-  52% { transform: scale(1.6); }
-  61% { transform: scale(1.2); }
-  70% { transform: scale(1.45); }
+@keyframes clock-spin { to { transform: rotate(1turn); } }
+
+/* A clock that opens a screen: bright label and a chevron that nudges now and then */
+button.clock-face {
+  cursor: pointer;
+
+  .clock-ring { transition: filter 0.15s; }
+
+  .clock-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    overflow: visible;
+    color: var(--text-body);
+
+    &::after {
+      content: '';
+      width: 4px;
+      height: 4px;
+      border: solid currentColor;
+      border-width: 1.5px 1.5px 0 0;
+      transform: rotate(45deg);
+      animation: clock-nudge 6s ease-in-out infinite;
+    }
+  }
+
+  &:hover .clock-ring { filter: brightness(1.6); }
+  &:hover .clock-name::after { animation: none; transform: translateX(2px) rotate(45deg); }
+  &:focus-visible .clock-ring { outline: 2px solid var(--brand); outline-offset: 3px; }
 }
 
-/* ── ekg ────────────────────────────────────────────────────────── */
+@keyframes clock-nudge {
+  0%, 82%, 88%, 94%, 100% { transform: rotate(45deg); }
+  85%, 91% { transform: translateX(2px) rotate(45deg); }
+}
 
-.ekg { height: 52px; }
+/* Onboarding: clocks stopped (tenant.js shows a dash), in amber */
+.console[data-paused="true"] {
+  --paused: #f5a524;
+
+  .clock-ring::before { background: color-mix(in srgb, var(--paused) 45%, transparent); }
+  .clock-ring::after { background: var(--paused); }
+  .clock-left { color: var(--paused); }
+  .clock-name { color: color-mix(in srgb, var(--paused) 65%, transparent); }
+}
+
+/* ── ekg: a heart monitor on graph paper ────────────────────────── */
+
+.ekg {
+  grid-area: ekg;
+  height: 76px;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 32px 15px;
+}
 
 #ekg-svg {
   display: block;
@@ -264,10 +325,11 @@
 
 #ekg-svg .ekg-trace {
   fill: none;
-  stroke: url(#ekg-gradient);
-  stroke-width: 1.5;
+  stroke: var(--brand);
+  stroke-width: 1.75;
   stroke-linejoin: round;
   stroke-linecap: round;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--brand) 70%, transparent));
 }
 
 #ekg-svg .ekg-head {
@@ -283,41 +345,17 @@
   animation: ekg-pulse 1.8s ease-out infinite;
 }
 
+.console[data-health="stale"] #ekg-svg :is(.ekg-halo, .ekg-head) { fill: var(--text-faint); animation: none; }
+
 @keyframes ekg-pulse {
   from { transform: scale(1); opacity: 0.45; }
   to { transform: scale(2.8); opacity: 0; }
 }
 
-/* ── footer ─────────────────────────────────────────────────────── */
-
-.links {
-  position: fixed;
-  inset: auto 0 0;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-  height: var(--footer-h);
-  padding: 0 14px;
-  border-top: 1px solid var(--line);
-  background: var(--surface);
-  box-sizing: border-box;
-}
-
-.links button {
-  gap: 6px;
-  padding: 5px 10px;
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: 0.1px;
-  color: var(--text-body);
-}
-
-.links .material-symbols-outlined { font-size: 17px; color: var(--brand); }
-
 /* ── loading ────────────────────────────────────────────────────── */
 
-.pulse .is-pending {
+.header-stats .is-pending {
+  min-width: 2.2ch;
   border-radius: 4px;
   background: linear-gradient(90deg,
     color-mix(in srgb, var(--line) 80%, transparent) 25%,
@@ -330,52 +368,83 @@
 
 @keyframes tenant-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
-/* hidden behind the spinner until the inventory answers */
-#tenant-screen.is-settling > *,
-body:has(.is-settling) site-header > :not([slot]) { visibility: hidden; }
+/* Hidden behind the spinner until the inventory answers; the black console stays, its contents wait */
+#tenant-screen.is-settling > :not(.console),
+#tenant-screen.is-settling > .console > *,
+body:has(.is-settling) .header-stats { visibility: hidden; }
+
+/* ── onboarding: one instruction in the table's place ────────── */
+
+#tenant-screen:has(> .onboard) #signal-section { display: none; }
+
+.onboard {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 32px 24px 12vh;   /* sits a little above center */
+  text-align: center;
+  color: var(--text-body);
+
+  h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+
+  p {
+    max-width: 40ch;
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--text-body) 60%, var(--surface));
+  }
+}
+
+.onboard-connect {
+  all: unset;
+  margin-top: 24px;
+  padding: 0 20px;
+  border-radius: 8px;
+  background: var(--text-body);
+  color: var(--surface);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 38px;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover { background: color-mix(in srgb, var(--text-body) 86%, var(--surface)); }
+  &:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+}
+
+/* ── responsive ─────────────────────────────────────────────────── */
+
+@media (max-height: 820px) {
+  .console { row-gap: 18px; padding-top: 18px; }
+  .ekg { height: 60px; }
+}
+
+/* Narrow header: drop the labels so the counts still fit beside the account name */
+@media (max-width: 1180px) {
+  .setup-link > span:not(.material-symbols-outlined, .live-dot, .setup-seg),
+  .setup-chip-noun { display: none; }
+}
+
+@media (max-width: 1100px) {
+  .console-clocks { overflow-x: auto; justify-content: flex-start; gap: 4px; scrollbar-width: none; }
+  .console-clocks::before { display: none; }
+}
+
+@media (max-width: 720px) {
+  .header-stats { right: 12px; }
+  .setup-link { padding: 0 4px 0 6px; }
+  .setup-go, .setup-link + .setup-link::before { display: none; }
+}
+
+@media (max-width: 640px) {
+  .console { padding: 18px 16px 6px; row-gap: 18px; }
+  #signal-section { padding: 6px 16px 0; }
+}
 
 /* ── reduced motion ─────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .stat-live::before, #ekg-svg .ekg-halo, .aof-orb::before, .aof-orb::after { animation: none !important; }
-  .ghost { transition: none; }
-  .is-pending { animation: none !important; }
+  :is(.console, .header-stats) :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
 }
-
-@media (max-width: 860px) {
-  .pulse-stats { flex-wrap: wrap; row-gap: 8px; }
-}
-
-/* ── onboarding: locked page (inert is set by Onboarding.lock) ──── */
-
-:is(#tenant-screen, site-header) > [inert] { opacity: 0.35; }
-.pulse[inert] .ekg { opacity: 0.35; } /* compounds with .pulse to ~0.12 */
-
-/* ── onboarding: cta ────────────────────────────────────────────── */
-
-.onboard {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  padding: 20px 16px 32px;
-  text-align: center;
-  color: var(--text-body);
-}
-
-.onboard h2 { margin: 0 0 6px; font-size: 18px; font-weight: 700; }
-.onboard p { margin: 0; font-size: 13.5px; line-height: 1.5; }
-.onboard button { all: unset; cursor: pointer; }
-.onboard button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-
-.onboard .onboard-connect {
-  margin: 18px 0 0;
-  padding: 10px 18px;
-  border-radius: 8px;
-  background: var(--brand);
-  color: var(--surface);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.onboard .onboard-connect:hover { filter: brightness(0.92); }

@@ -1,3 +1,6 @@
+/* The identities rollup: every person (or service) the SOC monitors, grouped from inventory assets,
+   with a drawer per identity showing its devices and the dot runs on each. Dropping a file on an
+   open device's drawer uploads it and runs it there. */
 class IdentityRollup {
     static RUN_STATUS = {
         T0: { tone: 'ok', label: 'Success', icon: 'check' },
@@ -49,7 +52,7 @@ class IdentityRollup {
         this.expanded = null;
 
         this.listen();
-        setInterval(() => this.loaded && this.screen.checkVisibility() && this._tick(), 60000);
+        setInterval(() => this.loaded && this.screen.checkVisibility() && this.tick(), 60000);
     }
 
     // ── lifecycle ──────────────────────────────────────────────────
@@ -59,52 +62,53 @@ class IdentityRollup {
         this.sources = [];
         this.items = new Map();
         this.search.value = '';
-        this._close();
-        this._render();
+        this.close();
+        this.render();
     }
 
     async reload() {
-        await this._load();
-        this._render();
-        this._loadSeen();
+        await this.load();
+        this.render();
+        this.loadSeen();
     }
 
     async refresh() {
-        await this._tick();
+        await this.tick();
         if (!this.open) return;
-        this._device() ? this._loadRuns() : this._close();
+        this.device() ? this.loadRuns() : this.close();
     }
 
-    async _tick() {
-        await this._load();
-        this._render();
-        await this._loadSeen();
+    async tick() {
+        await this.load();
+        this.render();
+        await this.loadSeen();
     }
 
-    async _load() {
+    async load() {
         const [sources, assets] = await Promise.all([this.api.sources.list(), this.api.inventory.list()]);
 
         this.sources = sources.map(SourceSidebar.parse);
-        this.items = this._merge(assets, sources);
+        this.items = this.merge(assets, sources);
         this.loaded = true;
     }
 
-    async _loadSeen() {
-        await Promise.all(this._devices().filter(d => d.runtime).map(async device => {
+    async loadSeen() {
+        await Promise.all(this.devices().filter(d => d.runtime).map(async device => {
             const runs = await this.api.inventory.get(device.key) ?? [];
-            runs.forEach(r => this._see(device, r.created));
+            runs.forEach(r => this.see(device, r.created));
         }));
-        this._render();
+        this.render();
     }
 
-    _see(device, ts) {
+    see(device, ts) {
         device.seen = IdentityRollup.later(ts, device.seen);
         device.state = IdentityRollup.isActive(device.seen) ? 'live' : 'idle';
     }
 
     // ── model ──────────────────────────────────────────────────────
 
-    _merge(assets, sources) {
+    // Groups assets by identity (case-insensitive); each asset is one device. Keeps last-seen times across reloads.
+    merge(assets, sources) {
         const groups = Map.groupBy(assets, a => a.asset.toLowerCase());
 
         return new Map([...groups].map(([key, members]) => {
@@ -115,7 +119,7 @@ class IdentityRollup {
             const devices = members.map(asset => {
                 const device = { key: asset.key, id: asset.key.slice(asset.key.lastIndexOf(':') + 1), asset, runtime: asset.metadata.runtime, state: 'none' };
                 const seen = previous.find(d => d.key === asset.key)?.seen;
-                if (device.runtime) this._see(device, IdentityRollup.later(asset.updated, seen));
+                if (device.runtime) this.see(device, IdentityRollup.later(asset.updated, seen));
                 return device;
             });
 
@@ -137,38 +141,38 @@ class IdentityRollup {
         }));
     }
 
-    _devices() {
+    devices() {
         return [...this.items.values()].flatMap(p => p.devices);
     }
 
-    _device() {
+    device() {
         return this.items.get(this.open.key)?.devices.find(d => d.key === this.open.device);
     }
 
     // ── render ─────────────────────────────────────────────────────
 
-    _render() {
-        this._renderCount();
-        this._renderStats();
-        this._renderBody();
+    render() {
+        this.renderCount();
+        this.renderStats();
+        this.renderBody();
     }
 
-    _renderCount() {
+    renderCount() {
         if (this.loaded) this.count.textContent = this.items.size.toLocaleString();
     }
 
-    _renderStats() {
+    renderStats() {
         const identities = this.items.size;
-        const dots = this._devices().filter(d => d.runtime).length;
+        const dots = this.devices().filter(d => d.runtime).length;
         const n = value => this.loaded ? value.toLocaleString() : '—';
 
         this.stats.innerHTML = [
-            `<span class="stat"><b>${n(identities)}</b>${identities === 1 ? 'identity' : 'identities'}</span>`,
-            `<span class="stat"><b>${n(dots)}</b>${dots === 1 ? 'dot' : 'dots'}</span>`,
-        ].join('<span class="stat-divider"></span>');
+            `<span class="identity-stat"><b>${n(identities)}</b>${identities === 1 ? 'identity' : 'identities'}</span>`,
+            `<span class="identity-stat"><b>${n(dots)}</b>${dots === 1 ? 'dot' : 'dots'}</span>`,
+        ].join('<span class="identity-stat-divider"></span>');
     }
 
-    _renderBody() {
+    renderBody() {
         if (!this.loaded) return this.body.innerHTML = '';
 
         if (!this.items.size) {
@@ -186,13 +190,13 @@ class IdentityRollup {
             <div class="identity-row identity-row-head">
                 <span></span><span>Identity</span><span class="identity-col-source">Source</span><span class="identity-score">Score</span><span class="identity-col-extra">Runtime</span><span class="identity-col-extra identity-seen">Last seen</span><span></span><span></span>
             </div>
-            ${items.map(i => this._row(i)).join('')}
+            ${items.map(i => this.row(i)).join('')}
             <p class="identity-no-match">No match</p>`;
 
-        this._filter();
+        this.filter();
     }
 
-    _row(person) {
+    row(person) {
         const selected = this.open?.key === person.key;
         const count = person.devices.length;
         const runtimes = [...new Set(person.devices.map(d => d.runtime).filter(Boolean))].join(', ');
@@ -201,34 +205,34 @@ class IdentityRollup {
             <div class="identity-row is-${person.state}${selected ? ' is-selected' : ''}" data-item="${Workspace.esc(person.key)}">
                 <span class="identity-dot"></span>
                 <span class="identity-name">${Workspace.esc(person.name)}${count > 1 ? `<small>${count} devices</small>` : ''}</span>
-                <span class="identity-col-source">${this._sourceCell(person)}</span>
-                ${this._scoreCell(person.score)}
+                <span class="identity-col-source">${this.sourceCell(person)}</span>
+                ${this.scoreCell(person.score)}
                 <span class="identity-col-extra">${Workspace.esc(runtimes)}</span>
-                <span class="identity-col-extra identity-seen">${person.seen ? this._ago(person.seen) : ''}</span>
-                ${this._lockBtn(person)}
+                <span class="identity-col-extra identity-seen">${person.seen ? this.ago(person.seen) : ''}</span>
+                ${this.lockBtn(person)}
                 <span class="material-symbols-outlined identity-go">chevron_right</span>
             </div>`;
     }
 
-    _lockBtn(person) {
+    lockBtn(person) {
         const { locked } = person;
         const title = `${locked ? 'Unlock' : 'Lock'} ${Workspace.esc(person.name)}`;
         return `<button type="button" class="identity-icon-btn identity-lock${locked ? ' is-locked' : ''}" data-lock title="${title}" aria-label="${title}"><span class="material-symbols-outlined">${locked ? 'lock' : 'lock_open'}</span></button>`;
     }
 
-    _scoreCell(score) {
+    scoreCell(score) {
         if (score == null) return '<span class="identity-score">—</span>';
         const tone = score >= 80 ? ' is-ok' : score <= 25 ? ' is-bad' : '';
         return `<span class="identity-score${tone}">${score}%</span>`;
     }
 
-    _sourceCell(person) {
+    sourceCell(person) {
         const source = this.sources.find(c => c.ref === person.ref) ?? (person.origin && { vendor: person.origin });
         if (!source) return '—';
         return `${SourceSidebar.logo(source.vendor, 'identity-chip-logo')}${Workspace.esc(SourceSidebar.name(source, this.sources))}`;
     }
 
-    _filter() {
+    filter() {
         const query = this.search.value.trim().toLowerCase();
         for (const row of this.body.querySelectorAll('.identity-row[data-item]')) {
             const assets = this.items.get(row.dataset.item).devices.map(d => d.asset);
@@ -239,66 +243,66 @@ class IdentityRollup {
 
     // ── drawer ─────────────────────────────────────────────────────
 
-    _openDrawer(key, device) {
+    openDrawer(key, device) {
         this.open = { key, device: device ?? this.items.get(key).top.key };
         this.runs = null;
         this.expanded = null;
 
         this.screen.classList.add('drawer-open');
-        this._renderDrawer();
-        this._markSelected();
+        this.renderDrawer();
+        this.markSelected();
 
-        if (this._device().runtime) this._loadRuns();
+        if (this.device().runtime) this.loadRuns();
     }
 
-    _close() {
+    close() {
         this.open = null;
         this.screen.classList.remove('drawer-open');
         this.drawer.hidden = true;
-        this._markSelected();
+        this.markSelected();
     }
 
-    _markSelected() {
+    markSelected() {
         const key = this.open?.key;
         this.body.querySelectorAll('.identity-row').forEach(row => row.classList.toggle('is-selected', row.dataset.item === key));
     }
 
-    _renderDrawer() {
+    renderDrawer() {
         this.drawer.hidden = false;
-        this.drawer.innerHTML = this._assetView(this.items.get(this.open.key));
+        this.drawer.innerHTML = this.assetView(this.items.get(this.open.key));
     }
 
-    _drawerHead(title, actions) {
+    drawerHead(title, actions) {
         return `
             <header class="identity-drawer-head">
                 <div class="identity-drawer-title">
                     <h3>${title}</h3>
                 </div>
                 ${actions}
-                ${this._iconBtn('close', 'close', 'Close (Esc)')}
+                ${this.iconBtn('close', 'close', 'Close (Esc)')}
             </header>`;
     }
 
-    _iconBtn(act, icon, title, cls = '') {
+    iconBtn(act, icon, title, cls = '') {
         return `<button type="button" class="identity-icon-btn ${cls}" data-act="${act}" title="${title}"><span class="material-symbols-outlined">${icon}</span></button>`;
     }
 
-    _assetView(person) {
-        const device = this._device();
+    assetView(person) {
+        const device = this.device();
         const actions = `
-            ${this._iconBtn('key', 'key', 'Copy dot key for this device')}
-            ${this._iconBtn('delete', 'delete', person.devices.length > 1 ? 'Delete this device' : 'Delete', 'is-danger')}
+            ${this.iconBtn('key', 'key', 'Copy dot key for this device')}
+            ${this.iconBtn('delete', 'delete', person.devices.length > 1 ? 'Delete this device' : 'Delete', 'is-danger')}
             <span class="identity-head-divider"></span>`;
 
         return `
-            ${this._drawerHead(Workspace.esc(person.name), actions)}
-            ${this._deviceTabs(person)}
+            ${this.drawerHead(Workspace.esc(person.name), actions)}
+            ${this.deviceTabs(person)}
             <div class="identity-drawer-body${device.runtime ? '' : ' is-centered'}">
-                ${device.runtime ? this._runsView() : this._install()}
+                ${device.runtime ? this.runsView() : this.install()}
             </div>`;
     }
 
-    _deviceTabs(person) {
+    deviceTabs(person) {
         const tabs = person.devices.map(d => `
             <button type="button" class="identity-device is-${d.state}" data-device="${Workspace.esc(d.key)}" aria-pressed="${d.key === this.open.device}" title="${Workspace.esc(d.key)}">
                 <span class="identity-dot"></span><code>${Workspace.esc(d.id)}</code>${d.runtime ? `<small>${Workspace.esc(d.runtime)}</small>` : ''}
@@ -313,7 +317,7 @@ class IdentityRollup {
             </nav>`;
     }
 
-    _install() {
+    install() {
         return `
             <div class="identity-install">
                 <span class="identity-install-mark"></span>
@@ -323,18 +327,18 @@ class IdentityRollup {
             </div>`;
     }
 
-    async _loadRuns() {
+    async loadRuns() {
         const { device } = this.open;
         const runs = await this.api.inventory.get(device) ?? [];
         if (this.open?.device !== device) return;
 
         this.runs = runs.sort((a, b) => Workspace.time(b.created) - Workspace.time(a.created));
-        this.runs.forEach(r => this._see(this._device(), r.created));
-        this._renderDrawer();
-        this._render();
+        this.runs.forEach(r => this.see(this.device(), r.created));
+        this.renderDrawer();
+        this.render();
     }
 
-    _runsView() {
+    runsView() {
         if (!this.runs) return '';
         if (!this.runs.length) return '<p class="identity-quiet">No runs yet.</p>';
 
@@ -342,10 +346,10 @@ class IdentityRollup {
 
         return `
             <h4 class="identity-runs-head">Runs <span>${this.runs.length.toLocaleString()} · ${ok}% ok</span></h4>
-            <ul class="identity-runs">${this.runs.map(r => this._run(r)).join('')}</ul>`;
+            <ul class="identity-runs">${this.runs.map(r => this.runRow(r)).join('')}</ul>`;
     }
 
-    _run(run) {
+    runRow(run) {
         const { tone, label, icon } = IdentityRollup.runStatus(run.status);
         const open = this.expanded === run.key;
 
@@ -354,92 +358,92 @@ class IdentityRollup {
                 <div class="identity-run-head" data-expand="${run.key}">
                     <span class="material-symbols-outlined identity-run-status is-${tone}" title="${label}">${icon}</span>
                     <span class="identity-run-name">${Workspace.esc(run.name)}</span>
-                    <time class="identity-run-time">${this._clock(run.created)}</time>
+                    <time class="identity-run-time">${this.clock(run.created)}</time>
                     <button type="button" class="identity-icon-btn" data-rerun="${run.key}" title="Run again"><span class="material-symbols-outlined">replay</span></button>
                 </div>
-                ${open ? this._runOutput(run) : ''}
+                ${open ? this.runOutput(run) : ''}
             </li>`;
     }
 
-    _runOutput(run) {
-        const output = this._output(run).trim();
+    runOutput(run) {
+        const output = this.output(run).trim();
         const text = run.status === 'PENDING' ? 'Still running…' : output ? Workspace.esc(output) : 'No output.';
         return `<pre class="identity-output">${text}</pre>`;
     }
 
-    _toggleRun(key, li) {
+    toggleRun(key, li) {
         this.drawer.querySelector('.identity-run.is-open')?.classList.remove('is-open');
         this.drawer.querySelector('.identity-output')?.remove();
         this.expanded = this.expanded === key ? null : key;
         if (!this.expanded) return;
 
         li.classList.add('is-open');
-        li.insertAdjacentHTML('beforeend', this._runOutput(this.runs.find(r => r.key === key)));
+        li.insertAdjacentHTML('beforeend', this.runOutput(this.runs.find(r => r.key === key)));
     }
 
     // ── actions ────────────────────────────────────────────────────
 
-    async _rerun(key) {
+    async rerun(key) {
         const { id, name } = this.runs.find(r => r.key === key);
         await SiteSpinner.withLoading(() => this.api.inventory.run(this.open.device, { id, name }));
-        this._toast(`${name} queued`);
+        this.notify(`${name} queued`);
         await this.refresh();
     }
 
-    async _toggleLock(key) {
+    async toggleLock(key) {
         const person = this.items.get(key);
         const lock = !person.locked;
         const devices = person.devices.filter(d => IdentityRollup.isLocked(d.asset) !== lock);
 
         await SiteSpinner.withLoading(async () => {
             await Promise.all(devices.map(d => this.api.inventory.update(d.key, lock ? 1 : 0)));
-            await this._load();
+            await this.load();
         });
-        this._render();
-        this._toast(`${person.name} ${lock ? 'locked' : 'unlocked'}`);
+        this.render();
+        this.notify(`${person.name} ${lock ? 'locked' : 'unlocked'}`);
     }
 
-    _copyKey() {
-        navigator.clipboard.writeText(this._device().asset.token).then(() => this._toast('Dot key copied'));
+    copyKey() {
+        navigator.clipboard.writeText(this.device().asset.token).then(() => this.notify('Dot key copied'));
     }
 
-    async _invite() {
+    async invite() {
         const person = this.items.get(this.open.key);
-        await SiteSpinner.withLoading(() => this.api.inventory.invite(this._device().asset));
-        this._toast(`Install invite sent to ${person.name}`);
+        await SiteSpinner.withLoading(() => this.api.inventory.invite(this.device().asset));
+        this.notify(`Install invite sent to ${person.name}`);
     }
 
-    async _addDevice() {
+    async addDevice() {
         const person = this.items.get(this.open.key);
         const before = new Set(person.devices.map(d => d.key));
 
-        await SiteSpinner.withLoading(() => this.api.inventory.create({ asset: this._device().asset.asset, source: APP.name }));
-        await this._load();
-        this._render();
+        await SiteSpinner.withLoading(() => this.api.inventory.create({ asset: this.device().asset.asset, source: APP.name }));
+        await this.load();
+        this.render();
 
         const added = this.items.get(person.key).devices.find(d => !before.has(d.key));
-        this._openDrawer(person.key, added.key);
-        this._toast(`Device added for ${person.name}`);
+        this.openDrawer(person.key, added.key);
+        this.notify(`Device added for ${person.name}`);
     }
 
-    async _deleteDevice() {
+    async deleteDevice() {
         const person = this.items.get(this.open.key);
-        const device = this._device();
+        const device = this.device();
         await SiteSpinner.withLoading(() => this.api.inventory.delete(device.key));
 
         person.devices = person.devices.filter(d => d !== device);
         if (person.devices.length) {
-            this._openDrawer(person.key);
+            this.openDrawer(person.key);
         } else {
             this.items.delete(person.key);
-            this._close();
+            this.close();
         }
-        this._render();
+        this.render();
     }
 
-    async _submitFile(file) {
+    async submitFile(file) {
         await SiteSpinner.withLoading(async () => {
-            const id = await this._hashId(file);
+            const id = await this.hashId(file);
             const dot = file.name.lastIndexOf('.');
             const name = dot > 0 ? file.name.slice(0, dot) : file.name;
             const ext = dot > 0 ? file.name.slice(dot) : '';
@@ -451,13 +455,13 @@ class IdentityRollup {
         await this.refresh();
     }
 
-    async _hashId(file) {
+    async hashId(file) {
         const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
         const hash = [...new Uint8Array(digest)].reduce((n, byte) => (n << 8n) | BigInt(byte), 0n);
         return Number(hash % 10n ** 13n);
     }
 
-    _toast(message) {
+    notify(message) {
         this.toast.textContent = message;
         this.toast.classList.add('is-shown');
         clearTimeout(this.toastTimer);
@@ -466,11 +470,11 @@ class IdentityRollup {
 
     // ── helpers ────────────────────────────────────────────────────
 
-    _output(run) {
+    output(run) {
         return run.value ? new TextDecoder().decode(Uint8Array.from(run.value, c => c.charCodeAt(0))) : '';
     }
 
-    _ago(ts) {
+    ago(ts) {
         const minutes = Math.round((Date.now() - Workspace.time(ts)) / 60000);
         if (minutes < 1) return 'just now';
         if (minutes < 60) return `${minutes}m ago`;
@@ -478,26 +482,26 @@ class IdentityRollup {
         return `${Math.round(minutes / 1440)}d ago`;
     }
 
-    _clock(ts) {
+    clock(ts) {
         return new Date(Workspace.time(ts)).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
 
     // ── events ─────────────────────────────────────────────────────
 
     listen() {
-        this.search.addEventListener('input', () => this._filter());
+        this.search.addEventListener('input', () => this.filter());
         this.body.addEventListener('click', (e) => {
             const item = e.target.closest('[data-item]')?.dataset.item;
-            if (item && e.target.closest('[data-lock]')) return this._toggleLock(item);
-            if (item) this.open?.key === item ? this._close() : this._openDrawer(item);
+            if (item && e.target.closest('[data-lock]')) return this.toggleLock(item);
+            if (item) this.open?.key === item ? this.close() : this.openDrawer(item);
         });
 
         const acts = {
-            close: () => this._close(),
-            invite: () => this._invite(),
-            key: () => this._copyKey(),
-            'add-device': () => this._addDevice(),
-            delete: () => this._deleteDevice(),
+            close: () => this.close(),
+            invite: () => this.invite(),
+            key: () => this.copyKey(),
+            'add-device': () => this.addDevice(),
+            delete: () => this.deleteDevice(),
         };
 
         this.drawer.addEventListener('click', (e) => {
@@ -505,17 +509,17 @@ class IdentityRollup {
             if (!target) return;
             const { act, device, expand, rerun } = target.dataset;
 
-            if (rerun) return this._rerun(rerun);
-            if (device) return this._openDrawer(this.open.key, device);
+            if (rerun) return this.rerun(rerun);
+            if (device) return this.openDrawer(this.open.key, device);
             if (act) return acts[act]();
-            if (expand) this._toggleRun(expand, target.closest('.identity-run'));
+            if (expand) this.toggleRun(expand, target.closest('.identity-run'));
         });
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && this.open && this.screen.checkVisibility()) this._close();
+            if (e.key === 'Escape' && this.open && this.screen.checkVisibility()) this.close();
         });
 
-        const droppable = () => this.open && this._device().runtime;
+        const droppable = () => this.open && this.device().runtime;
 
         this.drawer.addEventListener('dragover', (e) => {
             if (!droppable()) return;
@@ -529,7 +533,7 @@ class IdentityRollup {
             e.preventDefault();
             this.drawer.classList.remove('is-dropping');
             const file = e.dataTransfer.files[0];
-            if (file && droppable()) this._submitFile(file);
+            if (file && droppable()) this.submitFile(file);
         });
     }
 }

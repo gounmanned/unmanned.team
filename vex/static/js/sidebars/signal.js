@@ -7,7 +7,6 @@ class SignalSidebar {
     static CLOSED_AS = { CH: "resolved", CR: "accepted risk", CV: "auto-closed" };
 
     static POLL = 3750;
-    static SETTLE_TRIES = 8;   // about 30s for the backend to move the signal out of R2/R3
 
     static isOpen = (status) => !status.startsWith("C");
     static wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -217,43 +216,46 @@ class SignalSidebar {
         SignalSidebar.emit("page:reload");
     }
 
-    // Hands the signal to the agent (R2/R3), polls until its reply lands, then picks up the new status
+    // Tracks a newer copy of a signal, and re-renders the sidebar when the open one changes status
+    sync(signal) {
+        const isOpen = signal.id === this.signal?.id && signal.status !== this.signal.status;
+        if (isOpen) this.apply(signal);
+        else this.state.track(signal);
+    }
+
+    // Lists today's signals (they always include one the agent is working on); signal:latest syncs the open one
+    refresh() {
+        const today = new Date().toISOString().slice(0, 10);
+        return this.api.signals.list(`date=${today}`, new CustomEvent("signal:latest"));
+    }
+
+    // Hands the signal to the agent (R2/R3) and polls until the backend moves it out of R*,
+    // adding the agent's updates to the thread as they arrive
     async ask(status) {
         const { id } = this.signal;
         const thinking = this.thinking();
         this.sidebar.classList.add("is-busy");
 
-        const seen = (await this.api.signals.get(id)).length;
-        await this.api.signals.patch(id, { status });
-        this.signal.status = status;
-        this.renderTurn();
+        try {
+            let seen = (await this.api.signals.get(id)).length;
+            this.apply(await this.api.signals.patch(id, { status }));
 
-        while (thinking.isConnected) {
-            await SignalSidebar.wait(SignalSidebar.POLL);
-            const updates = await this.api.signals.get(id);
-            if (updates.length <= seen) continue;
+            // Ends once sync() sees the backend move the signal out of R2/R3, or another signal is opened
+            while (thinking.isConnected && this.signal.id === id && this.signal.status.startsWith("R")) {
+                await SignalSidebar.wait(SignalSidebar.POLL);
+                await this.refresh();   // status first, so a reply posted just before it moves is still fetched below
 
+                const updates = await this.api.signals.get(id);
+                if (updates.length > seen) {
+                    updates.slice(seen).forEach((update) => this.add(update));
+                    seen = updates.length;
+                    this.updates.append(thinking);   // move the spinner back to the end
+                }
+            }
+        } finally {
             thinking.remove();
-            updates.slice(seen).forEach((update) => this.add(update));
-        }
-
-        const latest = await this.settle(this.signal);
-        if (latest?.id === this.signal.id) this.apply(latest);
-
-        this.sidebar.classList.remove("is-busy");
-        this.turn.scrollIntoView({ behavior: "smooth", block: "end" });
-    }
-
-    // After the agent replies, the backend restores the signal's status or closes it (CV, CH, CR).
-    // Today's signals always include it, so list them into app state until it leaves R2/R3.
-    async settle({ account, id }) {
-        const today = new Date().toISOString().slice(0, 10);
-
-        for (let i = 0; i < SignalSidebar.SETTLE_TRIES && this.signal.id === id; i++) {
-            await this.api.signals.list(`date=${today}`, new CustomEvent("signal:latest"));
-            const latest = this.state.signals[account]?.[id];
-            if (latest && !latest.status.startsWith("R")) return latest;
-            await SignalSidebar.wait(SignalSidebar.POLL);
+            this.sidebar.classList.remove("is-busy");
+            this.turn.scrollIntoView({ behavior: "smooth", block: "end" });
         }
     }
 
@@ -270,7 +272,7 @@ class SignalSidebar {
 
     listen() {
         document.addEventListener("signal:open", ({ detail }) => this.open(detail));
-        document.addEventListener("signal:latest", ({ signal }) => this.state.track(signal));
+        document.addEventListener("signal:latest", ({ signal }) => this.sync(signal));
 
         this.save.addEventListener("click", () => (this.signal.id ? this.note() : this.create()));
 

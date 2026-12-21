@@ -223,7 +223,7 @@ class SignalSidebar {
         const thinking = this.thinking();
         this.sidebar.classList.add("is-busy");
 
-        let seen = (await this.api.signals.get(id)).length;
+        const seen = (await this.api.signals.get(id)).length;
         await this.api.signals.patch(id, { status });
         this.signal.status = status;
         this.renderTurn();
@@ -231,20 +231,10 @@ class SignalSidebar {
         while (thinking.isConnected) {
             await SignalSidebar.wait(SignalSidebar.POLL);
             const updates = await this.api.signals.get(id);
-            if (!thinking.isConnected) break;   // the sidebar was reset while we were fetching
             if (updates.length <= seen) continue;
 
-            const fresh = updates.slice(seen);
-            seen = updates.length;
-            fresh.forEach((update) => this.add(update));
-
-            // "Updated status to: R..." is only progress: keep waiting, with "Working..." below it
-            if (fresh.every((update) => update.value?.startsWith("Updated status to: R"))) {
-                this.updates.append(thinking);
-                thinking.scrollIntoView({ block: "nearest" });
-            } else {
-                thinking.remove();
-            }
+            thinking.remove();
+            updates.slice(seen).forEach((update) => this.add(update));
         }
 
         const latest = await this.settle(this.signal);

@@ -114,8 +114,8 @@ class Job {
     }
 }
 
-/* The black console: a wall of job clocks, plus the state (quiet/active/alert) that tenant.css
-   restyles from data-state on the console and the header counts. Ticks once a second. */
+/* The black console: a wall of job clocks, plus the state (quiet/active/alert) and health that
+   tenant.css restyles from data-state and data-health on the console. Ticks once a second. */
 class Console {
     // Mirrors the backend's cron schedule (UTC). `opens` makes the clock a button with that id,
     // which workspace.js binds like any other open-*-rollup button.
@@ -145,7 +145,6 @@ class Console {
 
     constructor(root, { incidents, events, paused }) {
         this.root = root;
-        this.stats = document.querySelector('.header-stats');
         this.incidents = incidents;
         this.events = events;
         this.paused = paused;
@@ -169,11 +168,8 @@ class Console {
         return { job, li, ring: face.firstElementChild, left: face.querySelector('.clock-left') };
     }
 
-    // The console and header counts share data-state and data-health
     mark(key, value) {
-        for (const el of [this.root, this.stats]) {
-            if (el.dataset[key] !== value) el.dataset[key] = value;
-        }
+        if (this.root.dataset[key] !== value) this.root.dataset[key] = value;
     }
 
     reset() {
@@ -237,7 +233,8 @@ class Console {
 class Ekg {
     static WINDOW = 60;
     static POLL = 60000;
-    static PAD = { t: 8, b: 16 };
+    static PAD = { t: 8, b: 16, r: 22 };   // r: room for the leading dot's pulse (tenant.css .ekg-link aligns to b)
+    static LABEL_INSET = 14;                 // keeps the right-hand minute clear of the dot
     static MINUTE = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
     constructor(api, onMinute, onHealth) {
@@ -251,6 +248,7 @@ class Ekg {
         this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         this.counter = document.getElementById('events-count');
+        this.noun = document.getElementById('events-noun');
         this.svg = document.getElementById('ekg-svg');
         this.svg.innerHTML = `
             <g class="ekg-axis">
@@ -258,8 +256,8 @@ class Ekg {
                 <text text-anchor="end"/>
             </g>
             <path class="ekg-trace"/>
-            <circle class="ekg-halo" r="4.5"/>
-            <circle class="ekg-head" r="4.5"/>
+            <circle class="ekg-halo" r="5.5"/>
+            <circle class="ekg-head" r="5.5"/>
         `;
 
         this.trace = this.svg.querySelector('.ekg-trace');
@@ -345,13 +343,13 @@ class Ekg {
         const W = this.svg.clientWidth;
         const H = this.svg.clientHeight;
         const base = H - Ekg.PAD.b;
-        const right = Math.max(0, W - 14);
+        const right = Math.max(0, W - Ekg.PAD.r);
 
         this.size = { W: right, base };
         this.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
         this.labels.forEach((label, i) => {
-            label.setAttribute('x', i ? right : 0);
+            label.setAttribute('x', i ? right - Ekg.LABEL_INSET : 0);
             label.setAttribute('y', H - 3);
         });
 
@@ -388,6 +386,7 @@ class Ekg {
         if (count !== this.count) {
             this.count = count;
             this.counter.textContent = count.toLocaleString();
+            this.noun.textContent = count === 1 ? 'event' : 'events';
         }
 
         if (!W) return;

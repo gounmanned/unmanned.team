@@ -80,7 +80,7 @@ class Table {
                 <p class="lane-notice" role="status"></p>
                 ${lanes.map(([lane, { label, icon, about }]) => `
                     <section id="lane-${lane}" role="tabpanel" aria-labelledby="tab-${lane}">
-                        <p class="lane-about" id="about-${lane}" data-lane-tone="${lane}">
+                        <p class="lane-about" id="about-${lane}">
                             <span class="material-symbols-outlined" aria-hidden="true">${icon}</span>
                             <span><b>${label}</b>${about}</span>
                         </p>
@@ -321,8 +321,8 @@ class Table {
         const closed = all.filter(s => s.status.startsWith('C') && Table.thisMonth(s));
         const ended = s => Workspace.time(s.updated);
 
+        // An R* signal that isn't a threat being watched has no lane of its own; Advisories shows it as working
         const active = all.filter(s => this.isThreat(s));
-        // Investigated or patched from Advisories: stays here, working, until the list reports its new status
         const working = s => s.status.startsWith('R') && !active.includes(s);
 
         const lanes = {
@@ -494,7 +494,7 @@ class Table {
         const esc = Workspace.esc;
 
         return `
-            <li class="row ${working ? 'is-working' : ''}" data-id="${esc(signal.id)}" tabindex="0" ${working ? 'aria-busy="true"' : ''}>
+            <li class="row${working ? ' is-working' : ''}" data-id="${esc(signal.id)}" tabindex="0"${working ? ' aria-busy="true"' : ''}>
                 ${Table.avatar(signal.source)}
                 <div class="row-main">
                     <span class="row-name" title="${esc(signal.name)}">${esc(signal.name)}</span>
@@ -507,7 +507,7 @@ class Table {
     advisories(signal) {
         const sub = signal.asset?.toLowerCase() === signal.source?.toLowerCase() ? '' : signal.asset;
 
-        // Investigate and Patch don't close the signal: it works until the list reports a new status
+        // Stays working until the minutely reload reports the status the backend settled on
         if (signal.status.startsWith('R')) {
             return {
                 sub,
@@ -523,7 +523,7 @@ class Table {
         const left = Math.ceil(Table.AUTOCLOSE - hours);
         const seen = hours < 24 ? 'Last seen today' : left > 0 ? `Auto close in ${left}h` : 'Auto closing soon';
 
-        // Tooltips come from aria-label in CSS (no title, so they don't double up with the browser's)
+        // table.css draws the tooltip from aria-label; a title would add the browser's own on top
         const button = (status, icon, label) => `
             <button type="button" data-do="move" data-arg="${status}" aria-label="${label}">
                 <span class="material-symbols-outlined">${icon}</span>

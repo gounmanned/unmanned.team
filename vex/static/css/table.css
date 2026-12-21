@@ -73,6 +73,36 @@
     margin: 0 -20px; padding: 14px 20px 24px;
   }
 
+  /* Same columns as .row, so the icon sits over the avatars and the text lines up with the names */
+  .lane-about {
+    --tone: var(--brand);
+    position: relative;
+    display: grid; align-items: center; column-gap: 12px;
+    grid-template-columns: 22px minmax(0, 1fr);
+    margin: 0 0 8px; padding: 2px 12px 14px;
+    font-size: 13px; line-height: 1.45;
+    color: var(--text-faint);
+
+    &::after {
+      content: '';
+      position: absolute; inset: auto 12px 0;
+      height: 1px;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 35%, transparent), transparent 60%);
+    }
+
+    &#about-active   { --tone: var(--critical); }
+    &#about-accepted { --tone: var(--caution); }
+    &#about-resolved { --tone: var(--clear); }
+
+    .material-symbols-outlined {
+      justify-self: center;
+      font-size: 18px; color: var(--tone);
+      font-variation-settings: 'FILL' 1, 'wght' 400;
+    }
+
+    b { margin-right: 8px; font-weight: 600; color: var(--text-body); }
+  }
+
   .lane-notice {
     margin: 0 12px 10px;
     font-size: 13px; color: var(--text-body);
@@ -119,30 +149,84 @@
     &[data-status="CR"] .material-symbols-outlined { color: var(--caution); }
   }
 
+  /* Muted at rest, darker on row hover, the button's own --tone on its own hover */
   .row-actions {
-    display: flex; gap: 6px;
+    display: flex; align-items: center; gap: 6px;
 
     button {
-      --tone: var(--text-faint);
+      --tone: var(--text-body);
+      position: relative;
       display: grid; place-items: center;
-      width: 28px; height: 28px;
-      border: 1px solid var(--line); border-radius: 6px;
-      color: var(--tone);
+      width: 30px; height: 28px; border-radius: 7px;
+      border: 1px solid var(--line);
+      color: color-mix(in srgb, var(--text-body) 50%, var(--surface));
       transition: background 0.15s, border-color 0.15s, color 0.15s;
 
-      .row:is(:hover, :focus-visible, :has(:focus-visible)) & {
+      &[data-arg="CR"] { --tone: var(--caution); }
+      &[data-arg="CH"] { --tone: var(--clear); }
+
+      /* :where keeps this below the button's own :hover in specificity */
+      :where(.row:is(:hover, :focus-visible, :has(:focus-visible))) & {
+        border-color: color-mix(in srgb, var(--text-body) 20%, transparent);
+        color: var(--text-body);
+      }
+      &:is(:hover, :focus-visible) {
         border-color: color-mix(in srgb, var(--tone) 45%, transparent);
-        &[data-arg="CH"] { --tone: var(--clear); }
-        &[data-arg="CR"] { --tone: var(--caution); }
+        background: color-mix(in srgb, var(--tone) 12%, transparent);
+        color: var(--tone);
       }
 
-      &:hover { background: color-mix(in srgb, var(--tone) 12%, transparent); }
       .material-symbols-outlined { font-size: 18px; }
+
+      &::after {
+        content: attr(aria-label);
+        position: absolute; bottom: calc(100% + 6px); left: 50%; z-index: 2;
+        translate: -50% 3px;
+        padding: 4px 8px; border-radius: 6px;
+        background: var(--text-body);
+        font-size: 12px; font-weight: 500; line-height: 1.3; white-space: nowrap;
+        color: var(--surface);
+        opacity: 0; pointer-events: none;
+        transition: opacity 0.12s, translate 0.12s;
+      }
+
+      &:is(:hover, :focus-visible)::after {
+        opacity: 1; translate: -50% 0;
+        transition-delay: 0.2s;
+      }
+    }
+  }
+
+  /* An R* advisory: "Working…" in place of the note and actions, a sweep along the bottom edge */
+  .row-working {
+    grid-column: span 2; justify-self: end;
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 500; white-space: nowrap;
+    color: var(--brand);
+  }
+
+  .row-spinner {
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--brand) 25%, transparent);
+    border-top-color: var(--brand);
+    animation: table-spin 0.8s linear infinite;
+  }
+
+  .row.is-working {
+    position: relative;
+    overflow: hidden;
+
+    &::after {
+      content: '';
+      position: absolute; inset: auto 12px 0;
+      height: 2px; border-radius: 2px;
+      background: linear-gradient(90deg, transparent, var(--brand), transparent) 0 0 / 40% 100% no-repeat;
+      animation: table-sweep 1.6s ease-in-out infinite;
     }
   }
 
   .lane-scroll:has(section:not([hidden]) .empty) { display: flex; flex-direction: column; }
-  section:not([hidden]):has(.empty) { flex: 1; display: grid; }
+  section:not([hidden]):has(.empty) { flex: 1; display: grid; grid-template-rows: auto 1fr; }
 
   .empty {
     display: grid; place-content: center; justify-items: center; gap: 10px;
@@ -429,7 +513,7 @@
     .row { grid-template-columns: 22px minmax(0, 1fr) auto; }
     .row :is(.avatar, .row-main) { grid-row: 1 / 3; }
     .row-main { flex-direction: column; align-items: stretch; gap: 2px; }
-    .row-note, .row-outcome, .row-actions { grid-column: 3; justify-self: end; width: auto; }
+    .row-note, .row-outcome, .row-actions, .row-working { grid-column: 3; justify-self: end; width: auto; }
   }
 
   @media (max-width: 1000px) {
@@ -442,10 +526,13 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *, *::before { animation: none !important; transition: none !important; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .row.is-working::after { background: color-mix(in srgb, var(--brand) 40%, transparent); }
   }
 }
 
+@keyframes table-spin { to { transform: rotate(360deg); } }
+@keyframes table-sweep { from { background-position: -70% 0; } to { background-position: 170% 0; } }
 @keyframes table-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @keyframes table-pulse {
   from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 50%, transparent); }

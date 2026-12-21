@@ -27,7 +27,7 @@ site-header {
   filter: invert(1) hue-rotate(180deg);
 }
 
-/* Setup counts and live events, laid over the header's right side. Outside <site-header>
+/* Setup counts, laid over the header's right side. Outside <site-header>
    so its invert filter can't shift brand colors. */
 .header-stats {
   position: fixed;
@@ -87,26 +87,6 @@ site-header {
 
 .setup-seg[data-state="empty"] .setup-chip-count { color: var(--text-faint); }
 
-/* Live events: the one count that moves, pulsing like the EKG's leading dot */
-.live-dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-right: 2px;
-  border-radius: 50%;
-  color: var(--brand);
-  background: currentColor;
-  animation: live-ping 1.8s ease-out infinite;
-}
-
-.header-stats:is([data-state="active"], [data-state="alert"]) .setup-live b { color: var(--brand); }
-.header-stats[data-health="stale"] .live-dot { color: var(--text-faint); animation: none; }
-
-@keyframes live-ping {
-  from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); }
-  to   { box-shadow: 0 0 0 8px transparent; }
-}
-
 /* ── layout ─────────────────────────────────────────────────────── */
 
 #tenant-screen {
@@ -145,8 +125,8 @@ site-header {
   pointer-events: none;
 }
 
-/* Alert swaps --brand to red: the EKG, running clocks and live count follow */
-:is(.console, .header-stats)[data-state="alert"] { --brand: #ff4b4b; }
+/* Alert swaps --brand to red: the EKG and running clocks follow */
+.console[data-state="alert"] { --brand: #ff4b4b; }
 
 .console[data-state="alert"] {
   background:
@@ -300,20 +280,57 @@ button.clock-face {
 
 /* ── ekg: a heart monitor on graph paper ────────────────────────── */
 
+/* The trace on graph paper, then the events link on plain black past its end */
 .ekg {
   grid-area: ekg;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
   height: 76px;
+}
+
+#ekg-svg {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
   background-image:
     linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
   background-size: 32px 15px;
 }
 
-#ekg-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
+/* Centered on the trace's baseline, Ekg.PAD.b (16px) above the bottom: 5px margin + 22px / 2 */
+.ekg-link {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  margin-bottom: 5px;
+  padding: 0 4px 0 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--text-faint);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+
+  b {
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-body);
+  }
+
+  .material-symbols-outlined { font-size: 15px; transition: transform 0.15s; }
+
+  &:hover { background: var(--surface-alt); color: var(--text-body); }
+  &:hover .material-symbols-outlined { transform: translateX(2px); }
+  &:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 }
 
 #ekg-svg .ekg-axis text {
@@ -332,29 +349,40 @@ button.clock-face {
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--brand) 70%, transparent));
 }
 
+#ekg-svg :is(.ekg-head, .ekg-halo) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* The leading dot beats while a ring spreads out from it */
 #ekg-svg .ekg-head {
   fill: var(--brand);
   stroke: var(--surface);
   stroke-width: 1.5;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--brand) 80%, transparent));
+  animation: ekg-beat 1.6s ease-out infinite;
 }
 
 #ekg-svg .ekg-halo {
   fill: var(--brand);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ekg-pulse 1.8s ease-out infinite;
+  animation: ekg-pulse 1.6s ease-out infinite;
 }
 
 .console[data-health="stale"] #ekg-svg :is(.ekg-halo, .ekg-head) { fill: var(--text-faint); animation: none; }
 
 @keyframes ekg-pulse {
-  from { transform: scale(1); opacity: 0.45; }
+  from { transform: scale(1); opacity: 0.6; }
   to { transform: scale(2.8); opacity: 0; }
+}
+
+@keyframes ekg-beat {
+  0%, 40%, 100% { transform: scale(1); }
+  12% { transform: scale(1.25); }
 }
 
 /* ── loading ────────────────────────────────────────────────────── */
 
-.header-stats .is-pending {
+:is(.header-stats, .ekg-link) .is-pending {
   min-width: 2.2ch;
   border-radius: 4px;
   background: linear-gradient(90deg,
@@ -423,7 +451,7 @@ body:has(.is-settling) .header-stats { visibility: hidden; }
 
 /* Narrow header: drop the labels so the counts still fit beside the account name */
 @media (max-width: 1180px) {
-  .setup-link > span:not(.material-symbols-outlined, .live-dot, .setup-seg),
+  .setup-link > span:not(.material-symbols-outlined, .setup-seg),
   .setup-chip-noun { display: none; }
 }
 

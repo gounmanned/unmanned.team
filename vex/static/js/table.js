@@ -1,10 +1,22 @@
 /* The signal table under the console: four lanes as tabs, built inside #signal-section. */
 class Table {
     static LANES = {
-        active: { label: 'Incidents', empty: 'No incidents' },
-        advisories: { label: 'Advisories', empty: 'No advisories' },
-        accepted: { label: 'Accepted risk', empty: 'No accepted risks' },
-        resolved: { label: 'Resolved', empty: 'No issues resolved' },
+        active: {
+            label: 'Incidents', empty: 'No incidents', icon: 'crisis_alert',
+            about: 'Likely active threats. Each needs a decision: investigate, then resolve it or accept the risk.',
+        },
+        advisories: {
+            label: 'Advisories', empty: 'No advisories', icon: 'lightbulb',
+            about: "Weaknesses and suspicious activity that aren't active threats. Anything unseen for 4 days closes on its own.",
+        },
+        accepted: {
+            label: 'Accepted risk', empty: 'No accepted risks', icon: 'shield',
+            about: 'Signals your team reviewed this month and chose to live with.',
+        },
+        resolved: {
+            label: 'Resolved', empty: 'No issues resolved', icon: 'task_alt',
+            about: 'Closed this month, by your team or automatically once we could no longer reproduce them.',
+        },
     };
 
     static OUTCOMES = {
@@ -20,6 +32,7 @@ class Table {
         CR: 'Risk accepted',
         CV: 'Auto-closed',
         R2: 'Investigation started',
+        R3: 'Patch started',
     };
 
     static HOUR = 3600000;
@@ -58,15 +71,21 @@ class Table {
             <header class="lane-bar">
                 <div class="lane-tabs" role="tablist" aria-label="Signals">
                     ${lanes.map(([lane, { label }]) => `
-                        <button type="button" role="tab" id="tab-${lane}" data-lane="${lane}" aria-controls="lane-${lane}">
+                        <button type="button" role="tab" id="tab-${lane}" data-lane="${lane}" aria-controls="lane-${lane}" aria-describedby="about-${lane}">
                             ${label} <span class="lane-count">0</span>
                         </button>`).join('')}
                 </div>
             </header>
             <div class="lane-scroll">
                 <p class="lane-notice" role="status"></p>
-                ${lanes.map(([lane]) => `
-                    <section id="lane-${lane}" role="tabpanel" aria-labelledby="tab-${lane}"><ol></ol></section>`).join('')}
+                ${lanes.map(([lane, { label, icon, about }]) => `
+                    <section id="lane-${lane}" role="tabpanel" aria-labelledby="tab-${lane}">
+                        <p class="lane-about" id="about-${lane}">
+                            <span class="material-symbols-outlined" aria-hidden="true">${icon}</span>
+                            <span><b>${label}</b>${about}</span>
+                        </p>
+                        <ol></ol>
+                    </section>`).join('')}
             </div>`;
 
         const find = id => this.root.querySelector(id);
@@ -302,10 +321,14 @@ class Table {
         const closed = all.filter(s => s.status.startsWith('C') && Table.thisMonth(s));
         const ended = s => Workspace.time(s.updated);
 
+        // An R* signal that isn't a threat being watched has no lane of its own; Advisories shows it as working
+        const active = all.filter(s => this.isThreat(s));
+        const working = s => s.status.startsWith('R') && !active.includes(s);
+
         const lanes = {
-            active: all.filter(s => this.isThreat(s)).sort((a, b) =>
+            active: active.sort((a, b) =>
                 (b.metadata?.threat ?? 0) - (a.metadata?.threat ?? 0) || Workspace.time(a.created) - Workspace.time(b.created)),
-            advisories: all.filter(s => s.status === 'OB').sort((a, b) => ended(b) - ended(a)),
+            advisories: all.filter(s => s.status === 'OB' || working(s)).sort((a, b) => ended(b) - ended(a)),
             accepted: closed.filter(s => s.status === 'CR').sort((a, b) => ended(b) - ended(a)),
             resolved: closed.filter(s => s.status !== 'CR').sort((a, b) => ended(b) - ended(a)),
         };
@@ -467,11 +490,11 @@ class Table {
         return `<img class="avatar" src="${esc(Workspace.avatar(source))}" alt="${esc(source)}" title="${esc(source)}" onerror="Workspace.agent(this)">`;
     }
 
-    row(signal, { sub = signal.asset, end }) {
+    row(signal, { sub = signal.asset, end, working = false }) {
         const esc = Workspace.esc;
 
         return `
-            <li class="row" data-id="${esc(signal.id)}" tabindex="0">
+            <li class="row${working ? ' is-working' : ''}" data-id="${esc(signal.id)}" tabindex="0"${working ? ' aria-busy="true"' : ''}>
                 ${Table.avatar(signal.source)}
                 <div class="row-main">
                     <span class="row-name" title="${esc(signal.name)}">${esc(signal.name)}</span>
@@ -482,20 +505,37 @@ class Table {
     }
 
     advisories(signal) {
+        const sub = signal.asset?.toLowerCase() === signal.source?.toLowerCase() ? '' : signal.asset;
+
+        // Stays working until the minutely reload reports the status the backend settled on
+        if (signal.status.startsWith('R')) {
+            return {
+                sub,
+                working: true,
+                end: `
+                    <span class="row-working" title="Started ${Workspace.date(signal.updated, true)}">
+                        <span class="row-spinner" aria-hidden="true"></span>Working…
+                    </span>`,
+            };
+        }
+
         const hours = (Date.now() - Workspace.time(signal.updated)) / Table.HOUR;
         const left = Math.ceil(Table.AUTOCLOSE - hours);
         const seen = hours < 24 ? 'Last seen today' : left > 0 ? `Auto close in ${left}h` : 'Auto closing soon';
 
+        // table.css draws the tooltip from aria-label; a title would add the browser's own on top
         const button = (status, icon, label) => `
-            <button type="button" data-do="move" data-arg="${status}" title="${label}" aria-label="${label}">
+            <button type="button" data-do="move" data-arg="${status}" aria-label="${label}">
                 <span class="material-symbols-outlined">${icon}</span>
             </button>`;
 
         return {
-            sub: signal.asset?.toLowerCase() === signal.source?.toLowerCase() ? '' : signal.asset,
+            sub,
             end: `
                 <span class="row-note" title="Last seen ${Workspace.date(signal.updated, true)}">${seen}</span>
-                <div class="row-actions">${button('CR', 'shield', 'Accept risk')}${button('CH', 'check', 'Issue resolved')}</div>`,
+                <div class="row-actions">
+                    ${button('CR', 'shield', 'Accept risk')}${button('CH', 'check', 'Issue resolved')}
+                </div>`,
         };
     }
 

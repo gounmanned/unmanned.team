@@ -61,12 +61,6 @@
       <span>Compliant</span>
       <span class="setup-go material-symbols-outlined" aria-hidden="true">chevron_right</span>
     </button>
-    <button type="button" class="setup-link setup-live" id="open-audit-rollup" title="Events in the last minute. Tail and search the event log.">
-      <span class="live-dot" aria-hidden="true"></span>
-      <b id="events-count">0</b>
-      <span>Real-time events</span>
-      <span class="setup-go material-symbols-outlined" aria-hidden="true">chevron_right</span>
-    </button>
   </nav>
 
   <main class="container loading" id="tenant-screen">
@@ -77,6 +71,12 @@
 
       <div class="ekg" id="ekg">
         <svg id="ekg-svg" aria-hidden="true"></svg>
+        <!-- Ekg writes the count and noun; workspace.js binds the id like the other open-* buttons -->
+        <button type="button" class="ekg-link" id="open-audit-rollup" title="Events in the last minute. Tail and search the event log.">
+          <b id="events-count">0</b>
+          <span id="events-noun">events</span>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </button>
       </div>
     </section>
 
@@ -84,7 +84,7 @@
     <template id="onboard-template">
       <section class="onboard">
         <h2>Connect your IdP</h2>
-        <p>We'll sync your people and start securing them.</p>
+        <p>Sync your people and we'll secure them.</p>
         <button type="button" class="onboard-connect">Connect</button>
       </section>
     </template>

@@ -836,7 +836,7 @@
       // the screen is a grid of 8px cells; the shield art below is drawn in those cells, centered here
 
       var toX = function(x){ return MID.x + (x - 15.5) * CS; }, toY = function(y){ return MID.y + (y - 9.5) * CS; };
-      var LAND_T = 1.3, FLOOD = 0.5, RADAR_T = 2.0, D = 2.4, END = RADAR_T + D + 0.1;
+      var LAND_T = 1.3, RADAR_T = 3.1, D = 2.4, POP_T = RADAR_T + 2.15, END = POP_T + 1.1;
 
       // ---- the radar sweep and shield, in grid cells ----
       var PAL = { pink: '#e01280', cyan: '#1ec6ec', purple: '#b811de', yellow: '#f7b828', green: '#029266' };
@@ -912,7 +912,7 @@
         for(var gx = SC.x + 58; gx < SC.x + SC.w; gx += 58) for(var y = SC.y; y < SC.y + SC.h; y += 6) c.fillRect(gx, y, 1, 1.5);
         for(var gy = SC.y + 58; gy < SC.y + SC.h; gy += 58) for(var x = SC.x; x < SC.x + SC.w; x += 6) c.fillRect(x, gy, 1.5, 1); }
       // the payoff line fades in as the check mark lands
-      var now = document.querySelector('.dd-now'), NOW_T = RADAR_T + 2.0;
+      var now = document.querySelector('.dd-now'), NOW_T = POP_T + 0.35;
       function draw(T){
         if(now){ var nk = es(cl((T - NOW_T) / 0.5)); now.style.opacity = nk; now.style.transform = 'translateY(' + ((1 - nk) * 8) + 'px)'; }
         c.clearRect(0, 0, W, H);
@@ -925,17 +925,28 @@
         c.save(); c.beginPath(); c.roundRect(SC.x, SC.y, SC.w, SC.h, 5); c.clip();
         c.fillStyle = '#f8f7f3'; c.fillRect(SC.x, SC.y, SC.w, SC.h); lines();
         var m = new Map(); if(T >= RADAR_T) radar(T - RADAR_T, m);
-        var flood = cl((T - LAND_T) / FLOOD), fade = cl((T - LAND_T - FLOOD) / 0.4), maxD = Math.hypot(SC.w, SC.h);
+        // after the Dot pops in: a ring of grid dots ripples out from it
+        var pk = (T - POP_T) / 0.9, ring = pk > 0 && pk < 1 ? LAND.r + (Math.hypot(SC.w, SC.h) * 0.6) * (1 - (1 - pk) * (1 - pk)) : -1;
+        var fr = Math.hypot(SC.w, SC.h) * (1 - Math.pow(1 - cl((T - LAND_T) / 0.6), 2)), fback = es(cl((T - LAND_T - 1.3) / 0.5));
         var x0 = Math.floor(15.5 + (SC.x - MID.x) / CS), x1 = Math.ceil(15.5 + (SC.x + SC.w - MID.x) / CS);
         var y0 = Math.floor(9.5 + (SC.y - MID.y) / CS), y1 = Math.ceil(9.5 + (SC.y + SC.h - MID.y) / CS);
         for(var gy = y0; gy <= y1; gy++) for(var gx = x0; gx <= x1; gx++){
           var X = toX(gx), Y = toY(gy), o = m.get(gx + ',' + gy);
           if(o){ circle(X, Y, CS * (.1 + .36 * Math.min(o.s, 1.25)), o.c); continue; }
-          var d = Math.hypot(X - LAND.x, Y - LAND.y) / maxD;
-          if(T >= LAND_T && d <= flood && fade < 1) circle(X, Y, 2.4, DOTG, 1 - fade);
+          if(T >= LAND_T && fback < 1){   // the landing ripple leaves the screen green behind it
+            var dl = Math.hypot(X - LAND.x, Y - LAND.y), edge = dl - fr;
+            if(edge < 0) circle(X, Y, CS * .48 * (1 - fback), DOTG, 1 - fback * .5);
+            else if(edge < CS * 1.2) circle(X, Y, 1 + 2.6 * (1 - edge / (CS * 1.2)), DOTG, 1 - edge / (CS * 1.2));
+            continue;
+          }
+          if(ring > 0){ var dd = Math.abs(Math.hypot(X - LAND.x, Y - LAND.y) - ring); if(dd < CS * .9) circle(X, Y, 1 + 2.4 * (1 - dd / (CS * .9)), DOTG, (.35 + .65 * (1 - pk)) * (1 - dd / (CS * .9))); }
         }
-        if(T > LAND_T && T < LAND_T + 0.8){ var k = (T - LAND_T) / 0.8; c.lineWidth = 3; c.strokeStyle = DOTG; c.globalAlpha = 1 - k; c.beginPath(); c.arc(LAND.x, LAND.y, 12 + k * 120, 0, 7); c.stroke(); c.globalAlpha = 1; }
-        if(T >= LAND_T){ c.globalAlpha = .25; c.fillStyle = '#6c6c70'; c.beginPath(); c.ellipse(LAND.x, LAND.y + LAND.r + 2, LAND.r * 1.05, 3, 0, 0, 7); c.fill(); c.globalAlpha = 1; theDot(LAND.x, LAND.y, LAND.r); }
+        // the Dot pops in beside the shield, a little past full size and back
+        if(T >= POP_T){
+          var pp = cl((T - POP_T) / 0.4), sc = Math.max(0, 1 + 2.7 * Math.pow(pp - 1, 3) + 1.7 * Math.pow(pp - 1, 2));   // ease out with a small overshoot
+          c.globalAlpha = .25 * sc; c.fillStyle = '#6c6c70'; c.beginPath(); c.ellipse(LAND.x, LAND.y + LAND.r + 2, LAND.r * 1.05 * sc, 3, 0, 0, 7); c.fill(); c.globalAlpha = 1;
+          if(sc > 0.02) theDot(LAND.x, LAND.y, LAND.r * sc);
+        }
         c.restore();
         if(T < LAND_T){
           var hop = es(cl((T - 0.6) / 0.7)), sq = T > 0.35 && T < 0.6 ? Math.sin((T - 0.35) / 0.25 * Math.PI) * 0.18 : 0;

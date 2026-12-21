@@ -179,9 +179,17 @@ site-header {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 5px;
   width: 68px;
   cursor: default;
+}
+
+:where(button.clock-face) { all: unset; }
+
+.clock-face {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  max-width: 100%;
 }
 
 .clock-ring {
@@ -245,6 +253,40 @@ site-header {
 }
 
 @keyframes clock-spin { to { transform: rotate(1turn); } }
+
+/* A clock that opens a screen: bright label and a chevron that nudges now and then */
+button.clock-face {
+  cursor: pointer;
+
+  .clock-ring { transition: filter 0.15s; }
+
+  .clock-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    overflow: visible;
+    color: var(--text-body);
+
+    &::after {
+      content: '';
+      width: 4px;
+      height: 4px;
+      border: solid currentColor;
+      border-width: 1.5px 1.5px 0 0;
+      transform: rotate(45deg);
+      animation: clock-nudge 6s ease-in-out infinite;
+    }
+  }
+
+  &:hover .clock-ring { filter: brightness(1.6); }
+  &:hover .clock-name::after { animation: none; transform: translateX(2px) rotate(45deg); }
+  &:focus-visible .clock-ring { outline: 2px solid var(--brand); outline-offset: 3px; }
+}
+
+@keyframes clock-nudge {
+  0%, 82%, 88%, 94%, 100% { transform: rotate(45deg); }
+  85%, 91% { transform: translateX(2px) rotate(45deg); }
+}
 
 /* Onboarding: clocks stopped (tenant.js shows a dash), in amber */
 .console[data-paused="true"] {

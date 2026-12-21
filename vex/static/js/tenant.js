@@ -1,7 +1,7 @@
 /* The account dashboard: header counts, the black console (job clocks + EKG) and the signal table.
    Secondary screens open from buttons workspace.js binds by id (open-*-rollup, open-*-sidebar). */
 class TenantScreen {
-    static COUNTS = '.setup-chip-count, #identity-count, #aof-count, #events-count';
+    static COUNTS = '.setup-chip-count, #identity-count, #events-count';
 
     constructor(state) {
         this.state = state;
@@ -52,7 +52,6 @@ class TenantScreen {
 
         await Promise.all([
             this.table.reload(),
-            this.count('#aof-count', this.api.audit.sessions(), sessions => sessions?.length ?? 0),
             // SourceSidebar.chip writes the count itself, so this only clears the shimmer
             this.count('.setup-chip-count', this.api.sources.list(), sources => void SourceSidebar.chip(SourceSidebar.count(sources))),
             this.count('#identity-count', this.inventory, assets => {
@@ -80,8 +79,8 @@ class Job {
     static MIN = 60000;
     static HOUR = 3600000;
 
-    constructor({ name, about, every, hours, monthly }) {
-        Object.assign(this, { name, about, every, hours, monthly });
+    constructor({ name, about, every, hours, monthly, opens }) {
+        Object.assign(this, { name, about, every, hours, monthly, opens });
     }
 
     // [previous run, next run] around now, as epoch ms
@@ -113,14 +112,15 @@ class Job {
 /* The black console: a wall of job clocks, plus the state (quiet/active/alert) that tenant.css
    restyles from data-state on the console and the header counts. Ticks once a second. */
 class Console {
-    // Mirrors the backend's cron schedule (UTC)
+    // Mirrors the backend's cron schedule (UTC). `opens` makes the clock a button with that id,
+    // which workspace.js binds like any other open-*-rollup button.
     static JOBS = [
         { name: 'Alerts',    about: 'Ingest alerts from all data sources',                       every: 5 },
         { name: 'Telemetry', about: 'Ingest event logs from all data sources',                   every: 10 },
         { name: 'Hunt',      about: 'Proprietary log sweep using our detection engine',          every: 30 },
         { name: 'Posture',   about: 'Analyze your data sources against best practices',          hours: [0, 12] },
         { name: 'Identity',  about: 'Sync your human, AI and service accounts',                  hours: [17] },
-        { name: 'Pentest',   about: 'Run an adversarial test against your exposed surface areas', hours: [21] },
+        { name: 'Pentest',   about: 'Run an adversarial test against your exposed surface areas', hours: [21], opens: 'open-testing-rollup' },
         { name: 'Antivirus', about: 'Scan your cloud file stores for malware',                   hours: [22] },
         { name: 'Retest',    about: 'Autoclose signals we can no longer reproduce',              hours: [4] },
         { name: 'Report',    about: 'Send a monthly breakdown of incidents, advisories, and risks', monthly: { day: 1, hour: 22 } },
@@ -128,15 +128,6 @@ class Console {
 
     static ACTIVE = 10;       // events in the last minute that turn quiet into active
     static RUNNING = 60000;   // how long after its start a job reads as running
-    static AT = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
-    static DAY = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-
-    // "5:30 PM", "tomorrow 4:00 PM" or "Fri, Jan 1, 5:00 PM", in the viewer's time
-    static when(at, now) {
-        const days = Math.round((new Date(at).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
-        const day = days === 0 ? '' : days === 1 ? 'tomorrow ' : `${Console.DAY.format(at)}, `;
-        return day + Console.AT.format(at);
-    }
 
     // Fits inside a ring: 4:59, 47m, 6h, 11d
     static left(ms) {
@@ -162,10 +153,15 @@ class Console {
     clock(job) {
         const li = document.createElement('li');
         li.className = 'clock';
-        li.innerHTML = '<span class="clock-ring"><span class="clock-left"></span></span><span class="clock-name"></span>';
-        li.querySelector('.clock-name').textContent = job.name;
+
+        const face = li.appendChild(document.createElement(job.opens ? 'button' : 'span'));
+        face.className = 'clock-face';
+        if (job.opens) Object.assign(face, { type: 'button', id: job.opens });
+        face.innerHTML = '<span class="clock-ring"><span class="clock-left"></span></span><span class="clock-name"></span>';
+        face.lastElementChild.textContent = job.name;
+
         document.getElementById('console-clocks').append(li);
-        return { job, li, ring: li.firstElementChild, left: li.querySelector('.clock-left') };
+        return { job, li, ring: face.firstElementChild, left: face.querySelector('.clock-left') };
     }
 
     // The console and header counts share data-state and data-health
@@ -221,7 +217,7 @@ class Console {
             ring.style.setProperty('--done', ((now - prev) / (next - prev)).toFixed(4));
             Console.set(left, running ? 'now' : Console.left(next - now));
 
-            const title = `${job.name}: ${job.about}. ${running ? 'Running now.' : `Next run ${Console.when(next, now)}.`}`;
+            const title = `${job.name}: ${job.about}.${running ? ' Running now.' : ''}`;
             if (li.title !== title) li.title = title;
         }
     }

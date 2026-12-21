@@ -121,12 +121,12 @@ class Console {
     // which workspace.js binds like any other open-*-rollup button.
     static JOBS = [
         { name: 'Alerts',    about: 'Ingest alerts from all data sources',                       every: 5 },
-        { name: 'Traffic',   about: 'Ingest event logs from all data sources',                   every: 10 },
+        { name: 'Events',    about: 'Ingest event logs from all data sources',                   every: 10 },
         { name: 'Hunt',      about: 'Proprietary log sweep using our detection engine',          every: 30 },
         { name: 'Posture',   about: 'Analyze your data sources against best practices',          hours: [0, 12] },
         { name: 'Identity',  about: 'Sync your human, AI and service accounts',                  hours: [17] },
         { name: 'Pentest',   about: 'Run an adversarial test against your exposed surface areas', hours: [21], opens: 'open-testing-rollup' },
-        { name: 'Malware',   about: 'Scan your cloud file stores for malware',                   hours: [22] },
+        { name: 'Files',     about: 'Scan your cloud file stores for malware',                   hours: [22] },
         { name: 'Retest',    about: 'Autoclose signals we can no longer reproduce',              hours: [4] },
         { name: 'Report',    about: 'Send a monthly breakdown of incidents, advisories, and risks', monthly: { day: 1, hour: 22 } },
     ].map(job => new Job(job));

@@ -1,5 +1,7 @@
+/* The account dashboard: header counts, the black console (job clocks + EKG) and the signal table.
+   Secondary screens open from buttons workspace.js binds by id (open-*-rollup, open-*-sidebar). */
 class TenantScreen {
-    static COUNTS = '#kpi-autoclosed, .setup-chip-count, #identity-count, #events-count';
+    static COUNTS = '.setup-chip-count, #identity-count, #aof-count, #events-count';
 
     constructor(state) {
         this.state = state;
@@ -7,13 +9,12 @@ class TenantScreen {
         this.run = 0;
         this.screen = document.getElementById('tenant-screen');
         this.onboarding = new Onboarding();
-        this.ekg = new Ekg(this.api, () => this.reload());
-        this.table = new Table(state, document.getElementById('signal-section'), autoclosed => this.fill('#kpi-autoclosed', autoclosed));
-        this.listen();
-    }
-
-    get loading() {
-        return !!document.querySelector('.header-stats .is-pending, #tenant-screen .is-pending');
+        this.table = new Table(state, document.getElementById('signal-section'));
+        this.ekg = new Ekg(this.api, () => this.reload(), ok => this.console.health(ok));
+        this.console = new Console(document.getElementById('overview'), {
+            incidents: () => this.table.pending.has('active') ? null : this.table.threats,
+            events: () => this.ekg.primed ? this.ekg.count : null,
+        });
     }
 
     async refresh() {
@@ -35,6 +36,7 @@ class TenantScreen {
         this.run++;
         this.api.reset();
         this.ekg.stop();
+        this.console.reset();
         document.querySelector('.setup-seg').dataset.state = 'loading';
         document.querySelectorAll(TenantScreen.COUNTS).forEach(el => el.classList.add('is-pending'));
         this.table.reset();
@@ -49,6 +51,8 @@ class TenantScreen {
 
         await Promise.all([
             this.table.reload(),
+            this.count('#aof-count', this.api.audit.sessions(), sessions => sessions?.length ?? 0),
+            // SourceSidebar.chip writes the count itself, so this only clears the shimmer
             this.count('.setup-chip-count', this.api.sources.list(), sources => void SourceSidebar.chip(SourceSidebar.count(sources))),
             this.count('#identity-count', this.inventory, assets => {
                 this.onboarding.update(assets);
@@ -57,46 +61,174 @@ class TenantScreen {
         ]);
     }
 
+    // Fills one header count once its request answers. A null tally keeps it pending.
     async count(selector, request, tally) {
         const run = this.run;
         const result = await request;
-        if (run === this.run) this.fill(selector, tally(result)?.toLocaleString());
-    }
+        if (run !== this.run) return;
 
-    fill(selector, text) {
+        const value = tally(result);
         const el = document.querySelector(selector);
-        el.classList.toggle('is-pending', text === null);
-        if (text != null) el.textContent = text;
-    }
-
-    listen() {
-        const now = new Date();
-        const period = document.getElementById('period');
-        period.children[0].textContent = now.toLocaleString(undefined, { month: 'long' });
-        period.children[1].textContent = now.getFullYear();
-
-        period.addEventListener('click', (e) => {
-            const button = e.target.closest('button');
-            if (!button) return;
-
-            [...period.children].forEach(b => b.setAttribute('aria-pressed', b === button));
-            this.table.setPeriod(button.dataset.period);
-        });
+        el.classList.toggle('is-pending', value === null);
+        if (value != null) el.textContent = value.toLocaleString();
     }
 }
 
+/* One scheduled backend job, read from its cron (UTC). */
+class Job {
+    static MIN = 60000;
+    static HOUR = 3600000;
+
+    constructor({ name, about, every, hours, monthly }) {
+        Object.assign(this, { name, about, every, hours, monthly });
+    }
+
+    // [previous run, next run] around now, as epoch ms
+    around(now) {
+        if (this.every) {
+            const p = this.every * Job.MIN;
+            const next = Math.floor(now / p) * p + p;
+            return [next - p, next];
+        }
+
+        if (this.hours) {
+            const top = Math.floor(now / Job.HOUR) * Job.HOUR;
+            const fits = t => this.hours.includes(new Date(t).getUTCHours());
+            let next = top + Job.HOUR, prev = top;
+            while (!fits(next)) next += Job.HOUR;
+            while (!fits(prev)) prev -= Job.HOUR;
+            return [prev, next];
+        }
+
+        const d = new Date(now);
+        const at = (y, m) => Date.UTC(y, m, this.monthly.day, this.monthly.hour);
+        let next = at(d.getUTCFullYear(), d.getUTCMonth());
+        if (next <= now) next = at(d.getUTCFullYear(), d.getUTCMonth() + 1);
+        const n = new Date(next);
+        return [at(n.getUTCFullYear(), n.getUTCMonth() - 1), next];
+    }
+}
+
+/* The black console: a wall of job clocks, plus the state (quiet/active/alert) that tenant.css
+   restyles from data-state on the console and the header counts. Ticks once a second. */
+class Console {
+    // Mirrors the backend's cron schedule (UTC)
+    static JOBS = [
+        { name: 'Alerts',    about: 'Ingest alerts from all data sources',                       every: 5 },
+        { name: 'Telemetry', about: 'Ingest event logs from all data sources',                   every: 10 },
+        { name: 'Hunt',      about: 'Proprietary log sweep using our detection engine',          every: 30 },
+        { name: 'Posture',   about: 'Analyze your data sources against best practices',          hours: [0, 12] },
+        { name: 'Identity',  about: 'Sync your human, AI and service accounts',                  hours: [17] },
+        { name: 'Pentest',   about: 'Run an adversarial test against your exposed surface areas', hours: [21] },
+        { name: 'Antivirus', about: 'Scan your cloud file stores for malware',                   hours: [22] },
+        { name: 'Retest',    about: 'Autoclose signals we can no longer reproduce',              hours: [4] },
+        { name: 'Report',    about: 'Send a monthly breakdown of incidents, advisories, and risks', monthly: { day: 1, hour: 22 } },
+    ].map(job => new Job(job));
+
+    static ACTIVE = 10;       // events in the last minute that turn quiet into active
+    static RUNNING = 60000;   // how long after its start a job reads as running
+    static AT = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+    static DAY = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+
+    // "5:30 PM", "tomorrow 4:00 PM" or "Fri, Jan 1, 5:00 PM", in the viewer's time
+    static when(at, now) {
+        const days = Math.round((new Date(at).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
+        const day = days === 0 ? '' : days === 1 ? 'tomorrow ' : `${Console.DAY.format(at)}, `;
+        return day + Console.AT.format(at);
+    }
+
+    // Fits inside a ring: 4:59, 47m, 6h, 11d
+    static left(ms) {
+        const s = Math.ceil(ms / 1000);
+        if (s < 600) return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        if (s < 3600) return `${Math.floor(s / 60)}m`;
+        if (s < 86400) return `${Math.floor(s / 3600)}h`;
+        return `${Math.floor(s / 86400)}d`;
+    }
+
+    constructor(root, { incidents, events }) {
+        this.root = root;
+        this.stats = document.querySelector('.header-stats');
+        this.incidents = incidents;
+        this.events = events;
+        this.clocks = Console.JOBS.map(job => this.clock(job));
+
+        this.tick();
+        setInterval(() => this.tick(), 1000);
+    }
+
+    clock(job) {
+        const li = document.createElement('li');
+        li.className = 'clock';
+        li.innerHTML = '<span class="clock-ring"><span class="clock-left"></span></span><span class="clock-name"></span>';
+        li.querySelector('.clock-name').textContent = job.name;
+        document.getElementById('console-clocks').append(li);
+        return { job, li, ring: li.firstElementChild, left: li.querySelector('.clock-left') };
+    }
+
+    // The console and header counts share data-state and data-health
+    mark(key, value) {
+        for (const el of [this.root, this.stats]) {
+            if (el.dataset[key] !== value) el.dataset[key] = value;
+        }
+    }
+
+    reset() {
+        this.mark('health', 'connecting');
+        this.tick();
+    }
+
+    health(ok) {
+        this.mark('health', ok ? 'live' : 'stale');
+        this.tick();
+    }
+
+    tick() {
+        const now = Date.now();
+        this.paintState();
+        this.paintClocks(now);
+    }
+
+    paintState() {
+        const threats = this.incidents();
+        const events = this.events();
+
+        this.mark('state', threats?.length ? 'alert'
+            : threats == null || events == null ? 'pending'
+            : events >= Console.ACTIVE ? 'active' : 'quiet');
+    }
+
+    paintClocks(now) {
+        for (const { job, li, ring, left } of this.clocks) {
+            const [prev, next] = job.around(now);
+            const running = now - prev < Console.RUNNING;
+
+            li.classList.toggle('is-running', running);
+            ring.style.setProperty('--done', ((now - prev) / (next - prev)).toFixed(4));
+            Console.set(left, running ? 'now' : Console.left(next - now));
+
+            const title = `${job.name}: ${job.about}. ${running ? 'Running now.' : `Next run ${Console.when(next, now)}.`}`;
+            if (li.title !== title) li.title = title;
+        }
+    }
+
+    static set(el, text) {
+        if (el.textContent !== text) el.textContent = text;
+    }
+}
+
+/* The heartbeat: audit events per second over the last minute, played back one minute behind
+   so each poll's results arrive before they scroll into view. Also owns the header's events count. */
 class Ekg {
     static WINDOW = 60;
     static POLL = 60000;
     static PAD = { t: 8, b: 16 };
-    static MINUTE = new Intl.DateTimeFormat(undefined, {
-        hour: 'numeric',
-        minute: '2-digit',
-    });
+    static MINUTE = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
-    constructor(api, onMinute) {
+    constructor(api, onMinute, onHealth) {
         this.api = api;
         this.onMinute = onMinute;
+        this.onHealth = onHealth;
         this.run = 0;
         this.timer = null;
         this.slots = new Map();
@@ -106,13 +238,6 @@ class Ekg {
         this.counter = document.getElementById('events-count');
         this.svg = document.getElementById('ekg-svg');
         this.svg.innerHTML = `
-            <defs>
-                <linearGradient id="ekg-gradient" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="var(--brand)" stop-opacity=".2"/>
-                    <stop offset="35%" stop-color="var(--brand)" stop-opacity=".7"/>
-                    <stop offset="100%" stop-color="var(--brand)"/>
-                </linearGradient>
-            </defs>
             <g class="ekg-axis">
                 <text text-anchor="start"/>
                 <text text-anchor="end"/>
@@ -123,7 +248,6 @@ class Ekg {
         `;
 
         this.trace = this.svg.querySelector('.ekg-trace');
-        this.gradient = this.svg.querySelector('#ekg-gradient');
         this.labels = this.svg.querySelectorAll('.ekg-axis text');
         this.dots = this.svg.querySelectorAll('circle');
 
@@ -158,7 +282,6 @@ class Ekg {
 
     loop = () => {
         if (!this.running) return;
-
         this.render();
         this.frame = requestAnimationFrame(this.loop);
     };
@@ -169,36 +292,24 @@ class Ekg {
         const start = end - Ekg.POLL * 2;
 
         try {
-            const logs = await this.api.audit.search(
-                '',
-                new Date(start).toISOString(),
-                new Date(end).toISOString(),
-            ) ?? [];
-
+            const logs = await this.api.audit.search('', new Date(start).toISOString(), new Date(end).toISOString()) ?? [];
             if (run !== this.run) return;
 
             const slots = new Map();
-
             for (const log of logs) {
                 const t = Date.parse(log.timestamp);
-                if (!Number.isFinite(t) || t < start || t >= end) continue;
-
+                if (!(t >= start && t < end)) continue;
                 const second = Math.floor(t / 1000);
                 slots.set(second, (slots.get(second) ?? 0) + 1);
             }
 
+            // Once primed, keep seconds already on screen so the trace doesn't rewrite itself
             const cursor = Math.floor((Date.now() - Ekg.POLL) / 1000);
-
             for (let t = start / 1000; t < end / 1000; t++) {
-                if (!this.primed || t >= cursor || !this.slots.has(t)) {
-                    this.slots.set(t, slots.get(t) ?? 0);
-                }
+                if (!this.primed || t >= cursor || !this.slots.has(t)) this.slots.set(t, slots.get(t) ?? 0);
             }
-
             for (const t of this.slots.keys()) {
-                if (t < cursor - Ekg.WINDOW - 2) {
-                    this.slots.delete(t);
-                }
+                if (t < cursor - Ekg.WINDOW - 2) this.slots.delete(t);
             }
 
             if (!this.primed) {
@@ -207,10 +318,11 @@ class Ekg {
             }
 
             this.render();
+            this.onHealth(true);
         } catch (err) {
-            if (run === this.run) {
-                console.error('audit polling failed', err);
-            }
+            if (run !== this.run) return;
+            console.error('audit polling failed', err);
+            this.onHealth(false);
         }
     }
 
@@ -222,9 +334,6 @@ class Ekg {
 
         this.size = { W: right, base };
         this.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-
-        this.gradient.setAttribute('x1', 0);
-        this.gradient.setAttribute('x2', right);
 
         this.labels.forEach((label, i) => {
             label.setAttribute('x', i ? right : 0);
@@ -253,18 +362,13 @@ class Ekg {
         if (minute !== this.minute) {
             const previous = this.minute;
             this.minute = minute;
-
             this.labels[0].textContent = MINUTE.format(minute - POLL);
             this.labels[1].textContent = MINUTE.format(minute);
-
             if (previous !== null) this.onMinute();
         }
 
         let count = 0;
-
-        for (let t = Math.floor(start); t < Math.floor(cursor); t++) {
-            count += this.slots.get(t) ?? 0;
-        }
+        for (let t = Math.floor(start); t < Math.floor(cursor); t++) count += this.slots.get(t) ?? 0;
 
         if (count !== this.count) {
             this.count = count;
@@ -276,7 +380,6 @@ class Ekg {
         const w = W / WINDOW;
         const amp = Math.max(0, base - PAD.t);
         const pt = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`;
-
         let d = `M${pt(-w * 2, base)}`;
 
         for (let t = Math.floor(start) - 1; t <= Math.floor(cursor); t++) {
@@ -285,19 +388,17 @@ class Ekg {
 
             const x = (t - start) * w;
             const h = amp * Math.max(.3, Math.min(1, c / 3));
-
-            d += ` L${pt(x + w * .3, base)}`
-                + ` L${pt(x + w * .45, base - h)}`
-                + ` L${pt(x + w * .6, base + Math.min(h * .4, 5))}`
-                + ` L${pt(x + w * .75, base)}`;
+            d += ` L${pt(x + w * .3, base)} L${pt(x + w * .45, base - h)}`
+               + ` L${pt(x + w * .6, base + Math.min(h * .4, 5))} L${pt(x + w * .75, base)}`;
         }
 
         this.trace.setAttribute('d', `${d} L${pt(W, base)}`);
     }
 }
 
+/* An account with no identities yet: show the connect prompt and lock everything else. */
 class Onboarding {
-    static LOCKED = '#tenant-screen > :not(.onboard), site-header > :not([slot])';
+    static LOCKED = '#tenant-screen > :not(.onboard), .header-stats';
 
     reset() {
         this.section?.remove();
@@ -307,7 +408,6 @@ class Onboarding {
 
     update(assets) {
         if (!assets) return;
-
         if (assets.length) return this.reset();
 
         this.show();
@@ -319,7 +419,6 @@ class Onboarding {
 
         const template = document.getElementById('onboard-template');
         this.section = template.content.firstElementChild.cloneNode(true);
-
         this.section.querySelector('.onboard-connect').addEventListener('click', () => document.getElementById('open-source-sidebar').click());
         template.after(this.section);
     }

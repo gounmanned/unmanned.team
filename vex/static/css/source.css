@@ -2,7 +2,6 @@
   --live: var(--risk-low, #16a34a);
   --bad: var(--risk-high, #dc2626);
   --soft: color-mix(in srgb, var(--text-body) 65%, var(--surface));
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color: var(--text-body);
   /* ── Banner ───────────────────────────────────────────────────── */
   .source-banner {
@@ -175,11 +174,12 @@
     border-radius: 12px;
     outline: none;
     background: color-mix(in srgb, var(--text-faint) 8%, transparent);
-    font: 12px/1.6 var(--mono);
+    font-size: 12px;
+    line-height: 1.6;
     color: var(--text-body);
     resize: none;
     transition: background 0.15s, box-shadow 0.15s;
-    &::placeholder { font-family: system-ui, sans-serif; color: var(--text-faint); }
+    &::placeholder { color: var(--text-faint); }
     &:focus { background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 6px 20px rgb(0 0 0 / 0.06); }
   }
   .source-field-hint {
@@ -243,7 +243,7 @@
       font-size: 13px;
       .material-symbols-outlined { font-size: 18px; color: var(--text-faint); }
     }
-    li code { font: 12px var(--mono); }
+    li code { font-size: 12px; }
   }
   .source-address {
     display: flex;
@@ -259,7 +259,7 @@
     text-align: left;
     cursor: pointer;
     transition: background 0.15s;
-    code { flex: 1; min-width: 0; font: 500 12.5px/1.5 var(--mono); word-break: break-all; color: var(--text-body); }
+    code { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 500; line-height: 1.5; word-break: break-all; color: var(--text-body); }
     > span {
       display: inline-flex;
       align-items: center;

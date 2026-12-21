@@ -37,39 +37,44 @@
     <button slot="account-switcher" id="open-managed-rollup">
       <span class="material-symbols-outlined">keyboard_arrow_down</span>
     </button>
-
-    <button type="button" class="ghost aof" id="open-testing-rollup" title="Advanced offensive security testing">
-      <span class="aof-orb" aria-hidden="true"></span>Agentic offensive framework
-    </button>
   </site-header>
 
+  <!-- Laid over the header's right side; kept out of <site-header> so its color filter can't touch brand colors -->
+  <nav class="header-stats" aria-label="Your SOC">
+    <button type="button" class="setup-link" id="open-source-sidebar" title="Connect and manage data sources">
+      <span class="setup-seg" data-state="empty">
+        <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
+        <b class="setup-chip-count">0</b>
+        <span class="setup-chip-noun">Data sources</span>
+      </span>
+      <span class="setup-go material-symbols-outlined" aria-hidden="true">chevron_right</span>
+    </button>
+    <button type="button" class="setup-link" id="open-identity-rollup" title="People and devices your SOC monitors">
+      <span class="material-symbols-outlined" aria-hidden="true">fingerprint</span>
+      <b id="identity-count">0</b>
+      <span>Identities</span>
+      <span class="setup-go material-symbols-outlined" aria-hidden="true">chevron_right</span>
+    </button>
+    <button type="button" class="setup-link" id="open-testing-rollup" title="Penetration tests against your perimeter">
+      <span class="material-symbols-outlined" aria-hidden="true">radar</span>
+      <b id="aof-count">0</b>
+      <span id="aof-noun">Penetration tests</span>
+      <span class="setup-go material-symbols-outlined" aria-hidden="true">chevron_right</span>
+    </button>
+    <button type="button" class="setup-link setup-live" id="open-audit-rollup" title="Events in the last minute. Tail and search the event log.">
+      <span class="live-dot" aria-hidden="true"></span>
+      <b id="events-count">0</b>
+      <span>Real-time events</span>
+      <span class="setup-go material-symbols-outlined" aria-hidden="true">chevron_right</span>
+    </button>
+  </nav>
+
   <main class="container loading" id="tenant-screen">
-    <section class="pulse" id="overview">
-      <header class="pulse-head">
-        <div class="pulse-stats">
-          <button type="button" class="ghost stat stat-link stat-icon chevron" id="open-source-sidebar" data-icon="sensors" title="Apps connected to your SOC">
-            <span class="setup-seg" data-state="empty">
-              <b class="setup-chip-count">0</b>
-              <span class="setup-chip-noun">Data sources</span>
-            </span>
-          </button>
-          <span class="stat-divider" aria-hidden="true"></span> 
-          <button type="button" class="ghost stat stat-link stat-icon chevron" id="open-identity-rollup" data-icon="fingerprint" title="People and devices your SOC monitors.">
-            <b id="identity-count">0</b>Identities
-          </button>
-          <span class="stat-divider" aria-hidden="true"></span>          
-          <button type="button" class="ghost stat stat-link stat-live chevron" id="open-audit-rollup" title="Audit events so far this minute.">
-            <b id="events-count">0</b>Real-time events
-          </button>
-        </div>
-        <div class="segmented">
-          <div id="period" role="group" aria-label="Period">
-            <button type="button" data-period="month" aria-pressed="true"></button>
-            <button type="button" data-period="year" aria-pressed="false"></button>
-          </div>
-          <span class="autoclosed"><b id="kpi-autoclosed">—</b>autoclosed</span>
-        </div>
-      </header>
+
+    <!-- The black console: job clocks (built by tenant.js) and the EKG; red while an incident is open -->
+    <section class="console" id="overview" data-health="connecting" data-state="pending" aria-label="Live overview">
+      <ol class="console-clocks" id="console-clocks" aria-label="Scheduled jobs"></ol>
+
       <div class="ekg" id="ekg">
         <svg id="ekg-svg" aria-hidden="true"></svg>
       </div>
@@ -84,6 +89,7 @@
     </template>
 
     <section id="signal-section">
+      <!-- table.js moves this into the tab bar -->
       <div class="lane-tools">
         <button type="button" id="open-signal-sidebar">
           <span class="material-symbols-outlined">add</span>Import signal
@@ -91,11 +97,6 @@
       </div>
     </section>
 
-    <footer class="links">
-      <button type="button" class="ghost" id="open-compliance-sidebar">
-        <span class="material-symbols-outlined">verified_user</span>Compliance
-      </button>
-    </footer>
   </main>
 
   <!-- Rollups -->
@@ -169,10 +170,16 @@
 
   <site-rollup id="testing-screen">
     <div class="testing-shell">
+      <div class="testing-power" id="aof-bar" data-state="loading">
+        <span class="testing-power-dot" aria-hidden="true"></span>
+        <p id="aof-text" role="status"></p>
+        <button type="button" id="aof-action" aria-describedby="aof-text" hidden></button>
+      </div>
+
       <header class="testing-head">
         <div class="testing-welcome">
           <h2>Run a test</h2>
-          <p>Test your domain for weaknesses. Tests also run automatically.</p>
+          <p>Test your domain for weaknesses.</p>
         </div>
 
         <div class="testing-name">

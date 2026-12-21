@@ -240,6 +240,8 @@
   .au-close h2{max-width:1000px;margin:0 auto 40px;font-weight:800;font-size:clamp(40px,7vw,96px);line-height:.95;letter-spacing:-0.05em;color:var(--color-text-primary);}
 
   @media (max-width:1023px){
+    /* stacked: the dot grid sits behind the picture only, fading in just above it */
+    .au-problem canvas{-webkit-mask-image:linear-gradient(transparent calc(var(--grid-top,0px) - 48px),#000 var(--grid-top,0px));mask-image:linear-gradient(transparent calc(var(--grid-top,0px) - 48px),#000 var(--grid-top,0px));}
     .au-problem .wrap{grid-template-columns:minmax(0,1fr);gap:48px;}
     .au-problem .vx-fig{width:min(480px,100%);justify-self:center;}
     .au-cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
@@ -643,7 +645,8 @@
   const GC=css('--color-border-default'),PINK=css('--color-accent-default'),RIP=css('--illo-dot-green');
   const COLS=[DC.g,DC.p,DC.a,DC.c,css('--illo-dot-blue')];
   let CW=0,CH=0;
-  function sizeCanvas(){const d=devicePixelRatio||1;CW=hero.clientWidth;CH=hero.clientHeight;cv.width=CW*d;cv.height=CH*d;cx.setTransform(d,0,0,d,0,0)}
+  function sizeCanvas(){const d=devicePixelRatio||1;CW=hero.clientWidth;CH=hero.clientHeight;cv.width=CW*d;cv.height=CH*d;cx.setTransform(d,0,0,d,0,0);
+   const fg=hero.querySelector('.vx-fig');if(fg)hero.style.setProperty('--grid-top',(fg.getBoundingClientRect().top-hero.getBoundingClientRect().top)+'px')}
   function toHero(x,y){const m=s.getScreenCTM(),h=hero.getBoundingClientRect();return[m.a*x+m.e-h.left,m.d*y+m.f-h.top,m.a]}
   // the grid is full strength during the intro; the green ripple settles each dot it passes to half (dots beyond its
   // reach ease down over the same time)

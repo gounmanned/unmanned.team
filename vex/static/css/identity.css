@@ -130,7 +130,7 @@
     height: 8px;
     border-radius: 50%;
     justify-self: center;
-    .is-live > & { background: var(--live); color: var(--live); animation: live-ping 2.4s ease-out infinite; overflow: visible; }
+    .is-live > & { background: var(--live); color: var(--live); animation: identity-ping 2.4s ease-out infinite; overflow: visible; }
     .is-idle > & { background: var(--idle); }
     .is-none > & { box-shadow: inset 0 0 0 1.5px var(--hollow); }
   }
@@ -369,3 +369,7 @@
   }
 }
 @keyframes identity-drawer-in { from { opacity: 0; transform: translateX(16px); } }
+@keyframes identity-ping {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); }
+  to   { box-shadow: 0 0 0 8px transparent; }
+}

@@ -102,50 +102,6 @@ site-header {
 .header-stats:is([data-state="active"], [data-state="alert"]) .setup-live b { color: var(--brand); }
 .header-stats[data-health="stale"] .live-dot { color: var(--text-faint); animation: none; }
 
-/* ── shared controls: .ghost and .segmented are also used by the compliance sidebar ── */
-
-.ghost {
-  all: unset;
-  display: inline-flex;
-  align-items: center;
-  border-radius: 6px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-
-.ghost:hover { background: color-mix(in srgb, var(--text-faint) 14%, transparent); color: var(--text-body); }
-.ghost:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-
-.segmented {
-  display: inline-flex;
-  padding: 2px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--text-faint) 12%, transparent);
-}
-
-.segmented button {
-  all: unset;
-  padding: 4px 12px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-faint);
-  cursor: pointer;
-  transition: color 0.15s, background 0.15s;
-}
-
-.segmented button:hover { color: var(--text-body); }
-.segmented button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
-
-.segmented button[aria-pressed="true"] {
-  background: var(--surface);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-  font-weight: 600;
-  color: var(--text-body);
-}
-
-/* Also used by the identity, audit and testing screens */
 @keyframes live-ping {
   from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); }
   to   { box-shadow: 0 0 0 8px transparent; }
@@ -430,5 +386,5 @@ body:has(.is-settling) .header-stats { visibility: hidden; }
 /* ── reduced motion ─────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .ghost, :is(.console, .header-stats) :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+  :is(.console, .header-stats) :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
 }

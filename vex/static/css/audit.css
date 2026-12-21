@@ -34,7 +34,6 @@
     color: var(--text-faint);
   }
 
-  /* The same pulse as the dashboard's live events count */
   &.tailing .audit-status {
     color: var(--text-body);
 
@@ -45,7 +44,7 @@
       border-radius: 50%;
       color: var(--brand);
       background: currentColor;
-      animation: live-ping 1.8s ease-out infinite;
+      animation: audit-ping 1.8s ease-out infinite;
     }
   }
 
@@ -159,3 +158,7 @@
 
 /* New tail rows arrive with a brief brand tint */
 @keyframes audit-arrive { from { background: color-mix(in srgb, var(--brand) 8%, transparent); } }
+@keyframes audit-ping {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); }
+  to   { box-shadow: 0 0 0 8px transparent; }
+}

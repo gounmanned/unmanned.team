@@ -66,6 +66,7 @@ class Workspace {
                 this.sidebars = {
                     signal: new SignalSidebar(state),
                     source: new SourceSidebar(state),
+                    compliance: new ComplianceSidebar(state),
                 };
 
                 this.tenant = new TenantScreen(state);

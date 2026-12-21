@@ -55,6 +55,12 @@
       <span>Identities</span>
       <span class="setup-go material-symbols-outlined" aria-hidden="true">chevron_right</span>
     </button>
+    <button type="button" class="setup-link" id="open-compliance-sidebar" title="CMMC Level 2 objectives documented">
+      <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+      <b id="compliance-count">0%</b>
+      <span>Compliant</span>
+      <span class="setup-go material-symbols-outlined" aria-hidden="true">chevron_right</span>
+    </button>
     <button type="button" class="setup-link setup-live" id="open-audit-rollup" title="Events in the last minute. Tail and search the event log.">
       <span class="live-dot" aria-hidden="true"></span>
       <b id="events-count">0</b>
@@ -286,16 +292,8 @@
         <p class="compliance-note">Every objective needs an owner and evidence. This tracks documentation, not certification.</p>
       </section>
 
-      <div class="compliance-toolbar">
-        <h3>Control families<span id="compliance-families"></span></h3>
-        <div class="compliance-filter" id="compliance-filter" role="group" aria-label="Filter objectives">
-          <button type="button" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" data-filter="open" aria-pressed="false">Needs attention</button>
-          <button type="button" data-filter="met" aria-pressed="false">Complete</button>
-        </div>
-      </div>
-
-      <div class="compliance-list" id="compliance-list" data-filter="all"></div>
+      <h3 class="compliance-heading">Control families<span id="compliance-families"></span></h3>
+      <div class="compliance-list" id="compliance-list"></div>
     </div>
   </site-sidebar>
 

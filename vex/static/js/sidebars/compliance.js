@@ -36,7 +36,6 @@ class ComplianceSidebar {
         const find = id => document.getElementById(id);
         this.list = find('compliance-list');
         this.bar = find('compliance-bar');
-        this.filter = find('compliance-filter');
         this.score = find('compliance-score');
         this.progress = find('compliance-progress');
         this.total = find('compliance-total');
@@ -67,6 +66,10 @@ class ComplianceSidebar {
             this.rows = rows;
             const families = Object.entries(Object.groupBy(rows, row => row.family));
             this.list.replaceChildren(...families.map(([code, rows]) => this.family(code, rows)));
+            if (!rows.length) {
+                const empty = Object.assign(document.createElement('p'), { className: 'compliance-empty', textContent: 'No objectives yet.' });
+                this.list.append(empty);
+            }
             this.tally();
         } catch {
             if (generation !== this.generation) return;
@@ -232,18 +235,16 @@ class ComplianceSidebar {
         this.counters.push({ host, rows, tally: host.querySelector('.tally') });
     }
 
-    // Families and practices get complete/untouched classes; the CSS filters hide by them
+    // Families and practices get .complete, which turns their dot and tally green
     tally() {
         const done = rows => rows.filter(row => ComplianceSidebar.met(row)).length;
 
         for (const { host, rows, tally } of this.counters) {
             const n = done(rows);
             host.classList.toggle('complete', n === rows.length);
-            host.classList.toggle('untouched', n === 0);
             tally.textContent = `${n}/${rows.length}`;
         }
         this.paintSummary();
-        this.empty();
     }
 
     paintSummary() {
@@ -264,40 +265,13 @@ class ComplianceSidebar {
         this.review.disabled = !remaining;
     }
 
-    empty() {
-        this.list.querySelector('.compliance-empty')?.remove();
-        const { filter } = this.list.dataset;
-        if (this.rows.some(row => filter === 'all' || (filter === 'met') === ComplianceSidebar.met(row))) return;
-
-        const el = Object.assign(document.createElement('p'), { className: 'compliance-empty' });
-        el.textContent = !this.rows.length ? 'No objectives yet.' : filter === 'open' ? 'Nothing left to document.' : 'No completed objectives yet.';
-        this.list.append(el);
-    }
-
-    // ── filters ────────────────────────────────────────────────────
-
-    show(tab) {
-        if (!tab) return;
-        this.filter.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b === tab)));
-        this.list.dataset.filter = tab.dataset.filter;
-        this.empty();
-    }
-
-    jump(code) {
-        const family = this.list.querySelector(`.family[data-family="${CSS.escape(code)}"]`);
-        if (!family) return;
-        if (!family.checkVisibility()) this.show(this.filter.querySelector('[data-filter="all"]'));
-        family.open = true;
-        family.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
-    }
-
+    // Review remaining opens the first family with objectives left and scrolls to it
     listen() {
-        this.filter.addEventListener('click', e => this.show(e.target.closest('[data-filter]')));
-
         this.review.addEventListener('click', () => {
-            this.show(this.filter.querySelector('[data-filter="open"]'));
             const family = this.list.querySelector('.family:not(.complete)');
-            if (family) this.jump(family.dataset.family);
+            if (!family) return;
+            family.open = true;
+            family.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
         });
     }
 }

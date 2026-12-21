@@ -1,7 +1,7 @@
 /* The account dashboard: header counts, the black console (job clocks + EKG) and the signal table.
    Secondary screens open from buttons workspace.js binds by id (open-*-rollup, open-*-sidebar). */
 class TenantScreen {
-    static COUNTS = '.setup-chip-count, #identity-count, #events-count';
+    static COUNTS = '.setup-chip-count, #identity-count, #compliance-count, #events-count';
 
     constructor(state) {
         this.state = state;
@@ -57,6 +57,11 @@ class TenantScreen {
             this.count('#identity-count', this.inventory, assets => {
                 this.onboarding.update(assets);
                 return assets && new Set(assets.map(a => a.asset.toLowerCase())).size;
+            }),
+            // Same rule and rounding as the compliance sidebar's score; an account without objectives shows a dash
+            this.count('#compliance-count', this.api.compliance.get(ComplianceSidebar.FRAMEWORK).catch(() => []), rows => {
+                const met = rows.filter(row => ComplianceSidebar.met(row)).length;
+                return rows.length ? `${Math.floor(met / rows.length * 100)}%` : '–';
             }),
         ]);
     }
@@ -116,12 +121,12 @@ class Console {
     // which workspace.js binds like any other open-*-rollup button.
     static JOBS = [
         { name: 'Alerts',    about: 'Ingest alerts from all data sources',                       every: 5 },
-        { name: 'Telemetry', about: 'Ingest event logs from all data sources',                   every: 10 },
+        { name: 'Traffic',   about: 'Ingest event logs from all data sources',                   every: 10 },
         { name: 'Hunt',      about: 'Proprietary log sweep using our detection engine',          every: 30 },
         { name: 'Posture',   about: 'Analyze your data sources against best practices',          hours: [0, 12] },
         { name: 'Identity',  about: 'Sync your human, AI and service accounts',                  hours: [17] },
         { name: 'Pentest',   about: 'Run an adversarial test against your exposed surface areas', hours: [21], opens: 'open-testing-rollup' },
-        { name: 'Antivirus', about: 'Scan your cloud file stores for malware',                   hours: [22] },
+        { name: 'Malware',   about: 'Scan your cloud file stores for malware',                   hours: [22] },
         { name: 'Retest',    about: 'Autoclose signals we can no longer reproduce',              hours: [4] },
         { name: 'Report',    about: 'Send a monthly breakdown of incidents, advisories, and risks', monthly: { day: 1, hour: 22 } },
     ].map(job => new Job(job));

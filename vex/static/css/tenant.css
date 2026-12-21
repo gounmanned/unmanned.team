@@ -246,6 +246,16 @@ site-header {
 
 @keyframes clock-spin { to { transform: rotate(1turn); } }
 
+/* Onboarding: clocks stopped (tenant.js shows a dash), in amber */
+.console[data-paused="true"] {
+  --paused: #f5a524;
+
+  .clock-ring::before { background: color-mix(in srgb, var(--paused) 45%, transparent); }
+  .clock-ring::after { background: var(--paused); }
+  .clock-left { color: var(--paused); }
+  .clock-name { color: color-mix(in srgb, var(--paused) 65%, transparent); }
+}
+
 /* ── ekg: a heart monitor on graph paper ────────────────────────── */
 
 .ekg {
@@ -321,38 +331,46 @@ site-header {
 #tenant-screen.is-settling > .console > *,
 body:has(.is-settling) .header-stats { visibility: hidden; }
 
-/* ── onboarding: locked page (inert is set by Onboarding.lock) ──── */
+/* ── onboarding: one instruction in the table's place ────────── */
 
-#tenant-screen > [inert]:not(.console),
-.header-stats[inert] { opacity: 0.35; }
-.console[inert] > * { opacity: 0.3; }
+#tenant-screen:has(> .onboard) #signal-section { display: none; }
 
 .onboard {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  padding: 28px 16px 32px;
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 32px 24px 12vh;   /* sits a little above center */
   text-align: center;
   color: var(--text-body);
+
+  h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+
+  p {
+    max-width: 40ch;
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--text-body) 60%, var(--surface));
+  }
 }
 
-.onboard h2 { margin: 0 0 6px; font-size: 18px; font-weight: 700; }
-.onboard p { margin: 0; font-size: 13.5px; line-height: 1.5; }
-.onboard button { all: unset; cursor: pointer; }
-.onboard button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-
-.onboard .onboard-connect {
-  margin: 18px 0 0;
-  padding: 10px 18px;
+.onboard-connect {
+  all: unset;
+  margin-top: 24px;
+  padding: 0 20px;
   border-radius: 8px;
-  background: var(--brand);
+  background: var(--text-body);
   color: var(--surface);
   font-size: 13.5px;
   font-weight: 600;
-}
+  line-height: 38px;
+  cursor: pointer;
+  transition: background 0.15s;
 
-.onboard .onboard-connect:hover { filter: brightness(0.92); }
+  &:hover { background: color-mix(in srgb, var(--text-body) 86%, var(--surface)); }
+  &:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+}
 
 /* ── responsive ─────────────────────────────────────────────────── */
 

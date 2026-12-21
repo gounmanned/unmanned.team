@@ -14,6 +14,7 @@ class TenantScreen {
         this.console = new Console(document.getElementById('overview'), {
             incidents: () => this.table.pending.has('active') ? null : this.table.threats,
             events: () => this.ekg.primed ? this.ekg.count : null,
+            paused: () => !!this.onboarding.section,
         });
     }
 
@@ -146,11 +147,12 @@ class Console {
         return `${Math.floor(s / 86400)}d`;
     }
 
-    constructor(root, { incidents, events }) {
+    constructor(root, { incidents, events, paused }) {
         this.root = root;
         this.stats = document.querySelector('.header-stats');
         this.incidents = incidents;
         this.events = events;
+        this.paused = paused;
         this.clocks = Console.JOBS.map(job => this.clock(job));
 
         this.tick();
@@ -198,8 +200,20 @@ class Console {
             : events >= Console.ACTIVE ? 'active' : 'quiet');
     }
 
+    // While onboarding there's nothing to run against: every clock stops at a dash
     paintClocks(now) {
+        const paused = this.paused();
+        if (this.root.dataset.paused !== String(paused)) this.root.dataset.paused = paused;
+
         for (const { job, li, ring, left } of this.clocks) {
+            if (paused) {
+                li.classList.remove('is-running');
+                ring.style.setProperty('--done', 0);
+                Console.set(left, '–');
+                li.title = `${job.name}: ${job.about}. Paused until your identities arrive.`;
+                continue;
+            }
+
             const [prev, next] = job.around(now);
             const running = now - prev < Console.RUNNING;
 
@@ -396,22 +410,18 @@ class Ekg {
     }
 }
 
-/* An account with no identities yet: show the connect prompt and lock everything else. */
+/* An account with no identities yet: one instruction takes the table's place (tenant.css hides
+   #signal-section while .onboard is in the page). Identities sync once an IdP source is connected. */
 class Onboarding {
-    static LOCKED = '#tenant-screen > :not(.onboard), .header-stats';
-
     reset() {
         this.section?.remove();
         this.section = null;
-        this.lock(false);
     }
 
     update(assets) {
         if (!assets) return;
         if (assets.length) return this.reset();
-
         this.show();
-        this.lock(true);
     }
 
     show() {
@@ -421,9 +431,5 @@ class Onboarding {
         this.section = template.content.firstElementChild.cloneNode(true);
         this.section.querySelector('.onboard-connect').addEventListener('click', () => document.getElementById('open-source-sidebar').click());
         template.after(this.section);
-    }
-
-    lock(locked) {
-        document.querySelectorAll(Onboarding.LOCKED).forEach(el => el.inert = locked);
     }
 }

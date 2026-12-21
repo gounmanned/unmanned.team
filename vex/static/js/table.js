@@ -136,12 +136,9 @@ class Table {
         return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
     }
 
-    async open(signal) {
-        await SiteSpinner.withLoading(async () => {
-            Workspace.sidebars.signal.reset();
-            Workspace.sidebars.signal.inject(signal, await this.api.signals.get(signal.id));
-            document.getElementById('signal-sidebar').show();
-        });
+    // The signal sidebar is self-contained: it takes the signal's key and loads and shows itself
+    open({ account, id }) {
+        document.dispatchEvent(new CustomEvent('signal:open', { detail: { account, id } }));
     }
 
     async move(signal, status) {
@@ -446,6 +443,24 @@ class Table {
         return date.toLocaleString(undefined, { year, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     }
 
+    static technique(signal) {
+        const code = String(signal.metadata?.mitre ?? '').trim().toUpperCase();
+        return /^T\d{4}(\.\d{3})?$/.test(code) ? code : null;
+    }
+
+    static attack(code) {
+        return `https://attack.mitre.org/techniques/${code.replace('.', '/')}/`;
+    }
+
+    static json(text) {
+        try {
+            const value = JSON.parse(text);
+            return typeof value === 'object' && value ? JSON.stringify(value, null, 2) : null;
+        } catch {
+            return null;
+        }
+    }
+
     static avatar(source) {
         const esc = Workspace.esc;
         return `<img class="avatar" src="${esc(Workspace.avatar(source))}" alt="${esc(source)}" title="${esc(source)}" onerror="Workspace.agent(this)">`;
@@ -504,7 +519,7 @@ class Table {
         const open = !many || this.expanded.get(id);
         const off = detail.running ? 'disabled' : '';
         const risk = Workspace.risk(signal.metadata?.threat);
-        const mitre = SignalSidebar.technique(signal);
+        const mitre = Table.technique(signal);
 
         return `
             <li class="incident ${open ? 'is-open' : ''}" data-id="${esc(id)}" tabindex="0">
@@ -516,7 +531,7 @@ class Table {
                             ${risk ? `<span class="risk" data-risk="${risk.level}" title="${risk.label}">${risk.pct}% likely malicious</span>` : ''}
                             <span>${esc(signal.asset)}</span>
                             <span>started <span data-ago="${esc(signal.created)}" title="${Workspace.date(signal.created, true)}"></span></span>
-                            ${mitre ? `<a href="${SignalSidebar.attack(mitre)}" target="_blank" rel="noopener" title="How this could be exploited, on MITRE ATT&amp;CK">${mitre}</a>` : ''}
+                            ${mitre ? `<a href="${Table.attack(mitre)}" target="_blank" rel="noopener" title="How this could be exploited, on MITRE ATT&amp;CK">${mitre}</a>` : ''}
                         </p>
                     </div>
                     ${open ? `
@@ -552,7 +567,7 @@ class Table {
     }
 
     text(key, value) {
-        const json = SignalSidebar.json(value);
+        const json = Table.json(value);
         if (!json) return this.fold(key, Markdown.parse(value ?? ''));
 
         const esc = Workspace.esc;

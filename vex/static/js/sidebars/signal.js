@@ -1,152 +1,18 @@
 /* The signal sidebar: one signal's thread of updates, with next steps (investigate, fix, close).
-   Opened by Table.open() via inject(); opened empty by "Import signal" to create one. */
-const isOpen = (status) => !status.startsWith("C");
-
+   Self-contained: it opens itself for a 'signal:open' event (detail: { account, id }), and opens blank
+   from "Import signal" (workspace.js calls reload()) to create one. */
 class SignalSidebar {
-    static RECOMMEND = [
-        { status: "R2", label: "Run investigation", when: isOpen, primary: true },
-        { status: "R3", label: "Fix", when: isOpen },
-    ];
-
-    static CLOSES = [
-        { status: "CH", label: "Resolve", when: isOpen },
-        { status: "CR", label: "Accept risk", when: isOpen },
-        { status: "OB", label: "Reopen", when: (s) => !isOpen(s) },
-    ];
-
+    static NEXT = { R2: "Run investigation", R3: "Fix" };   // agent actions while open; the first is primary
+    static CLOSE = { CH: "Resolve", CR: "Accept risk" };
     static CLOSED_AS = { CH: "resolved", CR: "accepted risk", CV: "auto-closed" };
 
-    constructor(state) {
-        this.state = state;
-        this.api = state.api;
-        this.listen();
-    }
+    static POLL = 3750;
+    static SETTLE_TRIES = 8;   // about 30s for the backend to move the signal out of R2/R3
 
-    reset() {
-        document.getElementById("updates").replaceChildren();
-        document.getElementById("reply-form").reset();
-    }
-
-    reload() {
-        this.reset();
-        this.signal = { id: null, status: "OB" };
-        this.render();
-    }
-
-    inject(signal, updates) {
-        this.signal = this.state.signals[signal.account][signal.id];
-        this.render();
-        this.add(this.signal, this.signal.created);
-
-        updates.sort((a, b) => new Date(a.updated) - new Date(b.updated)).forEach((update) => this.add(update));
-        document.getElementById("next-turn").scrollIntoView({ block: "end" });
-        document.dispatchEvent(new CustomEvent("page:reload"));
-    }
-
-    render() {
-        const isNew = !this.signal.id;
-        const risk = isNew ? null : Workspace.risk(this.signal.metadata?.threat);
-
-        const sidebar = document.getElementById("signal-sidebar");
-        sidebar.classList.toggle("is-new", isNew);
-        if (risk) sidebar.dataset.risk = risk.level;
-        else delete sidebar.dataset.risk;
-
-        const label = document.getElementById("signal-label");
-        label.textContent = isNew ? "New signal" : this.signal.name || "Signal";
-        label.title = label.textContent;
-
-        const threat = document.getElementById("signal-threat");
-        threat.hidden = !risk;
-        if (risk) {
-            threat.textContent = `${risk.pct}% likely malicious`;
-            threat.title = risk.label;
-        }
-
-        document.getElementById("response").placeholder = isNew ? "What happened, where, and what needs to be done?" : "Add context";
-        this.renderMeta(isNew);
-        this.renderTurn();
-    }
-
-    renderMeta(isNew) {
-        const code = isNew ? null : SignalSidebar.technique(this.signal);
-        const mitre = document.getElementById("signal-mitre");
-        mitre.hidden = !code;
-        if (!code) return;
-
-        mitre.href = SignalSidebar.attack(code);
-        mitre.title = "How this could be exploited, on MITRE ATT&CK";
-        mitre.textContent = code;
-    }
-
-    renderTurn() {
-        const { status } = this.signal;
-        const open = isOpen(status);
-
-        document.getElementById("next-turn-prompt").textContent = !open
-            ? `This has been ${SignalSidebar.CLOSED_AS[status]}.`
-            : status === "OB" ? "How do you want to handle this?" : "What's next?";
-
-        const choices = SignalSidebar.RECOMMEND.filter((c) => c.when(status)).map((c) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "choice";
-            button.classList.toggle("is-primary", !!c.primary);
-            button.dataset.status = c.status;
-            button.textContent = c.label;
-            return button;
-        });
-
-        document.getElementById("next-turn-choices").replaceChildren(...choices);
-
-        const closes = SignalSidebar.CLOSES.filter((c) => c.when(status)).flatMap((c, i) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.dataset.status = c.status;
-            button.textContent = c.label;
-            return i ? [" · ", button] : [button];
-        });
-
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "is-danger";
-        remove.dataset.delete = "";
-        remove.textContent = "Delete";
-
-        document.getElementById("next-turn-closes").replaceChildren(...closes, " · ", remove);
-    }
-
-    add(update, when = update.updated) {
-        const li = document.createElement("li");
-        li.innerHTML = `
-            <img class="avatar" alt="">
-            <div class="message">
-                <div class="meta">
-                    <span class="sender"></span>
-                    <time class="timestamp"></time>
-                </div>
-                <div class="body markdown"></div>
-            </div>`;
-
-        const avatar = li.querySelector(".avatar");
-        avatar.onerror = () => Workspace.agent(avatar);
-        avatar.src = Workspace.avatar(update.source);
-
-        const timestamp = li.querySelector(".timestamp");
-        timestamp.textContent = Workspace.date(when, true);
-        timestamp.dateTime = when ?? "";
-
-        li.querySelector(".sender").textContent = update.source;
-
-        const body = li.querySelector(".body");
-        const json = SignalSidebar.json(update.value);
-        if (json) body.replaceChildren(Object.assign(document.createElement("pre"), { textContent: json }));
-        else body.innerHTML = Markdown.parse(update.value ?? "");
-
-        document.getElementById("updates").append(li);
-        document.getElementById("response").value = "";
-        li.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+    static isOpen = (status) => !status.startsWith("C");
+    static wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    static emit = (name) => document.dispatchEvent(new CustomEvent(name));
+    static close = () => document.querySelector("site-overlay").click();
 
     static technique(signal) {
         const code = String(signal.metadata?.mitre ?? "").trim().toUpperCase();
@@ -166,30 +32,172 @@ class SignalSidebar {
         }
     }
 
+    static button(label, data, className = "") {
+        const button = Object.assign(document.createElement("button"), { type: "button", className, textContent: label });
+        Object.assign(button.dataset, data);
+        return button;
+    }
+
+    constructor(state) {
+        this.state = state;
+        this.api = state.api;
+
+        const find = (id) => document.getElementById(id);
+        this.sidebar = find("signal-sidebar");
+        this.label = find("signal-label");
+        this.mitre = find("signal-mitre");
+        this.threat = find("signal-threat");
+        this.updates = find("updates");
+        this.turn = find("next-turn");
+        this.prompt = find("next-turn-prompt");
+        this.choices = find("next-turn-choices");
+        this.closes = find("next-turn-closes");
+        this.form = find("reply-form");
+        this.response = find("response");
+        this.asset = find("signal-asset");
+        this.source = find("signal-source");
+        this.due = find("signal-due");
+        this.save = find("signal-save");
+
+        this.listen();
+    }
+
+    reset() {
+        this.updates.replaceChildren();
+        this.form.reset();
+    }
+
+    reload() {
+        this.reset();
+        this.signal = { id: null, status: "OB" };
+        this.render();
+    }
+
+    async open({ account, id }) {
+        await SiteSpinner.withLoading(async () => {
+            const updates = await this.api.signals.get(id);
+            this.reset();
+            this.signal = this.state.signals[account][id];
+            this.render();
+            this.add(this.signal, this.signal.created);
+            updates.sort((a, b) => new Date(a.updated) - new Date(b.updated)).forEach((update) => this.add(update));
+
+            this.sidebar.show();
+            this.turn.scrollIntoView({ block: "end" });
+        });
+        SignalSidebar.emit("page:reload");
+    }
+
+    // ── render ─────────────────────────────────────────────────────
+
+    render() {
+        const isNew = !this.signal.id;
+        const risk = isNew ? null : Workspace.risk(this.signal.metadata?.threat);
+        const code = isNew ? null : SignalSidebar.technique(this.signal);
+
+        this.sidebar.classList.toggle("is-new", isNew);
+        if (risk) this.sidebar.dataset.risk = risk.level;
+        else delete this.sidebar.dataset.risk;
+
+        this.label.textContent = this.label.title = isNew ? "New signal" : this.signal.name || "Signal";
+
+        this.threat.hidden = !risk;
+        if (risk) Object.assign(this.threat, { textContent: `${risk.pct}% likely malicious`, title: risk.label });
+
+        this.mitre.hidden = !code;
+        if (code) Object.assign(this.mitre, { textContent: code, href: SignalSidebar.attack(code), title: "How this could be exploited, on MITRE ATT&CK" });
+
+        this.response.placeholder = isNew ? "What happened, where, and what needs to be done?" : "Add context";
+        this.renderTurn();
+    }
+
+    // The assistant's turn at the end of the thread: a prompt, agent actions, then close links and Delete
+    renderTurn() {
+        const { status } = this.signal;
+        const open = SignalSidebar.isOpen(status);
+        const { button } = SignalSidebar;
+
+        this.prompt.textContent = !open ? `This has been ${SignalSidebar.CLOSED_AS[status]}.`
+            : status === "OB" ? "How do you want to handle this?" : "What's next?";
+
+        const next = open ? Object.entries(SignalSidebar.NEXT) : [];
+        this.choices.replaceChildren(...next.map(([code, label], i) => button(label, { status: code }, i ? "choice" : "choice is-primary")));
+
+        const closes = open ? Object.entries(SignalSidebar.CLOSE) : [["OB", "Reopen"]];
+        const links = [...closes.map(([code, label]) => button(label, { status: code })), button("Delete", { delete: "" }, "is-danger")];
+        this.closes.replaceChildren(...links.flatMap((link, i) => (i ? [" · ", link] : [link])));
+    }
+
+    add(update, when = update.updated) {
+        const li = document.createElement("li");
+        li.innerHTML = `
+            <img class="avatar" alt="">
+            <div class="message">
+                <div class="meta">
+                    <span class="sender"></span>
+                    <time class="timestamp"></time>
+                </div>
+                <div class="body markdown"></div>
+            </div>`;
+
+        const avatar = li.querySelector(".avatar");
+        avatar.onerror = () => Workspace.agent(avatar);
+        avatar.src = Workspace.avatar(update.source);
+
+        li.querySelector(".sender").textContent = update.source;
+        Object.assign(li.querySelector(".timestamp"), { textContent: Workspace.date(when, true), dateTime: when ?? "" });
+
+        const body = li.querySelector(".body");
+        const json = SignalSidebar.json(update.value);
+        if (json) body.replaceChildren(Object.assign(document.createElement("pre"), { textContent: json }));
+        else body.innerHTML = Markdown.parse(update.value ?? "");
+
+        this.updates.append(li);
+        li.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    thinking() {
+        const li = document.createElement("li");
+        li.innerHTML = `
+            <img class="avatar" alt="">
+            <div class="message">
+                <div class="meta"><span class="sender"></span></div>
+                <div class="body thinking">${SiteSpinner.inline} Working...</div>
+            </div>`;
+
+        li.querySelector(".avatar").src = APP.logo;
+        li.querySelector(".sender").textContent = APP.name;
+        this.updates.append(li);
+        li.scrollIntoView({ block: "nearest" });
+        return li;
+    }
+
+    // ── actions ────────────────────────────────────────────────────
+
     async note() {
-        const value = document.getElementById("response").value.trim();
+        const value = this.response.value.trim();
         if (!value) return;
+
         await SiteSpinner.withLoading(async () => {
             this.add(await this.api.signals.update(this.signal.id, value));
+            this.response.value = "";
         });
     }
 
     async create() {
-        const asset = document.getElementById("signal-asset");
-        if (!asset.reportValidity()) return;
-
-        const due = document.getElementById("signal-due").value;
+        if (!this.asset.reportValidity()) return;
+        const due = this.due.value;
 
         await SiteSpinner.withLoading(async () => {
             await this.api.signals.create({
                 status: this.signal.status,
-                asset: asset.value.trim(),
-                source: document.getElementById("signal-source").value.trim(),
-                value: document.getElementById("response").value.trim(),
+                asset: this.asset.value.trim(),
+                source: this.source.value.trim(),
+                value: this.response.value.trim(),
                 ...(due && { due: new Date(due).toISOString() }),
             });
-            document.dispatchEvent(new CustomEvent("page:reload"));
-            document.querySelector("site-overlay").click();
+            SignalSidebar.emit("page:reload");
+            SignalSidebar.close();
         });
     }
 
@@ -197,72 +205,80 @@ class SignalSidebar {
         await this.note();
         if (status.startsWith("R")) return this.ask(status);
 
-        await SiteSpinner.withLoading(async () => {
-            const signal = await this.api.signals.patch(this.signal.id, { status });
-            this.state.signals[signal.account][signal.id] = signal;
-            this.signal = signal;
-            this.render();
-            document.dispatchEvent(new CustomEvent("page:reload"));
-        });
-        if (!isOpen(status)) document.querySelector("site-overlay").click();
+        await SiteSpinner.withLoading(async () => this.apply(await this.api.signals.patch(this.signal.id, { status })));
+        if (!SignalSidebar.isOpen(status)) SignalSidebar.close();
     }
 
-    // Hands the signal to the agent (R2/R3) and polls until its reply lands
+    // Takes a newer copy of the signal into app state, the sidebar and the dashboard
+    apply(signal) {
+        this.state.track(signal);
+        this.signal = signal;
+        this.render();
+        SignalSidebar.emit("page:reload");
+    }
+
+    // Hands the signal to the agent (R2/R3), polls until its reply lands, then picks up the new status
     async ask(status) {
-        const sidebar = document.getElementById("signal-sidebar");
-        sidebar.classList.add("is-busy");
+        const { id } = this.signal;
+        const thinking = this.thinking();
+        this.sidebar.classList.add("is-busy");
 
-        const thinking = document.createElement("li");
-        thinking.innerHTML = `
-            <img class="avatar" alt="">
-            <div class="message">
-                <div class="meta"><span class="sender"></span></div>
-                <div class="body thinking">${SiteSpinner.inline} Working...</div>
-            </div>`;
-
-        thinking.querySelector(".avatar").src = APP.logo;
-        thinking.querySelector(".sender").textContent = APP.name;
-        document.getElementById("updates").append(thinking);
-        thinking.scrollIntoView({ block: "nearest" });
-
-        const seen = (await this.api.signals.get(this.signal.id)).length;
-        await this.api.signals.patch(this.signal.id, { status });
+        const seen = (await this.api.signals.get(id)).length;
+        await this.api.signals.patch(id, { status });
         this.signal.status = status;
         this.renderTurn();
 
         while (thinking.isConnected) {
-            await new Promise((r) => setTimeout(r, 3750));
-            const updates = await this.api.signals.get(this.signal.id);
-            if (updates.length > seen) {
-                thinking.remove();
-                updates.slice(seen).forEach((u) => this.add(u));
-            }
+            await SignalSidebar.wait(SignalSidebar.POLL);
+            const updates = await this.api.signals.get(id);
+            if (updates.length <= seen) continue;
+
+            thinking.remove();
+            updates.slice(seen).forEach((update) => this.add(update));
         }
 
-        sidebar.classList.remove("is-busy");
-        document.getElementById("next-turn").scrollIntoView({ behavior: "smooth", block: "end" });
+        const latest = await this.settle(this.signal);
+        if (latest?.id === this.signal.id) this.apply(latest);
+
+        this.sidebar.classList.remove("is-busy");
+        this.turn.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+
+    // After the agent replies, the backend restores the signal's status or closes it (CV, CH, CR).
+    // Today's signals always include it, so list them into app state until it leaves R2/R3.
+    async settle({ account, id }) {
+        const today = new Date().toISOString().slice(0, 10);
+
+        for (let i = 0; i < SignalSidebar.SETTLE_TRIES && this.signal.id === id; i++) {
+            await this.api.signals.list(`date=${today}`, new CustomEvent("signal:latest"));
+            const latest = this.state.signals[account]?.[id];
+            if (latest && !latest.status.startsWith("R")) return latest;
+            await SignalSidebar.wait(SignalSidebar.POLL);
+        }
     }
 
     async delete() {
         const { id, account } = this.signal;
+
         await SiteSpinner.withLoading(async () => {
             await this.api.signals.delete(id);
             delete this.state.signals[account][id];
-            document.dispatchEvent(new CustomEvent("page:reset"));
-            document.querySelector("site-overlay").click();
+            SignalSidebar.emit("page:reset");
+            SignalSidebar.close();
         });
     }
 
     listen() {
-        document.getElementById("signal-save").addEventListener("click", () => {
-            this.signal.id ? this.note() : this.create();
-        });
+        document.addEventListener("signal:open", ({ detail }) => this.open(detail));
+        document.addEventListener("signal:latest", ({ signal }) => this.state.track(signal));
 
-        document.getElementById("next-turn").addEventListener("click", (ev) => {
-            if (ev.target.closest("button[data-delete]")) return this.delete();
+        this.save.addEventListener("click", () => (this.signal.id ? this.note() : this.create()));
 
-            const button = ev.target.closest("button[data-status]");
-            if (button) this.decide(button.dataset.status);
+        this.turn.addEventListener("click", (e) => {
+            const button = e.target.closest("button");
+            if (!button) return;
+            if ("delete" in button.dataset) return this.delete();
+            if (button.dataset.status) this.decide(button.dataset.status);
         });
     }
 }

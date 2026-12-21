@@ -22,7 +22,8 @@ class Table {
         R2: 'Investigation started',
     };
 
-    static DAY = 24 * 3600000;
+    static HOUR = 3600000;
+    static AUTOCLOSE = 96;   // hours unseen before the backend closes an advisory
     static DETAIL_TTL = 60000;
     static INVESTIGATE = 'R2';
     static INVESTIGATE_POLL = 10000;
@@ -481,9 +482,9 @@ class Table {
     }
 
     advisories(signal) {
-        const age = Date.now() - Workspace.time(signal.updated);
-        const days = Math.ceil((7 * Table.DAY - age) / Table.DAY);
-        const seen = age < Table.DAY ? 'Last seen today' : `Auto close in ${days}d`;
+        const hours = (Date.now() - Workspace.time(signal.updated)) / Table.HOUR;
+        const left = Math.ceil(Table.AUTOCLOSE - hours);
+        const seen = hours < 24 ? 'Last seen today' : left > 0 ? `Auto close in ${left}h` : 'Auto closing soon';
 
         const button = (status, icon, label) => `
             <button type="button" data-do="move" data-arg="${status}" title="${label}" aria-label="${label}">

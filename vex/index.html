@@ -131,11 +131,8 @@
 
   <site-rollup id="identity-screen">
     <header class="identity-head">
-      <span class="material-symbols-outlined identity-head-icon">fingerprint</span>
-      <div class="identity-head-text">
-        <h2>Identities</h2>
-        <p>Every person and device we monitor.</p>
-      </div>
+      <h2>Identities</h2>
+      <p>Every person and device we monitor.</p>
       <div class="identity-stats" id="identity-stats"></div>
     </header>
 
@@ -151,51 +148,44 @@
   </site-rollup>
 
   <site-rollup id="audit-screen">
-    <div class="audit-banner">
-      <span class="material-symbols-outlined audit-banner-icon">manage_search</span>
-      <div class="audit-banner-copy">
-        <h2 class="audit-banner-title">Audit log</h2>
-        <p class="audit-banner-text">Search every event collected from your sources and dots.</p>
-      </div>
-    </div>
+    <header class="audit-head">
+      <h2>Real-time events</h2>
+      <p>Every event collected from your sources and dots.</p>
+      <span class="audit-status" id="audit-status"></span>
+    </header>
 
     <form class="audit-search" id="audit-search" role="search" autocomplete="off">
       <span class="material-symbols-outlined">search</span>
-      <input type="text" id="audit-search-input" placeholder="Search by keyword" enterkeyhint="search" spellcheck="false">
-      <span class="audit-tailing">Tail</span>
+      <input type="text" id="audit-search-input" placeholder="Search all events" aria-label="Search all events" enterkeyhint="search" spellcheck="false">
     </form>
 
+    <div class="audit-cols" aria-hidden="true"><span>Time</span><span>Session</span><span>Group</span><span>Message</span></div>
     <ul class="audit-results" id="audit-results"></ul>
   </site-rollup>
 
   <site-rollup id="testing-screen">
     <div class="testing-shell">
-      <div class="testing-power" id="aof-bar" data-state="loading">
-        <span class="testing-power-dot" aria-hidden="true"></span>
-        <p id="aof-text" role="status"></p>
-        <button type="button" id="aof-action" aria-describedby="aof-text" hidden></button>
-      </div>
-
       <header class="testing-head">
+        <h2>Penetration tests</h2>
+        <p>Unauthenticated tests against your exposed surface areas.</p>
+        <span class="testing-range" id="testing-range"></span>
+      </header>
+
+      <section class="testing-launch">
         <div class="testing-welcome">
-          <h2>Run a test</h2>
-          <p>Test your domain for weaknesses.</p>
+          <h3>Run your first test</h3>
+          <p>Enter a domain and we'll probe it for unauthenticated ways in.</p>
         </div>
-
-        <div class="testing-name">
-          <h2>Active sessions</h2>
-          <p id="testing-range"></p>
-        </div>
-
         <form class="testing-form" id="testing-form" autocomplete="off">
           <div class="testing-field">
-            <input type="text" id="testing-target" placeholder="example.com" aria-label="Domain to test" inputmode="url" enterkeyhint="go"
+            <span class="material-symbols-outlined" aria-hidden="true">radar</span>
+            <input type="text" id="testing-target" placeholder="Domain to test, like example.com" aria-label="Domain to test" inputmode="url" enterkeyhint="go"
                    spellcheck="false" autocapitalize="off" aria-describedby="testing-error">
             <button type="submit" class="testing-run" id="testing-run">Launch</button>
           </div>
           <p class="testing-error" id="testing-error" role="alert"></p>
         </form>
-      </header>
+      </section>
 
       <div class="testing-body">
         <aside class="testing-aside" aria-label="Tests">
@@ -232,13 +222,8 @@
 
   <site-sidebar id="signal-sidebar">
     <header class="signal-banner">
-      <span class="material-symbols-outlined" id="signal-icon">notifications</span>
       <span class="banner-label" id="signal-label"></span>
-      <a class="banner-mitre" id="signal-mitre" target="_blank" rel="noopener" hidden>
-        <span class="banner-mitre-label">ATT&amp;CK</span>
-        <b></b>
-        <span class="material-symbols-outlined">open_in_new</span>
-      </a>
+      <a class="banner-mitre" id="signal-mitre" target="_blank" rel="noopener" hidden></a>
       <span class="banner-threat" id="signal-threat" hidden></span>
     </header>
 
@@ -283,11 +268,8 @@
 
   <site-sidebar id="source-sidebar">
     <header class="source-banner">
-      <span class="material-symbols-outlined source-banner-icon">sensors</span>
-      <div class="source-banner-text">
-        <h2 class="source-banner-title">Data sources</h2>
-        <p class="source-banner-desc">Connect your tools to give your SOC visibility.</p>
-      </div>
+      <h2 class="source-banner-title">Data sources</h2>
+      <p class="source-banner-desc">Connect your tools to give your SOC visibility.</p>
     </header>
 
     <div class="container" id="source-wrap"></div>
@@ -295,31 +277,29 @@
 
   <site-sidebar id="compliance-sidebar">
     <header class="compliance-banner">
-      <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
-      <span class="banner-label">CMMC Level 2</span>
-      <span class="banner-count" id="compliance-total"></span>
+      <h2>Compliance</h2>
+      <p>CMMC Level 2</p>
+      <span class="compliance-total" id="compliance-total"></span>
     </header>
+
     <div class="container" id="compliance-wrap">
-      <section class="compliance-intro">
-        <img class="avatar" data-brand-logo alt="">
-        <div class="message">
-          <div class="meta"><span class="sender" data-brand-name></span><span class="intro-tag">Compliance</span></div>
-          <h2 id="compliance-headline"></h2>
-          <p class="compliance-guide">Every policy needs an owner and evidence. Our built-in security protections and response policies give you a foundation to build on.</p>
-          <div class="compliance-strip" id="compliance-bar" role="progressbar" aria-label="Documentation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-          <p class="compliance-note" id="compliance-progress" aria-live="polite"></p>
-          <button type="button" class="choice is-primary" id="compliance-review" disabled>Review remaining objectives</button>
-          <p class="compliance-note">Tracks policy documentation, not certification status.</p>
-        </div>
+      <section class="compliance-summary">
+        <p class="compliance-score"><b id="compliance-score">—</b>documented</p>
+        <button type="button" class="compliance-button is-primary" id="compliance-review" disabled>Review remaining</button>
+        <div class="compliance-bar" id="compliance-bar" role="progressbar" aria-label="Documentation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        <p class="compliance-progress" id="compliance-progress" aria-live="polite"></p>
+        <p class="compliance-note">Every objective needs an owner and evidence. This tracks documentation, not certification.</p>
       </section>
+
       <div class="compliance-toolbar">
-        <div class="family-heading"><strong>Control families</strong><span><span id="compliance-families">—</span> complete</span></div>
-        <div class="segmented" id="compliance-filter" role="group" aria-label="Filter objectives">
+        <h3>Control families<span id="compliance-families"></span></h3>
+        <div class="compliance-filter" id="compliance-filter" role="group" aria-label="Filter objectives">
           <button type="button" data-filter="all" aria-pressed="true">All</button>
           <button type="button" data-filter="open" aria-pressed="false">Needs attention</button>
           <button type="button" data-filter="met" aria-pressed="false">Complete</button>
         </div>
       </div>
+
       <div class="compliance-list" id="compliance-list" data-filter="all"></div>
     </div>
   </site-sidebar>

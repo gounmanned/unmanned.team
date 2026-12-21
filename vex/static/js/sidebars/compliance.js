@@ -1,4 +1,9 @@
+/* The compliance sidebar: CMMC Level 2 objectives, grouped by family then practice. An objective is met
+   once it has an owner and an http(s) evidence link. Objectives owned by OWNER are provided by the SOC;
+   the user can override any objective's owner and evidence, or reset it to the default. */
 class ComplianceSidebar {
+    static FRAMEWORK = 'cmmc';
+    static OWNER = 'security@vex.unmanned.team';
     static FAMILIES = {
         AC: 'Access Control', AT: 'Awareness and Training', AU: 'Audit and Accountability',
         CM: 'Configuration Management', IA: 'Identification and Authentication',
@@ -8,39 +13,37 @@ class ComplianceSidebar {
         SI: 'System and Information Integrity',
     };
 
-    static OWNER = 'security@vex.unmanned.team';
-
-    static provided(row) {
-        return this.met(row) && row.owner.trim().toLowerCase() === this.OWNER;
-    }
-
     static url(value) {
         try {
             const url = new URL(value);
             return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
-        } catch { return ''; }
+        } catch {
+            return '';
+        }
     }
 
     static met(row) {
         return Boolean(row.owner?.trim() && this.url(row.evidence));
     }
 
+    static provided(row) {
+        return this.met(row) && row.owner.trim().toLowerCase() === this.OWNER;
+    }
+
     constructor(state) {
         this.api = state.api;
-        this.list = document.getElementById('compliance-list');
-        this.strip = document.getElementById('compliance-bar');
-        this.filter = document.getElementById('compliance-filter');
-        this.progress = document.getElementById('compliance-progress');
-        this.headline = document.getElementById('compliance-headline');
-        this.total = document.getElementById('compliance-total');
-        this.families = document.getElementById('compliance-families');
-        this.review = document.getElementById('compliance-review');
-        this.filter.addEventListener('click', e => this.show(e.target.closest('[data-filter]')));
-        this.review.addEventListener('click', () => {
-            this.show(this.filter.querySelector('[data-filter="open"]'));
-            const family = this.list.querySelector('.family:not(.complete)');
-            if (family) this.jump(family.dataset.family);
-        });
+
+        const find = id => document.getElementById(id);
+        this.list = find('compliance-list');
+        this.bar = find('compliance-bar');
+        this.filter = find('compliance-filter');
+        this.score = find('compliance-score');
+        this.progress = find('compliance-progress');
+        this.total = find('compliance-total');
+        this.families = find('compliance-families');
+        this.review = find('compliance-review');
+
+        this.listen();
         this.reset();
     }
 
@@ -53,53 +56,48 @@ class ComplianceSidebar {
     async reload() {
         this.reset();
         const generation = this.generation;
-        this.strip.style.setProperty('--pct', '0%');
-        this.strip.setAttribute('aria-valuenow', '0');
-        this.headline.textContent = '';
-        this.total.textContent = '';
-        this.families.textContent = '—';
-        this.review.disabled = true;
-        this.review.hidden = false;
-        this.progress.textContent = '';
         this.list.replaceChildren();
         this.list.setAttribute('aria-busy', 'true');
+        this.paintSummary();
+
         try {
-            const rows = await this.api.compliance.get('cmmc');
+            const rows = await this.api.compliance.get(ComplianceSidebar.FRAMEWORK);
             if (generation !== this.generation) return;
-            if (!Array.isArray(rows)) throw new Error('Invalid compliance response');
+
             this.rows = rows;
             const families = Object.entries(Object.groupBy(rows, row => row.family));
             this.list.replaceChildren(...families.map(([code, rows]) => this.family(code, rows)));
             this.tally();
-        } catch (error) {
+        } catch {
             if (generation !== this.generation) return;
-            this.progress.textContent = 'Unable to load objectives. Please try again.';
-            const retry = document.createElement('button');
-            retry.type = 'button';
-            retry.className = 'ghost';
-            retry.textContent = 'Retry';
-            retry.onclick = () => this.reload();
+            this.progress.textContent = 'Objectives could not be loaded.';
+            const retry = Object.assign(document.createElement('button'), { type: 'button', className: 'compliance-button', textContent: 'Try again' });
+            retry.addEventListener('click', () => this.reload());
             this.list.replaceChildren(retry);
         } finally {
             if (generation === this.generation) this.list.removeAttribute('aria-busy');
         }
     }
 
-    browse() { return this.reload(); }
+    // ── templates ──────────────────────────────────────────────────
 
     family(code, rows) {
         const esc = Workspace.esc;
         const el = document.createElement('details');
         el.className = 'family';
         el.dataset.family = code;
-        el.innerHTML = `<summary class="family-head">
-            <span class="material-symbols-outlined family-status" aria-hidden="true">pending</span>
-            <span class="family-name">${esc(ComplianceSidebar.FAMILIES[code] ?? code)}<small>${esc(code)}</small></span>
-            <span class="meter" aria-hidden="true"></span><span class="tally"></span>
-            <span class="material-symbols-outlined family-chevron" aria-hidden="true">expand_more</span>
-        </summary><div class="practices"></div>`;
-        this.counter(el, rows);
-        el.querySelector('.practices').append(...Object.values(Object.groupBy(rows, row => row.practice_id)).map(rows => this.practice(rows)));
+        el.innerHTML = `
+            <summary class="family-head">
+                <span class="compliance-dot" aria-hidden="true"></span>
+                <span class="family-name">${esc(ComplianceSidebar.FAMILIES[code] ?? code)}<small>${esc(code)}</small></span>
+                <span class="tally"></span>
+                <span class="material-symbols-outlined family-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="practices"></div>`;
+
+        const practices = Object.values(Object.groupBy(rows, row => row.practice_id));
+        el.querySelector('.practices').append(...practices.map(rows => this.practice(rows)));
+        this.count(el, rows);
         return el;
     }
 
@@ -108,158 +106,175 @@ class ComplianceSidebar {
         const [first] = rows;
         const el = document.createElement('section');
         el.className = 'practice';
-        el.innerHTML = `<header class="practice-head">
-            <span class="practice-id">${esc(first.practice_id)}</span>
-            <span class="meter" aria-hidden="true"></span><span class="tally"></span>
-            <p class="practice-text">${esc(first.requirement_text)}</p>
-        </header><ol class="objectives"></ol>`;
-        this.counter(el, rows);
+        el.innerHTML = `
+            <header class="practice-head">
+                <span class="practice-id">${esc(first.practice_id)}</span>
+                <span class="tally"></span>
+                <p class="practice-text">${esc(first.requirement_text)}</p>
+            </header>
+            <ol class="objectives"></ol>`;
+
         el.querySelector('.objectives').append(...rows.map(row => this.objective(row)));
+        this.count(el, rows);
         return el;
     }
 
+    // Each objective manages itself: view, edit (or override), save, cancel and reset
     objective(row) {
         const esc = Workspace.esc;
         const item = document.createElement('li');
         item.className = 'objective';
-        item.innerHTML = `<div class="objective-main">
-            <span class="material-symbols-outlined objective-status"></span>
-            <span class="objective-id">${esc(row.objective_id)} <span class="objective-source"></span></span>
-            <span class="objective-text">${esc(row.assessment_objective)}</span>
-        </div><div class="objective-actions">
-            <a class="policy-view" target="_blank" rel="noopener noreferrer">View policy</a>
-            <button type="button" class="policy-edit">Override</button>
-        </div><form class="objective-fields">
-            <label class="field"><span class="material-symbols-outlined" aria-hidden="true">person</span>
-                <input type="email" name="owner" aria-label="Owner email" placeholder="Owner email" required autocomplete="off" spellcheck="false">
-            </label>
-            <label class="field"><span class="material-symbols-outlined" aria-hidden="true">link</span>
-                <input type="url" name="evidence" aria-label="Policy or evidence URL" placeholder="Policy or evidence link" pattern="https?://.+" required autocomplete="off" spellcheck="false">
-                <a class="material-symbols-outlined evidence-open" target="_blank" rel="noopener noreferrer" aria-label="Open evidence" title="Open evidence">open_in_new</a>
-            </label>
-            <button type="button" class="material-symbols-outlined objective-clear" title="Reset saved override" aria-label="Reset saved override">restart_alt</button>
-        <button type="submit" class="choice is-primary">Save</button>
-            <button type="button" class="choice policy-cancel">Cancel</button>
-        </form><span class="objective-message" role="status" hidden></span>`;
-        const form = item.querySelector('form');
-        const inputs = [...form.querySelectorAll('input')];
-        const status = item.querySelector('.objective-status');
-        const reset = item.querySelector('.objective-clear');
-        const link = item.querySelector('.evidence-open');
-        const message = item.querySelector('.objective-message');
+        item.innerHTML = `
+            <span class="compliance-dot" role="img"></span>
+            <p class="objective-id">${esc(row.objective_id)}<span class="objective-source"></span></p>
+            <p class="objective-text">${esc(row.assessment_objective)}</p>
+            <div class="objective-actions">
+                <a class="objective-view" target="_blank" rel="noopener noreferrer">View policy</a>
+                <button type="button" class="objective-edit"></button>
+            </div>
+            <form class="objective-form">
+                <input type="email" name="owner" placeholder="Owner email" aria-label="Owner email" required autocomplete="off" spellcheck="false">
+                <input type="url" name="evidence" placeholder="Policy or evidence link (https://…)" aria-label="Policy or evidence link" pattern="https?://.+" required autocomplete="off" spellcheck="false">
+                <div class="objective-buttons">
+                    <button type="submit" class="compliance-button is-primary">Save</button>
+                    <button type="button" class="compliance-button objective-cancel">Cancel</button>
+                    <button type="button" class="objective-reset">Reset to default</button>
+                </div>
+            </form>
+            <p class="objective-message" role="status" hidden></p>`;
+
+        const $ = selector => item.querySelector(selector);
+        const form = $('form');
+        const inputs = [...form.elements].filter(el => el.name);
+        const message = $('.objective-message');
         const generation = this.generation;
-        let busy = false;
         let editing = !ComplianceSidebar.met(row);
-        const actions = item.querySelector('.objective-actions');
-        const edit = item.querySelector('.policy-edit');
-        const view = item.querySelector('.policy-view');
-        const cancel = item.querySelector('.policy-cancel');
+
         const notify = text => { message.textContent = text; message.hidden = !text; };
+        const lock = on => [...form.elements].forEach(el => el.disabled = on);
+        const fill = () => inputs.forEach(input => input.value = row[input.name] ?? '');
+
         const paint = () => {
             const met = ComplianceSidebar.met(row);
             const provided = ComplianceSidebar.provided(row);
-            item.classList.toggle('met', met);
-            item.classList.toggle('provided', provided);
-            item.querySelector('.objective-source').textContent = provided ? 'Provided for you' : met ? 'Managed by you' : 'Needs attention';
-            status.textContent = met ? 'check_circle' : 'pending';
-            status.title = met ? 'Owner and evidence documented' : 'Needs attention';
-            status.setAttribute('aria-label', status.title);
             const href = ComplianceSidebar.url(row.evidence);
-            link.hidden = !href;
-            if (href) link.href = href; else link.removeAttribute('href');
-            reset.hidden = provided || !(row.owner || row.evidence);
+            const status = provided ? 'Provided for you' : met ? 'Managed by you' : 'Needs attention';
+
+            item.classList.toggle('met', met);
+            $('.objective-source').textContent = status;
+            $('.compliance-dot').setAttribute('aria-label', status);
+            $('.objective-view').hidden = !href;
+            if (href) $('.objective-view').href = href;
+            $('.objective-edit').textContent = provided ? 'Override' : 'Edit policy';
+            $('.objective-actions').hidden = editing || !met;
+            $('.objective-cancel').hidden = !met;
+            $('.objective-reset').hidden = provided || !(row.owner || row.evidence);
             form.hidden = !editing;
-            actions.hidden = editing || !met;
-            cancel.hidden = !met;
-            edit.textContent = provided ? 'Override' : 'Edit policy';
-            if (href) view.href = href; else view.removeAttribute('href');
         };
-        const fill = () => inputs.forEach(input => input.value = row[input.name] ?? '');
-        const lock = value => { busy = value; [...form.querySelectorAll("input, button")].forEach(el => el.disabled = value); };
-        const save = async () => {
-            if (busy) return;
+
+        $('.objective-edit').addEventListener('click', () => {
+            editing = true;
+            paint();
+            inputs[0].focus();
+        });
+
+        $('.objective-cancel').addEventListener('click', () => {
+            fill();
+            editing = false;
+            paint();
+            notify('');
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
             const values = Object.fromEntries(inputs.map(input => [input.name, input.value.trim()]));
-            if (inputs.some(input => !input.checkValidity()) || !ComplianceSidebar.url(values.evidence)) {
-                notify('Enter a valid owner email and HTTP(S) evidence link to save.');
-                return;
-            }
-            if (inputs.every(input => values[input.name] === row[input.name])) { editing = false; paint(); notify(''); return; }
+            if (!form.checkValidity() || !ComplianceSidebar.url(values.evidence)) return notify('Enter an owner email and an http(s) evidence link.');
+            if (inputs.every(input => values[input.name] === row[input.name])) return $('.objective-cancel').click();
+
             lock(true);
             notify('Saving…');
             try {
-                await this.api.compliance.put('cmmc', row.objective_id, values.owner, values.evidence);
+                await this.api.compliance.put(ComplianceSidebar.FRAMEWORK, row.objective_id, values.owner, values.evidence);
                 if (generation !== this.generation) return;
                 Object.assign(row, values);
                 editing = false;
                 paint();
                 this.tally();
                 notify('Saved');
-            } catch { notify('Could not save. Please try again.'); }
-            finally { lock(false); }
-        };
-        edit.addEventListener('click', () => { editing = true; paint(); inputs[0].focus(); });
-        cancel.addEventListener('click', () => { fill(); editing = false; paint(); notify(''); });
-        form.addEventListener('submit', e => { e.preventDefault(); save(); });
-        inputs.forEach(input => input.addEventListener('keydown', e => {
-            if (e.key === 'Enter') { e.preventDefault(); save(); }
-        }));
-        reset.addEventListener('click', async () => {
-            if (busy || !confirm('Remove the saved policy override? Defaults will return where available.')) return;
+            } catch {
+                notify('Could not save. Try again.');
+            } finally {
+                lock(false);
+            }
+        });
+
+        $('.objective-reset').addEventListener('click', async () => {
+            if (!confirm('Remove your saved policy for this objective? The default returns where there is one.')) return;
             lock(true);
             notify('Resetting…');
             try {
-                await this.api.compliance.remove('cmmc', row.objective_id);
+                await this.api.compliance.remove(ComplianceSidebar.FRAMEWORK, row.objective_id);
                 if (generation === this.generation) await this.reload();
-            } catch { notify('Could not reset. Please try again.'); }
-            finally { lock(false); }
+            } catch {
+                notify('Could not reset. Try again.');
+                lock(false);
+            }
         });
+
         fill();
         paint();
         return item;
     }
 
-    counter(host, rows) {
+    // ── tallies ────────────────────────────────────────────────────
+
+    count(host, rows) {
         this.counters.push({ host, rows, tally: host.querySelector('.tally') });
     }
 
+    // Families and practices get complete/untouched classes; the CSS filters hide by them
     tally() {
-        const count = rows => rows.filter(row => ComplianceSidebar.met(row)).length;
-        this.counters.forEach(({ host, rows, tally }) => {
-            const done = count(rows);
-            host.style.setProperty('--pct', `${done / rows.length * 100}%`);
-            host.classList.toggle('complete', done === rows.length);
-            host.classList.toggle('untouched', done === 0);
-            if (tally) tally.textContent = `${done}/${rows.length}`;
-            const icon = host.querySelector('.family-status');
-            if (icon) icon.textContent = done === rows.length ? 'check_circle' : 'pending';
-        });
-        const total = this.rows.length;
-        const done = count(this.rows);
-        const remaining = total - done;
-        const families = [...this.list.querySelectorAll('.family')];
-        const pct = total ? Math.floor(done / total * 100) : 0;
-        const provided = this.rows.filter(row => ComplianceSidebar.provided(row)).length;
-        this.headline.textContent = !total ? 'No objectives available yet' : `${pct}% of the way there!`;
-        this.total.textContent = `${total} assessment objectives`;
-        this.families.textContent = `${families.filter(f => f.matches('.complete')).length}/${families.length}`;
-        this.strip.style.setProperty('--pct', `${pct}%`);
-        this.strip.setAttribute('aria-valuenow', String(pct));
-        this.progress.textContent = `${provided} provided · ${done - provided} managed by you · ${remaining} remaining`;
-        this.review.disabled = !remaining;
-        this.review.hidden = total > 0 && !remaining;
+        const done = rows => rows.filter(row => ComplianceSidebar.met(row)).length;
+
+        for (const { host, rows, tally } of this.counters) {
+            const n = done(rows);
+            host.classList.toggle('complete', n === rows.length);
+            host.classList.toggle('untouched', n === 0);
+            tally.textContent = `${n}/${rows.length}`;
+        }
+        this.paintSummary();
         this.empty();
+    }
+
+    paintSummary() {
+        const total = this.rows.length;
+        const met = this.rows.filter(row => ComplianceSidebar.met(row)).length;
+        const provided = this.rows.filter(row => ComplianceSidebar.provided(row)).length;
+        const remaining = total - met;
+        const pct = total ? Math.floor(met / total * 100) : 0;
+        const families = [...this.list.querySelectorAll('.family')];
+
+        this.score.textContent = total ? `${pct}%` : '—';
+        this.bar.style.setProperty('--pct', `${pct}%`);
+        this.bar.setAttribute('aria-valuenow', String(pct));
+        this.total.textContent = total ? `${total.toLocaleString()} objectives` : '';
+        this.progress.textContent = total ? `${provided} provided · ${met - provided} managed by you · ${remaining} remaining` : '';
+        this.families.textContent = families.length ? `${families.filter(f => f.matches('.complete')).length}/${families.length} complete` : '';
+        this.review.hidden = total > 0 && !remaining;
+        this.review.disabled = !remaining;
     }
 
     empty() {
         this.list.querySelector('.compliance-empty')?.remove();
-        const filter = this.list.dataset.filter;
-        const visible = this.rows.some(row => filter === 'all' || (filter === 'met') === ComplianceSidebar.met(row));
-        if (visible) return;
-        const el = document.createElement('p');
-        el.className = 'compliance-empty';
-        el.textContent = !this.rows.length ? 'No objectives available.' : filter === 'open' ? 'No remaining documentation gaps.' : 'No completed objectives yet.';
+        const { filter } = this.list.dataset;
+        if (this.rows.some(row => filter === 'all' || (filter === 'met') === ComplianceSidebar.met(row))) return;
+
+        const el = Object.assign(document.createElement('p'), { className: 'compliance-empty' });
+        el.textContent = !this.rows.length ? 'No objectives yet.' : filter === 'open' ? 'Nothing left to document.' : 'No completed objectives yet.';
         this.list.append(el);
     }
+
+    // ── filters ────────────────────────────────────────────────────
 
     show(tab) {
         if (!tab) return;
@@ -269,10 +284,20 @@ class ComplianceSidebar {
     }
 
     jump(code) {
-        const family = [...this.list.querySelectorAll('.family')].find(el => el.dataset.family === code);
+        const family = this.list.querySelector(`.family[data-family="${CSS.escape(code)}"]`);
         if (!family) return;
-        if (getComputedStyle(family).display === 'none') this.show(this.filter.querySelector('[data-filter="all"]'));
+        if (!family.checkVisibility()) this.show(this.filter.querySelector('[data-filter="all"]'));
         family.open = true;
         family.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+    }
+
+    listen() {
+        this.filter.addEventListener('click', e => this.show(e.target.closest('[data-filter]')));
+
+        this.review.addEventListener('click', () => {
+            this.show(this.filter.querySelector('[data-filter="open"]'));
+            const family = this.list.querySelector('.family:not(.complete)');
+            if (family) this.jump(family.dataset.family);
+        });
     }
 }

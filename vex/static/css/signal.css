@@ -1,5 +1,6 @@
 #signal-sidebar {
-  --accent: var(--text-faint);  
+  --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
+  --accent: var(--text-faint);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -9,22 +10,16 @@
   &[data-risk="medium"] { --accent: var(--risk-medium, #ea580c); }
   &[data-risk="high"]   { --accent: var(--risk-high, #dc2626); }
 
-  /* ── Header: tinted by risk, carried by the icon and chip ─────────── */
+  /* ── Header: the signal's name, then its ATT&CK code and risk, styled like the table's incidents ── */
 
   .signal-banner {
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 16px 16px 16px 18px;
-    border-bottom: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
-    background: color-mix(in srgb, var(--accent) 7%, var(--surface-alt));
-
-    > .material-symbols-outlined {
-      flex-shrink: 0;
-      font-size: 20px;
-      color: var(--accent);
-    }
+    gap: 14px;
+    height: var(--header-h, 52px);
+    padding: 0 18px;
+    border-bottom: 1px solid var(--line);
 
     [hidden] { display: none !important; }
   }
@@ -35,63 +30,26 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 13.5px;
-    font-weight: 500;
-    color: color-mix(in srgb, var(--text-body) 85%, transparent);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-body);
   }
 
   .banner-mitre {
     flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 24px;
-    padding: 0 6px 0 8px;
-    border-radius: 6px;
-    background: var(--surface);
-    box-shadow: 0 0 0 1px var(--line);
-    white-space: nowrap;
-    text-decoration: none;
-    transition: box-shadow 0.15s;
+    font-size: 12.5px;
+    color: var(--text-faint);
+    text-underline-offset: 3px;
 
-    .banner-mitre-label {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      color: var(--text-faint);
-    }
-
-    b {
-      font-size: 11.5px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-body);
-      transition: color 0.15s;
-    }
-
-    .material-symbols-outlined {
-      font-size: 14px;
-      color: var(--text-faint);
-      transition: color 0.15s;
-    }
-
-    &:hover {
-      box-shadow: 0 0 0 1px var(--brand);
-      b, .material-symbols-outlined { color: var(--brand); }
-    }
-
-    &:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    &:hover { color: var(--text-body); }
   }
 
   .banner-threat {
     flex-shrink: 0;
-    min-width: 34px;
-    box-sizing: border-box;
     padding: 3px 9px;
-    text-align: center;
     border-radius: 20px;
     background: color-mix(in srgb, var(--accent) 10%, transparent);
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -206,7 +164,7 @@
     }
   }
 
-  /* ── next turn ────────────────────────────────────────── */
+  /* ── Next turn ────────────────────────────────────────────────────── */
 
   .next-turn {
     display: grid;

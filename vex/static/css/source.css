@@ -1,21 +1,23 @@
 #source-sidebar {
+  --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
   --live: var(--risk-low, #16a34a);
   --bad: var(--risk-high, #dc2626);
-  --soft: color-mix(in srgb, var(--text-body) 65%, var(--surface));
   color: var(--text-body);
-  /* ── Banner ───────────────────────────────────────────────────── */
+
+  /* ── Banner: header-height, like the signal sidebar ───────────── */
   .source-banner {
     flex-shrink: 0;
     display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 24px;
+    align-items: baseline;
+    gap: 14px;
+    height: var(--header-h, 52px);
+    padding: 0 24px;
     border-bottom: 1px solid var(--line);
+    line-height: var(--header-h, 52px);
   }
-  .source-banner-icon { font-size: 22px; color: var(--text-faint); }
-  .source-banner-text { min-width: 0; }
-  .source-banner-title { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
-  .source-banner-desc { margin: 2px 0 0; font-size: 12.5px; color: var(--text-faint); }
+  .source-banner-title { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .source-banner-desc { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--text-faint); }
+
   /* ── Wrap ─────────────────────────────────────────────────────── */
   #source-wrap {
     display: flex;
@@ -23,6 +25,7 @@
     gap: 24px;
     padding: 20px 24px;
   }
+
   /* ── List ─────────────────────────────────────────────────────── */
   .source-section-head {
     display: flex;
@@ -62,21 +65,18 @@
   span.source-item-logo { font-size: 20px; color: var(--text-faint); }
   .source-item-name { flex-shrink: 0; font-weight: 600; white-space: nowrap; }
   .source-item-meta { min-width: 0; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text-faint); }
+  /* Same cue as the header links: a chevron that nudges right on hover */
   .source-item-go {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
     height: 28px;
     margin-left: auto;
-    padding-right: 4px;
     font-size: 12px;
-    font-weight: 600;
-    color: var(--text-body);
-    opacity: 0;
-    transition: opacity 0.15s;
-    .material-symbols-outlined { font-size: 15px; }
-    .source-item:hover & { opacity: 1; }
-    @media (hover: none) { opacity: 1; }
+    color: var(--text-faint);
+    transition: color 0.15s;
+    .material-symbols-outlined { font-size: 16px; transition: transform 0.15s; }
+    .source-item:hover & { color: var(--text-body); }
+    .source-item:hover & .material-symbols-outlined { transform: translateX(2px); }
   }
   .source-conn-end {
     display: grid;
@@ -101,6 +101,7 @@
     color: #fff;
     cursor: pointer;
   }
+
   /* ── Buttons ──────────────────────────────────────────────────── */
   .source-icon-btn {
     flex-shrink: 0;
@@ -139,6 +140,7 @@
     &:hover { background: color-mix(in srgb, var(--text-body) 85%, var(--surface)); }
     &:disabled { opacity: 0.5; cursor: default; }
   }
+
   /* ── Detail head (connect, mailbox) ───────────────────────────── */
   .source-detail-head {
     display: flex;
@@ -151,9 +153,10 @@
   .source-detail-title {
     flex: 1;
     min-width: 0;
-    h3 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    h3 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
     p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--text-faint); }
   }
+
   /* ── Connect form ─────────────────────────────────────────────── */
   .source-field-head {
     display: flex;
@@ -161,7 +164,7 @@
     margin-bottom: 8px;
     font-size: 12px;
     font-weight: 600;
-    a { display: flex; align-items: center; gap: 2px; font-weight: 500; color: var(--soft); text-decoration: none; }
+    a { display: flex; align-items: center; gap: 2px; font-weight: 500; color: var(--text-faint); text-decoration: none; }
     a:hover { color: var(--text-body); }
     .material-symbols-outlined { font-size: 14px; }
   }
@@ -185,12 +188,12 @@
   .source-field-hint {
     margin: 8px 0 0;
     font-size: 11.5px;
-    color: var(--soft);
+    color: var(--text-faint);
     &.is-error { color: var(--bad); }
   }
   .source-capabilities {
     h4 { margin: 0; font-size: 12.5px; font-weight: 600; }
-    p { margin: 4px 0 10px; font-size: 12px; line-height: 1.5; color: var(--soft); }
+    p { margin: 4px 0 10px; font-size: 12px; line-height: 1.5; color: var(--text-faint); }
     ul { display: grid; margin: 0; padding: 0; list-style: none; }
     li {
       display: flex;
@@ -199,7 +202,7 @@
       min-height: 26px;
       font-size: 12.5px;
       .material-symbols-outlined { flex-shrink: 0; font-size: 15px; color: var(--text-faint); }
-      small { margin-left: auto; font-size: 11.5px; white-space: nowrap; color: var(--soft); }
+      small { margin-left: auto; font-size: 11.5px; white-space: nowrap; color: var(--text-faint); }
     }
   }
   .source-connect-footer {
@@ -221,9 +224,10 @@
     margin: 0;
     font-size: 12px;
     line-height: 1.5;
-    color: var(--soft);
+    color: var(--text-faint);
     .material-symbols-outlined { flex-shrink: 0; font-size: 15px; }
   }
+
   /* ── Mailbox ──────────────────────────────────────────────────── */
   .source-mailbox {
     > p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-faint); }
@@ -274,6 +278,7 @@
     &:hover { background: color-mix(in srgb, var(--text-faint) 12%, transparent); }
     &:hover > span { color: var(--text-body); }
   }
+
   /* ── Toast ────────────────────────────────────────────────────── */
   .source-toast {
     position: fixed;

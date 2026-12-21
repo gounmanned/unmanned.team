@@ -1,324 +1,360 @@
 #compliance-sidebar {
-  --met: #2f9e5b;
-  --progress: #858b91;
+  --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
+  --met: var(--risk-low, #16a34a);
   display: flex;
   flex-direction: column;
   height: 100%;
   background: var(--surface);
-  container-type: inline-size;
+  color: var(--text-body);
+
+  [hidden] { display: none !important; }
+
+  /* ── Banner: header-height, like the other sidebars ───────────── */
+
   .compliance-banner {
-    flex-shrink: 0; display: flex; align-items: center; gap: 10px;
-    padding: 14px 18px; border-bottom: 1px solid var(--line);
-    > .material-symbols-outlined { font-size: 20px; color: var(--progress); }
+    flex-shrink: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    height: var(--header-h, 52px);
+    padding: 0 24px;
+    border-bottom: 1px solid var(--line);
+    line-height: var(--header-h, 52px);
+
+    h2 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
+    p { margin: 0; font-size: 12.5px; white-space: nowrap; color: var(--text-faint); }
   }
-  .banner-label { flex: 1; font-size: 14px; font-weight: 600; color: var(--text-body); }
-  .banner-count { font-size: 11px; color: var(--progress); }
-  .compliance-intro {
-    display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px;
-    padding: 18px; border-bottom: 1px solid var(--line);
-    .avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
-    .meta { display: flex; align-items: center; gap: 8px; height: 28px; }
-    .sender { font-size: 13px; font-weight: 600; color: var(--text-body); }
-    .intro-tag { font-size: 11px; color: var(--progress); }
-    h2 { margin: 4px 0 6px; font-size: 19px; font-weight: 600; color: var(--text-body); }
+
+  .compliance-total {
+    margin-left: auto;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--text-faint);
   }
-  .compliance-strip { height: 6px; margin: 14px 0 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
-  .compliance-strip::before { content: ''; display: block; width: var(--pct, 0%); height: 100%; background: var(--met); border-radius: inherit; transition: width .3s; }
-  .choice { height: 32px; padding: 0 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text-body); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
-  .choice.is-primary { background: var(--text-body); color: var(--surface); border-color: var(--text-body); }
-  .choice:disabled { opacity: .45; cursor: default; }
-  .choice:focus-visible { outline: 2px solid var(--progress); outline-offset: 2px; }
-  #compliance-review { margin: 12px 0 4px; }
-  .compliance-toolbar { padding: 14px 18px 6px; }
-  .family-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; color: var(--text-body); }
-  .family-heading > span { font-size: 12px; color: var(--progress); }
-  /* ── List ───────────────────────────────────────────────────────── */
+
   .container {
-    position: relative;
     flex: 1;
     min-height: 0;
-    margin-top: 0;
-    padding: 0;
-    border-top: 0;
     overflow-y: auto;
   }
-  .compliance-list {
-    padding: 4px 12px 28px;
-  }
-  .tally {
-    font-size: 11.5px;
+
+  /* ── Buttons and filter ───────────────────────────────────────── */
+
+  .compliance-button {
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    font: inherit;
+    font-size: 12.5px;
     font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-    color: color-mix(in srgb, var(--text-body) 65%, var(--surface));
+    color: var(--text-body);
+    cursor: pointer;
+    transition: background 0.15s;
+
+    &:hover { background: var(--surface-alt); }
+    &:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    &:disabled { opacity: 0.45; cursor: default; }
+
+    &.is-primary {
+      border-color: var(--text-body);
+      background: var(--text-body);
+      color: var(--surface);
+      &:hover { background: color-mix(in srgb, var(--text-body) 85%, var(--surface)); }
+    }
   }
-  .meter {
+
+  /* Plain text tabs: grey, black with an underline when pressed */
+  .compliance-filter {
+    display: flex;
+    gap: 16px;
+
+    button {
+      padding: 4px 0;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: none;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-faint);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+
+      &:hover { color: var(--text-body); }
+      &[aria-pressed="true"] { border-color: var(--brand); color: var(--text-body); }
+      &:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    }
+  }
+
+  /* ── Summary ──────────────────────────────────────────────────── */
+
+  .compliance-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .compliance-score {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-faint);
+
+    b {
+      margin-right: 6px;
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-body);
+    }
+  }
+
+  .compliance-bar {
+    grid-column: 1 / -1;
     height: 4px;
     overflow: hidden;
     border-radius: 2px;
     background: var(--line);
+
     &::before {
       content: '';
       display: block;
       width: var(--pct, 0%);
       height: 100%;
       border-radius: inherit;
-      background: var(--progress);
-      transition: width 0.3s, background 0.3s;
+      background: var(--met);
+      transition: width 0.3s;
     }
   }
-  .complete > * > .meter::before { background: var(--met); }
+
+  .compliance-progress, .compliance-note {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-faint);
+  }
+
+  .compliance-progress { color: var(--text-body); }
+
+  /* ── List ─────────────────────────────────────────────────────── */
+
+  .compliance-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 16px 24px 6px;
+
+    h3 {
+      margin: 0;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+
+      span { margin-left: 6px; font-weight: 500; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+    }
+  }
+
+  .compliance-list { padding: 4px 14px 28px; }
+
+  .compliance-empty { margin: 0; padding: 24px 10px; font-size: 13px; color: var(--text-faint); }
+
+  .tally {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--text-faint);
+  }
   .complete > * > .tally { font-weight: 600; color: var(--met); }
-  /* ── Family ─────────────────────────────────────────────────────── */
+
+  /* Status: hollow until done, then solid green, like the identity dots */
+  .compliance-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    justify-self: center;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text-body) 30%, var(--surface));
+  }
+  :is(.family.complete > .family-head, .objective.met) > .compliance-dot { background: var(--met); box-shadow: none; }
+
+  /* ── Family ───────────────────────────────────────────────────── */
+
   .family-head {
     position: sticky;
     top: 0;
     z-index: 1;
     display: grid;
-    grid-template-columns: 24px minmax(0, 1fr) 56px 48px 18px;
+    grid-template-columns: 16px minmax(0, 1fr) auto 18px;
     align-items: center;
     gap: 12px;
-    padding: 10px 6px;
-    border-radius: 8px;
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 6px;
     background: var(--surface);
     list-style: none;
     cursor: pointer;
+    scroll-margin-top: 8px;
     transition: background 0.15s;
+
     &::-webkit-details-marker { display: none; }
     &:hover { background: var(--surface-alt); }
-    &:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--progress); }
+    &:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
   }
-  .family-status { font-size: 20px; color: var(--progress); }
-  .family.complete .family-status { color: var(--met); }
-  .family-name small { display: block; font-size: 11px; font-weight: 400; color: var(--progress); margin-top: 2px; }
+
   .family-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 500;
-    color: var(--text-body);
+
+    small { margin-left: 8px; font-size: 11.5px; font-weight: 400; color: var(--text-faint); }
   }
+
   .family-chevron {
     font-size: 18px;
-    color: color-mix(in srgb, var(--text-body) 65%, var(--surface));
-    transition: transform 0.15s, color 0.15s;
+    color: var(--text-faint);
+    transition: transform 0.15s;
   }
-  .family-head:hover .family-chevron { color: var(--progress); }
   .family[open] .family-chevron { transform: rotate(180deg); }
-  .practices { padding: 2px 0 14px 27px; }
-  .family-ghost {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 13px;
-  }
-  /* ── Practice ───────────────────────────────────────────────────── */
+
+  .practices { padding: 2px 0 12px 17px; }
+
+  /* ── Practice ─────────────────────────────────────────────────── */
+
   .practice {
-    padding: 10px 0 6px 16px;
+    padding: 10px 0 4px 16px;
     border-left: 1px solid var(--line);
   }
+
   .practice-head {
     display: grid;
-    grid-template-columns: auto 1fr 36px;
-    align-items: center;
-    gap: 6px 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
     padding: 0 10px 6px 0;
-    .meter { justify-self: end; width: 40px; }
   }
-  .practice-id {
-    padding: 2px 7px;
-    border: 1px solid var(--line);
-    border-radius: 5px;
-    font-size: 11px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-body);
-  }
-  .practice.complete .practice-id {
-    border-color: color-mix(in srgb, var(--met) 40%, transparent);
-    color: var(--met);
-  }
+
+  .practice-id { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .practice.complete .practice-id { color: var(--met); }
+
   .practice-text {
     grid-column: 1 / -1;
     margin: 0;
     font-size: 12.5px;
     line-height: 1.5;
-    color: color-mix(in srgb, var(--text-body) 65%, var(--surface));
+    color: var(--text-faint);
   }
-  /* ── Objective ──────────────────────────────────────────────────── */
-  .objectives {
-    margin: 0 0 0 -10px;
-    padding: 0;
-    list-style: none;
-  }
+
+  /* ── Objective ────────────────────────────────────────────────── */
+
+  .objectives { margin: 0 0 0 -10px; padding: 0; list-style: none; }
+
   .objective {
     display: grid;
-    grid-template-columns: 20px minmax(0, 1fr);
-    gap: 0 12px;
-    padding: 10px 6px;
-    border-radius: 8px;
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: 2px 12px;
+    padding: 10px;
+    border-radius: 6px;
     transition: background 0.15s;
+
     &:hover { background: var(--surface-alt); }
+    > :not(.compliance-dot) { grid-column: 2; }
+    > .compliance-dot { grid-row: 1; align-self: center; }
   }
-  .objective-main { display: contents; }
-  .objective-status {
-    justify-self: center;
-    align-self: center;
-    font-size: 20px;
-    color: color-mix(in srgb, var(--text-faint) 60%, transparent);
-    transition: color 0.15s;
-  }
-  .objective.met .objective-status { color: var(--met); }
+
   .objective-id {
-    grid-column: 2;
-    align-self: center;
-    font-size: 11px;
+    margin: 0;
+    font-size: 11.5px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
-    color: color-mix(in srgb, var(--text-body) 65%, var(--surface));
-    transition: color 0.15s;
+    color: var(--text-faint);
   }
-  .objective.met .objective-id { color: var(--met); }
-  .objective-text {
-    grid-column: 2;
-    margin-top: 2px;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--text-body);
-    transition: color 0.15s;
-  }
-  .objective.met .objective-text { color: color-mix(in srgb, var(--text-body) 65%, var(--surface)); }
-  .objective-fields {
-    grid-column: 2;
+
+  .objective-source { margin-left: 8px; font-weight: 400; }
+  .objective.met .objective-source { color: var(--met); }
+
+  .objective-text { margin: 0; font-size: 13px; line-height: 1.5; }
+
+  .objective-actions {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
-  }
-  .field {
-    flex: 1 1 180px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    height: 28px;
-    padding: 0 8px;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--text-faint) 7%, transparent);
-    transition: border-color 0.15s, background 0.15s, opacity 0.15s, box-shadow 0.15s;
-    &:has(input:placeholder-shown) { opacity: 0.6; }
-    &:focus-within {
-      opacity: 1;
-      border-color: var(--progress);
-      background: var(--surface);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--progress) 18%, transparent);
-    }
-    &:has(input:user-invalid) { border-color: var(--progress); }
-    > .material-symbols-outlined {
-      flex-shrink: 0;
-      font-size: 15px;
-      color: color-mix(in srgb, var(--text-body) 65%, var(--surface));
-    }
-    input {
-      flex: 1;
-      min-width: 0;
+    gap: 14px;
+    margin-top: 4px;
+    font-size: 12px;
+
+    a, button {
       padding: 0;
       border: 0;
-      outline: 0;
       background: none;
       font: inherit;
-      font-size: 12px;
-      color: var(--text-body);
-      &::placeholder { color: color-mix(in srgb, var(--text-body) 65%, var(--surface)); }
+      color: var(--text-faint);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+
+      &:hover { color: var(--text-body); }
     }
   }
-  .objective-clear {
-    flex-shrink: 0;
+
+  .objective-form {
     display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
+    gap: 6px;
+    margin-top: 8px;
+
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      outline: none;
+      background: var(--surface);
+      font: inherit;
+      font-size: 12.5px;
+      color: var(--text-body);
+      transition: border-color 0.15s;
+
+      &::placeholder { color: var(--text-faint); }
+      &:focus { border-color: var(--text-body); }
+    }
+  }
+
+  .objective-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .objective-reset {
+    margin-left: auto;
     padding: 0;
     border: 0;
-    border-radius: 6px;
     background: none;
-    font-size: 16px;
-    color: color-mix(in srgb, var(--text-body) 65%, var(--surface));
+    font: inherit;
+    font-size: 12px;
+    color: var(--text-faint);
     cursor: pointer;
-    opacity: 0;
-    transition: opacity 0.15s, color 0.15s, background 0.15s;
-    &[hidden] { display: none; }
-    &:hover {
-      color: var(--progress);
-      background: color-mix(in srgb, var(--progress) 10%, transparent);
-    }
-    &:focus-visible {
-      opacity: 1;
-      outline: 2px solid var(--progress);
-      outline-offset: 1px;
-    }
+
+    &:hover { color: var(--risk-high, #dc2626); }
   }
-  .objective:hover .objective-clear { opacity: 1; }
-  @media (hover: none) {
-    .objective-clear { opacity: 1; }
-  }
-  .objective:hover .field {
-    opacity: 1;
-    border-color: var(--line);
-    background: var(--surface);
-  }
-  .evidence-open {
-    flex-shrink: 0;
-    font-size: 15px;
-    color: var(--progress);
-    text-decoration: none;
-    transition: transform 0.15s;
-    &:hover { transform: translate(1px, -1px); }
-    &[hidden] { display: none; }
-  }
-  /* ── Filters ────────────────────────────────────────────────────── */
+
+  .objective-message { margin: 4px 0 0; font-size: 12px; color: var(--text-faint); }
+
+  /* ── Filters ──────────────────────────────────────────────────── */
+
   [data-filter="open"] :is(.family.complete, .practice.complete, .objective.met),
   [data-filter="met"] :is(.family.untouched, .practice.untouched, .objective:not(.met)) {
     display: none;
   }
-  /* ── Responsive / motion ────────────────────────────────────────── */
-  @container (max-width: 520px) {
-    .family-head { grid-template-columns: 24px minmax(0, 1fr) 48px 18px; }
-    .family-head .meter { display: none; }
-    .practices { padding-left: 8px; }
-  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; }
   }
-
-  .compliance-guide { margin: 0; max-width: 75ch; font-size: 13.5px; line-height: 1.6; color: var(--text-body); }
-  .compliance-note { margin: 5px 0 0; font-size: 11px; color: color-mix(in srgb, var(--text-body) 65%, var(--surface)); }
-  #compliance-filter { flex-wrap: wrap; }
-  #compliance-filter button[aria-pressed="true"] { background: var(--surface-alt); color: var(--text-body); box-shadow: inset 0 0 0 1px var(--progress); }
-  .objective-fields .field { height: 32px; }
-  .objective.met .objective-text { color: var(--text-body); }
-  .objective-message { grid-column: 2; font-size: 11px; color: color-mix(in srgb, var(--text-body) 65%, var(--surface)); margin-top: 5px; }
-  .objective-clear { opacity: 1; }
-  .compliance-empty { padding: 24px 12px; color: color-mix(in srgb, var(--text-body) 65%, var(--surface)); font-size: 13px; }
-  .family-head { scroll-margin-top: 8px; }
-  .family-name { white-space: normal; }
-  .objective-source {
-    margin-left: 8px;
-    font-size: 10.5px;
-    font-weight: 500;
-    letter-spacing: normal;
-    color: color-mix(in srgb, var(--text-body) 65%, var(--surface));
-  }
-  .objective.met .objective-source { color: var(--met); }
-  .objective-actions { grid-column: 2; display: flex; align-items: center; gap: 14px; margin-top: 7px; font-size: 12px; }
-  .objective-actions a, .objective-actions button { color: var(--text-body); font: inherit; text-decoration: underline; text-underline-offset: 3px; }
-  .objective-actions button { border: 0; padding: 0; background: none; cursor: pointer; }
-  .objective-fields .field { flex-basis: 100%; }
-  .objective-fields [type="submit"] { margin-left: auto; }
-  [hidden] { display: none !important; }
-  @container (max-width: 400px) { .banner-count { display: none; } }
-
 }

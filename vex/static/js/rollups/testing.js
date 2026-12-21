@@ -1,3 +1,6 @@
+/* The penetration tests rollup: launches a test against a domain and plays back each test's steps
+   (from the audit log, filtered by session id) as a canvas timeline plus a numbered step list.
+   A running test is polled every 10 seconds until it goes quiet. */
 class TestingRollup {
     static RANGE_DAYS = 30;
     static SESSION_WINDOW = 60 * 60000;
@@ -7,7 +10,6 @@ class TestingRollup {
     static DONE = /\b(scan (is )?(complete|completed|finished)|(completed|finished) [\w ]*\bscan|session (closed|ended))\b/i;
     static TICK = 7;
     static SOURCE_IMG = 'static/img/source';
-    static DARK = new Map();
     static CATEGORIES = [
         { source: 'chrome', icon: 'bug_report' },
         { source: 'vex',    icon: 'swords' },
@@ -172,8 +174,7 @@ class TestingRollup {
         this.pulse();
 
         try {
-            const inventory = this.api.inventory ?? new InventoryApi();
-            const res = await inventory.scan(target);
+            const res = await this.api.inventory.scan(target);
             if (token !== this.token) return;
 
             const session = TestingRollup.session(res);
@@ -724,8 +725,6 @@ class TestingRollup {
 
         const img = this.el('img');
         img.alt = '';
-        img.decoding = 'sync';
-        img.onload = () => img.classList.toggle('is-dark', TestingRollup.isDark(img, source));
         img.onerror = () => {
             icon.classList.add('material-symbols-outlined');
             icon.textContent = type.icon;
@@ -733,26 +732,5 @@ class TestingRollup {
         img.src = `${TestingRollup.SOURCE_IMG}/${encodeURIComponent(source)}.png`;
         icon.append(img);
         return icon;
-    }
-
-    static isDark(img, source) {
-        if (this.DARK.has(source)) return this.DARK.get(source);
-
-        const size = 24;
-        const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size });
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, size, size);
-        const { data } = ctx.getImageData(0, 0, size, size);
-
-        let light = 0;
-        let solid = 0;
-        for (let i = 0; i < data.length; i += 4) {
-            const alpha = data[i + 3] / 255;
-            solid += alpha;
-            light += alpha * (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]);
-        }
-        const dark = solid > 0 && solid < size * size * 0.95 && light / solid < 80;
-        this.DARK.set(source, dark);
-        return dark;
     }
 }

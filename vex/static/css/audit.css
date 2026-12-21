@@ -1,71 +1,76 @@
 #audit-screen {
+  --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
+  --cols: 132px minmax(0, 160px) minmax(0, 180px) minmax(0, 1fr);
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: 0;
   color: var(--text-body);
 
-  /* ── BANNER — mirrors .dot-banner ───────────────────────────── */
+  /* ── Header: header-height title row; the status shows Live while tailing, or the result count ── */
 
-  .audit-banner {
+  .audit-head {
     flex-shrink: 0;
     display: flex;
-    align-items: center;
-    gap: 18px;
-    padding: 16px 24px;
+    align-items: baseline;
+    gap: 14px;
+    height: var(--header-h, 52px);
+    padding: 0 24px;
     border-bottom: 1px solid var(--line);
-    background: color-mix(in srgb, var(--text-faint) 4%, var(--surface));
+    line-height: var(--header-h, 52px);
+
+    h2 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
+    p { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--text-faint); }
   }
 
-  .audit-banner-icon {
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--brand);
-    box-shadow: 3px 3px 0 rgb(11 12 13 / 0.15);
-    font-size: 18px;
-    color: #fff;
-  }
-
-  .audit-banner-copy { min-width: 0; margin-right: auto; }
-  .audit-banner-title { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.2; letter-spacing: -0.015em; }
-
-  .audit-banner-text {
-    margin: 2px 0 0;
-    font-size: 11.5px;
-    line-height: 1.45;
-    color: var(--text-faint);
+  .audit-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    color: var(--text-faint);
   }
 
-  /* ── SEARCH — mirrors .dot-search ───────────────────────────── */
+  /* The same pulse as the dashboard's live events count */
+  &.tailing .audit-status {
+    color: var(--text-body);
+
+    &::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      color: var(--brand);
+      background: currentColor;
+      animation: live-ping 1.8s ease-out infinite;
+    }
+  }
+
+  /* ── Search: an underlined row, like the account switcher's ───── */
 
   .audit-search {
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 8px;
-    height: 44px;
-    margin: 0;
-    padding: 0 24px;
+    gap: 10px;
+    height: 48px;
+    margin: 0 24px;
     border-bottom: 1px solid var(--line);
-    background: var(--surface);
-    transition: box-shadow 0.15s;
+    color: var(--text-faint);
+    cursor: text;
 
-    &:focus-within { box-shadow: inset 0 -2px 0 var(--brand); }
-    .material-symbols-outlined { font-size: 18px; color: var(--text-faint); }
+    &:focus-within { color: var(--text-body); }
+    .material-symbols-outlined { font-size: 17px; }
 
     input {
       flex: 1;
       min-width: 0;
       border: none;
       outline: none;
-      background: transparent;
+      background: none;
       font: inherit;
       font-size: 13px;
       color: var(--text-body);
@@ -74,138 +79,83 @@
     }
   }
 
-  .audit-tailing {
-    display: none;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 7px;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--brand);
+  /* ── Results: a plain table, like identities ──────────────────── */
 
-    &::before {
-      content: '';
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-      animation: live-ping 1.8s ease-out infinite;
-    }
+  .audit-cols, .audit-results li {
+    display: grid;
+    grid-template-columns: var(--cols);
+    column-gap: 16px;
+    padding: 0 8px;
   }
 
-  &.tailing .audit-tailing { display: inline-flex; }
-
-  /* ── RESULTS ────────────────────────────────────────────────── */
+  .audit-cols {
+    flex-shrink: 0;
+    align-items: center;
+    min-height: 30px;
+    margin: 8px 24px 2px;
+    border-bottom: 1px solid var(--line);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
 
   .audit-results {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     margin: 0;
-    padding: 6px 8px;
+    padding: 0 24px 32px;
     list-style: none;
-    contain: inline-size;
-    display: grid;
-    grid-template-columns: auto auto auto minmax(0, 1fr);
-    align-content: start;
-    column-gap: 16px;
-    font-size: 12px;
+    font-size: 12.5px;
     line-height: 1.55;
 
     li {
-      --row-bg: var(--surface);
-      position: relative;
-      display: grid;
-      grid-column: 1 / -1;
-      grid-template-columns: subgrid;
       align-items: baseline;
-      padding: 7px 16px;
-      border-bottom: 1px solid var(--line);
+      padding-block: 7px;
+      border-radius: 6px;
       cursor: pointer;
+      transition: background 0.15s;
 
-      &:hover {
-        --row-bg: color-mix(in srgb, var(--brand) 4%, var(--surface));
-        background: var(--row-bg);
-      }
+      &:hover { background: var(--surface-alt); }
+      &.tail-new { animation: audit-arrive 2.4s ease-out; }
 
-      &::after {
-        content: 'more';
-        position: absolute;
-        top: 7px;
-        right: 16px;
-        padding-left: 24px;
-        background: linear-gradient(to right, transparent, var(--row-bg) 20px);
-        font-size: 10px; font-weight: 700; line-height: 1.55;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--brand);
-        opacity: 0;
-      }
-
-      &:hover::after { opacity: 1; }
-
-      &.tail-new { animation: audit-tail-flash 2.4s ease-out; }
-
-      &.expanded { padding-right: 60px; }
-      &.expanded .audit-message { white-space: pre-wrap; word-break: break-all; }
-      &.expanded::after { content: 'less'; opacity: 1; background: none; }
+      > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      &.expanded .audit-message { white-space: pre-wrap; overflow-wrap: anywhere; }
     }
 
-    time {
-      font-variant-numeric: tabular-nums;
-      color: var(--text-faint);
-      white-space: nowrap;
-    }
-
-    span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .audit-session { color: var(--text-faint); }
-
-    .audit-group {
-      justify-self: start;
-      max-width: 24ch;
-      padding: 0 6px;
-      border-radius: 3px;
-      background: color-mix(in srgb, var(--text-faint) 10%, transparent);
-      font-size: 11px; font-weight: 600; line-height: 1.7;
-    }
+    time { font-variant-numeric: tabular-nums; color: var(--text-faint); }
+    .audit-session, .audit-group { color: var(--text-faint); }
 
     mark {
       padding: 0 1px;
       border-radius: 2px;
-      background: color-mix(in srgb, var(--brand) 22%, transparent);
+      background: color-mix(in srgb, var(--brand) 18%, transparent);
       color: inherit;
     }
 
     li.audit-empty {
       display: block;
-      grid-column: 1 / -1;
-      padding: 64px 16px;
-      border: 0;
-      font-size: 11px;
-      letter-spacing: 0.14em;
+      padding: 48px 0;
       text-align: center;
-      text-transform: uppercase;
+      font-size: 13px;
       color: var(--text-faint);
       cursor: default;
 
-      &::after { display: none; }
+      &:hover { background: none; }
     }
+  }
+
+  @media (max-width: 760px) {
+    --cols: 112px minmax(0, 1fr);
+    .audit-session, .audit-group, .audit-cols > :nth-child(2), .audit-cols > :nth-child(3) { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 }
 
-@keyframes audit-tail-flash {
-  from { background: color-mix(in srgb, var(--brand) 14%, var(--surface)); }
-  to   { background: var(--row-bg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #audit-screen .audit-results li.tail-new { animation: none; }
-  #audit-screen .audit-tailing::before { animation: none; }
-}
+/* New tail rows arrive with a brief brand tint */
+@keyframes audit-arrive { from { background: color-mix(in srgb, var(--brand) 8%, transparent); } }

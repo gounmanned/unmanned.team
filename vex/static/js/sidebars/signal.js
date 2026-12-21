@@ -1,3 +1,5 @@
+/* The signal sidebar: one signal's thread of updates, with next steps (investigate, fix, close).
+   Opened by Table.open() via inject(); opened empty by "Import signal" to create one. */
 const isOpen = (status) => !status.startsWith("C");
 
 class SignalSidebar {
@@ -53,12 +55,13 @@ class SignalSidebar {
         const label = document.getElementById("signal-label");
         label.textContent = isNew ? "New signal" : this.signal.name || "Signal";
         label.title = label.textContent;
-        document.getElementById("signal-icon").textContent = "notifications";
 
         const threat = document.getElementById("signal-threat");
-        threat.hidden = isNew;
-        threat.textContent = risk ? `${risk.pct}%` : "—";
-        threat.title = risk ? `${risk.pct}% likely malicious · ${risk.label}` : "No threat score";
+        threat.hidden = !risk;
+        if (risk) {
+            threat.textContent = `${risk.pct}% likely malicious`;
+            threat.title = risk.label;
+        }
 
         document.getElementById("response").placeholder = isNew ? "What happened, where, and what needs to be done?" : "Add context";
         this.renderMeta(isNew);
@@ -72,8 +75,8 @@ class SignalSidebar {
         if (!code) return;
 
         mitre.href = SignalSidebar.attack(code);
-        mitre.title = `How this could be exploited: ${code} on MITRE ATT&CK`;
-        mitre.querySelector("b").textContent = code;
+        mitre.title = "How this could be exploited, on MITRE ATT&CK";
+        mitre.textContent = code;
     }
 
     renderTurn() {
@@ -114,8 +117,6 @@ class SignalSidebar {
     }
 
     add(update, when = update.updated) {
-        const source = update.source;
-
         const li = document.createElement("li");
         li.innerHTML = `
             <img class="avatar" alt="">
@@ -128,15 +129,14 @@ class SignalSidebar {
             </div>`;
 
         const avatar = li.querySelector(".avatar");
-        avatar.classList.remove("is-agent");
         avatar.onerror = () => Workspace.agent(avatar);
-        avatar.src = Workspace.avatar(source);
+        avatar.src = Workspace.avatar(update.source);
 
         const timestamp = li.querySelector(".timestamp");
         timestamp.textContent = Workspace.date(when, true);
         timestamp.dateTime = when ?? "";
 
-        li.querySelector(".sender").textContent = source;
+        li.querySelector(".sender").textContent = update.source;
 
         const body = li.querySelector(".body");
         const json = SignalSidebar.json(update.value);
@@ -207,6 +207,7 @@ class SignalSidebar {
         if (!isOpen(status)) document.querySelector("site-overlay").click();
     }
 
+    // Hands the signal to the agent (R2/R3) and polls until its reply lands
     async ask(status) {
         const sidebar = document.getElementById("signal-sidebar");
         sidebar.classList.add("is-busy");

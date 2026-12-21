@@ -72,7 +72,7 @@ http://localhost:8080 is an allowed Cognito callback address.
 - Base URL: `https://us.unmanned.team`
 - Headers on every request: `Authorization: Bearer <IdToken>` and `Content-Type: application/json`
 - Responses are JSON. A 401 means the token expired: sign in again.
-- **Managing other accounts:** add an `account` header with the account's domain (for example `account: example.com`) to run any call inside that account. Leave it out to use your own account. You need permission on that account.
+- **Managing other accounts:** add an `account` header with the account's domain (for example `account: example.com`) to run any call inside that account. Leave it out to use your personal account. 
 - **Every account at once:** the `/managed` routes return data from all the accounts you manage in a single call.
 
 Examples:
@@ -81,6 +81,11 @@ Examples:
 curl https://us.unmanned.team/signal -H "Authorization: Bearer $VEX_TOKEN"
 curl https://us.unmanned.team/signal -H "Authorization: Bearer $VEX_TOKEN" -H "account: example.com"
 ```
+
+Any interface built around the backend should allow the user to:
+
+1. List any accounts they are part of
+2. Switch into any of these accounts 
 
 ## Signal status codes
 

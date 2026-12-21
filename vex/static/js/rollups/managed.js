@@ -3,18 +3,6 @@
 class ManagedRollup {
     static ROWS = '[data-domain], [data-create]';
 
-    static span(ms) {
-        const m = Math.max(0, Math.round(ms / 60000));
-        if (m < 60) return `${m}m`;
-        if (m < 1440) return `${Math.floor(m / 60)}h ${m % 60}m`;
-        return `${Math.floor(m / 1440)}d ${Math.floor((m % 1440) / 60)}h`;
-    }
-
-    static ago(v) {
-        const ms = Date.now() - Workspace.time(v);
-        return ms < 60000 ? 'just now' : `${ManagedRollup.span(ms)} ago`;
-    }
-
     static noun = (n, one, many = `${one}s`) => n === 1 ? one : many;
     static plural = (n, one, many) => `${n.toLocaleString()} ${ManagedRollup.noun(n, one, many)}`;
     static pending = width => `<i class="shimmer" style="width:${width}px"></i>`;
@@ -24,7 +12,6 @@ class ManagedRollup {
         this.api = state.api;
         this.list = document.getElementById('managed-accounts');
         this.search = document.getElementById('managed-search');
-        this.incidents = document.getElementById('managed-signals');
         this.panel = document.getElementById('managed-detail');
 
         this.members = new Map();    // domain -> admin emails
@@ -37,11 +24,18 @@ class ManagedRollup {
         this.counting = true;
 
         this.listen();
-        setInterval(() => this.list.checkVisibility() && this.schedule(), 30000);   // keeps "started … ago" fresh
     }
 
     get me() {
         return this.state.user.email;
+    }
+
+    get query() {
+        return this.search.value.trim().toLowerCase();
+    }
+
+    get rows() {
+        return [...this.list.querySelectorAll(ManagedRollup.ROWS)];
     }
 
     reset() {
@@ -102,19 +96,6 @@ class ManagedRollup {
         };
     }
 
-    signals() {
-        return [...this.members.keys()]
-            .flatMap(account => Object.values(this.state.signals[account] ?? {})
-                .filter(s => this.isThreat(s))
-                .map(signal => ({ account, signal })))
-            .sort(({ signal: a }, { signal: b }) =>
-                (b.metadata?.threat ?? 0) - (a.metadata?.threat ?? 0) || Workspace.time(a.created) - Workspace.time(b.created));
-    }
-
-    get query() {
-        return this.search.value.trim().toLowerCase();
-    }
-
     accounts() {
         return [...this.members.keys()]
             .filter(domain => domain.includes(this.query))
@@ -141,16 +122,15 @@ class ManagedRollup {
 
     renderTotals() {
         const { noun, pending } = ManagedRollup;
-        const assets = [...this.assets.values()];
-        const sum = pick => assets.reduce((n, a) => n + pick(a), 0);
-        const advisories = [...this.members.keys()].reduce((n, domain) => n + this.stats(domain).advisories, 0);
+        const stats = [...this.members.keys()].map(domain => this.stats(domain));
+        const sum = key => stats.reduce((n, s) => n + s[key], 0);
         const total = (n, busy, one, many) => `<span class="total"><b>${busy ? pending(18) : n.toLocaleString()}</b>${noun(n, one, many)}</span>`;
 
         document.getElementById('managed-totals').innerHTML = [
             total(this.members.size, this.loading, 'account'),
-            total(sum(a => a.names.size), this.counting, 'identity', 'identities'),
-            total(sum(a => a.dots), this.counting, 'dot'),
-            total(advisories, this.scanning, 'advisory', 'advisories'),
+            total(sum('identities'), this.counting, 'identity', 'identities'),
+            total(sum('dots'), this.counting, 'dot'),
+            total(sum('advisories'), this.scanning, 'advisory', 'advisories'),
         ].join('<span class="total-divider"></span>');
     }
 
@@ -167,32 +147,20 @@ class ManagedRollup {
         this.draw(`<ol class="acct-list">${create}${accounts.map(([domain, stats]) => this.row(domain, stats)).join('')}</ol>`);
     }
 
-    renderSignals() {
-        const signals = this.loading || this.scanning ? [] : this.signals();
-        const html = signals.map(s => this.signal(s)).join('');
-        if (html === this.drawnSignals) return;
-
-        this.drawnSignals = html;
-        this.incidents.hidden = !signals.length;
-        this.incidents.innerHTML = html;
-    }
-
     // Redraws only on change, keeps focus, and slides rows to their new places
     draw(html) {
-        if (html === this.drawn) return this.renderSignals();
+        if (html === this.drawn) return;
         this.drawn = html;
 
         const key = row => row?.dataset.domain ?? row?.dataset.create;
-        const rows = () => [...this.list.querySelectorAll(ManagedRollup.ROWS)];
         const focused = this.list.contains(document.activeElement) && key(document.activeElement.closest(ManagedRollup.ROWS));
-        const before = new Map(rows().map(row => [key(row), row.getBoundingClientRect()]));
+        const before = new Map(this.rows.map(row => [key(row), row.getBoundingClientRect()]));
 
-        this.renderSignals();   // can resize the list, so after measuring
         this.list.innerHTML = html;
-        if (focused) rows().find(row => key(row) === focused)?.focus({ preventScroll: true });
+        if (focused) this.rows.find(row => key(row) === focused)?.focus({ preventScroll: true });
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-        rows().forEach((row, i) => {
+        this.rows.forEach((row, i) => {
             const from = before.get(key(row));
             if (!from) return row.animate(
                 [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
@@ -209,21 +177,6 @@ class ManagedRollup {
     }
 
     // ── templates ───────────────────────────────────────────────────────────
-
-    signal({ account, signal }) {
-        const esc = Workspace.esc;
-        const risk = Workspace.risk(signal.metadata?.threat);
-
-        return `
-            <button type="button" class="sig" data-account="${esc(account)}">
-                <span class="sig-account">${this.mark(account)}${esc(account)}</span>
-                <span class="sig-name">${esc(signal.name)}</span>
-                ${risk ? `<span class="sig-risk" data-risk="${risk.level}" title="${risk.label}">${risk.pct}% likely malicious</span>` : ''}
-                <span class="sig-sub">${esc(signal.asset)}</span>
-                <span class="sig-sub">${esc(signal.source)}, started ${ManagedRollup.ago(signal.created)}</span>
-                <span class="sig-go">Investigate<span class="material-symbols-outlined">arrow_forward</span></span>
-            </button>`;
-    }
 
     row(domain, { threats, advisories, identities, covered, dots }) {
         const esc = Workspace.esc;
@@ -257,13 +210,17 @@ class ManagedRollup {
             </li>`;
     }
 
+    taken(name) {
+        return `Sorry, <b>${Workspace.esc(name)}</b> isn't available. Try a different name.`;
+    }
+
     createRow(name, solo) {
         const esc = Workspace.esc;
 
         if (name === this.rejected) return `
             <li class="acct acct-create is-taken">
                 <span class="mark"><span class="material-symbols-outlined">block</span></span>
-                <span class="acct-name">Sorry, <b>${esc(name)}</b> isn't available. Try a different name.</span>
+                <span class="acct-name">${this.taken(name)}</span>
             </li>`;
 
         return `
@@ -291,7 +248,6 @@ class ManagedRollup {
 
     empty() {
         const { rejected } = this;
-        const esc = Workspace.esc;
 
         return `
             <ol class="acct-list">
@@ -302,14 +258,14 @@ class ManagedRollup {
                     <p>Your workspace brings together the devices, identities, and services you want to protect.</p>
 
                     <form class="managed-start ${rejected ? 'is-rejected' : ''}">
-                        <input name="workspace" value="${esc(rejected ?? '')}" placeholder="acme.com" aria-label="Workspace name"
+                        <input name="workspace" value="${Workspace.esc(rejected ?? '')}" placeholder="acme.com" aria-label="Workspace name"
                                required pattern="\\S+" autocomplete="off" spellcheck="false">
                         <button type="submit">Create <span class="material-symbols-outlined">arrow_forward</span></button>
                     </form>
 
                     <p class="managed-start-note">
                         ${rejected
-                            ? `Sorry, <b>${esc(rejected)}</b> isn't available. Try a different name.`
+                            ? this.taken(rejected)
                             : 'One word, no spaces. Your company\'s domain works well.'}
                     </p>
                 </li>
@@ -454,7 +410,7 @@ class ManagedRollup {
 
             if (e.key === 'ArrowDown') {
                 e.preventDefault();
-                return this.list.querySelector(ManagedRollup.ROWS)?.focus();
+                return this.rows[0]?.focus();
             }
 
             const { query } = this;
@@ -462,11 +418,6 @@ class ManagedRollup {
 
             const first = this.list.querySelector('[data-domain]')?.dataset.domain;
             this.members.has(query) ? this.enter(query) : first ? this.enter(first) : this.create(query);
-        });
-
-        this.incidents.addEventListener('click', (e) => {
-            const signal = e.target.closest('[data-account]');
-            if (signal) this.enter(signal.dataset.account);
         });
 
         this.list.addEventListener('click', (e) => {
@@ -481,7 +432,7 @@ class ManagedRollup {
             const row = e.target.closest(ManagedRollup.ROWS);
             if (!row) return;
 
-            const rows = [...this.list.querySelectorAll(ManagedRollup.ROWS)];
+            const { rows } = this;
             const columns = getComputedStyle(row.parentElement).gridTemplateColumns.split(' ').length;
             const step = { ArrowRight: 1, j: 1, ArrowLeft: -1, k: -1, ArrowDown: columns, ArrowUp: -columns }[e.key];
 

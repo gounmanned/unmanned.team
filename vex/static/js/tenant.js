@@ -1,4 +1,4 @@
-/* The account dashboard: header counts, the black console (job clocks + EKG) and the signal table.
+/* Account dashboard: header counts, the black console (job clocks + EKG) and the signal table.
    Secondary screens open from buttons workspace.js binds by id (open-*-rollup, open-*-sidebar). */
 class TenantScreen {
     static COUNTS = '.setup-chip-count, #identity-count, #compliance-count, #events-count';
@@ -52,13 +52,13 @@ class TenantScreen {
 
         await Promise.all([
             this.table.reload(),
-            // SourceSidebar.chip writes the count itself, so this only clears the shimmer
+            // SourceSidebar.chip writes the count itself; this only clears the shimmer
             this.count('.setup-chip-count', this.api.sources.list(), sources => void SourceSidebar.chip(SourceSidebar.count(sources))),
             this.count('#identity-count', this.inventory, assets => {
                 this.onboarding.update(assets);
                 return assets && new Set(assets.map(a => a.asset.toLowerCase())).size;
             }),
-            // Same rule and rounding as the compliance sidebar's score; an account without objectives shows a dash
+            // Must match the compliance sidebar's score rule and rounding
             this.count('#compliance-count', this.api.compliance.get(ComplianceSidebar.FRAMEWORK).catch(() => []), rows => {
                 const met = rows.filter(row => ComplianceSidebar.met(row)).length;
                 return rows.length ? `${Math.floor(met / rows.length * 100)}%` : '–';
@@ -66,7 +66,7 @@ class TenantScreen {
         ]);
     }
 
-    // Fills one header count once its request answers. A null tally keeps it pending.
+    // A null tally keeps the count pending
     async count(selector, request, tally) {
         const run = this.run;
         const result = await request;
@@ -114,8 +114,7 @@ class Job {
     }
 }
 
-/* The black console: a wall of job clocks, plus the state (quiet/active/alert) and health that
-   tenant.css restyles from data-state and data-health on the console. Ticks once a second. */
+/* The black console. tenant.css styles it from data-state, data-health and data-paused. */
 class Console {
     // Mirrors the backend's cron schedule (UTC). `opens` makes the clock a button with that id,
     // which workspace.js binds like any other open-*-rollup button.
@@ -143,20 +142,25 @@ class Console {
         return `${Math.floor(s / 86400)}d`;
     }
 
+    static set(el, text) {
+        if (el.textContent !== text) el.textContent = text;
+    }
+
     constructor(root, { incidents, events, paused }) {
         this.root = root;
         this.incidents = incidents;
         this.events = events;
         this.paused = paused;
-        this.clocks = Console.JOBS.map(job => this.clock(job));
+        this.clocks = Console.JOBS.map((job, i) => this.clock(job, i));
 
         this.tick();
         setInterval(() => this.tick(), 1000);
     }
 
-    clock(job) {
+    clock(job, i) {
         const li = document.createElement('li');
         li.className = 'clock';
+        li.style.setProperty('--i', i);   // staggers the idle glow (tenant.css)
 
         const face = li.appendChild(document.createElement(job.opens ? 'button' : 'span'));
         face.className = 'clock-face';
@@ -183,9 +187,8 @@ class Console {
     }
 
     tick() {
-        const now = Date.now();
         this.paintState();
-        this.paintClocks(now);
+        this.paintClocks(Date.now());
     }
 
     paintState() {
@@ -200,7 +203,7 @@ class Console {
     // While onboarding there's nothing to run against: every clock stops at a dash
     paintClocks(now) {
         const paused = this.paused();
-        if (this.root.dataset.paused !== String(paused)) this.root.dataset.paused = paused;
+        this.mark('paused', String(paused));
 
         for (const { job, li, ring, left } of this.clocks) {
             if (paused) {
@@ -222,10 +225,6 @@ class Console {
             if (li.title !== title) li.title = title;
         }
     }
-
-    static set(el, text) {
-        if (el.textContent !== text) el.textContent = text;
-    }
 }
 
 /* The heartbeat: audit events per second over the last minute, played back one minute behind
@@ -233,7 +232,7 @@ class Console {
 class Ekg {
     static WINDOW = 60;
     static POLL = 60000;
-    static PAD = { t: 8, b: 16, r: 22 };   // r: room for the leading dot's pulse (tenant.css .ekg-link aligns to b)
+    static PAD = { t: 8, b: 16, r: 22 };   // r: room for the dot's pulse; tenant.css .ekg-link aligns to b
     static LABEL_INSET = 14;                 // keeps the right-hand minute clear of the dot
     static MINUTE = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 

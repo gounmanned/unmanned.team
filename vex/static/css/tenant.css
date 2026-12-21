@@ -3,8 +3,7 @@
 }
 
 /* ── black chrome ─────────────────────────────────────────────────
-   The console and header counts redefine the theme tokens dark, so
-   everything inside them reads the tokens without special cases. */
+   Redefining the theme tokens dark lets everything inside read them without special cases. */
 
 #overview, .header-stats {
   --surface: #000;
@@ -15,8 +14,8 @@
   color-scheme: dark;
 }
 
-/* site-header renders in a shadow root (logo included) that can't be restyled from here.
-   Inverting it while light makes it black with a white logo; solid, so it joins the console. */
+/* site-header renders in a shadow root that can't be restyled from here.
+   Inverting it while light makes it solid black with a white logo, joining the console. */
 site-header {
   --surface: #fff;
   --surface-alt: #ececec;
@@ -27,8 +26,7 @@ site-header {
   filter: invert(1) hue-rotate(180deg);
 }
 
-/* Setup counts, laid over the header's right side. Outside <site-header>
-   so its invert filter can't shift brand colors. */
+/* Laid over the header's right side, outside <site-header> so its invert can't shift brand colors */
 .header-stats {
   position: fixed;
   top: 0;
@@ -78,7 +76,6 @@ site-header {
   background: var(--line);
 }
 
-/* The chevron is the "this opens something" cue */
 .setup-go {
   margin-left: -3px;
   font-size: 16px !important;
@@ -115,7 +112,6 @@ site-header {
   color: var(--text-body);
 }
 
-/* a thin brand-colored line where the console meets the white page */
 .console::after {
   content: '';
   position: absolute;
@@ -125,16 +121,15 @@ site-header {
   pointer-events: none;
 }
 
-/* Alert swaps --brand to red: the EKG and running clocks follow */
-.console[data-state="alert"] { --brand: #ff4b4b; }
-
+/* Alert swaps --brand to red; the EKG and running clocks follow */
 .console[data-state="alert"] {
+  --brand: #ff4b4b;
   background:
     radial-gradient(70% 170% at 0% 0%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 70%),
     var(--surface);
 }
 
-/* ── clocks: one countdown ring per scheduled job; brand color only while running ── */
+/* ── clocks ─────────────────────────────────────────────────────── */
 
 .console-clocks {
   grid-area: clocks;
@@ -145,11 +140,11 @@ site-header {
   padding: 0;
   list-style: none;
 
-  /* the wall they hang on */
+  /* the wall line, through the rings' center */
   &::before {
     content: '';
     position: absolute;
-    inset: 20px 0 auto;   /* the rings' center */
+    inset: 20px 0 auto;
     height: 1px;
     background: var(--line);
   }
@@ -161,7 +156,29 @@ site-header {
   justify-items: center;
   width: 76px;
   cursor: default;
+
+  /* Idle glow; --i (tenant.js) staggers it into a wave */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(50% - 20px);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    box-shadow:
+      0 0 4px 1px color-mix(in srgb, var(--brand) 80%, transparent),
+      0 0 22px 4px color-mix(in srgb, var(--brand) 45%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
 }
+
+.console[data-health="live"][data-paused="false"] .clock:not(.is-running)::before {
+  animation: clock-glow 5s ease-in-out calc(var(--i, 0) * 0.45s) infinite;
+}
+
+@keyframes clock-glow { 50% { opacity: 1; } }
 
 :where(button.clock-face) { all: unset; }
 
@@ -173,16 +190,15 @@ site-header {
 }
 
 .clock-ring {
-  --done: 0;
+  --done: 0;   /* elapsed share of the interval, set by tenant.js */
   position: relative;
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--surface);   /* hides the wall line behind it */
+  background: var(--surface);   /* hides the wall line */
 
-  /* the ring itself: elapsed share of the interval, filling toward the next run */
   &::before {
     content: '';
     position: absolute;
@@ -192,7 +208,7 @@ site-header {
     mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
   }
 
-  /* a tick at 12 o'clock, like a clock face */
+  /* 12 o'clock tick */
   &::after {
     content: '';
     position: absolute;
@@ -268,19 +284,16 @@ button.clock-face {
   85%, 91% { transform: translateX(2px) rotate(45deg); }
 }
 
-/* Onboarding: clocks stopped (tenant.js shows a dash), in amber */
+/* Onboarding: clocks stopped at a dash, grey and still. --done is 0, so the ring is just the empty track. */
 .console[data-paused="true"] {
-  --paused: #f5a524;
-
-  .clock-ring::before { background: color-mix(in srgb, var(--paused) 45%, transparent); }
-  .clock-ring::after { background: var(--paused); }
-  .clock-left { color: var(--paused); }
-  .clock-name { color: color-mix(in srgb, var(--paused) 65%, transparent); }
+  .clock-ring::after { background: color-mix(in srgb, var(--text-faint) 60%, transparent); }
+  .clock-left { color: var(--text-faint); }
+  .clock-name { color: color-mix(in srgb, var(--text-faint) 75%, transparent); }
+  .clock-name::after { animation: none; }
 }
 
-/* ── ekg: a heart monitor on graph paper ────────────────────────── */
+/* ── ekg ────────────────────────────────────────────────────────── */
 
-/* The trace on graph paper, then the events link on plain black past its end */
 .ekg {
   grid-area: ekg;
   display: flex;
@@ -354,7 +367,6 @@ button.clock-face {
   transform-origin: center;
 }
 
-/* The leading dot beats while a ring spreads out from it */
 #ekg-svg .ekg-head {
   fill: var(--brand);
   stroke: var(--surface);
@@ -401,7 +413,7 @@ button.clock-face {
 #tenant-screen.is-settling > .console > *,
 body:has(.is-settling) .header-stats { visibility: hidden; }
 
-/* ── onboarding: one instruction in the table's place ────────── */
+/* ── onboarding ─────────────────────────────────────────────────── */
 
 #tenant-screen:has(> .onboard) #signal-section { display: none; }
 
@@ -410,7 +422,7 @@ body:has(.is-settling) .header-stats { visibility: hidden; }
   display: grid;
   place-content: center;
   justify-items: center;
-  padding: 32px 24px 12vh;   /* sits a little above center */
+  padding: 32px 24px 12vh;
   text-align: center;
   color: var(--text-body);
 
@@ -449,14 +461,20 @@ body:has(.is-settling) .header-stats { visibility: hidden; }
   .ekg { height: 60px; }
 }
 
-/* Narrow header: drop the labels so the counts still fit beside the account name */
 @media (max-width: 1180px) {
   .setup-link > span:not(.material-symbols-outlined, .setup-seg),
   .setup-chip-noun { display: none; }
 }
 
 @media (max-width: 1100px) {
-  .console-clocks { overflow-x: auto; justify-content: flex-start; gap: 4px; scrollbar-width: none; }
+  .console-clocks {
+    overflow-x: auto;
+    justify-content: flex-start;
+    gap: 4px;
+    padding-block: 14px;   /* overflow-x also clips vertically; room for the glow */
+    margin-block: -14px;
+    scrollbar-width: none;
+  }
   .console-clocks::before { display: none; }
 }
 
@@ -470,8 +488,6 @@ body:has(.is-settling) .header-stats { visibility: hidden; }
   .console { padding: 18px 16px 6px; row-gap: 18px; }
   #signal-section { padding: 6px 16px 0; }
 }
-
-/* ── reduced motion ─────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
   :is(.console, .header-stats) :is(*, *::before, *::after) { animation: none !important; transition: none !important; }

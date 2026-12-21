@@ -110,6 +110,19 @@ site-header {
   padding: 26px 30px 6px;
   background: var(--surface);
   color: var(--text-body);
+  isolation: isolate;   /* keeps the grid's z-index: -1 above the console's own background */
+}
+
+.console::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+  pointer-events: none;
 }
 
 .console::after {
@@ -133,21 +146,11 @@ site-header {
 
 .console-clocks {
   grid-area: clocks;
-  position: relative;
   display: flex;
   justify-content: space-between;
   margin: 0;
   padding: 0;
   list-style: none;
-
-  /* the wall line, through the rings' center */
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 20px 0 auto;
-    height: 1px;
-    background: var(--line);
-  }
 }
 
 .clock {
@@ -197,7 +200,6 @@ site-header {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--surface);   /* hides the wall line */
 
   &::before {
     content: '';
@@ -308,10 +310,6 @@ button.clock-face {
   min-width: 0;
   height: 100%;
   overflow: hidden;
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
-  background-size: 32px 15px;
 }
 
 /* Centered on the trace's baseline, Ekg.PAD.b (16px) above the bottom: 5px margin + 22px / 2 */
@@ -475,7 +473,6 @@ body:has(.is-settling) .header-stats { visibility: hidden; }
     margin-block: -14px;
     scrollbar-width: none;
   }
-  .console-clocks::before { display: none; }
 }
 
 @media (max-width: 720px) {

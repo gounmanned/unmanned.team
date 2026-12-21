@@ -354,7 +354,7 @@
     &[aria-expanded="true"] .material-symbols-outlined { transform: rotate(180deg); }
   }
 
-  .inc-body { padding: 22px 0 0; }
+  .inc-timeline { padding-top: 22px; }
 
   /* Markdown or JSON from a signal or update, cut to --lines until opened */
   .fold {
@@ -364,7 +364,7 @@
     font-size: 15px; line-height: 1.55; overflow-wrap: anywhere;
     color: var(--text-body);
 
-    .is-latest & { --lines: 24; }
+    .step-meta:has(.step-latest) + & { --lines: 24; }
     &.is-open { max-height: none; }
     &.is-cut { mask-image: linear-gradient(to top, transparent, #000 2.6em); }
 
@@ -396,12 +396,11 @@
   /* ── Timeline ───────────────────────────────────────────────────────────── */
 
   .step {
-    --mark: 36px;    /* avatar and dot column; with --gap, matches .inc-head so text lines up under the title */
-    --gap: 16px;
+    --mark: 36px;   /* with the gap, matches .inc-head so text lines up under the title */
     --dot: color-mix(in srgb, var(--text-faint) 65%, var(--surface));
     position: relative;
-    display: grid; column-gap: var(--gap);
-    grid-template-columns: var(--mark) minmax(0, 1fr) auto;
+    display: grid; column-gap: 16px;
+    grid-template-columns: var(--mark) minmax(0, 1fr);
     padding-bottom: 14px;
     line-height: 28px;
 
@@ -415,12 +414,8 @@
 
     &:first-child::before { top: 14px; }
 
-    > time {
-      grid-area: 1 / 3;
-      white-space: nowrap;
-      font-size: 13px; font-variant-numeric: tabular-nums;
-      color: var(--text-faint);
-    }
+    /* A hairline under each written entry carries the eye across to its time */
+    &[data-kind="entry"] .step-main { padding-bottom: 14px; border-bottom: 1px solid var(--hair); }
 
     &[data-kind="event"] {
       padding-bottom: 10px;
@@ -437,8 +432,7 @@
 
     &[data-kind="new"] {
       padding-bottom: 0;
-      margin-top: 4px;
-      &::before { top: -4px; bottom: auto; height: 18px; }
+      &::before { bottom: auto; height: 14px; }
       .step-mark::before { border: 2px solid var(--dot); background: var(--surface); }
     }
 
@@ -472,26 +466,16 @@
     color: var(--text-faint);
 
     b { font-size: 15px; font-weight: 600; color: var(--text-body); }
+    time { margin-left: auto; font-variant-numeric: tabular-nums; }
     & + .fold { margin-top: 2px; }
   }
 
   .step-latest { font-weight: 600; color: var(--brand); }
 
-  .step-mark { grid-area: 1 / 1; }
-  .step :is(.step-main, form) { grid-area: 1 / 2; }
-
-  /* A hairline under each written entry carries the eye across to its time */
-  .step:is([data-kind="start"], [data-kind="finding"], [data-kind="note"])::after {
-    content: '';
-    grid-area: 2 / 2 / auto / -1;
-    height: 1px; margin-top: 14px;
-    background: var(--hair);
-  }
-
   .step-mark {
     position: relative;
-    display: grid; place-items: center;
-    width: 28px; height: 28px; justify-self: center;
+    display: grid; place-items: center; justify-self: center;
+    width: 28px; height: 28px;
 
     &::before { content: ''; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; background: var(--dot); }
     .avatar { position: absolute; inset: 0; width: 28px; height: 28px; background: var(--surface); object-fit: cover; }
@@ -522,10 +506,8 @@
     .is-quiet { margin-left: -12px; }
 
     /* Time moves above each entry, leaving the full width for reading */
-    .step { --mark: 28px; --gap: 10px; grid-template-columns: var(--mark) minmax(0, 1fr); }
-    .step > time { grid-area: 1 / 2; line-height: 28px; }
-    .step > time:not(:empty) + .step-mark + .step-main { grid-area: 2 / 2; }
-    .step::after { grid-row: 3 !important; }
+    .step { --mark: 28px; column-gap: 10px; }
+    .step-meta time { order: -1; flex-basis: 100%; }
 
     .row { grid-template-columns: 22px minmax(0, 1fr) auto; }
     .row :is(.avatar, .row-main) { grid-row: 1 / 3; }

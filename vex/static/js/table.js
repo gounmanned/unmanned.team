@@ -589,8 +589,7 @@ class Table {
                             <span class="material-symbols-outlined">expand_more</span>
                         </button>` : ''}
                 </header>
-                ${open ? `
-                    <div class="inc-body">${this.timeline(signal, detail)}</div>` : ''}
+                ${open ? this.timeline(signal, detail) : ''}
             </li>`;
     }
 
@@ -628,12 +627,12 @@ class Table {
             }
 
             const entry = { at, mark: Table.avatar(update.source), body: this.text(`${signal.id}:${i}`, update.value) };
-            if (!Table.isFinding(signal, update)) return this.step({ ...entry, kind: 'note', title: update.source });
+            if (!Table.isFinding(signal, update)) return this.step({ ...entry, title: update.source });
 
             const took = started && `took ${Table.span(Workspace.time(at) - Workspace.time(started))}`;
             started = null;
             return this.step({
-                ...entry, kind: 'finding', title: 'Investigation finished', latest: i === last,
+                ...entry, title: 'Investigation finished', latest: i === last,
                 by: [update.source, took].filter(Boolean).join(', '),
             });
         });
@@ -642,14 +641,13 @@ class Table {
         return `
             <ol class="inc-timeline" aria-label="Timeline">
                 ${this.step({
-                    at: signal.created, kind: 'start', title: 'Original signal', by: signal.source,
+                    at: signal.created, title: 'Original signal', by: signal.source,
                     mark: Table.avatar(signal.source),
                     body: signal.value ? this.text(`${signal.id}:original`, signal.value) : '',
                 })}
                 ${steps.join('')}
                 ${this.tail({ updates, error, running, late, found: last >= 0 })}
                 <li class="step" data-kind="new">
-                    <time></time>
                     <span class="step-mark"></span>
                     <form>
                         <textarea rows="1" data-do="note" placeholder="Add update" aria-label="Add update" ${off}></textarea>
@@ -671,18 +669,18 @@ class Table {
         ].filter(Boolean).join('');
     }
 
-    step({ at, kind, title, by = '', mark = '', body = '', latest = false }) {
+    step({ at, kind = 'entry', title, by = '', mark = '', body = '', latest = false }) {
         const esc = Workspace.esc;
 
         return `
-            <li class="step${latest ? ' is-latest' : ''}" data-kind="${kind}">
-                <time ${at ? `title="${Workspace.date(at, true)}"` : ''}>${at ? Table.stamp(at) : ''}</time>
+            <li class="step" data-kind="${kind}">
                 <span class="step-mark">${mark}</span>
                 <div class="step-main">
                     <p class="step-meta" ${kind === 'problem' ? 'role="alert"' : ''}>
                         <b>${esc(title)}</b>
                         ${by ? `<span>${esc(by)}</span>` : ''}
                         ${latest ? `<span class="step-latest">Latest finding, <span data-ago="${esc(at)}"></span></span>` : ''}
+                        ${at ? `<time title="${Workspace.date(at, true)}">${Table.stamp(at)}</time>` : ''}
                     </p>
                     ${body}
                 </div>

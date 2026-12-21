@@ -84,7 +84,7 @@ class SignalSidebar {
         const open = isOpen(status);
 
         document.getElementById("next-turn-prompt").textContent = !open
-            ? `This one's closed as ${SignalSidebar.CLOSED_AS[status]}.`
+            ? `This has been ${SignalSidebar.CLOSED_AS[status]}.`
             : status === "OB" ? "How do you want to handle this?" : "What's next?";
 
         const choices = SignalSidebar.RECOMMEND.filter((c) => c.when(status)).map((c) => {

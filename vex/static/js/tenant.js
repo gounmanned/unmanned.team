@@ -146,16 +146,15 @@ class Console {
     constructor(root, { paused }) {
         this.root = root;
         this.paused = paused;
-        this.clocks = Console.JOBS.map((job, i) => this.clock(job, i));
+        this.clocks = Console.JOBS.map(job => this.clock(job));
 
         this.tick();
         setInterval(() => this.tick(), 1000);
     }
 
-    clock(job, i) {
+    clock(job) {
         const li = document.createElement('li');
         li.className = 'clock';
-        li.style.setProperty('--i', i);   // staggers the idle glow (tenant.css)
 
         const face = li.appendChild(document.createElement(job.opens ? 'button' : 'span'));
         face.className = 'clock-face';

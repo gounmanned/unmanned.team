@@ -58,7 +58,6 @@ class Workspace {
 
                 this.rollups = {
                     managed: new ManagedRollup(state),
-                    identity: new IdentityRollup(state),
                     audit: new AuditRollup(state),
                     testing: new TestingRollup(state),
                 };
@@ -66,6 +65,7 @@ class Workspace {
                 this.sidebars = {
                     signal: new SignalSidebar(state),
                     source: new SourceSidebar(state),
+                    identity: new IdentitySidebar(state),
                     compliance: new ComplianceSidebar(state),
                 };
 

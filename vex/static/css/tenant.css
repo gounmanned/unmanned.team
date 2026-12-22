@@ -103,26 +103,9 @@ site-header {
 .console {
   position: relative;
   flex: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "clocks" "ekg";
-  row-gap: 26px;
-  padding: 26px 30px 6px;
+  padding: 10px 30px 6px;
   background: var(--surface);
   color: var(--text-body);
-  isolation: isolate;   /* keeps the grid's z-index: -1 above the console's own background */
-}
-
-.console::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.08) 1px, transparent 1px);
-  background-size: 20px 20px;
-  pointer-events: none;
 }
 
 .console::after {
@@ -134,143 +117,13 @@ site-header {
   pointer-events: none;
 }
 
-/* ── clocks ─────────────────────────────────────────────────────── */
-
-.console-clocks {
-  grid-area: clocks;
-  display: flex;
-  justify-content: space-between;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.clock {
-  display: grid;
-  justify-items: center;
-  width: 76px;
-  cursor: default;
-}
-
-:where(button.clock-face) { all: unset; }
-
-.clock-face {
-  display: grid;
-  justify-items: center;
-  gap: 5px;
-  max-width: 100%;
-}
-
-.clock-ring {
-  --done: 0;   /* elapsed share of the interval, set by tenant.js */
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: conic-gradient(color-mix(in srgb, var(--text-body) 60%, transparent) calc(var(--done) * 1turn), #333 0);
-    mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
-  }
-
-  /* 12 o'clock tick */
-  &::after {
-    content: '';
-    position: absolute;
-    top: 4px;
-    left: calc(50% - 0.5px);
-    width: 1px;
-    height: 2px;
-    background: var(--text-faint);
-  }
-}
-
-.clock-left {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--text-body) 88%, transparent);
-}
-
-.clock-name {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--text-body) 62%, transparent);
-}
-
-.clock.is-running {
-  .clock-ring::before {
-    background: conic-gradient(transparent 30%, var(--brand));
-    animation: clock-spin 1.1s linear infinite;
-  }
-  .clock-left, .clock-name { color: var(--brand); }
-}
-
-@keyframes clock-spin { to { transform: rotate(1turn); } }
-
-/* A clock that opens a screen: bright label and a chevron that nudges now and then */
-button.clock-face {
-  cursor: pointer;
-
-  .clock-ring { transition: filter 0.15s; }
-
-  .clock-name {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    overflow: visible;
-    color: var(--text-body);
-
-    &::after {
-      content: '';
-      width: 4px;
-      height: 4px;
-      border: solid currentColor;
-      border-width: 1.5px 1.5px 0 0;
-      transform: rotate(45deg);
-      animation: clock-nudge 6s ease-in-out infinite;
-    }
-  }
-
-  &:hover .clock-ring { filter: brightness(1.6); }
-  &:hover .clock-name::after { animation: none; transform: translateX(2px) rotate(45deg); }
-  &:focus-visible .clock-ring { outline: 2px solid var(--brand); outline-offset: 3px; }
-}
-
-@keyframes clock-nudge {
-  0%, 82%, 88%, 94%, 100% { transform: rotate(45deg); }
-  85%, 91% { transform: translateX(2px) rotate(45deg); }
-}
-
-/* Onboarding: clocks stopped at a dash, grey and still. --done is 0, so the ring is just the empty track. */
-.console[data-paused="true"] {
-  .clock-ring::after { background: color-mix(in srgb, var(--text-faint) 60%, transparent); }
-  .clock-left { color: var(--text-faint); }
-  .clock-name { color: color-mix(in srgb, var(--text-faint) 75%, transparent); }
-  .clock-name::after { animation: none; }
-}
-
 /* ── ekg ────────────────────────────────────────────────────────── */
 
 .ekg {
-  grid-area: ekg;
   display: flex;
   align-items: flex-end;
   gap: 4px;
-  height: 76px;
+  height: 68px;
 }
 
 #ekg-svg {
@@ -424,24 +277,13 @@ body:has(.is-settling) .header-stats { visibility: hidden; }
 /* ── responsive ─────────────────────────────────────────────────── */
 
 @media (max-height: 820px) {
-  .console { row-gap: 18px; padding-top: 18px; }
+  .console { padding-top: 4px; }
   .ekg { height: 60px; }
 }
 
 @media (max-width: 1180px) {
   .setup-link > span:not(.material-symbols-outlined, .setup-seg),
   .setup-chip-noun { display: none; }
-}
-
-@media (max-width: 1100px) {
-  .console-clocks {
-    overflow-x: auto;
-    justify-content: flex-start;
-    gap: 4px;
-    padding-block: 14px;   /* overflow-x also clips vertically; room for the focus ring */
-    margin-block: -14px;
-    scrollbar-width: none;
-  }
 }
 
 @media (max-width: 720px) {
@@ -451,7 +293,7 @@ body:has(.is-settling) .header-stats { visibility: hidden; }
 }
 
 @media (max-width: 640px) {
-  .console { padding: 18px 16px 6px; row-gap: 18px; }
+  .console { padding-inline: 16px; }
   #signal-section { padding: 6px 16px 0; }
 }
 

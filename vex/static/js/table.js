@@ -1,22 +1,10 @@
 /* The signal table under the console: four lanes as tabs, built inside #signal-section. */
 class Table {
     static LANES = {
-        active: {
-            label: 'Incidents', empty: 'No incidents', icon: 'crisis_alert',
-            about: 'Likely active threats. Each needs a decision: investigate, then resolve it or accept the risk.',
-        },
-        advisories: {
-            label: 'Advisories', empty: 'No advisories', icon: 'lightbulb',
-            about: "Weaknesses and suspicious activity that aren't active threats. Anything unseen for 4 days closes on its own.",
-        },
-        accepted: {
-            label: 'Accepted risk', empty: 'No accepted risks', icon: 'shield',
-            about: 'Signals your team reviewed this month and chose to live with.',
-        },
-        resolved: {
-            label: 'Resolved', empty: 'No issues resolved', icon: 'task_alt',
-            about: 'Closed this month, by your team or automatically once we could no longer reproduce them.',
-        },
+        active: { label: 'Incidents', empty: 'No incidents' },
+        advisories: { label: 'Advisories', empty: 'No advisories' },
+        accepted: { label: 'Accepted risk', empty: 'No accepted risks' },
+        resolved: { label: 'Resolved', empty: 'No issues resolved' },
     };
 
     static OUTCOMES = {
@@ -39,6 +27,7 @@ class Table {
     static AUTOCLOSE = 96;   // hours unseen before the backend closes an advisory
     static DETAIL_TTL = 60000;
     static INVESTIGATE = 'R2';
+    static FIX = 'R3';
     static INVESTIGATE_POLL = 10000;
     static INVESTIGATE_LIMIT = 6 * 60000;
 
@@ -71,19 +60,20 @@ class Table {
             <header class="lane-bar">
                 <div class="lane-tabs" role="tablist" aria-label="Signals">
                     ${lanes.map(([lane, { label }]) => `
-                        <button type="button" role="tab" id="tab-${lane}" data-lane="${lane}" aria-controls="lane-${lane}" aria-describedby="about-${lane}">
+                        <button type="button" role="tab" id="tab-${lane}" data-lane="${lane}" aria-controls="lane-${lane}">
                             ${label} <span class="lane-count">0</span>
                         </button>`).join('')}
                 </div>
             </header>
             <div class="lane-scroll">
                 <p class="lane-notice" role="status"></p>
-                ${lanes.map(([lane, { label, icon, about }]) => `
+                ${lanes.map(([lane]) => `
                     <section id="lane-${lane}" role="tabpanel" aria-labelledby="tab-${lane}">
-                        <p class="lane-about" id="about-${lane}">
-                            <span class="material-symbols-outlined" aria-hidden="true">${icon}</span>
-                            <span><b>${label}</b>${about}</span>
-                        </p>
+                        ${lane === 'advisories' ? `
+                            <div class="lane-callout" hidden>
+                                <p>We can attempt to fix each issue listed below.</p>
+                                <button type="button">Fix</button>
+                            </div>` : ''}
                         <ol></ol>
                     </section>`).join('')}
             </div>`;
@@ -94,6 +84,7 @@ class Table {
         find('.lane-bar').append(tools);   // moved, not redrawn, so Import signal's click listener survives
         this.scroller = find('.lane-scroll');
         this.notice = find('.lane-notice');
+        this.callout = find('.lane-callout');
         this.tabs = each(lane => find(`#tab-${lane}`));
         this.lists = each(lane => find(`#lane-${lane} ol`));
     }
@@ -174,6 +165,12 @@ class Table {
         this.schedule();
     }
 
+    // A failed one goes back to OB, so it's offered again once the rest are done
+    fixAll() {
+        this.tabs.advisories.focus();   // the callout is about to hide, taking focus with it
+        [...this.signals.values()].filter(s => s.status === 'OB').forEach(s => this.move(s, Table.FIX));
+    }
+
     // ── incidents ──────────────────────────────────────────────────
 
     static key = signal => `${signal.account}:${signal.id}`;
@@ -186,8 +183,9 @@ class Table {
 
     static results = updates => updates.filter(u => !Table.statusOf(u)?.startsWith('R')).length;
 
+    // The API returns these oldest first
     async updates(id) {
-        return (await this.api.signals.get(id) ?? []).sort((a, b) => Workspace.time(a.updated) - Workspace.time(b.updated));
+        return await this.api.signals.get(id) ?? [];
     }
 
     patch(key, change) {
@@ -345,8 +343,17 @@ class Table {
             this.draw(lane, this.rows(lane, lanes[lane]));
         }
 
+        this.offer(lanes.advisories);
+
         this.mark();
         this.reveal(lanes);
+    }
+
+    // Hidden while any fix is underway, since the rows show that. Back once all have been tried, if any are left
+    offer(signals) {
+        const ready = signals.filter(s => s.status === 'OB').length;
+
+        this.callout.hidden = this.pending.has('advisories') || !ready || ready < signals.length;
     }
 
     mark() {
@@ -588,14 +595,7 @@ class Table {
                             <span class="material-symbols-outlined">expand_more</span>
                         </button>` : ''}
                 </header>
-                ${open ? `
-                    <div class="inc-body">
-                        <div class="inc-main">
-                            ${this.finding(signal, detail)}
-                            ${this.original(signal)}
-                        </div>
-                        ${this.timeline(signal, detail)}
-                    </div>` : ''}
+                ${open ? this.timeline(signal, detail) : ''}
             </li>`;
     }
 
@@ -619,36 +619,12 @@ class Table {
         return this.fold(key, lines.join('\n'), 'is-json');
     }
 
-    finding(signal, { updates, error, running, late }) {
-        const esc = Workspace.esc;
-        const index = updates?.findLastIndex(u => Table.isFinding(signal, u)) ?? -1;
-        const latest = updates?.[index];
-        const problem = error ?? (late && 'This investigation is taking longer than usual.');
-        const none = !updates ? 'Loading…'
-            : running ? 'Investigating now. The finding will appear here, usually in under 5 minutes.'
-            : 'No finding yet. Run an investigation to find out what happened.';
-
-        return `
-            <section class="inc-finding">
-                <h4>Latest update ${latest ? `<span>${esc(latest.source)}, ${Table.stamp(latest.updated)}</span>` : ''}</h4>
-                ${problem ? `<p class="inc-error" role="alert">${esc(problem)}</p>` : ''}
-                ${latest ? this.text(`${signal.id}:${index}`, latest.value) : problem ? '' : `<p class="inc-none">${none}</p>`}
-            </section>`;
-    }
-
-    original(signal) {
-        return signal.value ? `
-            <section class="inc-original">
-                <h4>Original signal <span>${Workspace.esc(signal.source)}</span></h4>
-                ${this.text(`${signal.id}:original`, signal.value)}
-            </section>` : '';
-    }
-
-    timeline(signal, { updates = [], running, sending }) {
-        const last = updates.findLastIndex(u => Table.isFinding(signal, u));
+    // The whole incident, oldest first: the original signal, then every update as the API returned it
+    timeline(signal, { updates, error, running, late, sending }) {
+        const last = updates?.findLastIndex(u => Table.isFinding(signal, u)) ?? -1;
         let started;
 
-        const steps = updates.map((update, i) => {
+        const steps = (updates ?? []).map((update, i) => {
             const at = update.updated;
             const status = Table.statusOf(update);
             if (status) {
@@ -656,45 +632,62 @@ class Table {
                 return this.step({ at, kind: 'event', title: Table.EVENTS[status] ?? `Status changed to ${status}` });
             }
 
-            const body = i === last ? '' : this.text(`${signal.id}:${i}`, update.value);
-            if (!Table.isFinding(signal, update)) {
-                return this.step({ at, kind: 'note', title: update.source, mark: Table.avatar(update.source), body });
-            }
+            const entry = { at, mark: Table.avatar(update.source), body: this.text(`${signal.id}:${i}`, update.value) };
+            if (!Table.isFinding(signal, update)) return this.step({ ...entry, title: update.source });
 
             const took = started && `took ${Table.span(Workspace.time(at) - Workspace.time(started))}`;
             started = null;
-            return this.step({ at, kind: 'finding', title: 'Investigation finished', by: [update.source, took].filter(Boolean).join(', '), body });
+            return this.step({
+                ...entry, title: 'Investigation finished', latest: i === last,
+                by: [update.source, took].filter(Boolean).join(', '),
+            });
         });
 
         const off = sending ? 'disabled' : '';
         return `
-            <section class="inc-timeline">
-                <h4>Timeline</h4>
-                <ol>
-                    ${this.step({ at: signal.created, kind: 'start', title: 'Signal detected', by: signal.source })}
-                    ${steps.join('')}
-                    ${running ? this.step({ kind: 'live', title: 'Investigating…', by: 'usually under 5 minutes' }) : ''}
-                    <li class="step" data-kind="new">
-                        <time></time>
-                        <span class="step-mark"></span>
-                        <form>
-                            <textarea rows="1" data-do="note" placeholder="Add update" aria-label="Add update" ${off}></textarea>
-                            <button type="submit" ${off}>${sending ? 'Adding…' : 'Add'}</button>
-                        </form>
-                    </li>
-                </ol>
-            </section>`;
+            <ol class="inc-timeline" aria-label="Timeline">
+                ${this.step({
+                    at: signal.created, title: 'Original signal', by: signal.source,
+                    mark: Table.avatar(signal.source),
+                    body: signal.value ? this.text(`${signal.id}:original`, signal.value) : '',
+                })}
+                ${steps.join('')}
+                ${this.tail({ updates, error, running, late, found: last >= 0 })}
+                <li class="step" data-kind="new">
+                    <span class="step-mark"></span>
+                    <form>
+                        <textarea rows="1" data-do="note" placeholder="Add update" aria-label="Add update" ${off}></textarea>
+                        <button type="submit" ${off}>${sending ? 'Adding…' : 'Add'}</button>
+                    </form>
+                </li>
+            </ol>`;
     }
 
-    step({ at, kind, title, by = '', mark = '', body = '' }) {
+    // What's happening now, after the last update
+    tail({ updates, error, running, late, found }) {
+        const problem = error ?? (late && 'This investigation is taking longer than usual.');
+
+        return [
+            running && this.step({ kind: 'live', title: 'Investigating…', by: 'usually under 5 minutes' }),
+            problem ? this.step({ kind: 'problem', title: problem })
+                : !updates ? this.step({ kind: 'event', title: 'Loading updates…' })
+                : !found && !running && this.step({ kind: 'event', title: 'No finding yet. Run an investigation to find out what happened.' }),
+        ].filter(Boolean).join('');
+    }
+
+    step({ at, kind = 'entry', title, by = '', mark = '', body = '', latest = false }) {
         const esc = Workspace.esc;
 
         return `
             <li class="step" data-kind="${kind}">
-                <time ${at ? `title="${Workspace.date(at, true)}"` : ''}>${at ? Table.stamp(at) : ''}</time>
                 <span class="step-mark">${mark}</span>
-                <div>
-                    <p><b>${esc(title)}</b> <span>${esc(by)}</span></p>
+                <div class="step-main">
+                    <p class="step-meta" ${kind === 'problem' ? 'role="alert"' : ''}>
+                        <b>${esc(title)}</b>
+                        ${by ? `<span>${esc(by)}</span>` : ''}
+                        ${latest ? `<span class="step-latest">Latest finding, <span data-ago="${esc(at)}"></span></span>` : ''}
+                        ${at ? `<time title="${Workspace.date(at, true)}">${Table.stamp(at)}</time>` : ''}
+                    </p>
                     ${body}
                 </div>
             </li>`;
@@ -729,6 +722,8 @@ class Table {
     click(e) {
         const tab = e.target.closest('[data-lane]');
         if (tab) return this.choose(tab.dataset.lane);
+
+        if (e.target.closest('.lane-callout button')) return this.fixAll();
 
         const row = e.target.closest('[data-id]');
         if (!row || e.target.closest('a')) return;

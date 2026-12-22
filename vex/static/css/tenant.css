@@ -134,14 +134,6 @@ site-header {
   pointer-events: none;
 }
 
-/* Alert swaps --brand to red; the EKG and running clocks follow */
-.console[data-state="alert"] {
-  --brand: #ff4b4b;
-  background:
-    radial-gradient(70% 170% at 0% 0%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 70%),
-    var(--surface);
-}
-
 /* ── clocks ─────────────────────────────────────────────────────── */
 
 .console-clocks {
@@ -154,34 +146,11 @@ site-header {
 }
 
 .clock {
-  position: relative;
   display: grid;
   justify-items: center;
   width: 76px;
   cursor: default;
-
-  /* Idle glow; --i (tenant.js) staggers it into a wave */
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: calc(50% - 20px);
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    box-shadow:
-      0 0 4px 1px color-mix(in srgb, var(--brand) 80%, transparent),
-      0 0 22px 4px color-mix(in srgb, var(--brand) 45%, transparent);
-    opacity: 0;
-    pointer-events: none;
-  }
 }
-
-.console[data-health="live"][data-paused="false"] .clock:not(.is-running)::before {
-  animation: clock-glow 5s ease-in-out calc(var(--i, 0) * 0.45s) infinite;
-}
-
-@keyframes clock-glow { 50% { opacity: 1; } }
 
 :where(button.clock-face) { all: unset; }
 
@@ -469,7 +438,7 @@ body:has(.is-settling) .header-stats { visibility: hidden; }
     overflow-x: auto;
     justify-content: flex-start;
     gap: 4px;
-    padding-block: 14px;   /* overflow-x also clips vertically; room for the glow */
+    padding-block: 14px;   /* overflow-x also clips vertically; room for the focus ring */
     margin-block: -14px;
     scrollbar-width: none;
   }

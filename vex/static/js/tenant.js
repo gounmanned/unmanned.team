@@ -12,8 +12,6 @@ class TenantScreen {
         this.table = new Table(state, document.getElementById('signal-section'));
         this.ekg = new Ekg(this.api, () => this.reload(), ok => this.console.health(ok));
         this.console = new Console(document.getElementById('overview'), {
-            incidents: () => this.table.pending.has('active') ? null : this.table.threats,
-            events: () => this.ekg.primed ? this.ekg.count : null,
             paused: () => !!this.onboarding.section,
         });
     }
@@ -114,7 +112,7 @@ class Job {
     }
 }
 
-/* The black console. tenant.css styles it from data-state, data-health and data-paused. */
+/* The black console. tenant.css styles it from data-health and data-paused. */
 class Console {
     // Mirrors the backend's cron schedule (UTC). `opens` makes the clock a button with that id,
     // which workspace.js binds like any other open-*-rollup button.
@@ -130,7 +128,6 @@ class Console {
         { name: 'Report',    about: 'Send a monthly breakdown of incidents, advisories, and risks', monthly: { day: 1, hour: 22 } },
     ].map(job => new Job(job));
 
-    static ACTIVE = 10;       // events in the last minute that turn quiet into active
     static RUNNING = 60000;   // how long after its start a job reads as running
 
     // Fits inside a ring: 4:59, 47m, 6h, 11d
@@ -146,21 +143,18 @@ class Console {
         if (el.textContent !== text) el.textContent = text;
     }
 
-    constructor(root, { incidents, events, paused }) {
+    constructor(root, { paused }) {
         this.root = root;
-        this.incidents = incidents;
-        this.events = events;
         this.paused = paused;
-        this.clocks = Console.JOBS.map((job, i) => this.clock(job, i));
+        this.clocks = Console.JOBS.map(job => this.clock(job));
 
         this.tick();
         setInterval(() => this.tick(), 1000);
     }
 
-    clock(job, i) {
+    clock(job) {
         const li = document.createElement('li');
         li.className = 'clock';
-        li.style.setProperty('--i', i);   // staggers the idle glow (tenant.css)
 
         const face = li.appendChild(document.createElement(job.opens ? 'button' : 'span'));
         face.className = 'clock-face';
@@ -187,17 +181,7 @@ class Console {
     }
 
     tick() {
-        this.paintState();
         this.paintClocks(Date.now());
-    }
-
-    paintState() {
-        const threats = this.incidents();
-        const events = this.events();
-
-        this.mark('state', threats?.length ? 'alert'
-            : threats == null || events == null ? 'pending'
-            : events >= Console.ACTIVE ? 'active' : 'quiet');
     }
 
     // While onboarding there's nothing to run against: every clock stops at a dash

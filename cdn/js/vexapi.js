@@ -307,8 +307,8 @@ class ManagedApi extends Gateway {
     }
 
     /**
-     * Return a list of all accounts the caller has access to.
-     * @returns {Promise<string[]>}
+     * Return the accounts the caller has access to, each mapped to the emails of all users with access.
+     * @returns {Promise<Object<string, string[]>>} account -> user emails, or {} if the caller has no grants
      */
     async grants() {
         return await this.call('GET', `managed/grants`);
@@ -318,7 +318,7 @@ class ManagedApi extends Gateway {
      * Grant a user, by email address, access to an account and return the caller's grants.
      * @param {string} account
      * @param {string} user
-     * @returns {Promise<string[]>}
+     * @returns {Promise<Object<string, string[]>>} account -> user emails
      */
     async assign(account, user) {
         return await this.call('POST', `managed/grants/${account}/${user}`);
@@ -328,7 +328,7 @@ class ManagedApi extends Gateway {
      * Remove a user's access to an account and return the caller's grants.
      * @param {string} account
      * @param {string} user
-     * @returns {Promise<string[]>}
+     * @returns {Promise<Object<string, string[]>>} account -> user emails
      */
     async unassign(account, user) {
         return await this.call('DELETE', `managed/grants/${account}/${user}`);

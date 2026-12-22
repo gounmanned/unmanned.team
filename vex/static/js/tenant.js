@@ -1,4 +1,4 @@
-/* Account dashboard: header counts, the black console (job clocks + EKG) and the signal table.
+/* Account dashboard: header counts, the black console (EKG) and the signal table.
    Secondary screens open from buttons workspace.js binds by id (open-*-rollup, open-*-sidebar). */
 class TenantScreen {
     static COUNTS = '.setup-chip-count, #identity-count, #compliance-count, #events-count';
@@ -10,10 +10,12 @@ class TenantScreen {
         this.screen = document.getElementById('tenant-screen');
         this.onboarding = new Onboarding();
         this.table = new Table(state, document.getElementById('signal-section'));
-        this.ekg = new Ekg(this.api, () => this.reload(), ok => this.console.health(ok));
-        this.console = new Console(document.getElementById('overview'), {
-            paused: () => !!this.onboarding.section,
-        });
+        this.ekg = new Ekg(this.api, () => this.reload(), ok => this.health(ok ? 'live' : 'stale'));
+    }
+
+    // tenant.css greys the EKG's dot while this is stale
+    health(status) {
+        document.getElementById('overview').dataset.health = status;
     }
 
     async refresh() {
@@ -35,7 +37,7 @@ class TenantScreen {
         this.run++;
         this.api.reset();
         this.ekg.stop();
-        this.console.reset();
+        this.health('connecting');
         document.querySelector('.setup-seg').dataset.state = 'loading';
         document.querySelectorAll(TenantScreen.COUNTS).forEach(el => el.classList.add('is-pending'));
         this.table.reset();
@@ -74,140 +76,6 @@ class TenantScreen {
         const el = document.querySelector(selector);
         el.classList.toggle('is-pending', value === null);
         if (value != null) el.textContent = value.toLocaleString();
-    }
-}
-
-/* One scheduled backend job, read from its cron (UTC). */
-class Job {
-    static MIN = 60000;
-    static HOUR = 3600000;
-
-    constructor({ name, about, every, hours, monthly, opens }) {
-        Object.assign(this, { name, about, every, hours, monthly, opens });
-    }
-
-    // [previous run, next run] around now, as epoch ms
-    around(now) {
-        if (this.every) {
-            const p = this.every * Job.MIN;
-            const next = Math.floor(now / p) * p + p;
-            return [next - p, next];
-        }
-
-        if (this.hours) {
-            const top = Math.floor(now / Job.HOUR) * Job.HOUR;
-            const fits = t => this.hours.includes(new Date(t).getUTCHours());
-            let next = top + Job.HOUR, prev = top;
-            while (!fits(next)) next += Job.HOUR;
-            while (!fits(prev)) prev -= Job.HOUR;
-            return [prev, next];
-        }
-
-        const d = new Date(now);
-        const at = (y, m) => Date.UTC(y, m, this.monthly.day, this.monthly.hour);
-        let next = at(d.getUTCFullYear(), d.getUTCMonth());
-        if (next <= now) next = at(d.getUTCFullYear(), d.getUTCMonth() + 1);
-        const n = new Date(next);
-        return [at(n.getUTCFullYear(), n.getUTCMonth() - 1), next];
-    }
-}
-
-/* The black console. tenant.css styles it from data-health and data-paused. */
-class Console {
-    // Mirrors the backend's cron schedule (UTC). `opens` makes the clock a button with that id,
-    // which workspace.js binds like any other open-*-rollup button.
-    static JOBS = [
-        { name: 'Alerts',    about: 'Ingest alerts from all data sources',                       every: 5 },
-        { name: 'Events',    about: 'Ingest event logs from all data sources',                   every: 10 },
-        { name: 'Hunt',      about: 'Proprietary log sweep using our detection engine',          every: 30 },
-        { name: 'Posture',   about: 'Analyze your data sources against best practices',          hours: [0, 12] },
-        { name: 'Identity',  about: 'Sync your human, AI and service accounts',                  hours: [17] },
-        { name: 'Pentest',   about: 'Run an adversarial test against your exposed surface areas', hours: [21], opens: 'open-testing-rollup' },
-        { name: 'Files',     about: 'Scan your cloud file stores for malware',                   hours: [22] },
-        { name: 'Retest',    about: 'Autoclose signals we can no longer reproduce',              hours: [4] },
-        { name: 'Report',    about: 'Send a monthly breakdown of incidents, advisories, and risks', monthly: { day: 1, hour: 22 } },
-    ].map(job => new Job(job));
-
-    static RUNNING = 60000;   // how long after its start a job reads as running
-
-    // Fits inside a ring: 4:59, 47m, 6h, 11d
-    static left(ms) {
-        const s = Math.ceil(ms / 1000);
-        if (s < 600) return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-        if (s < 3600) return `${Math.floor(s / 60)}m`;
-        if (s < 86400) return `${Math.floor(s / 3600)}h`;
-        return `${Math.floor(s / 86400)}d`;
-    }
-
-    static set(el, text) {
-        if (el.textContent !== text) el.textContent = text;
-    }
-
-    constructor(root, { paused }) {
-        this.root = root;
-        this.paused = paused;
-        this.clocks = Console.JOBS.map(job => this.clock(job));
-
-        this.tick();
-        setInterval(() => this.tick(), 1000);
-    }
-
-    clock(job) {
-        const li = document.createElement('li');
-        li.className = 'clock';
-
-        const face = li.appendChild(document.createElement(job.opens ? 'button' : 'span'));
-        face.className = 'clock-face';
-        if (job.opens) Object.assign(face, { type: 'button', id: job.opens });
-        face.innerHTML = '<span class="clock-ring"><span class="clock-left"></span></span><span class="clock-name"></span>';
-        face.lastElementChild.textContent = job.name;
-
-        document.getElementById('console-clocks').append(li);
-        return { job, li, ring: face.firstElementChild, left: face.querySelector('.clock-left') };
-    }
-
-    mark(key, value) {
-        if (this.root.dataset[key] !== value) this.root.dataset[key] = value;
-    }
-
-    reset() {
-        this.mark('health', 'connecting');
-        this.tick();
-    }
-
-    health(ok) {
-        this.mark('health', ok ? 'live' : 'stale');
-        this.tick();
-    }
-
-    tick() {
-        this.paintClocks(Date.now());
-    }
-
-    // While onboarding there's nothing to run against: every clock stops at a dash
-    paintClocks(now) {
-        const paused = this.paused();
-        this.mark('paused', String(paused));
-
-        for (const { job, li, ring, left } of this.clocks) {
-            if (paused) {
-                li.classList.remove('is-running');
-                ring.style.setProperty('--done', 0);
-                Console.set(left, '–');
-                li.title = `${job.name}: ${job.about}. Paused until your identities arrive.`;
-                continue;
-            }
-
-            const [prev, next] = job.around(now);
-            const running = now - prev < Console.RUNNING;
-
-            li.classList.toggle('is-running', running);
-            ring.style.setProperty('--done', ((now - prev) / (next - prev)).toFixed(4));
-            Console.set(left, running ? 'now' : Console.left(next - now));
-
-            const title = `${job.name}: ${job.about}.${running ? ' Running now.' : ''}`;
-            if (li.title !== title) li.title = title;
-        }
     }
 }
 

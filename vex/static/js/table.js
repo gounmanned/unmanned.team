@@ -1,22 +1,10 @@
 /* The signal table under the console: four lanes as tabs, built inside #signal-section. */
 class Table {
     static LANES = {
-        active: {
-            label: 'Incidents', empty: 'No incidents', icon: 'crisis_alert',
-            about: 'Likely active threats. Each needs a decision: investigate, then resolve it or accept the risk.',
-        },
-        advisories: {
-            label: 'Advisories', empty: 'No advisories', icon: 'lightbulb',
-            about: "Weaknesses and suspicious activity that aren't active threats. Anything unseen for 4 days closes on its own.",
-        },
-        accepted: {
-            label: 'Accepted risk', empty: 'No accepted risks', icon: 'shield',
-            about: 'Signals your team reviewed this month and chose to live with.',
-        },
-        resolved: {
-            label: 'Resolved', empty: 'No issues resolved', icon: 'task_alt',
-            about: 'Closed this month, by your team or automatically once we could no longer reproduce them.',
-        },
+        active: { label: 'Incidents', empty: 'No incidents' },
+        advisories: { label: 'Advisories', empty: 'No advisories' },
+        accepted: { label: 'Accepted risk', empty: 'No accepted risks' },
+        resolved: { label: 'Resolved', empty: 'No issues resolved' },
     };
 
     static OUTCOMES = {
@@ -39,6 +27,7 @@ class Table {
     static AUTOCLOSE = 96;   // hours unseen before the backend closes an advisory
     static DETAIL_TTL = 60000;
     static INVESTIGATE = 'R2';
+    static FIX = 'R3';
     static INVESTIGATE_POLL = 10000;
     static INVESTIGATE_LIMIT = 6 * 60000;
 
@@ -71,19 +60,20 @@ class Table {
             <header class="lane-bar">
                 <div class="lane-tabs" role="tablist" aria-label="Signals">
                     ${lanes.map(([lane, { label }]) => `
-                        <button type="button" role="tab" id="tab-${lane}" data-lane="${lane}" aria-controls="lane-${lane}" aria-describedby="about-${lane}">
+                        <button type="button" role="tab" id="tab-${lane}" data-lane="${lane}" aria-controls="lane-${lane}">
                             ${label} <span class="lane-count">0</span>
                         </button>`).join('')}
                 </div>
             </header>
             <div class="lane-scroll">
                 <p class="lane-notice" role="status"></p>
-                ${lanes.map(([lane, { label, icon, about }]) => `
+                ${lanes.map(([lane]) => `
                     <section id="lane-${lane}" role="tabpanel" aria-labelledby="tab-${lane}">
-                        <p class="lane-about" id="about-${lane}">
-                            <span class="material-symbols-outlined" aria-hidden="true">${icon}</span>
-                            <span><b>${label}</b>${about}</span>
-                        </p>
+                        ${lane === 'advisories' ? `
+                            <div class="lane-callout" hidden>
+                                <p>We can attempt to fix each issue listed below.</p>
+                                <button type="button">Fix</button>
+                            </div>` : ''}
                         <ol></ol>
                     </section>`).join('')}
             </div>`;
@@ -94,6 +84,7 @@ class Table {
         find('.lane-bar').append(tools);   // moved, not redrawn, so Import signal's click listener survives
         this.scroller = find('.lane-scroll');
         this.notice = find('.lane-notice');
+        this.callout = find('.lane-callout');
         this.tabs = each(lane => find(`#tab-${lane}`));
         this.lists = each(lane => find(`#lane-${lane} ol`));
     }
@@ -172,6 +163,12 @@ class Table {
             this.state.track(signal);
         }
         this.schedule();
+    }
+
+    // A failed one goes back to OB, so it's offered again once the rest are done
+    fixAll() {
+        this.tabs.advisories.focus();   // the callout is about to hide, taking focus with it
+        [...this.signals.values()].filter(s => s.status === 'OB').forEach(s => this.move(s, Table.FIX));
     }
 
     // ── incidents ──────────────────────────────────────────────────
@@ -346,8 +343,17 @@ class Table {
             this.draw(lane, this.rows(lane, lanes[lane]));
         }
 
+        this.offer(lanes.advisories);
+
         this.mark();
         this.reveal(lanes);
+    }
+
+    // Hidden while any fix is underway, since the rows show that. Back once all have been tried, if any are left
+    offer(signals) {
+        const ready = signals.filter(s => s.status === 'OB').length;
+
+        this.callout.hidden = this.pending.has('advisories') || !ready || ready < signals.length;
     }
 
     mark() {
@@ -716,6 +722,8 @@ class Table {
     click(e) {
         const tab = e.target.closest('[data-lane]');
         if (tab) return this.choose(tab.dataset.lane);
+
+        if (e.target.closest('.lane-callout button')) return this.fixAll();
 
         const row = e.target.closest('[data-id]');
         if (!row || e.target.closest('a')) return;

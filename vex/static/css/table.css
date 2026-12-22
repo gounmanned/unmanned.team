@@ -73,34 +73,23 @@
     margin: 0 -20px; padding: 8px 20px 16px;
   }
 
-  /* Same columns as .row, so the icon sits over the avatars and the text lines up with the names */
-  .lane-about {
-    --tone: var(--brand);
-    position: relative;
-    display: grid; align-items: center; column-gap: 12px;
-    grid-template-columns: 22px minmax(0, 1fr);
-    margin: 0 0 4px; padding: 2px 12px 8px;
-    font-size: 13px; line-height: 1.45;
-    color: var(--text-faint);
+  .lane-callout {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+    margin: 4px 0 8px; padding: 9px 11px;
+    border: 1px solid var(--line); border-radius: 8px;
 
-    &::after {
-      content: '';
-      position: absolute; inset: auto 12px 0;
-      height: 1px;
-      background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 35%, transparent), transparent 60%);
+    &[hidden] { display: none; }
+    p { margin: 0; font-size: 13.5px; color: var(--text-body); }
+
+    button {
+      height: 32px; padding: 0 14px; border-radius: 8px;
+      background: var(--text-body);
+      font-size: 13px; font-weight: 600; white-space: nowrap;
+      color: var(--surface);
+      transition: background 0.15s;
+
+      &:hover { background: color-mix(in srgb, var(--text-body) 86%, var(--surface)); }
     }
-
-    &#about-active   { --tone: var(--critical); }
-    &#about-accepted { --tone: var(--caution); }
-    &#about-resolved { --tone: var(--clear); }
-
-    .material-symbols-outlined {
-      justify-self: center;
-      font-size: 18px; color: var(--tone);
-      font-variation-settings: 'FILL' 1, 'wght' 400;
-    }
-
-    b { margin-right: 8px; font-weight: 600; color: var(--text-body); }
   }
 
   .lane-notice {
@@ -226,7 +215,7 @@
   }
 
   .lane-scroll:has(section:not([hidden]) .empty) { display: flex; flex-direction: column; }
-  section:not([hidden]):has(.empty) { flex: 1; display: grid; grid-template-rows: auto 1fr; }
+  section:not([hidden]):has(.empty) { flex: 1; display: grid; grid-template-rows: 1fr; }
 
   .empty {
     display: grid; place-content: center; justify-items: center; gap: 10px;

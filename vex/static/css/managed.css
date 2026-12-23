@@ -8,9 +8,7 @@
 
   [hidden] { display: none !important; }
 
-  /* ── Header ─────────────────────────────────────────────────────────────── */
-
-  /* Black, and sized like site-header, so it matches the dashboard header it covers */
+  /* Matches site-header, which it covers. Redefining the tokens recolors everything inside */
   .managed-head {
     --surface: #000;
     --line: #262626;
@@ -22,6 +20,15 @@
     display: flex; align-items: center; gap: 24px;
     height: var(--header-h, 52px); padding: 0 40px;
     background: var(--surface);
+    transition: background 0.4s;
+
+    /* Any account has an active incident */
+    &.is-incident {
+      --surface: #a30d14;
+      --line: #cf5a58;
+      --text-body: #fff;
+      --text-faint: #f6c9c6;
+    }
   }
 
   .managed-brand {
@@ -33,7 +40,7 @@
     span { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; line-height: 1; }
   }
 
-  .managed-divider {
+  .managed-divider, .total-divider {
     flex-shrink: 0;
     width: 1px; height: 20px;
     background: var(--line);
@@ -59,13 +66,7 @@
     b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-body); }
   }
 
-  .total-divider {
-    align-self: center;
-    width: 1px; height: 14px; margin: 0 -8px;
-    background: var(--line);
-  }
-
-  /* ── Layout ─────────────────────────────────────────────────────────────── */
+  .total-divider { align-self: center; height: 14px; margin: 0 -8px; }
 
   .managed-body {
     display: flex;
@@ -85,8 +86,6 @@
     overflow: hidden;
   }
 
-  /* ── Search ─────────────────────────────────────────────────────────────── */
-
   .managed-search {
     flex-shrink: 0;
     display: flex; align-items: center; gap: 10px;
@@ -99,8 +98,7 @@
 
     input { font-size: 13px; }
 
-    &:focus-within { color: var(--text-body); }
-    &:focus-within kbd { visibility: hidden; }
+    &:focus-within { color: var(--text-body); kbd { visibility: hidden; } }
   }
 
   kbd {
@@ -110,8 +108,6 @@
     font: inherit; font-size: 10px; color: var(--text-faint);
   }
 
-  /* ── Accounts ───────────────────────────────────────────────────────────── */
-
   .managed-accounts {
     flex: 1; min-height: 0; overflow-y: auto;
     padding: 8px calc(var(--pad) - 20px) 32px;
@@ -119,7 +115,7 @@
 
   .acct-list {
     display: grid;
-    overflow: hidden;   /* clips the outermost grid lines */
+    overflow: hidden;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr));
     margin: 0; padding: 0;
     list-style: none;
@@ -139,7 +135,7 @@
     &:focus-visible { box-shadow: inset 0 0 0 2px var(--brand); }
   }
 
-  /* Grid lines between accounts */
+  /* Lines between accounts, drawn on each one's top and left; .acct-list clips the outermost */
   .acct[data-domain] {
     &::before, &::after {
       content: '';
@@ -198,8 +194,6 @@
     }
   }
 
-  /* ── Shared ─────────────────────────────────────────────────────────────── */
-
   .managed-greeting, .acct-name, .acct-sub, .panel-title h3, .admin-email {
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
@@ -211,7 +205,7 @@
     &::placeholder { color: var(--text-faint); }
   }
 
-  /* Submit buttons, faded until the form is valid */
+  /* Each form sets its button's faded opacity, for while the input is invalid */
   form button {
     border: none; border-radius: 6px;
     background: var(--text-body);
@@ -251,8 +245,6 @@
       object-fit: contain;
     }
   }
-
-  /* ── Empty state (no accounts yet) ──────────────────────────────────────── */
 
   .acct-ghost {
     grid-template-columns: 42px minmax(0, 1fr);
@@ -322,8 +314,6 @@
     .is-rejected + & { color: var(--threat); }
   }
 
-  /* ── Account panel ──────────────────────────────────────────────────────── */
-
   .panel-head {
     display: flex; align-items: center; gap: 12px;
     padding: 20px 14px 16px var(--pad);
@@ -343,8 +333,6 @@
 
     span { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-faint); }
   }
-
-  /* ── Admins ─────────────────────────────────────────────────────────────── */
 
   .admin-list {
     min-height: 0; overflow-y: auto;
@@ -386,19 +374,19 @@
 
     .material-symbols-outlined { font-size: 14px; }
 
-    .admin:hover &,
-    &:focus-visible { opacity: 1; }
+    b { display: none; font-size: 11px; font-weight: 600; }
 
+    .admin:hover &, &:focus-visible, &[data-armed] { opacity: 1; }
     &:hover { color: var(--threat); }
 
+    /* Clicked once; a second click removes the admin */
     &[data-armed] {
-      opacity: 1;
       padding: 0 6px 0 8px;
       background: var(--threat); color: #fff;
+
+      b { display: inline; }
     }
 
-    b { display: none; font-size: 11px; font-weight: 600; }
-    &[data-armed] b { display: inline; }
     @media (hover: none) { opacity: 1; }
   }
 
@@ -423,14 +411,11 @@
     }
   }
 
-  /* ── Loading ────────────────────────────────────────────────────────────── */
-
   .shimmer, .acct-skeleton i {
     background: linear-gradient(90deg,
       color-mix(in srgb, var(--line) 80%, transparent) 25%,
       color-mix(in srgb, var(--line) 35%, transparent) 50%,
-      color-mix(in srgb, var(--line) 80%, transparent) 75%);
-    background-size: 300% 100%;
+      color-mix(in srgb, var(--line) 80%, transparent) 75%) 0 0 / 300% 100%;
     animation: managed-shimmer 1.6s ease-in-out infinite;
   }
 
@@ -441,9 +426,8 @@
     .total b > & { margin-right: 4px; }
   }
 
+  /* Delayed, so a fast load never flashes it */
   .acct-skeleton { animation: managed-fade 0.3s ease 0.18s both; }
-
-  /* ── Narrow screens ─────────────────────────────────────────────────────── */
 
   @media (max-width: 900px) {
     .managed-totals { display: none; }
@@ -451,8 +435,6 @@
     .managed-main { flex: none; }
     .managed-detail { width: auto; border-left: none; border-top: 1px solid var(--line); }
   }
-
-  /* ── Motion ─────────────────────────────────────────────────────────────── */
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }

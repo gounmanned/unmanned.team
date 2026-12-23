@@ -1,24 +1,30 @@
-/* The account switcher: every account the user can manage, opened on login and from the header's
-   account name. Entering an account sets state.delegate and resets the dashboard (TenantScreen). */
+/* The account switcher: every account the user administers. Opens on login and from the account name in the header.
+   Status codes are listed at the top of table.js. */
 class ManagedRollup {
     static ROWS = '[data-domain], [data-create]';
 
-    static noun = (n, one, many = `${one}s`) => n === 1 ? one : many;
-    static plural = (n, one, many) => `${n.toLocaleString()} ${ManagedRollup.noun(n, one, many)}`;
-    static pending = width => `<i class="shimmer" style="width:${width}px"></i>`;
+    static plural = (n, one, many = `${one}s`) => n === 1 ? one : many;
+    static count = (n, one, many) => `${n.toLocaleString()} ${ManagedRollup.plural(n, one, many)}`;
+    static shimmer = width => `<i class="shimmer" style="width:${width}px"></i>`;
 
     constructor(state) {
         this.state = state;
         this.api = state.api;
-        this.list = document.getElementById('managed-accounts');
-        this.search = document.getElementById('managed-search');
-        this.panel = document.getElementById('managed-detail');
 
-        this.members = new Map();    // domain -> admin emails
-        this.assets = new Map();     // domain -> { names: identity -> has a dot, dots }
-        this.threats = new Set();    // signal keys seen as OR, so they stay threats while re-investigated
-        this.rejected = null;
-        this.managing = null;
+        const find = id => document.getElementById(id);
+        this.head = document.querySelector('.managed-head');
+        this.totals = find('managed-totals');
+        this.search = find('managed-search');
+        this.list = find('managed-accounts');
+        this.panel = find('managed-detail');
+
+        this.members = new Map();     // domain -> admin emails
+        this.assets = new Map();      // domain -> { dots, names: identity -> has a dot }
+        this.incidents = new Set();   // signal keys
+        this.managing = null;         // domain whose admins are open in the panel
+        this.rejected = null;         // last name the backend refused to create
+
+        // Still waiting for accounts, signals and assets
         this.loading = true;
         this.scanning = true;
         this.counting = true;
@@ -38,6 +44,98 @@ class ManagedRollup {
         return [...this.list.querySelectorAll(ManagedRollup.ROWS)];
     }
 
+    listen() {
+        document.addEventListener('signal:managed', ({ signal }) => {
+            this.state.track(signal);
+            if (!this.scanning) return this.schedule();
+
+            // Signals stream in during a scan; batched so each reordering's slide can finish
+            this.batch ??= setTimeout(() => {
+                this.batch = null;
+                this.schedule();
+            }, 600);
+        });
+
+        // An identity can have several assets, and is covered once any of them runs a dot
+        document.addEventListener('managed:asset', ({ asset: { account, asset, metadata } }) => {
+            const counts = this.assets.get(account) ?? { dots: 0, names: new Map() };
+            const dot = !!metadata?.runtime;
+            const name = asset.toLowerCase();
+
+            counts.names.set(name, counts.names.get(name) || dot);
+            if (dot) counts.dots++;
+            this.assets.set(account, counts);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== '/' || e.target.closest('input, textarea') || !this.search.checkVisibility()) return;
+            e.preventDefault();
+            this.search.focus();
+        });
+
+        this.search.addEventListener('input', () => this.renderList());
+        this.search.addEventListener('keydown', (e) => this.searchKeydown(e));
+
+        this.list.addEventListener('click', ({ target }) => {
+            const { domain, create } = target.closest(ManagedRollup.ROWS)?.dataset ?? {};
+            if (create) this.create(create);
+            else if (domain) target.closest('[data-manage]') ? this.manage(domain) : this.enter(domain);
+        });
+        this.list.addEventListener('keydown', (e) => this.listKeydown(e));
+        this.list.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.create(new FormData(e.target).get('workspace').trim().toLowerCase());
+        });
+
+        this.panel.addEventListener('click', ({ target }) => {
+            if (target.closest('[data-close]')) return this.manage(null);
+
+            // The first click arms the button, the second removes the admin
+            const remove = target.closest('[data-remove]');
+            if (remove?.dataset.armed) return this.unassign(remove.dataset.remove);
+            this.panel.querySelectorAll('[data-armed]').forEach(button => delete button.dataset.armed);
+            if (remove) remove.dataset.armed = true;
+        });
+        this.panel.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = new FormData(e.target).get('email').trim().toLowerCase();
+            if (email && !this.members.get(this.managing).includes(email)) this.assign(email);
+        });
+    }
+
+    searchKeydown(e) {
+        if (e.key === 'Escape') {
+            this.search.value = '';
+            this.renderList();
+        }
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            this.rows[0]?.focus();
+        }
+
+        const { query } = this;
+        if (e.key === 'Enter' && query) {
+            const match = this.members.has(query) ? query : this.list.querySelector('[data-domain]')?.dataset.domain;
+            match ? this.enter(match) : this.create(query);
+        }
+    }
+
+    listKeydown(e) {
+        const row = e.target.closest(ManagedRollup.ROWS);
+        if (!row) return;
+
+        const columns = getComputedStyle(row.parentElement).gridTemplateColumns.split(' ').length;
+        const step = { ArrowRight: 1, j: 1, ArrowLeft: -1, k: -1, ArrowDown: columns, ArrowUp: -columns }[e.key];
+
+        if (step) {
+            e.preventDefault();
+            const next = this.rows[this.rows.indexOf(row) + step] ?? (step < 0 ? this.search : null);
+            next?.focus();
+        }
+        if (e.key === 'Enter' && e.target === row) row.click();
+    }
+
     reset() {
         this.scanning = true;
         this.counting = true;
@@ -46,17 +144,14 @@ class ManagedRollup {
     }
 
     async reload() {
-        await this.load();
-        this.loadSignals();
-        this.loadAssets();
-    }
-
-    async load() {
-        const grants = await this.api.managed.grants();
-        this.members = new Map(Object.entries(grants));
+        this.members = new Map(Object.entries(await this.api.managed.grants()));
         this.loading = false;
         if (!this.members.has(this.managing)) this.managing = null;
         this.render();
+
+        // Not awaited: the list is usable while these stream in
+        this.loadSignals();
+        this.loadAssets();
     }
 
     async loadSignals() {
@@ -72,61 +167,96 @@ class ManagedRollup {
         this.schedule();
     }
 
-    // ── data ────────────────────────────────────────────────────────────────
+    async create(domain) {
+        const created = await SiteSpinner.withLoading(() => this.api.managed.assign(domain, this.me));
+        if (!created) {
+            this.rejected = domain;
+            this.renderList();
+            this.list.querySelector('.managed-start input')?.focus();
+            return;
+        }
 
-    // A threat leaves OR for a few minutes while it's investigated again
-    isThreat(signal) {
+        this.members.set(domain, [this.me]);
+        this.search.value = '';
+        this.managing = domain;
+        this.render();
+    }
+
+    async assign(email) {
+        const domain = this.managing;
+        await SiteSpinner.withLoading(() => this.api.managed.assign(domain, email));
+        this.members.get(domain).push(email);
+        this.render();
+    }
+
+    async unassign(email) {
+        const domain = this.managing;
+        await SiteSpinner.withLoading(() => this.api.managed.unassign(domain, email));
+
+        if (email === this.me) {
+            this.members.delete(domain);
+            this.managing = null;
+        } else {
+            this.members.set(domain, this.members.get(domain).filter(admin => admin !== email));
+        }
+        this.render();
+    }
+
+    manage(domain) {
+        this.managing = domain;
+        this.list.querySelectorAll('[data-domain]').forEach(row => row.setAttribute('aria-selected', row.dataset.domain === domain));
+        this.renderPanel();
+    }
+
+    enter(domain) {
+        this.state.delegate = domain;
+        document.dispatchEvent(new CustomEvent('page:reset'));
+        document.querySelector('site-overlay').click();
+    }
+
+    // An incident leaves OR while the agent works on it, but still counts until the backend settles it
+    isIncident(signal) {
         const key = `${signal.account}:${signal.id}`;
-        if (signal.status === 'OR') this.threats.add(key);
-        return signal.status === 'OR' || (signal.status.startsWith('R') && this.threats.has(key));
+        if (signal.status === 'OR') this.incidents.add(key);
+        return signal.status === 'OR' || (signal.status.startsWith('R') && this.incidents.has(key));
     }
 
     stats(domain) {
-        const all = Object.values(this.state.signals[domain] ?? {});
-        const threats = all.filter(s => this.isThreat(s));
+        const signals = Object.values(this.state.signals[domain] ?? {});
         const { dots = 0, names = new Map() } = this.assets.get(domain) ?? {};
 
         return {
-            threats: threats.length,
-            peak: Math.max(0, ...threats.map(s => Number(s.metadata?.threat ?? 0))),
-            advisories: all.filter(s => s.status === 'OB').length,
+            incidents: signals.filter(s => this.isIncident(s)).length,
+            advisories: signals.filter(s => s.status === 'OB').length,
             identities: names.size,
             covered: [...names.values()].filter(Boolean).length,
             dots,
         };
     }
 
-    accounts() {
-        return [...this.members.keys()]
-            .filter(domain => domain.includes(this.query))
-            .map(domain => [domain, this.stats(domain)])
-            .sort(([a, x], [b, y]) =>
-                !!y.threats - !!x.threats || y.peak - x.peak || y.advisories - x.advisories || a.localeCompare(b));
-    }
-
-    // ── render ──────────────────────────────────────────────────────────────
-
     schedule() {
         this.frame ??= requestAnimationFrame(() => {
             this.frame = null;
-            this.renderTotals();
+            this.renderHead();
             this.renderList();
         });
     }
 
     render() {
-        this.renderTotals();
+        this.renderHead();
         this.renderList();
         this.renderPanel();
     }
 
-    renderTotals() {
-        const { noun, pending } = ManagedRollup;
+    renderHead() {
+        const { plural, shimmer } = ManagedRollup;
         const stats = [...this.members.keys()].map(domain => this.stats(domain));
         const sum = key => stats.reduce((n, s) => n + s[key], 0);
-        const total = (n, busy, one, many) => `<span class="total"><b>${busy ? pending(18) : n.toLocaleString()}</b>${noun(n, one, many)}</span>`;
+        const total = (n, busy, one, many) =>
+            `<span class="total"><b>${busy ? shimmer(18) : n.toLocaleString()}</b>${plural(n, one, many)}</span>`;
 
-        document.getElementById('managed-totals').innerHTML = [
+        this.head.classList.toggle('is-incident', sum('incidents') > 0);
+        this.totals.innerHTML = [
             total(this.members.size, this.loading, 'account'),
             total(sum('identities'), this.counting, 'identity', 'identities'),
             total(sum('dots'), this.counting, 'dot'),
@@ -135,19 +265,22 @@ class ManagedRollup {
     }
 
     renderList() {
+        const { query } = this;
         this.search.closest('.managed-search').hidden = !this.loading && !this.members.size;
 
         if (this.loading) return this.draw(this.skeleton());
         if (!this.members.size) return this.draw(this.empty());
 
-        const { query } = this;
-        const accounts = this.accounts();
+        const accounts = [...this.members.keys()]
+            .filter(domain => domain.includes(query))
+            .map(domain => [domain, this.stats(domain)])
+            .sort(([a, x], [b, y]) => !!y.incidents - !!x.incidents || y.advisories - x.advisories || a.localeCompare(b));
         const create = query && !this.members.has(query) ? this.createRow(query, !accounts.length) : '';
 
         this.draw(`<ol class="acct-list">${create}${accounts.map(([domain, stats]) => this.row(domain, stats)).join('')}</ol>`);
     }
 
-    // Redraws only on change, keeps focus, and slides rows to their new places
+    // Replaces the list only when its HTML changed, keeps focus, and slides rows to their new places
     draw(html) {
         if (html === this.drawn) return;
         this.drawn = html;
@@ -176,29 +309,35 @@ class ManagedRollup {
         });
     }
 
-    // ── templates ───────────────────────────────────────────────────────────
+    renderPanel() {
+        this.panel.hidden = !this.managing;
+        this.panel.innerHTML = this.managing ? this.adminPanel(this.managing) : '';
+    }
 
-    row(domain, { threats, advisories, identities, covered, dots }) {
+    row(domain, { incidents, advisories, identities, covered, dots }) {
         const esc = Workspace.esc;
-        const { plural, pending } = ManagedRollup;
-        const share = this.counting || !identities ? 0 : covered / identities * 100;
-        const pct = share > 0 && share < 0.5 ? '<1%' : share >= 99.5 && share < 100 ? '>99%' : `${Math.round(share)}%`;
+        const { count, shimmer } = ManagedRollup;
 
-        const sub = this.counting ? pending(120) : [
-            threats && `<b>${threats.toLocaleString()} active</b>`,
-            plural(identities, 'identity', 'identities'),
-            identities && !threats && `${esc(pct)} dots`,
+        // Rounded, but never to 0% or 100% unless it's exact
+        const share = this.counting || !identities ? 0 : covered / identities * 100;
+        const pct = share > 0 && share < 0.5 ? '&lt;1%' : share >= 99.5 && share < 100 ? '&gt;99%' : `${Math.round(share)}%`;
+        const people = count(identities, 'identity', 'identities');
+
+        const sub = this.counting ? shimmer(120) : [
+            incidents && `<b>${incidents.toLocaleString()} active</b>`,
+            people,
+            identities && !incidents && `${pct} dots`,
         ].filter(Boolean).join(' · ');
 
         const status = advisories ? `<span class="acct-recs"><b>${advisories.toLocaleString()}</b>advisories</span>`
-            : threats ? '<span></span>'
-            : this.scanning ? pending(20)   // not all clear until the scan says so
+            : incidents ? '<span></span>'
+            : this.scanning ? shimmer(20)   // not all clear until the scan says so
             : '<span class="material-symbols-outlined acct-clear" role="img" aria-label="All clear" title="No threats or advisories">check_circle</span>';
 
         return `
             <li class="acct" data-domain="${esc(domain)}" tabindex="0" aria-selected="${domain === this.managing}">
                 <span class="acct-ring" style="--covered:${share}%"
-                      title="${identities ? `${covered.toLocaleString()} of ${plural(identities, 'identity', 'identities')} dots · ${plural(dots, 'dot')}` : ''}">${this.mark(domain)}</span>
+                      title="${identities ? `${covered.toLocaleString()} of ${people} dots · ${count(dots, 'dot')}` : ''}">${this.mark(domain)}</span>
                 <div class="acct-main">
                     <span class="acct-name" title="${esc(domain)}">${esc(domain)}</span>
                     <span class="acct-sub">${sub}</span>
@@ -210,25 +349,25 @@ class ManagedRollup {
             </li>`;
     }
 
-    taken(name) {
-        return `Sorry, <b>${Workspace.esc(name)}</b> isn't available. Try a different name.`;
-    }
+    createRow(domain, solo) {
+        const name = Workspace.esc(domain);
 
-    createRow(name, solo) {
-        const esc = Workspace.esc;
-
-        if (name === this.rejected) return `
+        if (domain === this.rejected) return `
             <li class="acct acct-create is-taken">
                 <span class="mark"><span class="material-symbols-outlined">block</span></span>
-                <span class="acct-name">${this.taken(name)}</span>
+                <span class="acct-name">${this.taken(domain)}</span>
             </li>`;
 
         return `
-            <li class="acct acct-create" data-create="${esc(name)}" tabindex="0">
+            <li class="acct acct-create" data-create="${name}" tabindex="0">
                 <span class="mark"><span class="material-symbols-outlined">add</span></span>
-                <span class="acct-name">Create account <b>${esc(name)}</b></span>
+                <span class="acct-name">Create account <b>${name}</b></span>
                 ${solo ? '<kbd>enter</kbd>' : ''}
             </li>`;
+    }
+
+    taken(domain) {
+        return `Sorry, <b>${Workspace.esc(domain)}</b> isn't available. Try a different name.`;
     }
 
     ghost(width, opacity) {
@@ -263,15 +402,12 @@ class ManagedRollup {
                         <button type="submit">Create <span class="material-symbols-outlined">arrow_forward</span></button>
                     </form>
 
-                    <p class="managed-start-note">
-                        ${rejected
-                            ? this.taken(rejected)
-                            : 'One word, no spaces. Your company\'s domain works well.'}
-                    </p>
+                    <p class="managed-start-note">${rejected ? this.taken(rejected) : "One word, no spaces. Your company's domain works well."}</p>
                 </li>
             </ol>`;
     }
 
+    // The initials show through until the logo loads. Google answers with a 16px globe when a site has none
     mark(domain) {
         const logo = domain.includes('.') ? `
             <img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64" alt="" loading="lazy"
@@ -280,17 +416,9 @@ class ManagedRollup {
         return `<span class="mark">${Workspace.esc(domain.slice(0, 2).toUpperCase())}${logo}</span>`;
     }
 
-    // ── admin panel ─────────────────────────────────────────────────────────
-
-    renderPanel() {
-        this.panel.hidden = this.loading || !this.managing;
-        this.panel.innerHTML = this.managing ? this.adminPanel(this.managing) : '';
-    }
-
     adminPanel(domain) {
         const esc = Workspace.esc;
-        const admins = [...this.members.get(domain)]
-            .sort((a, b) => (b === this.me) - (a === this.me) || a.localeCompare(b));
+        const admins = [...this.members.get(domain)].sort((a, b) => (b === this.me) - (a === this.me) || a.localeCompare(b));
 
         return `
             <header class="panel-head">
@@ -314,8 +442,7 @@ class ManagedRollup {
                             <b>Remove</b>
                             <span class="material-symbols-outlined">close</span>
                         </button>
-                    </li>
-                `).join('')}
+                    </li>`).join('')}
             </ul>
 
             <form class="admin-invite">
@@ -323,147 +450,5 @@ class ManagedRollup {
                 <input name="email" type="email" placeholder="Add admin by email" autocomplete="off" required>
                 <button type="submit">Add</button>
             </form>`;
-    }
-
-    // ── actions ─────────────────────────────────────────────────────────────
-
-    manage(domain) {
-        this.managing = domain;
-        this.list.querySelectorAll('[data-domain]').forEach(row => {
-            row.setAttribute('aria-selected', row.dataset.domain === domain);
-        });
-        this.renderPanel();
-    }
-
-    async create(account) {
-        const created = await SiteSpinner.withLoading(() => this.api.managed.assign(account, this.me));
-        if (!created) {
-            this.rejected = account;
-            this.renderList();
-            return this.list.querySelector('.managed-start input')?.focus();
-        }
-
-        this.members.set(account, [this.me]);
-        this.search.value = '';
-        this.managing = account;
-        this.render();
-    }
-
-    async assign(email) {
-        const domain = this.managing;
-        await SiteSpinner.withLoading(() => this.api.managed.assign(domain, email));
-        this.members.get(domain).push(email);
-        this.render();
-    }
-
-    async unassign(email) {
-        const domain = this.managing;
-        await SiteSpinner.withLoading(() => this.api.managed.unassign(domain, email));
-
-        if (email === this.me) {
-            this.members.delete(domain);
-            this.managing = null;
-        } else {
-            this.members.set(domain, this.members.get(domain).filter(m => m !== email));
-        }
-        this.render();
-    }
-
-    enter(domain) {
-        this.state.delegate = domain;
-        document.dispatchEvent(new CustomEvent('page:reset'));
-        document.querySelector('site-overlay').click();
-    }
-
-    // ── events ──────────────────────────────────────────────────────────────
-
-    listen() {
-        document.addEventListener('signal:managed', (ev) => {
-            this.state.track(ev.signal);
-            if (!this.scanning) return this.schedule();
-            this.shuffling ??= setTimeout(() => { this.shuffling = null; this.schedule(); }, 600);   // lets each slide land
-        });
-
-        // An identity counts as covered once any of its assets runs a dot
-        document.addEventListener('managed:asset', ({ asset }) => {
-            const counts = this.assets.get(asset.account) ?? { dots: 0, names: new Map() };
-            const dot = !!asset.metadata?.runtime;
-            const key = asset.asset.toLowerCase();
-            counts.names.set(key, counts.names.get(key) || dot);
-            if (dot) counts.dots++;
-            this.assets.set(asset.account, counts);
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key !== '/' || e.target.closest('input, textarea') || !this.search.checkVisibility()) return;
-            e.preventDefault();
-            this.search.focus();
-        });
-
-        this.search.addEventListener('input', () => this.renderList());
-
-        this.search.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                this.search.value = '';
-                return this.renderList();
-            }
-
-            if (e.key === 'ArrowDown') {
-                e.preventDefault();
-                return this.rows[0]?.focus();
-            }
-
-            const { query } = this;
-            if (e.key !== 'Enter' || !query) return;
-
-            const first = this.list.querySelector('[data-domain]')?.dataset.domain;
-            this.members.has(query) ? this.enter(query) : first ? this.enter(first) : this.create(query);
-        });
-
-        this.list.addEventListener('click', (e) => {
-            const row = e.target.closest(ManagedRollup.ROWS);
-            if (row?.dataset.create) return this.create(row.dataset.create);
-            if (!row?.dataset.domain) return;
-
-            e.target.closest('[data-manage]') ? this.manage(row.dataset.domain) : this.enter(row.dataset.domain);
-        });
-
-        this.list.addEventListener('keydown', (e) => {
-            const row = e.target.closest(ManagedRollup.ROWS);
-            if (!row) return;
-
-            const { rows } = this;
-            const columns = getComputedStyle(row.parentElement).gridTemplateColumns.split(' ').length;
-            const step = { ArrowRight: 1, j: 1, ArrowLeft: -1, k: -1, ArrowDown: columns, ArrowUp: -columns }[e.key];
-
-            if (step) {
-                e.preventDefault();
-                const next = rows[rows.indexOf(row) + step];
-                next ? next.focus() : step < 0 && this.search.focus();
-            }
-
-            if (e.key === 'Enter' && e.target === row) row.click();
-        });
-
-        this.list.addEventListener('submit', (e) => {
-            e.preventDefault();
-            this.create(new FormData(e.target).get('workspace').trim().toLowerCase());
-        });
-
-        this.panel.addEventListener('click', (e) => {
-            const remove = e.target.closest('[data-remove]');
-            if (remove?.dataset.armed) return this.unassign(remove.dataset.remove);
-
-            this.panel.querySelectorAll('[data-armed]').forEach(button => delete button.dataset.armed);
-            if (remove) return remove.dataset.armed = 'true';
-
-            if (e.target.closest('[data-close]')) return this.manage(null);
-        });
-
-        this.panel.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const email = new FormData(e.target).get('email').trim().toLowerCase();
-            if (email && !this.members.get(this.managing).includes(email)) this.assign(email);
-        });
     }
 }

@@ -23,10 +23,11 @@ class Table {
 
     static key = signal => `${signal.account}:${signal.id}`;
 
-    constructor(state, root) {
+    constructor(state, root, onIncident) {
         this.state = state;
         this.api = state.api;
         this.root = root;
+        this.onIncident = onIncident;   // told on every render whether an incident is open
 
         this.run = 0;               // bumped by reset(), so loads for the previous account are dropped
         this.pending = new Set();   // lanes still loading
@@ -295,6 +296,7 @@ class Table {
         this.calm.hidden = loading || lanes.incidents.length > 0;
         if (loading) return;
 
+        this.onIncident(lanes.incidents.length > 0);
         lanes.incidents.forEach(s => this.loadFinding(s));
         this.reveal();
     }

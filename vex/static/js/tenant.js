@@ -1,5 +1,5 @@
-/* Account dashboard: header counts, the black console (EKG) and the signal table.
-   Secondary screens open from buttons workspace.js binds by id (open-*-rollup, open-*-sidebar). */
+/* The dashboard for one account: header counts, the console (EKG) and the signal table.
+   Other screens open from buttons that workspace.js binds by id (open-*-rollup, open-*-sidebar). */
 class TenantScreen {
     static COUNTS = '.setup-chip-count, #identity-count, #compliance-count, #events-count';
 
@@ -9,13 +9,17 @@ class TenantScreen {
         this.run = 0;
         this.screen = document.getElementById('tenant-screen');
         this.onboarding = new Onboarding();
-        this.table = new Table(state, document.getElementById('signal-section'));
+        this.table = new Table(state, document.getElementById('signal-section'), open => this.alarm(open));
         this.ekg = new Ekg(this.api, () => this.reload(), ok => this.health(ok ? 'live' : 'stale'));
     }
 
-    // tenant.css greys the EKG's dot while this is stale
     health(status) {
         document.getElementById('overview').dataset.health = status;
+    }
+
+    // tenant.css turns the header and console red
+    alarm(on) {
+        this.screen.classList.toggle('is-incident', on);
     }
 
     async refresh() {
@@ -38,6 +42,7 @@ class TenantScreen {
         this.api.reset();
         this.ekg.stop();
         this.health('connecting');
+        this.alarm(false);
         document.querySelector('.setup-seg').dataset.state = 'loading';
         document.querySelectorAll(TenantScreen.COUNTS).forEach(el => el.classList.add('is-pending'));
         this.table.reset();
@@ -52,7 +57,7 @@ class TenantScreen {
 
         await Promise.all([
             this.table.reload(),
-            // SourceSidebar.chip writes the count itself; this only clears the shimmer
+            // chip() writes the count itself; this only clears the shimmer
             this.count('.setup-chip-count', this.api.sources.list(), sources => void SourceSidebar.chip(SourceSidebar.count(sources))),
             this.count('#identity-count', this.inventory, assets => {
                 this.onboarding.update(assets);
@@ -66,7 +71,7 @@ class TenantScreen {
         ]);
     }
 
-    // A null tally keeps the count pending
+    // A null tally keeps the count pending; undefined leaves its text alone
     async count(selector, request, tally) {
         const run = this.run;
         const result = await request;
@@ -79,12 +84,12 @@ class TenantScreen {
     }
 }
 
-/* The heartbeat: audit events per second over the last minute, played back one minute behind
-   so each poll's results arrive before they scroll into view. Also owns the header's events count. */
+/* The heartbeat: audit events per second over the last minute, played back one minute behind,
+   so each poll's results arrive before they scroll into view. Also writes the events count beside it. */
 class Ekg {
     static WINDOW = 60;
     static POLL = 60000;
-    static PAD = { t: 8, b: 16, r: 22 };   // r: room for the dot's pulse; tenant.css .ekg-link aligns to b
+    static PAD = { t: 8, b: 16, r: 22 };   // r: room for the dot's pulse. b: .ekg-link in tenant.css aligns to it
     static LABEL_INSET = 14;                 // keeps the right-hand minute clear of the dot
     static MINUTE = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
@@ -108,8 +113,7 @@ class Ekg {
             </g>
             <path class="ekg-trace"/>
             <circle class="ekg-halo" r="5.5"/>
-            <circle class="ekg-head" r="5.5"/>
-        `;
+            <circle class="ekg-head" r="5.5"/>`;
 
         this.trace = this.svg.querySelector('.ekg-trace');
         this.labels = this.svg.querySelectorAll('.ekg-axis text');
@@ -167,7 +171,7 @@ class Ekg {
                 slots.set(second, (slots.get(second) ?? 0) + 1);
             }
 
-            // Once primed, keep seconds already on screen so the trace doesn't rewrite itself
+            // Once primed, seconds already on screen are kept, so the trace doesn't rewrite itself
             const cursor = Math.floor((Date.now() - Ekg.POLL) / 1000);
             for (let t = start / 1000; t < end / 1000; t++) {
                 if (!this.primed || t >= cursor || !this.slots.has(t)) this.slots.set(t, slots.get(t) ?? 0);
@@ -261,8 +265,8 @@ class Ekg {
     }
 }
 
-/* An account with no identities yet: one instruction takes the table's place (tenant.css hides
-   #signal-section while .onboard is in the page), plus a link to the pen test hidden with it. Identities sync once an IdP is connected. */
+/* For an account with no identities yet, which sync once an IdP is connected.
+   tenant.css hides the table while .onboard is in the page. */
 class Onboarding {
     reset() {
         this.section?.remove();
@@ -270,13 +274,8 @@ class Onboarding {
     }
 
     update(assets) {
-        if (!assets) return;
-        if (assets.length) return this.reset();
-        this.show();
-    }
-
-    show() {
-        if (this.section) return;
+        if (assets?.length) this.reset();
+        if (!assets || assets.length || this.section) return;
 
         const template = document.getElementById('onboard-template');
         this.section = template.content.firstElementChild.cloneNode(true);

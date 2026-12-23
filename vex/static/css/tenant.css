@@ -2,9 +2,7 @@
   --header-h: 52px;   /* site-header's own height (components.js) */
 }
 
-/* ── black chrome ─────────────────────────────────────────────────
-   Redefining the theme tokens dark lets everything inside read them without special cases. */
-
+/* Redefining the theme tokens recolors everything inside, with no special cases */
 #overview, .header-stats {
   --surface: #000;
   --surface-alt: #1a1a1a;
@@ -24,6 +22,30 @@ site-header {
   --glass-opacity: 100%;
   --glass-blur: none;
   filter: invert(1) hue-rotate(180deg);
+}
+
+/* Red while the account has an incident. An inverted color can't reach this red, so site-header goes
+   see-through instead, over a red strip on the screen behind it */
+body:has(#tenant-screen.is-incident) {
+  --alarm: #a30d14;
+
+  :is(#overview, .header-stats) {
+    --surface: var(--alarm);
+    --surface-alt: #bf3036;
+    --line: #cf5a58;
+    --text-body: #fff;
+    --text-faint: #f6c9c6;
+    --brand: #fff;   /* the EKG would be lost on red */
+  }
+
+  site-header {
+    --surface: transparent;
+    --surface-alt: rgb(0 0 0 / 0.15);
+    --line: transparent;
+    --glass-opacity: 0%;
+  }
+
+  #tenant-screen { background: linear-gradient(var(--alarm) 0 0) top / 100% var(--header-h) no-repeat; }
 }
 
 /* Laid over the header's right side, outside <site-header> so its invert can't shift brand colors */
@@ -84,13 +106,11 @@ site-header {
 
 .setup-seg[data-state="empty"] .setup-chip-count { color: var(--text-faint); }
 
-/* ── layout ─────────────────────────────────────────────────────── */
-
 #tenant-screen {
   position: fixed;
-  inset: var(--header-h) 0 0;
+  inset: 0;
   margin: 0;
-  padding: 0;
+  padding: var(--header-h) 0 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -98,13 +118,17 @@ site-header {
 
 #signal-section { padding: 6px 30px 0; }
 
-/* ── console ────────────────────────────────────────────────────── */
-
 .console {
   position: relative;
   flex: none;
   padding: 10px 30px 6px;
-  background: var(--surface);
+
+  /* Graph paper. 22px puts a line right under the trace: 6px padding + Ekg.PAD.b (16px) */
+  --grid: color-mix(in srgb, var(--text-body) 9%, transparent) 1px, transparent 1px;
+  background:
+    linear-gradient(var(--grid)) left 30px bottom / 22px 22px,
+    linear-gradient(90deg, var(--grid)) left 30px bottom / 22px 22px,
+    var(--surface);
   color: var(--text-body);
 }
 
@@ -116,8 +140,6 @@ site-header {
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--brand) 55%, transparent) 50%, transparent);
   pointer-events: none;
 }
-
-/* ── ekg ────────────────────────────────────────────────────────── */
 
 .ekg {
   display: flex;
@@ -212,8 +234,6 @@ site-header {
   12% { transform: scale(1.25); }
 }
 
-/* ── loading ────────────────────────────────────────────────────── */
-
 :is(.header-stats, .ekg-link) .is-pending {
   min-width: 2.2ch;
   border-radius: 4px;
@@ -232,8 +252,6 @@ site-header {
 #tenant-screen.is-settling > :not(.console),
 #tenant-screen.is-settling > .console > *,
 body:has(.is-settling) .header-stats { visibility: hidden; }
-
-/* ── onboarding ─────────────────────────────────────────────────── */
 
 #tenant-screen:has(> .onboard) #signal-section { display: none; }
 
@@ -284,8 +302,6 @@ body:has(.is-settling) .header-stats { visibility: hidden; }
   &:hover { color: var(--text-body); text-decoration: underline; text-underline-offset: 3px; }
   &:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
 }
-
-/* ── responsive ─────────────────────────────────────────────────── */
 
 @media (max-height: 820px) {
   .console { padding-top: 4px; }

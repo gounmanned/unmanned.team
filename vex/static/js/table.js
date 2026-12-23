@@ -483,9 +483,9 @@ class Table {
         return this.row(signal, sub, `
             <span class="row-note" title="Last detected ${when}">${seen}</span>
             <div class="row-actions">
+                ${Table.action('R2', 'medical_services', 'Fix')}
                 ${Table.action('CR', 'shield', 'Accept risk')}
                 ${Table.action('CH', 'check', 'Issue resolved')}
-                ${Table.action('R2', 'medical_services', 'Fix')}
             </div>`);
     }
 

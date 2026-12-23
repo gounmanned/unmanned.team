@@ -5,8 +5,6 @@
   height: 100%;
   background: var(--surface);
 
-  /* ── Header: the signal's name, then its risk calculation (impact × probability = risk) ── */
-
   .signal-banner {
     flex-shrink: 0;
     display: flex;
@@ -52,7 +50,7 @@
     &[data-level="medium"] { --level: var(--risk-medium, #ea580c); }
     &[data-level="high"]   { --level: var(--risk-high, #dc2626); }
 
-    /* A ring that fills to the item's percentage (--fill, set by signal.js) */
+    /* A ring filled to --fill, which signal.js sets */
     &::before {
       content: '';
       width: 14px;
@@ -70,12 +68,9 @@
     color: var(--text-body);
   }
 
-  /* Narrow sidebar: the factors keep their rings and numbers, so the signal's name still fits */
   @container (max-width: 520px) {
     .calc-item:not(.is-risk) .calc-name { display: none; }
   }
-
-  /* ── Thread ───────────────────────────────────────────────────────── */
 
   .thread {
     flex: 1;
@@ -89,6 +84,9 @@
       object-fit: cover;
       background: var(--surface);
       box-shadow: 0 0 0 1px var(--line);
+
+      /* Workspace.agent() adds .is-agent when a source has no logo of its own */
+      &.is-agent { object-fit: contain; }
     }
 
     .message { min-width: 0; }
@@ -115,8 +113,6 @@
     }
   }
 
-  .thread .avatar.is-agent { object-fit: contain; }
-
   .updates > li:has(.avatar.is-agent) .sender::after {
     content: 'AI agent';
     display: inline-block;
@@ -131,19 +127,27 @@
     color: var(--brand);
   }
 
+  .updates > li, .next-turn {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: 12px;
+    padding: 12px 18px;
+  }
+
+  .body, .prompt {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text-body);
+  }
+
   .updates {
     margin: 0;
     padding: 0;
     list-style: none;
 
-    > li {
-      position: relative;
-      display: grid;
-      grid-template-columns: 28px minmax(0, 1fr);
-      column-gap: 12px;
-      padding: 12px 18px;
-    }
+    > li { position: relative; }
 
+    /* The line up to the next avatar */
     > li:not(:first-child)::before {
       content: '';
       position: absolute;
@@ -154,18 +158,13 @@
       background: var(--line);
     }
 
+    /* The signal itself */
     > li:first-child {
       margin-bottom: 6px;
       padding: 18px;
       border-bottom: 1px solid var(--line);
 
       .body { font-size: 14.5px; }
-    }
-
-    .body {
-      font-size: 13.5px;
-      line-height: 1.6;
-      color: var(--text-body);
     }
 
     .thinking { color: var(--text-faint); }
@@ -184,21 +183,10 @@
     }
   }
 
-  /* ── Next turn ────────────────────────────────────────────────────── */
+  .next-turn { padding-bottom: 24px; }
+  .thread:has(.thinking) .next-turn { display: none; }
 
-  .next-turn {
-    display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
-    column-gap: 12px;
-    padding: 12px 18px 24px;
-  }
-
-  .prompt {
-    margin: 0 0 12px;
-    font-size: 13.5px;
-    line-height: 1.6;
-    color: var(--text-body);
-  }
+  .prompt { margin: 0 0 12px; }
 
   .choices {
     display: flex;
@@ -222,7 +210,7 @@
     &:hover { background: var(--surface-alt); }
     &:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
-    &.is-primary {
+    &:first-child {
       border-color: var(--text-body);
       background: var(--text-body);
       color: var(--surface);
@@ -251,10 +239,7 @@
     }
   }
 
-  &.is-busy .next-turn { display: none; }
-
-  /* ── Composer: a soft filled field, no box lines ──────────────────── */
-
+  /* The send button shares the input's grid cell, over its corner */
   .composer {
     flex-shrink: 0;
     display: grid;
@@ -312,8 +297,6 @@
   }
 
   .composer:has(.composer-input:placeholder-shown) .send-btn { opacity: 0.2; }
-
-  /* ── New signal ───────────────────────────────────────────────────── */
 
   &.is-new {
     .thread { display: none; }

@@ -160,13 +160,27 @@ class Workspace {
         return Array.from(s).map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');        
     }
 
-    static risk(threat) {
-        if (threat == null || Number.isNaN(Number(threat))) return null;
-        const pct = Math.min(100, Math.max(0, Math.round(Number(threat) * 100)));
+    static risk(signal) {
+        const impact = parseFloat(signal?.metadata?.impact);
+        const probability = parseFloat(signal?.metadata?.probability);
+        if (Number.isNaN(impact) && Number.isNaN(probability)) return null;
 
-        if (pct <= 50) return { pct, level: 'low',    label: 'Likely benign',    icon: 'verified_user' };
-        if (pct <= 75) return { pct, level: 'medium', label: 'Suspicious',       icon: 'warning' };
-        return               { pct, level: 'high',   label: 'Likely malicious', icon: 'dangerous' };
+        const grade = (value, [medium, high]) => {
+            if (Number.isNaN(value)) return { value: null, text: '–', level: 'none' };
+
+            const pct = Math.round(value * 100);
+            return {
+                value,
+                text: value > 0 && !pct ? '<1%' : `${pct}%`,
+                level: value >= high ? 'high' : value >= medium ? 'medium' : 'low',
+            };
+        };
+
+        return {
+            impact: grade(impact, [1 / 3, 2 / 3]),
+            probability: grade(probability, [1 / 3, 2 / 3]),
+            risk: grade(impact * probability, [1 / 9, 4 / 9]),
+        };
     }
 
     static get sidebars() {

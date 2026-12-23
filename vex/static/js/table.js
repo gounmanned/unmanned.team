@@ -1,10 +1,13 @@
-/* The signal table under the console: four lanes as tabs, built inside #signal-section. */
+/* The signal table: incidents pinned on top, everything else in tabs. Built inside #signal-section.
+   Signal statuses, set by the backend or by PATCH:
+     OR incident    OB advisory    R1 agent investigating    R2 agent fixing
+     CH closed by a human    CV auto-closed    CR risk accepted
+   The backend moves a signal out of R* when the agent finishes. */
 class Table {
-    static LANES = {
-        active: { label: 'Incidents', empty: 'No incidents' },
+    static TABS = {
         advisories: { label: 'Advisories', empty: 'No advisories' },
-        accepted: { label: 'Accepted risk', empty: 'No accepted risks' },
-        resolved: { label: 'Resolved', empty: 'No issues resolved' },
+        accepted: { label: 'Accepted risk', empty: 'No risks accepted this month' },
+        resolved: { label: 'Resolved', empty: 'No issues resolved this month' },
     };
 
     static OUTCOMES = {
@@ -13,299 +16,259 @@ class Table {
         CR: { label: 'Accepted', icon: 'shield' },
     };
 
-    static EVENTS = {
-        OR: 'Marked as an active threat',
-        OB: 'Moved to advisories',
-        CH: 'Resolved',
-        CR: 'Risk accepted',
-        CV: 'Auto-closed',
-        R1: 'Investigation started',
-        R2: 'Patch started',
-    };
-
     static HOUR = 3600000;
     static AUTOCLOSE = 96;   // hours unseen before the backend closes an advisory
-    static DETAIL_TTL = 60000;
-    static INVESTIGATE = 'R1';
-    static FIX = 'R2';
-    static INVESTIGATE_POLL = 10000;
-    static INVESTIGATE_LIMIT = 6 * 60000;
+    static FINDING_TTL = 60000;
+    static TOOLTIP_ROOM = 34;
+
+    static key = signal => `${signal.account}:${signal.id}`;
 
     constructor(state, root) {
         this.state = state;
         this.api = state.api;
         this.root = root;
 
-        this.run = 0;
-        this.pending = new Set(Object.keys(Table.LANES));
+        this.run = 0;               // bumped by reset(), so loads for the previous account are dropped
+        this.pending = new Set();   // lanes still loading
         this.signals = new Map();
-        this.threats = [];
-        this.details = new Map();
-        this.jobs = new Map();
+        this.incidents = new Set();
+        this.findings = new Map();
+        this.moves = new Map();
         this.drawn = {};
-        this.expanded = new Map();
-        this.unfolded = new Set();
-        this.drafts = new Map();
 
         this.mount();
         this.listen();
-        this.show('active');
+        this.reset();
     }
 
     mount() {
         const tools = this.root.querySelector('.lane-tools');
-        const lanes = Object.entries(Table.LANES);
+        const tabs = Object.entries(Table.TABS);
 
         this.root.innerHTML = `
-            <header class="lane-bar">
-                <div class="lane-tabs" role="tablist" aria-label="Signals">
-                    ${lanes.map(([lane, { label }]) => `
-                        <button type="button" role="tab" id="tab-${lane}" data-lane="${lane}" aria-controls="lane-${lane}">
-                            ${label} <span class="lane-count">0</span>
-                        </button>`).join('')}
-                </div>
-            </header>
             <div class="lane-scroll">
-                <p class="lane-notice" role="status"></p>
-                ${lanes.map(([lane]) => `
-                    <section id="lane-${lane}" role="tabpanel" aria-labelledby="tab-${lane}">
-                        ${lane === 'advisories' ? `
-                            <div class="lane-callout" hidden>
-                                <p>We can attempt to fix each issue listed below.</p>
-                                <button type="button">Fix everything</button>
-                            </div>` : ''}
-                        <ol></ol>
-                    </section>`).join('')}
+                <section class="incidents" aria-label="Incidents"><ol></ol></section>
+                <header class="lane-head">
+                    <div class="lane-bar">
+                        <p class="lane-calm" hidden>
+                            <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>No incidents
+                        </p>
+                        <div class="lane-tabs" role="tablist" aria-label="Signals">
+                            ${tabs.map(([lane, { label }]) => `
+                                <button type="button" role="tab" id="tab-${lane}" data-lane="${lane}" aria-controls="lane-${lane}">
+                                    ${label} <span class="lane-count">0</span>
+                                </button>`).join('')}
+                        </div>
+                    </div>
+                    <p class="lane-notice" role="status"></p>
+                </header>
+                ${tabs.map(([lane]) => `
+                    <section class="lane" id="lane-${lane}" role="tabpanel" aria-labelledby="tab-${lane}"><ol></ol></section>`).join('')}
             </div>`;
 
-        const find = id => this.root.querySelector(id);
-        const each = fn => Object.fromEntries(lanes.map(([lane]) => [lane, fn(lane)]));
+        const find = selector => this.root.querySelector(selector);
+        find('.lane-bar').append(tools);   // moved, not re-rendered: workspace.js has already bound its buttons
 
-        find('.lane-bar').append(tools);   // moved, not redrawn, so Import signal's click listener survives
         this.scroller = find('.lane-scroll');
+        this.pinned = find('.incidents');
+        this.head = find('.lane-head');
+        this.calm = find('.lane-calm');
         this.notice = find('.lane-notice');
-        this.callout = find('.lane-callout');
-        this.tabs = each(lane => find(`#tab-${lane}`));
-        this.lists = each(lane => find(`#lane-${lane} ol`));
+
+        this.tabs = {};
+        this.lists = { incidents: find('.incidents ol') };
+        for (const lane in Table.TABS) {
+            this.tabs[lane] = find(`#tab-${lane}`);
+            this.lists[lane] = find(`#lane-${lane} ol`);
+        }
     }
 
-    // ── lanes ──────────────────────────────────────────────────────
+    listen() {
+        document.addEventListener('signal:account', ({ signal }) => this.track(signal));
+        setInterval(() => this.tick(), 30000);
+
+        this.scroller.addEventListener('scroll', () => {
+            this.root.classList.toggle('is-scrolled', this.scroller.scrollTop > this.pinned.offsetHeight);
+        }, { passive: true });
+
+        this.root.addEventListener('click', (e) => this.click(e));
+        this.root.addEventListener('keydown', (e) => this.keydown(e));
+        this.root.addEventListener('pointerover', (e) => this.placeTooltip(e));
+        this.root.addEventListener('focusin', (e) => this.placeTooltip(e));
+    }
+
+    click(e) {
+        const tab = e.target.closest('[data-lane]');
+        if (tab) return this.choose(tab.dataset.lane);
+
+        const row = e.target.closest('[data-id]');
+        if (!row || e.target.closest('a')) return;
+        e.stopPropagation();
+
+        const signal = this.signals.get(row.dataset.id);
+        const button = e.target.closest('button');
+
+        if (button?.dataset.status) {
+            this.say('');
+            this.move(signal, button.dataset.status);
+        } else if (button || !row.matches('.incident')) {
+            this.open(signal);
+        }
+    }
+
+    keydown(e) {
+        if (e.target.matches('[role="tab"]')) {
+            const lanes = Object.keys(Table.TABS);
+            const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+            if (step) this.choose(lanes.at((lanes.indexOf(this.lane) + step) % lanes.length));
+            return;
+        }
+
+        const row = e.target.closest('[data-id]');
+        if (!row) return;
+
+        const sibling = { ArrowDown: 'nextElementSibling', j: 'nextElementSibling', ArrowUp: 'previousElementSibling', k: 'previousElementSibling' }[e.key];
+        if (sibling) {
+            e.preventDefault();
+            row[sibling]?.focus();
+        }
+        if (e.key === 'Enter' && e.target === row) this.open(this.signals.get(row.dataset.id));
+    }
+
+    // Tooltips open upward, where the sticky tabs would cover the top row's
+    placeTooltip(e) {
+        const button = e.target.closest('.row-actions button');
+        if (!button) return;
+
+        const room = button.getBoundingClientRect().top - this.head.getBoundingClientRect().bottom;
+        button.classList.toggle('is-tip-below', room < Table.TOOLTIP_ROOM);
+    }
 
     show(lane) {
         this.lane = lane;
-
-        for (const name in Table.LANES) {
+        for (const name in Table.TABS) {
             this.tabs[name].setAttribute('aria-selected', name === lane);
             this.tabs[name].tabIndex = name === lane ? 0 : -1;
             this.lists[name].parentElement.hidden = name !== lane;
         }
-        this.notice.hidden = lane !== 'active';
-        this.scroller.scrollTop = 0;
     }
 
     choose(lane) {
-        this.revealed = true;   // a lane picked while loading sticks
+        this.say('');
         this.show(lane);
-        this.tabs[lane].focus();
+        this.tabs[lane].focus({ preventScroll: true });
+
+        // To the top of the list, but not back up to the incidents
+        this.scroller.scrollTop = Math.min(this.scroller.scrollTop, this.pinned.offsetHeight);
     }
 
-    // ── data ───────────────────────────────────────────────────────
+    say(text) {
+        this.notice.textContent = text;
+    }
 
+    // Handled by the signal sidebar, which loads and shows itself
+    open({ account, id }) {
+        document.dispatchEvent(new CustomEvent('signal:open', { detail: { account, id } }));
+    }
+
+    // Called from outside: reset() when the account changes, reload() after that and every minute
     reset() {
         this.run++;
-        this.threats = [];
-        this.details.clear();
+        this.incidents.clear();
+        this.findings.clear();
+        this.drawn = {};
         this.revealed = false;
-        this.notice.replaceChildren();
-        this.show('active');
-        this.wait(Object.keys(Table.LANES));
+
+        const ghosts = [280, 240, 300, 220].map((width, i) => `
+            <li class="row is-ghost" style="opacity:${1 - i * 0.25}" aria-hidden="true">
+                <span class="avatar"></span><i style="width:${width}px"></i>
+            </li>`).join('');
+
+        for (const lane in this.lists) {
+            this.pending.add(lane);
+            this.lists[lane].innerHTML = lane === 'incidents' ? '' : ghosts;
+        }
+
+        this.say('');
+        this.show('advisories');
+        this.scroller.scrollTop = 0;
+        this.schedule();
     }
 
-    // Open signals fill Incidents and Advisories; this month's signals fill Accepted risk and Resolved
     async reload() {
         const now = new Date();
         const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
         await Promise.all([
-            this.load('status=O', ['active', 'advisories']),
+            this.load('status=O', ['incidents', 'advisories']),
             this.load(`date=${month}`, ['accepted', 'resolved']),
         ]);
     }
 
     async load(filter, lanes) {
         const run = this.run;
-        await this.api.signals.list(filter, new CustomEvent('signal:account'));
+        await this.api.signals.list(filter, new CustomEvent('signal:account'));   // fires once per signal
         if (run !== this.run) return;
 
         lanes.forEach(lane => this.pending.delete(lane));
         this.schedule();
     }
 
-    static thisMonth(signal) {
+    track(signal) {
+        this.state.track(signal);
+        this.schedule();
+    }
+
+    // Shows the new status at once. Moves of the same signal are sent in order, and only the last one's result is kept
+    async move(signal, status) {
+        const key = Table.key(signal);
+        const request = Promise.allSettled([this.moves.get(key)]).then(() => this.api.signals.patch(signal.id, { status }));
+
+        this.moves.set(key, request);
+        this.track({ ...signal, status, updated: new Date().toISOString() });
+
+        const [{ value, reason }] = await Promise.allSettled([request]);
+        if (reason) console.error('status update failed', reason);
+        if (this.moves.get(key) !== request) return;
+
+        this.moves.delete(key);
+        this.track(reason ? signal : value);
+        if (reason && signal.account === this.state.account()) this.say(`Couldn't update “${signal.asset || signal.name}”. Try again.`);
+    }
+
+    // The agent's latest finding: not a person's note, the source's own update, or the backend's status log
+    async loadFinding(signal) {
+        const key = Table.key(signal);
+        const last = this.findings.get(key);
+        if (last?.updated === signal.updated && Date.now() - last.at < Table.FINDING_TTL) return;
+
+        const entry = { updated: signal.updated, at: Date.now(), text: last?.text };
+        this.findings.set(key, entry);
+
+        try {
+            const updates = await this.api.signals.get(signal.id) ?? [];   // oldest first
+            entry.text = updates.findLast(({ source, value }) =>
+                !source?.includes('@') && source !== signal.source && !/^\s*updated status to:\s*\w+\W*$/i.test(value ?? ''))?.value;
+            this.schedule();
+        } catch (err) {
+            console.error('finding failed to load', err);
+        }
+    }
+
+    // An incident leaves OR while the agent works on it, but stays pinned until the backend settles it
+    isIncident(signal) {
+        const key = Table.key(signal);
+        const pinned = signal.status === 'OR' || (signal.status.startsWith('R') && this.incidents.has(key));
+
+        this.incidents[pinned ? 'add' : 'delete'](key);
+        return pinned;
+    }
+
+    static isThisMonth(signal) {
         const now = new Date();
         const date = new Date(Workspace.time(signal.updated));
         return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
     }
-
-    // The signal sidebar is self-contained: it takes the signal's key and loads and shows itself
-    open({ account, id }) {
-        document.dispatchEvent(new CustomEvent('signal:open', { detail: { account, id } }));
-    }
-
-    async move(signal, status) {
-        this.state.track({ ...signal, status, updated: new Date().toISOString() });
-        this.schedule();
-
-        try {
-            this.state.track(await this.api.signals.patch(signal.id, { status }));
-        } catch (err) {
-            console.error('status update failed', err);
-            this.state.track(signal);
-        }
-        this.schedule();
-    }
-
-    // A failed one goes back to OB, so it's offered again once the rest are done
-    fixAll() {
-        this.tabs.advisories.focus();   // the callout is about to hide, taking focus with it
-        [...this.signals.values()].filter(s => s.status === 'OB').forEach(s => this.move(s, Table.FIX));
-    }
-
-    // ── incidents ──────────────────────────────────────────────────
-
-    static key = signal => `${signal.account}:${signal.id}`;
-
-    // The backend logs each status change as an update
-    static statusOf = update => /^\s*updated status to:\s*(\w+)\W*$/i.exec(update.value ?? '')?.[1].toUpperCase();
-
-    static isFinding = (signal, update) =>
-        !Table.statusOf(update) && !update.source?.includes('@') && update.source !== signal.source;
-
-    static results = updates => updates.filter(u => !Table.statusOf(u)?.startsWith('R')).length;
-
-    // The API returns these oldest first
-    async updates(id) {
-        return await this.api.signals.get(id) ?? [];
-    }
-
-    patch(key, change) {
-        this.details.set(key, { ...this.details.get(key), ...change });
-        this.schedule();
-    }
-
-    async loadDetail(signal) {
-        const key = Table.key(signal);
-        const { busy, stamp, at } = this.details.get(key) ?? {};
-        if (busy || (stamp === signal.updated && Date.now() - at < Table.DETAIL_TTL)) return;
-
-        const run = this.run;
-        const done = { busy: false, stamp: signal.updated, at: Date.now(), error: null };
-        this.patch(key, { busy: true });
-
-        try {
-            done.updates = await this.updates(signal.id);
-        } catch (err) {
-            console.error('activity failed to load', err);
-            done.error = "Couldn't load the latest activity. Retrying shortly.";
-        }
-        if (run === this.run) this.patch(key, done);
-    }
-
-    async note(signal) {
-        const id = String(signal.id);
-        const key = Table.key(signal);
-        const text = this.drafts.get(id)?.trim();
-        if (!text || this.details.get(key)?.sending) return;
-
-        this.patch(key, { sending: true, error: null });
-        try {
-            const update = await this.api.signals.update(signal.id, text);
-            this.drafts.delete(id);
-            this.patch(key, { sending: false, updates: [...this.details.get(key)?.updates ?? [], update] });
-        } catch (err) {
-            console.error('update failed', err);
-            this.patch(key, { sending: false, error: "Couldn't add that. Try again." });
-        }
-    }
-
-    async investigate(signal) {
-        const key = Table.key(signal);
-        const job = { late: false };
-        this.jobs.set(key, job);
-        this.patch(key, { error: null });
-
-        try {
-            const seen = Table.results(await this.updates(signal.id));
-            this.state.track(await this.api.signals.patch(signal.id, { status: Table.INVESTIGATE }));
-            this.watch(signal, job, seen);
-        } catch (err) {
-            console.error('investigation failed to start', err);
-            this.jobs.delete(key);
-            this.patch(key, { error: "Couldn't start the investigation. Try again." });
-        }
-    }
-
-    // Finished once there's a new result and the backend has restored the status
-    async watch(signal, job, seen) {
-        const key = Table.key(signal);
-        const here = () => signal.account === this.state.account();
-        const stop = Date.now() + Table.INVESTIGATE_LIMIT;
-
-        while (Date.now() < stop) {
-            await new Promise(resolve => setTimeout(resolve, Table.INVESTIGATE_POLL));
-            if (this.jobs.get(key) !== job) return;
-            if (!here()) continue;
-
-            try {
-                const updates = await this.updates(signal.id);
-                if (Table.results(updates) <= seen) continue;
-
-                this.patch(key, { updates });
-                await this.reload();
-            } catch (err) {
-                console.error('investigation check failed', err);
-                continue;
-            }
-
-            const current = this.state.signals[signal.account]?.[signal.id];
-            if (here() && !current?.status.startsWith('R')) return this.finish(key, current);
-        }
-
-        job.late = true;
-        this.schedule();
-    }
-
-    finish(key, signal) {
-        this.jobs.delete(key);
-        this.schedule();
-
-        const [text, lane] = signal?.status === 'OB' ? ['moved to advisories', 'advisories']
-            : signal?.status === 'CR' ? ['was accepted as a risk', 'accepted']
-            : signal?.status.startsWith('C') ? ['was closed', 'resolved']
-            : [];
-        if (!lane) return;
-
-        const link = Object.assign(document.createElement('button'), { type: 'button', textContent: 'View' });
-        link.dataset.lane = lane;
-        this.notice.replaceChildren(`Investigated again: “${signal.name}” ${text}. `, link);
-    }
-
-    // A threat leaves OR while it's investigated, whether that started here or elsewhere
-    isThreat(signal) {
-        const key = Table.key(signal);
-        const running = signal.status.startsWith('R');
-
-        if (running && !this.jobs.has(key) && this.threats.some(s => Table.key(s) === key)) {
-            const job = { late: false };
-            this.jobs.set(key, job);
-            this.watch(signal, job, Table.results(this.details.get(key)?.updates ?? []));
-        }
-        if (!running && this.jobs.get(key)?.late) this.finish(key, signal);
-
-        return signal.status === 'OR' || (running && this.jobs.has(key));
-    }
-
-    // ── render ─────────────────────────────────────────────────────
 
     schedule() {
         this.frame ??= requestAnimationFrame(() => {
@@ -315,105 +278,55 @@ class Table {
     }
 
     render() {
-        const all = Object.values(this.state.signals?.[this.state.account()] ?? {});
-        const closed = all.filter(s => s.status.startsWith('C') && Table.thisMonth(s));
-        const ended = s => Workspace.time(s.updated);
-
-        // An R* signal that isn't a threat being watched has no lane of its own; Advisories shows it as working
-        const active = all.filter(s => this.isThreat(s));
-        const working = s => s.status.startsWith('R') && !active.includes(s);
-
-        const lanes = {
-            active: active.sort((a, b) =>
-                (b.metadata?.threat ?? 0) - (a.metadata?.threat ?? 0) || Workspace.time(a.created) - Workspace.time(b.created)),
-            advisories: all.filter(s => s.status === 'OB' || working(s)).sort((a, b) => ended(b) - ended(a)),
-            accepted: closed.filter(s => s.status === 'CR').sort((a, b) => ended(b) - ended(a)),
-            resolved: closed.filter(s => s.status !== 'CR').sort((a, b) => ended(b) - ended(a)),
-        };
+        const lanes = this.sort(Object.values(this.state.signals[this.state.account()] ?? {}));
         this.signals = new Map(Object.values(lanes).flat().map(s => [String(s.id), s]));
 
-        if (!this.pending.has('active')) {
-            this.threats = lanes.active;
-            this.threats.forEach(s => this.loadDetail(s));
-        }
-
         for (const lane in lanes) {
-            if (this.pending.has(lane)) continue;
-            this.tabs[lane].lastElementChild.textContent = lanes[lane].length.toLocaleString();
+            const loading = this.pending.has(lane);
+            const count = this.tabs[lane]?.lastElementChild;
+
+            count?.classList.toggle('is-pending', loading);
+            if (loading) continue;
+            if (count) count.textContent = lanes[lane].length.toLocaleString();
             this.draw(lane, this.rows(lane, lanes[lane]));
         }
 
-        this.offer(lanes.advisories);
+        const loading = this.pending.has('incidents');
+        this.calm.hidden = loading || lanes.incidents.length > 0;
+        if (loading) return;
 
-        this.mark();
-        this.reveal(lanes);
+        lanes.incidents.forEach(s => this.loadFinding(s));
+        this.reveal();
     }
 
-    // Hidden while any fix is underway, since the rows show that. Back once all have been tried, if any are left
-    offer(signals) {
-        const ready = signals.filter(s => s.status === 'OB').length;
+    sort(signals) {
+        const risk = s => Workspace.risk(s)?.risk.value ?? -1;
+        const newest = (a, b) => Workspace.time(b.updated) - Workspace.time(a.updated);
 
-        this.callout.hidden = this.pending.has('advisories') || !ready || ready < signals.length;
-    }
+        const incidents = signals.filter(s => this.isIncident(s));
+        const advisories = signals.filter(s => /^(OB|R)/.test(s.status) && !incidents.includes(s));
+        const closed = signals.filter(s => s.status.startsWith('C') && Table.isThisMonth(s)).sort(newest);
 
-    mark() {
-        for (const lane in this.tabs) {
-            this.tabs[lane].lastElementChild.classList.toggle('is-pending', this.pending.has(lane));
-        }
-    }
-
-    wait(lanes) {
-        const ghost = (width, i) => `
-            <li class="row is-ghost" style="opacity:${1 - i * 0.25}" aria-hidden="true">
-                <span class="avatar"></span><i style="width:${width}px"></i>
-            </li>`;
-
-        lanes.forEach(lane => {
-            this.pending.add(lane);
-            this.drawn[lane] = null;
-            this.lists[lane].innerHTML = [280, 240, 300, 220].map(ghost).join('');
-        });
-        this.mark();
-        this.schedule();
-    }
-
-    reveal(lanes) {
-        if (this.revealed) return;
-
-        const lane = Object.keys(Table.LANES).find(name => this.pending.has(name) || lanes[name].length) ?? 'active';
-        if (this.pending.has(lane)) return;
-        this.revealed = true;
-
-        if (lane !== this.lane) this.show(lane);
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-        [...this.lists[this.lane].children].slice(0, 14).forEach((li, i) => li.animate(
-            [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
-            { duration: 280, delay: i * 28, easing: 'ease-out', fill: 'backwards' },
-        ));
+        return {
+            incidents: incidents.sort((a, b) => risk(b) - risk(a) || Workspace.time(a.created) - Workspace.time(b.created)),
+            advisories: advisories.sort((a, b) => risk(b) - risk(a) || newest(a, b)),
+            accepted: closed.filter(s => s.status === 'CR'),
+            resolved: closed.filter(s => s.status !== 'CR'),
+        };
     }
 
     rows(lane, signals) {
-        if (!signals.length) {
-            return `
-                <li class="empty">
-                    <span class="material-symbols-outlined">verified_user</span>
-                    <h3>${Table.LANES[lane].empty}</h3>
-                </li>`;
-        }
+        if (lane === 'incidents') return signals.map((s, i) => this.incident(s, i, signals.length)).join('');
+        if (signals.length) return signals.map(s => lane === 'advisories' ? this.advisory(s) : this.closed(s)).join('');
 
-        if (lane === 'active') {
-            const ids = signals.map(s => String(s.id));
-            if (!ids.some(id => this.expanded.has(id))) this.expanded.set(ids[0], true);
-            return signals.map(s => this.incident(s)).join('');
-        }
-
-        if (lane === 'advisories') return signals.map(s => this.row(s, this.advisories(s))).join('');
-
-        return signals.map(s => this.row(s, this.outcome(s))).join('');
+        return `
+            <li class="empty">
+                <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+                <h3>${Table.TABS[lane].empty}</h3>
+            </li>`;
     }
 
-    // Redraws only on change, then puts focus and drafts back
+    // Replaces a list only when its HTML changed, then restores focus: same button, else same row, else the row now in its place
     draw(lane, html) {
         if (html === this.drawn[lane]) return;
         this.drawn[lane] = html;
@@ -422,44 +335,36 @@ class Table {
         const focused = list.contains(document.activeElement) ? document.activeElement : null;
         const row = focused?.closest('[data-id]');
         const index = [...list.children].indexOf(row);
-        const caret = [focused?.selectionStart, focused?.selectionEnd];
+        const button = row ? [...row.querySelectorAll('button')].indexOf(focused) : -1;
 
         list.innerHTML = html;
-        list.querySelectorAll('textarea').forEach(el => el.value = this.drafts.get(el.closest('[data-id]').dataset.id) ?? '');
-
-        if (lane === 'active') {
-            this.tick();
-            this.measure();
-        }
+        if (lane === 'incidents') this.tick();
         if (!row) return;
 
-        const rows = [...list.querySelectorAll('[data-id]')];
-        const same = rows.find(li => li.dataset.id === row.dataset.id);
-        const control = [...same?.querySelectorAll('[data-do]') ?? []]
-            .find(el => el.dataset.do === focused.dataset.do && el.dataset.arg === focused.dataset.arg);
-
-        (control ?? same ?? rows[Math.min(index, rows.length - 1)])?.focus({ preventScroll: !!same });
-        if (control?.matches('textarea')) control.setSelectionRange(...caret);
+        const same = [...list.children].find(li => li.dataset.id === row.dataset.id);
+        const target = same?.querySelectorAll('button')[button] ?? same ?? list.children[Math.min(index, list.children.length - 1)];
+        target?.focus({ preventScroll: !!same });
     }
 
-    // Ages are filled in here so they don't count as a change in draw()
+    // Kept out of the row HTML, or every passing minute would count as a change in draw()
     tick() {
-        this.lists.active.querySelectorAll('[data-ago]').forEach(el => {
+        this.lists.incidents.querySelectorAll('[data-ago]').forEach(el => {
             const ms = Date.now() - Workspace.time(el.dataset.ago);
             el.textContent = ms < 60000 ? 'just now' : `${Table.span(ms)} ago`;
         });
     }
 
-    measure() {
-        this.lists.active.querySelectorAll('.fold:not(.is-open)').forEach(text => {
-            if (!text.clientHeight) return;
-            const cut = text.scrollHeight > text.clientHeight + 1;
-            text.classList.toggle('is-cut', cut);
-            text.nextElementSibling.hidden = !cut;
-        });
-    }
+    reveal() {
+        if (this.revealed || this.pending.has('advisories')) return;
+        this.revealed = true;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    // ── templates ──────────────────────────────────────────────────
+        const shown = [...this.lists.incidents.children, ...this.lists[this.lane].children];
+        shown.slice(0, 14).forEach((li, i) => li.animate(
+            [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 280, delay: i * 28, easing: 'ease-out', fill: 'backwards' },
+        ));
+    }
 
     static span(ms) {
         const m = Math.max(0, Math.round(ms / 60000));
@@ -468,28 +373,17 @@ class Table {
         return `${Math.floor(m / 1440)}d ${Math.floor((m % 1440) / 60)}h`;
     }
 
-    static stamp(v) {
-        const date = new Date(Workspace.time(v));
-        const year = date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric';
-        return date.toLocaleString(undefined, { year, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-    }
-
-    static technique(signal) {
-        const code = String(signal.metadata?.mitre ?? '').trim().toUpperCase();
-        return /^T\d{4}(\.\d{3})?$/.test(code) ? code : null;
-    }
-
-    static attack(code) {
-        return `https://attack.mitre.org/techniques/${code.replace('.', '/')}/`;
-    }
-
-    static json(text) {
+    // Plain text from an update or signal: JSON's description, or the first paragraph of markdown
+    static brief(value) {
         try {
-            const value = JSON.parse(text);
-            return typeof value === 'object' && value ? JSON.stringify(value, null, 2) : null;
+            const json = JSON.parse(value);
+            if (json && typeof json === 'object') return json.description ?? '';
         } catch {
-            return null;
+            // not JSON
         }
+
+        const { content } = Object.assign(document.createElement('template'), { innerHTML: Markdown.parse(value ?? '') });
+        return (content.querySelector('p') ?? content).textContent.trim();
     }
 
     static avatar(source) {
@@ -497,276 +391,109 @@ class Table {
         return `<img class="avatar" src="${esc(Workspace.avatar(source))}" alt="${esc(source)}" title="${esc(source)}" onerror="Workspace.agent(this)">`;
     }
 
-    row(signal, { sub = signal.asset, end, working = false }) {
+    static mitre(signal) {
+        const code = String(signal.metadata?.mitre ?? '').trim().toUpperCase();
+        if (!/^T\d{4}(\.\d{3})?$/.test(code)) return '';
+
+        const url = `https://attack.mitre.org/techniques/${code.replace('.', '/')}/`;
+        return `<a href="${url}" target="_blank" rel="noopener" title="How this could be exploited, on MITRE ATT&amp;CK">${code}</a>`;
+    }
+
+    static calculation(signal) {
+        const calc = Workspace.risk(signal);
+        if (!calc) return '';
+
+        const { impact, probability, risk } = calc;
         const esc = Workspace.esc;
+        return `
+            <span class="risk-calc">
+                Impact <b>${esc(impact.text)}</b> × Probability <b>${esc(probability.text)}</b> =
+                <span class="risk" data-risk="${risk.level}">Risk ${esc(risk.text)}</span>
+            </span>`;
+    }
+
+    // The tooltip is drawn by table.css from aria-label
+    static action(status, icon, label) {
+        return `
+            <button type="button" data-status="${status}" aria-label="${label}">
+                <span class="material-symbols-outlined">${icon}</span>
+            </button>`;
+    }
+
+    incident(signal, index, total) {
+        const esc = Workspace.esc;
+        const working = { R1: 'Investigating…', R2: 'Fixing…' }[signal.status];
+        const brief = Table.brief(this.findings.get(Table.key(signal))?.text) || Table.brief(signal.value);
 
         return `
-            <li class="row${working ? ' is-working' : ''}" data-id="${esc(signal.id)}" tabindex="0"${working ? ' aria-busy="true"' : ''}>
+            <li class="incident" data-id="${esc(signal.id)}" tabindex="0">
+                <p class="inc-tag">Active incident${total > 1 ? ` <span>${index + 1} of ${total}</span>` : ''}</p>
+                <header class="inc-head">
+                    ${Table.avatar(signal.source)}
+                    <div class="inc-title">
+                        <h3>${esc(signal.name)}</h3>
+                        <p>
+                            ${Table.calculation(signal)}
+                            ${signal.asset ? `<span>${esc(signal.asset)}</span>` : ''}
+                            <span>started <span data-ago="${esc(signal.created)}" title="${Workspace.date(signal.created, true)}"></span></span>
+                            ${Table.mitre(signal)}
+                            ${working ? `<span class="inc-working">${working}</span>` : ''}
+                        </p>
+                    </div>
+                </header>
+                ${brief ? `<p class="inc-brief">${esc(brief)}</p>` : ''}
+                <div class="inc-actions">
+                    <button type="button" class="is-primary">Review incident</button>
+                    <button type="button" data-status="CR" ${working ? 'disabled' : ''}>Accept risk</button>
+                    <button type="button" data-status="CH" ${working ? 'disabled' : ''}>Issue resolved</button>
+                </div>
+            </li>`;
+    }
+
+    row(signal, sub, end, working = false) {
+        const esc = Workspace.esc;
+        const risk = Workspace.risk(signal)?.risk;
+
+        return `
+            <li class="row ${working ? 'is-working' : ''}" data-id="${esc(signal.id)}" tabindex="0" aria-busy="${working}">
                 ${Table.avatar(signal.source)}
                 <div class="row-main">
                     <span class="row-name" title="${esc(signal.name)}">${esc(signal.name)}</span>
                     <span class="row-sub">${esc(sub)}</span>
                 </div>
-                ${end}
+                <span class="row-risk" data-risk="${risk?.level}">${risk?.value != null ? `${esc(risk.text)} risk` : ''}</span>
+                <div class="row-end">${end}</div>
             </li>`;
     }
 
-    advisories(signal) {
+    advisory(signal) {
         const sub = signal.asset?.toLowerCase() === signal.source?.toLowerCase() ? '' : signal.asset;
+        const when = Workspace.date(signal.updated, true);
 
-        // Stays working until the minutely reload reports the status the backend settled on
         if (signal.status.startsWith('R')) {
-            return {
-                sub,
-                working: true,
-                end: `
-                    <span class="row-working" title="Started ${Workspace.date(signal.updated, true)}">
-                        <span class="row-spinner" aria-hidden="true"></span>Working…
-                    </span>`,
-            };
+            return this.row(signal, sub, `<span class="row-working" title="Started ${when}">Working…</span>`, true);
         }
 
         const hours = (Date.now() - Workspace.time(signal.updated)) / Table.HOUR;
         const left = Math.ceil(Table.AUTOCLOSE - hours);
-        const seen = hours < 24 ? 'Last seen today' : left > 0 ? `Auto close in ${left}h` : 'Auto closing soon';
+        const seen = hours < 24 ? 'Detected today' : left > 0 ? `Auto close in ${left}h` : 'Auto closing soon';
 
-        // table.css draws the tooltip from aria-label; a title would add the browser's own on top
-        const button = (status, icon, label) => `
-            <button type="button" data-do="move" data-arg="${status}" aria-label="${label}">
-                <span class="material-symbols-outlined">${icon}</span>
-            </button>`;
-
-        return {
-            sub,
-            end: `
-                <span class="row-note" title="Last seen ${Workspace.date(signal.updated, true)}">${seen}</span>
-                <div class="row-actions">
-                    ${button('CR', 'shield', 'Accept risk')}${button('CH', 'check', 'Issue resolved')}
-                </div>`,
-        };
+        return this.row(signal, sub, `
+            <span class="row-note" title="Last detected ${when}">${seen}</span>
+            <div class="row-actions">
+                ${Table.action('CR', 'shield', 'Accept risk')}
+                ${Table.action('CH', 'check', 'Issue resolved')}
+                ${Table.action('R2', 'medical_services', 'Fix')}
+            </div>`);
     }
 
-    outcome(signal) {
+    closed(signal) {
         const { label, icon } = Table.OUTCOMES[signal.status] ?? { label: 'Closed', icon: 'done' };
         const took = Table.span(Workspace.time(signal.updated) - Workspace.time(signal.created));
 
-        return {
-            sub: signal.status === 'CR' ? signal.asset : `${signal.asset} · took ${took}`,
-            end: `
-                <span class="row-outcome" data-status="${Workspace.esc(signal.status)}"><span class="material-symbols-outlined">${icon}</span>${label}</span>
-                <time class="row-note">${Workspace.date(signal.updated)}</time>`,
-        };
-    }
-
-    incident(signal) {
-        const esc = Workspace.esc;
-        const id = String(signal.id);
-        const job = this.jobs.get(Table.key(signal));
-        const detail = { ...this.details.get(Table.key(signal)), running: job && !job.late, late: job?.late };
-        const many = this.threats.length > 1;
-        const open = !many || this.expanded.get(id);
-        const off = detail.running ? 'disabled' : '';
-        const risk = Workspace.risk(signal.metadata?.threat);
-        const mitre = Table.technique(signal);
-
-        return `
-            <li class="incident ${open ? 'is-open' : ''}" data-id="${esc(id)}" tabindex="0">
-                <header class="inc-head" ${many ? 'data-do="expand"' : ''}>
-                    ${Table.avatar(signal.source)}
-                    <div class="inc-title">
-                        <h3>${esc(signal.name)}</h3>
-                        <p>
-                            ${risk ? `<span class="risk" data-risk="${risk.level}" title="${risk.label}">${risk.pct}% likely malicious</span>` : ''}
-                            <span>${esc(signal.asset)}</span>
-                            <span>started <span data-ago="${esc(signal.created)}" title="${Workspace.date(signal.created, true)}"></span></span>
-                            ${mitre ? `<a href="${Table.attack(mitre)}" target="_blank" rel="noopener" title="How this could be exploited, on MITRE ATT&amp;CK">${mitre}</a>` : ''}
-                        </p>
-                    </div>
-                    ${open ? `
-                        <div class="inc-actions">
-                            <button type="button" class="is-quiet" data-do="investigate" ${off}>
-                                <span class="material-symbols-outlined">refresh</span>${detail.updates?.length ? 'Re-run' : 'Run'} investigation
-                            </button>
-                            <button type="button" data-do="move" data-arg="CR" ${off}>Accept risk</button>
-                            <button type="button" class="is-primary" data-do="move" data-arg="CH" ${off}>Issue resolved</button>
-                        </div>` : ''}
-                    ${many ? `
-                        <button type="button" class="inc-chevron" data-do="expand" aria-expanded="${!!open}" aria-label="${open ? 'Collapse' : 'Expand'}">
-                            <span class="material-symbols-outlined">expand_more</span>
-                        </button>` : ''}
-                </header>
-                ${open ? this.timeline(signal, detail) : ''}
-            </li>`;
-    }
-
-    fold(key, html, kind = 'markdown') {
-        const open = this.unfolded.has(key);
-
-        return `
-            <div class="fold ${kind} ${open ? 'is-open' : ''}">${html}</div>
-            <button type="button" class="fold-more" data-do="unfold" data-arg="${Workspace.esc(key)}" ${open ? '' : 'hidden'}>${open ? 'Show less' : 'Show more'}</button>`;
-    }
-
-    text(key, value) {
-        const json = Table.json(value);
-        if (!json) return this.fold(key, Markdown.parse(value ?? ''));
-
-        const esc = Workspace.esc;
-        const lines = json.split('\n').map(line => {
-            const [, indent, name, rest] = /^(\s*)("(?:[^"\\]|\\.)*":)(.*)$/.exec(line) ?? [];
-            return name ? `${indent}<i>${esc(name)}</i>${esc(rest)}` : esc(line);
-        });
-        return this.fold(key, lines.join('\n'), 'is-json');
-    }
-
-    // The whole incident, oldest first: the original signal, then every update as the API returned it
-    timeline(signal, { updates, error, running, late, sending }) {
-        const last = updates?.findLastIndex(u => Table.isFinding(signal, u)) ?? -1;
-        let started;
-
-        const steps = (updates ?? []).map((update, i) => {
-            const at = update.updated;
-            const status = Table.statusOf(update);
-            if (status) {
-                if (status.startsWith('R')) started = at;
-                return this.step({ at, kind: 'event', title: Table.EVENTS[status] ?? `Status changed to ${status}` });
-            }
-
-            const entry = { at, mark: Table.avatar(update.source), body: this.text(`${signal.id}:${i}`, update.value) };
-            if (!Table.isFinding(signal, update)) return this.step({ ...entry, title: update.source });
-
-            const took = started && `took ${Table.span(Workspace.time(at) - Workspace.time(started))}`;
-            started = null;
-            return this.step({
-                ...entry, title: 'Investigation finished', latest: i === last,
-                by: [update.source, took].filter(Boolean).join(', '),
-            });
-        });
-
-        const off = sending ? 'disabled' : '';
-        return `
-            <ol class="inc-timeline" aria-label="Timeline">
-                ${this.step({
-                    at: signal.created, title: 'Original signal', by: signal.source,
-                    mark: Table.avatar(signal.source),
-                    body: signal.value ? this.text(`${signal.id}:original`, signal.value) : '',
-                })}
-                ${steps.join('')}
-                ${this.tail({ updates, error, running, late, found: last >= 0 })}
-                <li class="step" data-kind="new">
-                    <span class="step-mark"></span>
-                    <form>
-                        <textarea rows="1" data-do="note" placeholder="Add update" aria-label="Add update" ${off}></textarea>
-                        <button type="submit" ${off}>${sending ? 'Adding…' : 'Add'}</button>
-                    </form>
-                </li>
-            </ol>`;
-    }
-
-    // What's happening now, after the last update
-    tail({ updates, error, running, late, found }) {
-        const problem = error ?? (late && 'This investigation is taking longer than usual.');
-
-        return [
-            running && this.step({ kind: 'live', title: 'Investigating…', by: 'usually under 5 minutes' }),
-            problem ? this.step({ kind: 'problem', title: problem })
-                : !updates ? this.step({ kind: 'event', title: 'Loading updates…' })
-                : !found && !running && this.step({ kind: 'event', title: 'No finding yet. Run an investigation to find out what happened.' }),
-        ].filter(Boolean).join('');
-    }
-
-    step({ at, kind = 'entry', title, by = '', mark = '', body = '', latest = false }) {
-        const esc = Workspace.esc;
-
-        return `
-            <li class="step" data-kind="${kind}">
-                <span class="step-mark">${mark}</span>
-                <div class="step-main">
-                    <p class="step-meta" ${kind === 'problem' ? 'role="alert"' : ''}>
-                        <b>${esc(title)}</b>
-                        ${by ? `<span>${esc(by)}</span>` : ''}
-                        ${latest ? `<span class="step-latest">Latest finding, <span data-ago="${esc(at)}"></span></span>` : ''}
-                        ${at ? `<time title="${Workspace.date(at, true)}">${Table.stamp(at)}</time>` : ''}
-                    </p>
-                    ${body}
-                </div>
-            </li>`;
-    }
-
-    // ── events ─────────────────────────────────────────────────────
-
-    listen() {
-        document.addEventListener('signal:account', ({ signal }) => {
-            this.state.track(signal);
-            this.schedule();
-        });
-
-        setInterval(() => this.tick(), 30000);
-        new ResizeObserver(() => this.measure()).observe(this.lists.active);
-
-        this.scroller.addEventListener('scroll', () => {
-            this.root.classList.toggle('is-scrolled', this.scroller.scrollTop > 0);
-        }, { passive: true });
-
-        this.scroller.addEventListener('input', (e) => this.drafts.set(e.target.closest('[data-id]').dataset.id, e.target.value));
-
-        this.scroller.addEventListener('submit', (e) => {
-            e.preventDefault();
-            this.note(this.signals.get(e.target.closest('[data-id]').dataset.id));
-        });
-
-        this.root.addEventListener('click', (e) => this.click(e));
-        this.root.addEventListener('keydown', (e) => this.keydown(e));
-    }
-
-    click(e) {
-        const tab = e.target.closest('[data-lane]');
-        if (tab) return this.choose(tab.dataset.lane);
-
-        if (e.target.closest('.lane-callout button')) return this.fixAll();
-
-        const row = e.target.closest('[data-id]');
-        if (!row || e.target.closest('a')) return;
-        e.stopPropagation();
-
-        const signal = this.signals.get(row.dataset.id);
-        const control = e.target.closest('[data-do]');
-        if (control) return this.act(control.dataset.do, signal, control.dataset.arg);
-        if (this.lane !== 'active') this.open(signal);
-    }
-
-    act(action, signal, arg) {
-        const id = String(signal.id);
-
-        if (action === 'move') this.move(signal, arg);
-        if (action === 'investigate') this.investigate(signal);
-        if (action === 'expand' && this.threats.length > 1) this.expanded.set(id, !this.expanded.get(id));
-        if (action === 'unfold') this.unfolded.has(arg) ? this.unfolded.delete(arg) : this.unfolded.add(arg);
-        this.schedule();
-    }
-
-    keydown(e) {
-        if (e.target.matches('[role="tab"]')) {
-            const lanes = Object.keys(Table.LANES);
-            const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-            if (step) this.choose(lanes.at((lanes.indexOf(this.lane) + step) % lanes.length));
-            return;
-        }
-
-        const row = e.target.closest('[data-id]');
-        if (!row) return;
-
-        const signal = this.signals.get(row.dataset.id);
-        if (e.target.matches('textarea')) {
-            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) this.note(signal);
-            return;
-        }
-
-        const step = { ArrowDown: 'nextElementSibling', j: 'nextElementSibling', ArrowUp: 'previousElementSibling', k: 'previousElementSibling' }[e.key];
-        if (step) {
-            e.preventDefault();
-            row[step]?.focus();
-        }
-        if (e.key === 'Enter' && e.target === row) this.lane === 'active' ? this.act('expand', signal) : this.open(signal);
+        return this.row(signal, signal.status === 'CR' ? signal.asset : `${signal.asset} · took ${took}`, `
+            <span class="row-outcome" data-outcome="${Workspace.esc(signal.status)}"><span class="material-symbols-outlined">${icon}</span>${label}</span>
+            <time class="row-note">${Workspace.date(signal.updated)}</time>
+            <div class="row-actions">${Table.action('OB', 'replay', 'Reopen')}</div>`);
     }
 }

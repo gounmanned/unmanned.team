@@ -15,6 +15,7 @@
     height: 52px;   /* site-header's height */
     padding: 0 18px;
     border-bottom: 1px solid var(--line);
+    container-type: inline-size;
 
     [hidden] { display: none !important; }
   }
@@ -34,57 +35,44 @@
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    color: var(--text-faint);
   }
 
   .calc-item {
     --level: var(--text-faint);
     display: flex;
-    flex-direction: column;
-    gap: 3px;
-    line-height: 1.1;
+    align-items: center;
+    gap: 6px;
 
     &[data-level="low"]    { --level: var(--risk-low, #16a34a); }
     &[data-level="medium"] { --level: var(--risk-medium, #ea580c); }
     &[data-level="high"]   { --level: var(--risk-high, #dc2626); }
 
-    &.is-risk {
-      padding: 5px 10px;
-      border-radius: 8px;
-      background: color-mix(in srgb, var(--level) 10%, transparent);
-
-      .calc-value { color: var(--level); }
-    }
-  }
-
-  .calc-name {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 10.5px;
-    font-weight: 500;
-    color: var(--text-faint);
-
+    /* A ring that fills to the item's percentage (--fill, set by signal.js) */
     &::before {
       content: '';
-      width: 6px;
-      height: 6px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
-      background: var(--level);
+      background: conic-gradient(var(--level) var(--fill, 0%), color-mix(in srgb, var(--text-faint) 25%, transparent) 0);
+      mask: radial-gradient(closest-side, transparent 62%, #000 66%);
     }
+
+    &.is-risk .calc-value { color: var(--level); }
   }
 
   .calc-value {
-    font-size: 13px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    font-weight: 600;
     color: var(--text-body);
   }
 
-  .calc-op {
-    font-size: 13px;
-    color: var(--text-faint);
+  /* Narrow sidebar: the factors keep their rings and numbers, so the signal's name still fits */
+  @container (max-width: 520px) {
+    .calc-item:not(.is-risk) .calc-name { display: none; }
   }
 
   /* ── Thread ───────────────────────────────────────────────────────── */

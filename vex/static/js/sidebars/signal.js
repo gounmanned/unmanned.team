@@ -2,7 +2,7 @@
    Self-contained: it opens itself for a 'signal:open' event (detail: { account, id }), and opens blank
    from "Import signal" (workspace.js calls reload()) to create one. */
 class SignalSidebar {
-    static NEXT = { R1: "Run investigation", R2: "Fix" };   // agent actions while open; the first is primary
+    static NEXT = { R2: "Investigate", R3: "Fix" };   // agent actions while open; the first is primary
     static CLOSE = { CH: "Resolve", CR: "Accept risk" };
     static CLOSED_AS = { CH: "resolved", CR: "accepted risk", CV: "auto-closed" };
 
@@ -108,7 +108,9 @@ class SignalSidebar {
 
         const show = (el, value, [medium, high]) => {
             const known = !Number.isNaN(value);
-            el.querySelector(".calc-value").textContent = known ? `${Math.round(value * 100)}%` : "–";
+            const pct = Math.round(value * 100);
+            el.querySelector(".calc-value").textContent = !known ? "–" : value > 0 && !pct ? "<1%" : `${pct}%`;
+            el.style.setProperty("--fill", known ? `${value * 100}%` : "0%");
             el.dataset.level = !known ? "none" : value >= high ? "high" : value >= medium ? "medium" : "low";
         };
 
@@ -237,7 +239,8 @@ class SignalSidebar {
         return this.api.signals.list(`date=${today}`, new CustomEvent("signal:latest"));
     }
 
-    // Hands the signal to the agent and polls until the backend moves it out of R*, adding the agent's updates to the thread as they arrive
+    // Hands the signal to the agent (R2/R3) and polls until the backend moves it out of R*,
+    // adding the agent's updates to the thread as they arrive
     async ask(status) {
         const { id } = this.signal;
         const thinking = this.thinking();
@@ -247,7 +250,7 @@ class SignalSidebar {
             let seen = (await this.api.signals.get(id)).length;
             this.apply(await this.api.signals.patch(id, { status }));
 
-            // Ends once sync() sees the backend move the signal out of R, or another signal is opened
+            // Ends once sync() sees the backend move the signal out of R2/R3, or another signal is opened
             while (thinking.isConnected && this.signal.id === id && this.signal.status.startsWith("R")) {
                 await SignalSidebar.wait(SignalSidebar.POLL);
                 await this.refresh();   // status first, so a reply posted just before it moves is still fetched below

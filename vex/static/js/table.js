@@ -72,7 +72,7 @@ class Table {
                         ${lane === 'advisories' ? `
                             <div class="lane-callout" hidden>
                                 <p>We can attempt to fix each issue listed below.</p>
-                                <button type="button">Fix</button>
+                                <button type="button">Fix everything</button>
                             </div>` : ''}
                         <ol></ol>
                     </section>`).join('')}

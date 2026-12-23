@@ -8,19 +8,15 @@ class SignalSidebar {
 
     static POLL = 3750;
 
+    // Where medium and high start. Risk is a product, so its cutoffs are the factors' squared:
+    // medium x medium reads as medium, high x high as high
+    static FACTOR_LEVELS = [1 / 3, 2 / 3];
+    static RISK_LEVELS = [1 / 9, 4 / 9];
+
     static isOpen = (status) => !status.startsWith("C");
     static wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     static emit = (name) => document.dispatchEvent(new CustomEvent(name));
     static close = () => document.querySelector("site-overlay").click();
-
-    static technique(signal) {
-        const code = String(signal.metadata?.mitre ?? "").trim().toUpperCase();
-        return /^T\d{4}(\.\d{3})?$/.test(code) ? code : null;
-    }
-
-    static attack(code) {
-        return `https://attack.mitre.org/techniques/${code.replace(".", "/")}/`;
-    }
 
     static json(text) {
         try {
@@ -44,8 +40,10 @@ class SignalSidebar {
         const find = (id) => document.getElementById(id);
         this.sidebar = find("signal-sidebar");
         this.label = find("signal-label");
-        this.mitre = find("signal-mitre");
-        this.threat = find("signal-threat");
+        this.calc = find("signal-calc");
+        this.impact = find("signal-impact");
+        this.probability = find("signal-probability");
+        this.risk = find("signal-risk");
         this.updates = find("updates");
         this.turn = find("next-turn");
         this.prompt = find("next-turn-prompt");
@@ -91,23 +89,33 @@ class SignalSidebar {
 
     render() {
         const isNew = !this.signal.id;
-        const risk = isNew ? null : Workspace.risk(this.signal.metadata?.threat);
-        const code = isNew ? null : SignalSidebar.technique(this.signal);
 
         this.sidebar.classList.toggle("is-new", isNew);
-        if (risk) this.sidebar.dataset.risk = risk.level;
-        else delete this.sidebar.dataset.risk;
 
         this.label.textContent = this.label.title = isNew ? "New signal" : this.signal.name || "Signal";
 
-        this.threat.hidden = !risk;
-        if (risk) Object.assign(this.threat, { textContent: `${risk.pct}% likely malicious`, title: risk.label });
-
-        this.mitre.hidden = !code;
-        if (code) Object.assign(this.mitre, { textContent: code, href: SignalSidebar.attack(code), title: "How this could be exploited, on MITRE ATT&CK" });
-
         this.response.placeholder = isNew ? "What happened, where, and what needs to be done?" : "Add context";
+        this.renderRisk();
         this.renderTurn();
+    }
+
+    // The header's calculation: impact x probability = risk. Hidden when the signal has neither;
+    // when it has only one, the missing factor and the risk show a dash
+    renderRisk() {
+        const impact = parseFloat(this.signal.metadata?.impact);
+        const probability = parseFloat(this.signal.metadata?.probability);
+        const { FACTOR_LEVELS, RISK_LEVELS } = SignalSidebar;
+
+        const show = (el, value, [medium, high]) => {
+            const known = !Number.isNaN(value);
+            el.querySelector(".calc-value").textContent = known ? `${Math.round(value * 100)}%` : "–";
+            el.dataset.level = !known ? "none" : value >= high ? "high" : value >= medium ? "medium" : "low";
+        };
+
+        this.calc.hidden = Number.isNaN(impact) && Number.isNaN(probability);
+        show(this.impact, impact, FACTOR_LEVELS);
+        show(this.probability, probability, FACTOR_LEVELS);
+        show(this.risk, impact * probability, RISK_LEVELS);
     }
 
     // The assistant's turn at the end of the thread: a prompt, agent actions, then close links and Delete

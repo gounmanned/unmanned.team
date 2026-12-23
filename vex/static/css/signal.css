@@ -1,16 +1,11 @@
 #signal-sidebar {
   --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
-  --accent: var(--text-faint);
   display: flex;
   flex-direction: column;
   height: 100%;
   background: var(--surface);
 
-  &[data-risk="low"]    { --accent: var(--risk-low, #16a34a); }
-  &[data-risk="medium"] { --accent: var(--risk-medium, #ea580c); }
-  &[data-risk="high"]   { --accent: var(--risk-high, #dc2626); }
-
-  /* ── Header: the signal's name, then its ATT&CK code and risk, styled like the table's incidents ── */
+  /* ── Header: the signal's name, then its risk calculation (impact × probability = risk) ── */
 
   .signal-banner {
     flex-shrink: 0;
@@ -35,25 +30,61 @@
     color: var(--text-body);
   }
 
-  .banner-mitre {
+  .banner-calc {
     flex-shrink: 0;
-    font-size: 12.5px;
-    color: var(--text-faint);
-    text-underline-offset: 3px;
-
-    &:hover { color: var(--text-body); }
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
   }
 
-  .banner-threat {
-    flex-shrink: 0;
-    padding: 3px 9px;
-    border-radius: 20px;
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
-    font-size: 12px;
+  .calc-item {
+    --level: var(--text-faint);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    line-height: 1.1;
+
+    &[data-level="low"]    { --level: var(--risk-low, #16a34a); }
+    &[data-level="medium"] { --level: var(--risk-medium, #ea580c); }
+    &[data-level="high"]   { --level: var(--risk-high, #dc2626); }
+
+    &.is-risk {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--level) 10%, transparent);
+
+      .calc-value { color: var(--level); }
+    }
+  }
+
+  .calc-name {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--text-faint);
+
+    &::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--level);
+    }
+  }
+
+  .calc-value {
+    font-size: 13px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    color: var(--accent);
+    color: var(--text-body);
+  }
+
+  .calc-op {
+    font-size: 13px;
+    color: var(--text-faint);
   }
 
   /* ── Thread ───────────────────────────────────────────────────────── */
@@ -158,7 +189,8 @@
       overflow: auto;
       border-radius: 8px;
       background: color-mix(in srgb, var(--text-faint) 7%, transparent);
-      font-size: 12px; line-height: 1.6;
+      font-size: 12px;
+      line-height: 1.6;
       white-space: pre;
       color: var(--text-body);
     }
@@ -293,8 +325,6 @@
 
   .composer:has(.composer-input:placeholder-shown) .send-btn { opacity: 0.2; }
 
-  .send-label { display: none; }
-
   /* ── New signal ───────────────────────────────────────────────────── */
 
   &.is-new {
@@ -309,7 +339,6 @@
         "input  input"
         "fields send";
       padding: 0;
-      border-top: none;
     }
 
     .composer-input {

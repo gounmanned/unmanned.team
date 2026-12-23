@@ -1,54 +1,86 @@
 # Unmanned incident response plan
 
-How fast we respond, how we handle an incident, what we look for and what we connect to. Each heading ends with its address on the page, for example #plan-severity. In the CMMC checklist, “the organization” means the customer. “Unmanned” means the company, its security platform and the people who run it. This is Unmanned’s own plan. It supports a customer’s CMMC work but doesn’t replace the customer’s own plan or policies.
+Unmanned is a product and a service. The product watches over your business. This plan is our promise for how we look after you. Each heading ends with its address on the page, for example #plan-severity. In the CMMC checklist, “the organization” means the customer. “Unmanned” means the company, its security platform and the people who run it. This is Unmanned’s own plan. It supports a customer’s CMMC work but doesn’t replace the customer’s own plan or policies.
 
 ## Our commitments {#commitments}
 
-### Fast response {#commit-response}
+### We’re always watching {#commit-watching}
 
-A person responds to critical threats within 1 hour, and to high and medium ones within 24 hours.
+We check everything you connect around the clock, so a problem doesn’t have to wait until someone happens to look.
 
-### Every finding resolved in 30 days {#commit-resolution}
+### A person responds within 1 hour {#commit-response}
 
-Resolved means fixed, accepted by you as a risk, or closed by us.
+When it’s an incident, our security team takes it on and tells you what’s going on. You’re not left with an alert to figure out by yourself.
 
-### Always watching {#commit-watching}
+### Nothing is left hanging {#commit-resolution}
 
-We check connected services on a schedule: alerts every 5 minutes, events every 10, outages every 15, identities and policies hourly, backups and public exposure daily.
-
-### People behind it {#commit-people}
-
-Our security operations team is US-based, in Boston. People sign off on every test and script we run.
-
-### Your data {#commit-data}
-
-We keep security data about your systems, not your Controlled Unclassified Information (CUI). The one exception is the optional backup of your files. Data is encrypted with AES-256 at rest and TLS 1.2 in transit.
-
-### How long we keep it {#commit-retention}
-
-Audit logs and backups for 90 days. Ask us if you need a different period.
-
-### Backups {#commit-backups}
-
-Optional daily backups of your files, encrypted in Amazon S3. Only your account’s admins can reach them, through the Unmanned app, and every download is logged.
-
-### Access to your systems {#commit-access}
-
-Our staff reach your systems only with approval, multi-factor sign-in and logging, and access ends when the work is done.
+When we find something to fix, we send you an advisory. Each one is settled in 30 days: fixed, accepted by you as a risk, or closed by us. Your monthly report lists the new ones and the risks you accepted.
 
 ### You stay in charge {#commit-control}
 
 We recommend changes; we don’t change your settings. Dots on your computers do apply patches and keep a security baseline on, such as the firewall.
 
+### People behind it {#commit-people}
+
+Our security operations team is based in Boston, in the US. People sign off on every test and script we run.
+
+### Access to your systems {#commit-access}
+
+Our staff reach your systems only with approval, multi-factor sign-in and logging, and access ends when the work is done.
+
+### Your data {#commit-data}
+
+We keep security data about your systems, hosted on AWS in the United States. It’s encrypted with AES-256 at rest and TLS 1.2 in transit.
+
+### How long we keep it {#commit-retention}
+
+Audit logs for 90 days. Ask us if you need a different period.
+
+### CMMC is our preferred framework {#commit-framework}
+
+Working toward compliance? For CMMC Level 2, we show what we handle, what we share with you and what’s yours, requirement by requirement.
+
 ## How we respond {#plan}
 
-How Unmanned reports, rates, responds to and communicates security incidents, and how our platform helps.
+### When something needs attention, it’s one of two things {#plan-severity}
 
-### How our platform supports this plan {#plan-platform}
+- Incident (ours to handle): Something urgent is happening or has happened, such as someone getting into an account. Our security team takes it on. 1 hour to a person responding.
+- Advisory (yours to handle): Nothing is under attack. We found something to fix before it becomes a problem, such as a protection that’s switched off. 30 days to fix it or accept the risk.
 
-Unmanned runs its own security platform on its own systems. It reads alerts from the services Unmanned connects to it, investigates each signal and decides whether it is real. Within the permissions Unmanned has set, it can contain an affected account or device.
+### What happens in an incident {#plan-incident}
 
-Every signal the platform raises and every action it takes is written to its audit history, which can inform the incident record and any root cause analysis.
+1. We spot it, or you tell us. An alert, our detection engine or a message from you starts it. Your part: Tell us if something looks odd.
+2. A person takes it on (within 1 hour). Someone on our security team checks whether it’s real and how serious it is. Your part: Nothing yet. We message you where your signals already go, such as Slack.
+3. We find out what happened. We trace how it started, what it touched and whether it’s still going on. Your part: Answer a question if we have one, such as whether a sign-in was you.
+4. We stop it with you. We work out the quickest way to contain it, such as locking an account or taking a computer offline, and walk you through it. Your part: Take the step, with us beside you. You stay in charge of your systems.
+5. You get back to normal. We help you recover what was affected and check that the problem is gone. Your part: Tell us if anything still isn’t working.
+6. We close the gap. We look at what let it happen and write down what we learned. Anything left to fix becomes an advisory. Your part: Fix the advisory or accept the risk.
+
+If your data was involved, we tell you without undue delay, and we report it to regulators where the law requires it.
+
+### See something odd? Tell us {#plan-tell}
+
+Email us what you noticed and when. You don’t have to be sure it’s a problem. security@vex.unmanned.team
+
+### What supports our response {#plan-supports}
+
+These run every day, so we notice an incident early and prevent the next one.
+
+#### We keep a record {#plan-logging}
+
+Every signal we raise and every action we take is written down. That record is how we work out what happened, and when.
+
+#### Dots protect your computers {#operations-security-malware}
+
+A Dot looks after one Mac or Windows computer. It keeps the built-in protection on, installs updates and runs threat scans. It also checks browsers for malicious extensions and collects event logs, so we can see what happened.
+
+#### We send advisories {#plan-advisories}
+
+When we find a way to make you more secure, we tell you what we found, why it matters and the steps to fix it. You can work on it or accept the risk. Accepted risks are listed in your monthly report.
+
+### The formal plan {#plan-formal}
+
+The full wording, for auditors and security teams: roles, breach reporting, exceptions and the rules our own staff follow.
 
 ### Purpose {#plan-purpose}
 
@@ -72,41 +104,15 @@ If an Unmanned employee, contractor, user, or customer becomes aware of an infor
 
 Reporters should act as good witnesses and behave as if they were reporting a crime. Reports should include specific details about what has been observed or discovered.
 
-#### Severity {#plan-severity}
-
-The Unmanned Security Team shall monitor incident and event tickets and shall assign a ticket severity based on the following categories.
-
-#### P2/P3 – Medium and low severity {#plan-severity-low}
-
-Issues meeting this severity are simply suspicions or odd behaviors. They are not verified and require further investigation. There is no clear indicator that systems are at tangible risk, and no emergency response is required. Examples include a lost or stolen laptop with disk encryption, suspicious emails, outages, and strange activity on a laptop.
-
-#### P1 – High severity {#plan-severity-high}
-
-High severity issues relate to problems where an adversary or active exploitation has not yet been proven, and may not have happened, but is likely to happen. This may include a lost or stolen laptop without encryption, vulnerabilities with a direct risk of exploitation, threats that risk adversarial persistence on our systems (e.g., backdoors or malware), and malicious access to business data (e.g., passwords, vulnerability data, or payment information).
-
-#### P0 – Critical severity {#plan-severity-critical}
-
-Critical issues relate to actively exploited risks and involve a malicious actor or threats that put any individual at risk of physical harm. Identification of active exploitation is required to meet this severity category.
-
-#### Escalation and internal reporting {#plan-escalation}
-
-Unmanned shall keep a current list of incident escalation contacts.
-
-P0 – Critical Severity: P0 issues require immediate notification to Security and Engineering management.
-
-P1 – High Severity: A security incident ticket must be created and the appropriate manager (see P0 above) must also be notified via email or Unmanned’s internal messaging platform with a reference to the ticket number.
-
-P2/P3 – Medium and Low Severity: A security incident ticket must be created and assigned to the appropriate department for response.
-
 #### Documentation {#plan-documentation}
 
 All reported security events, incidents, and response activities shall be documented, organized and adequately protected.
 
-A root cause analysis may be performed on all verified P0 and P1 security incidents. A root cause analysis report shall be documented and referenced in the incident ticket. The root cause analysis shall be reviewed by the Head of Security and the engineering lead, who shall determine whether to call a post-mortem meeting.
+A root cause analysis may be performed on all verified security incidents. A root cause analysis report shall be documented and referenced in the incident ticket. The root cause analysis shall be reviewed by the Head of Security and the engineering lead, who shall determine whether to call a post-mortem meeting.
 
 ### Incident response process {#plan-process}
 
-For critical issues, the response team will follow an iterative response process designed to investigate, contain exploitation, eradicate the threat, recover systems and services, remediate vulnerabilities, and document a post-mortem report including the lessons learned from the incident.
+For incidents, the response team will follow an iterative response process designed to investigate, contain exploitation, eradicate the threat, recover systems and services, remediate vulnerabilities, and document a post-mortem report including the lessons learned from the incident.
 
 #### Summary {#plan-process-summary}
 
@@ -139,7 +145,7 @@ For critical issues, the response team will follow an iterative response process
 
 #### Internal issues {#plan-internal}
 
-Issues where the malicious actor is an internal employee, contractor, vendor, or partner require sensitive handling. The incident manager shall contact the CEO directly and will not discuss them with other employees. These are critical issues where follow-up must occur.
+Issues where the malicious actor is an internal employee, contractor, vendor, or partner require sensitive handling. The incident manager shall contact the CEO directly and will not discuss them with other employees. Follow-up must always occur.
 
 #### Compromised communications {#plan-communications}
 
@@ -238,76 +244,11 @@ Requests for an exception to this Policy must be submitted to and approved by th
 
 Any known violations of this policy should be reported to the Head of Security. Violations of this policy may result in immediate withdrawal or suspension of system and network privileges and/or disciplinary action in accordance with company procedures up to and including termination of employment.
 
-### Appendix – Incident collection form {#plan-appendix-b}
+### How our platform supports this plan {#plan-platform}
 
-#### General information {#plan-form-general}
+Unmanned runs its own security platform on its own systems. It reads alerts from the services Unmanned connects to it, investigates each signal and decides whether it is real. Within the permissions Unmanned has set, it can contain an affected account or device.
 
-Incident Detector’s Information
-
-- Name:
-- Date and Time Detected:
-- Title:
-- Phone:
-- Location Incident Detected From:
-- E-mail:
-- Additional Information:
-
-#### Incident summary {#plan-form-summary}
-
-Type of Incident Detected:
-
-- Denial of Service
-- Unauthorized Use
-- Espionage
-- Probe
-- Hoax
-- Malicious Code
-- Unauthorized Access
-- Other:
-
-Incident Location:
-
-- Site:
-- Site Point of Contact:
-- Phone:
-- Email:
-
-- How was the Incident Detected:
-- Additional Information:
-- Location(s) of affected systems:
-- Date and time incident handlers arrived at site:
-- Describe affected information system(s) (one form per system is recommended):
-- Hardware Manufacturer:
-- Serial Number:
-- Corporate Property Number (if applicable):
-- Is the affected system connected to a network? Yes / No
-- Describe the physical security of the location of affected information systems (locks, security alarms, building access, etc.):
-
-#### Isolate affected systems {#plan-form-isolate}
-
-- Approval to remove from network? Yes / No
-- If YES, Name of Approver:
-- Date and Time Removed:
-- If NO, state the reason:
-
-#### Backup of affected system(s) {#plan-form-backup}
-
-- Last System backup successful? Yes / No
-- Name of persons who did backup:
-- Date and time last backups started:
-- Date and time last backups completed:
-- Backup Storage Location:
-
-#### Incident eradication {#plan-form-eradication}
-
-- Name of persons performing forensics:
-- Was the vulnerability (root cause) identified? Yes / No
-- Describe:
-- How was eradication validated:
-
-### What supports our response {#plan-supports}
-
-Everyday rules that help us notice an incident, contain it and recover from it.
+Every signal the platform raises and every action it takes is written to its audit history, which can inform the incident record and any root cause analysis.
 
 ### Logging and monitoring {#operations-security-logging}
 
@@ -330,10 +271,6 @@ Logging facilities and log information shall be protected against tampering and 
 
 System administrator and system operator activities shall be logged and reviewed and/or alerted in accordance with the system classification and criticality.
 
-#### Data restore logs {#operations-security-restore-logs}
-
-Any restore of production data containing PII from backups, whether to provide services or for testing, shall be logged or tracked in auditable tickets.
-
 #### Clock synchronization {#operations-security-clocks}
 
 The clocks of all relevant information processing systems within an organization or security domain shall be synchronized to network time servers using reputable time sources.
@@ -345,145 +282,6 @@ Production systems shall be configured to monitor, log, and self-repair and/or a
 Alerts shall be configured for suspicious conditions and engineers shall review logs on a regular basis.
 
 Unauthorized intrusions and access attempts or changes to Unmanned’s systems shall be investigated and remediated in accordance with the Incident Response Plan.
-
-### Protection from malware {#operations-security-malware}
-
-In order to protect Unmanned’s infrastructure against the introduction of malicious software, detection, prevention, and recovery controls to protect against malware shall be implemented, combined with appropriate user awareness.
-
-Anti-malware protections shall be utilized on all company-issued endpoints except for those running operating systems not normally prone to malicious software. Additionally, threat detection and response software shall be utilized for company email. The anti-malware protections utilized shall be capable of detecting common forms of malicious threats and performing the appropriate mitigation activity (such as removing, blocking or quarantining).
-
-All files should be scanned upon their introduction to systems, and continually upon access, modification, or download. Anti-malware definition and engine updates should be configured to be downloaded and installed automatically whenever new updates are available. Known or suspected malware incidents must be reported as a security incident.
-
-It is a violation of company policy to disable or alter the configuration of anti-malware protections without authorization.
-
-### Removal and adjustment of access rights {#access-control-removal}
-
-The access rights of all users shall be promptly removed upon termination of their employment or contract, or when rights are no longer needed due to a change in job function or role. The maximum allowable time period for access termination is 24 business hours.
-
-### Loss or theft of assets {#asset-management-loss}
-
-All personnel must immediately report the loss of any information system, including portable or laptop computers, smartphones, PDAs, authentication tokens (key fobs, one-time-password generators, or personally owned smartphones or devices with a company software authentication token installed), or other devices that can store, process, or help grant access to Unmanned’s data.
-
-### Technical vulnerability management {#operations-security-vulnerabilities}
-
-Information about technical vulnerabilities of information systems being used shall be obtained in a timely fashion, Unmanned’s exposure to such vulnerabilities shall be evaluated, and appropriate measures taken to address the associated risk. A variety of methods shall be used to obtain information about technical vulnerabilities, including vulnerability scanning, penetration tests, and review of external vendor alerts.
-
-Vulnerability scans shall be performed on public-facing systems in the production environment at least quarterly.
-
-Penetration tests of the applications and production network shall be performed at least annually, and additional scanning and testing shall be performed following major changes to production systems and software.
-
-The Security and Engineering departments shall evaluate the severity of vulnerabilities identified from any source, and if it is determined to be a risk-relevant critical or high-risk vulnerability, a service ticket will be created. Unmanned’s assessed severity level may differ from the level automatically generated by scanning software or determined by external researchers based on its internal knowledge and understanding of technical architecture and real-world impact/exploitability. Tickets are assigned to the system, application, or platform owners for further investigation and/or remediation.
-
-Assessed vulnerabilities shall be patched or remediated in the following timeframes:
-
-Determined Severity | Remediation Time | 
-
-Critical | 30 days | 
-
-High | 30 days | 
-
-Medium | 60 days | 
-
-Low | 90 days | 
-
-Informational | As needed | 
-
-Service tickets for any vulnerability which cannot be remediated within the standard timeline must show a risk treatment plan and planned remediation timeline.
-
-### Information backup {#operations-security-backups}
-
-The need for backups of systems, databases, information and data shall be considered and appropriate backup processes shall be designed, planned and implemented. Backup procedures must include procedures for maintaining and recovering customer data in accordance with documented SLAs. Security measures to protect backups shall be designed and applied in accordance with the confidentiality or sensitivity of the data. Backup copies of information, software and system images shall be taken regularly to protect against loss of data. Backups and restore capabilities shall be periodically tested, not less than annually.
-
-Backups must be stored separately (in a separate availability zone or region) from the production data location.
-
-Unmanned does not regularly back up user devices like laptops. Users are expected to store critical files and information in company-sanctioned file storage repositories.
-
-Backups are configured to run daily on in-scope systems. The backup schedules are maintained within the backup application software.
-
-A backup restore test should be performed at least annually to validate the backup data and backup process.
-
-## What we detect {#watch}
-
-We collect security information from everything you connect, whatever the service.
-
-### What we collect {#watch-collect}
-
-- Alerts: What each service flags by itself: a risky sign-in, malware, a leaked key. Every 5 minutes.
-- Events: The activity log behind the alerts: who signed in, what changed and when. Every 10 minutes.
-- Accounts and settings: Who has access, and which protections are on or missing. Every hour.
-- Public exposure: What anyone on the internet can see and reach. Every day.
-
-### Sign-ins and accounts {#watch-accounts}
-
-Suspicious sign-ins, password attacks, missing multi-factor authentication, and accounts that are new, changed or unused.
-
-861 detections today: Okta 587, Microsoft 365 235, JumpCloud 23, Google Workspace 16.
-
-### Admin rights and permissions {#watch-admin}
-
-New administrators, raised privileges and changes to who can reach what.
-
-370 detections today: Okta 307, Microsoft 365 32, JumpCloud 19, Google Workspace 6, Shopify 2, HubSpot 2, Constant Contact 2.
-
-### Email and phishing {#watch-email}
-
-Phishing, malware in messages, forwarding rules nobody expected and accounts used to send spam.
-
-48 detections today: Microsoft 365 39, Google Workspace 9.
-
-### Computers and servers {#watch-computers}
-
-Malware, ransomware, missing updates or antivirus, and machines that are failing or offline.
-
-135 detections today: Level 56, Azure 35, Datto RMM 28, JumpCloud 12, Microsoft 365 2, Google Workspace 2.
-
-### Cloud setup {#watch-cloud-setup}
-
-Settings that leave cloud services open: public storage, missing encryption, logging that is off.
-
-555 detections today: AWS 555.
-
-### Attacks on cloud services {#watch-cloud-attacks}
-
-Signs that someone is inside or probing cloud servers, databases, storage or keys.
-
-434 detections today: Azure 219, AWS 211, Microsoft 365 4.
-
-### Leaked passwords and keys {#watch-secrets}
-
-Passwords, tokens and API keys that end up in code or in a known leak.
-
-553 detections today: GitHub 552, Google Workspace 1.
-
-### Files and data {#watch-data}
-
-Unusual downloads, sharing, exports and deletions.
-
-17 detections today: Microsoft 365 11, Google Workspace 3, HubSpot 1, Constant Contact 1, Cloudflare 1.
-
-### Websites and network traffic {#watch-network}
-
-Attacks on websites and APIs, traffic floods and connections to harmful addresses.
-
-64 detections today: Azure 43, Cloudflare 21.
-
-### AI tools and agents {#watch-ai}
-
-How AI models and agents are set up, what they are allowed to reach and attempts to misuse them.
-
-139 detections today: Okta 89, AWS 33, Azure 17.
-
-### Business apps and payments {#watch-business}
-
-Staff, card, bank account and store changes, and the health of marketing email.
-
-31 detections today: Square 14, Constant Contact 7, HubSpot 6, Shopify 2, Ramp 2.
-
-### Service settings and health {#watch-services}
-
-Changes to the settings of a service you rely on, outages and expiring certificates or licenses.
-
-367 detections today: Okta 336, Google Workspace 15, JumpCloud 10, Microsoft 365 6.
 
 ## What we connect to {#connect}
 
@@ -567,6 +365,40 @@ A scoped API token that reads and creates work items, to open tickets in one pro
 
 A custom logs webhook, so new signals arrive as raw logs. Setup guide: /docs/rapid7.html
 
+## What we detect {#watch}
+
+### Alerts {#watch-alerts}
+
+Every 5 minutes. We pull in what each connected service flags by itself, such as a risky sign-in, malware or a leaked key.
+
+### Events {#watch-events}
+
+Every 10 minutes. We collect the activity behind those alerts: who signed in, what changed and when.
+
+### Detection engine {#watch-engine}
+
+Every 30 minutes. We read the latest activity from everything you connect and look for signs that someone actually got in.
+
+### Posture scans {#watch-posture}
+
+Every 12 hours. We check how your services are set up, and which protections are missing or switched off.
+
+### Identity sync {#watch-identity}
+
+Every 24 hours. We update the list of who has an account in each service, so a new one doesn’t go unnoticed.
+
+### Pen tests {#watch-pentest}
+
+Every 24 hours. We test your websites the way an attacker would and report the weak spots we find.
+
+### Auto close {#watch-autoclose}
+
+Every 24 hours. We go through open advisories and close the ones that no longer show up, so your list stays current.
+
+### Monthly report {#watch-report}
+
+Every month. Your admins get a summary of threats, what was resolved, the risks you accepted and the advisories still open.
+
 ## CMMC checklist {#cmmc}
 
 ### Incident response (IR) {#cmmc-incident-response}
@@ -576,8 +408,6 @@ How an organization prepares for, detects, handles and reports security incident
 #### IR.L2-3.6.1 Incident handling {#ir-l2-3-6-1}
 
 Establish an operational incident-handling capability for organizational systems that includes preparation, detection, analysis, containment, recovery, and user response activities.
-
-Related sections of our plan: Incident response process (#plan-process), Severity (#plan-severity), Additional requirements (#plan-requirements), Response team members (#plan-team)
 
 ##### IR.L2-3.6.1[a] An operational incident-handling capability is established {#ir-l2-3-6-1-a}
 
@@ -641,8 +471,6 @@ Unmanned sends each signal and its updates to the notification channels the orga
 
 Track, document, and report incidents to designated officials and/or authorities both internal and external to the organization.
 
-Related sections of our plan: Reporting (#plan-reporting), Escalation and internal reporting (#plan-escalation), Documentation (#plan-documentation), External communications and breach reporting (#plan-external)
-
 ##### IR.L2-3.6.2[a] Incidents are tracked {#ir-l2-3-6-2-a}
 
 Shared with Unmanned. Determine if incidents are tracked.
@@ -658,6 +486,12 @@ Shared with Unmanned. Determine if incidents are documented.
 The organization documents each incident: what happened, how it was found, what was affected, what was done and what was learned. A written record is kept for at least one (1) year, or longer if contracts require.
 
 Unmanned records each step of an investigation on the signal and writes its actions to the audit history, which is kept for 90 days by default.
+
+##### IR.L2-3.6.2[c] Authorities to whom incidents are to be reported are identified {#ir-l2-3-6-2-c}
+
+Yours. Determine if authorities to whom incidents are to be reported are identified.
+
+
 
 ##### IR.L2-3.6.2[d] Organizational officials to whom incidents are to be reported are identified {#ir-l2-3-6-2-d}
 
@@ -687,8 +521,6 @@ Unmanned raises critical items with a 1-hour due time and high and medium items 
 
 Test the organizational incident response capability.
 
-Related sections of our plan: Additional requirements (#plan-requirements)
-
 ##### IR.L2-3.6.3[a] The incident response capability is tested {#ir-l2-3-6-3-a}
 
 Shared with Unmanned. Determine if the incident response capability is tested.
@@ -704,8 +536,6 @@ How an organization limits who and what can reach its systems and data, with whe
 #### AC.L2-3.1.1 Authorized access control {#ac-l2-3-1-1}
 
 Limit system access to authorized users, processes acting on behalf of authorized users, and devices (including other systems).
-
-Related sections of our plan: Removal and adjustment of access rights (#access-control-removal)
 
 ##### AC.L2-3.1.1[a] Authorized users are identified {#ac-l2-3-1-1-a}
 
@@ -783,6 +613,12 @@ Unmanned flags accounts with more privilege than expected, such as too many glob
 
 Control the flow of CUI in accordance with approved authorizations.
 
+##### AC.L2-3.1.3[a] Information flow control policies are defined {#ac-l2-3-1-3-a}
+
+Yours. Determine if information flow control policies are defined.
+
+
+
 ##### AC.L2-3.1.3[b] Methods and enforcement mechanisms for controlling CUI flow are defined {#ac-l2-3-1-3-b}
 
 Shared with Unmanned. Determine if methods and enforcement mechanisms for controlling the flow of CUI are defined.
@@ -798,6 +634,12 @@ Shared with Unmanned. Determine if designated sources and destinations (e.g., ne
 The organization identifies where CUI may start and where it may go, inside the system and between interconnected systems, including people, networks and devices. Connections to other organizations are listed.
 
 Unmanned lists the services it is connected to and the devices it can see, which gives the organization a starting list of sources and destinations. Unmanned pulls data from connected systems with just-in-time credentials.
+
+##### AC.L2-3.1.3[d] Authorizations for controlling CUI flow are defined {#ac-l2-3-1-3-d}
+
+Yours. Determine if authorizations for controlling the flow of CUI are defined.
+
+
 
 ##### AC.L2-3.1.3[e] Approved authorizations for controlling CUI flow are enforced {#ac-l2-3-1-3-e}
 
@@ -875,6 +717,12 @@ Unmanned flags administrator accounts that are broader than expected and records
 
 Use non-privileged accounts or roles when accessing nonsecurity functions.
 
+##### AC.L2-3.1.6[a] Nonsecurity functions are identified {#ac-l2-3-1-6-a}
+
+Yours. Determine if nonsecurity functions are identified.
+
+
+
 ##### AC.L2-3.1.6[b] Users must use non-privileged accounts for nonsecurity functions {#ac-l2-3-1-6-b}
 
 Shared with Unmanned. Determine if users are required to use non-privileged accounts or roles when accessing nonsecurity functions.
@@ -886,8 +734,6 @@ Unmanned’s list of identities shows which accounts hold privileged roles, so t
 #### AC.L2-3.1.7 Privileged functions {#ac-l2-3-1-7}
 
 Prevent non-privileged users from executing privileged functions and capture the execution of such functions in audit logs.
-
-Related sections of our plan: Administrator and operator logs (#operations-security-admin-logs)
 
 ##### AC.L2-3.1.7[a] Privileged functions are defined {#ac-l2-3-1-7-a}
 
@@ -940,6 +786,60 @@ Shared with Unmanned. Determine if the defined means of limiting unsuccessful lo
 The organization configures its identity services and systems to enforce the lockout rule, and checks at least once every twelve (12) months that the setting is still in place.
 
 Unmanned’s security operations center reviews the audit and sign-in events that connected services provide, and repeated failed sign-ins appear where a source records them.
+
+#### AC.L2-3.1.9 Privacy and security notices {#ac-l2-3-1-9}
+
+Provide privacy and security notices consistent with applicable CUI rules.
+
+##### AC.L2-3.1.9[a] Required privacy and security notices are identified {#ac-l2-3-1-9-a}
+
+Yours. Determine if privacy and security notices required by CUI-specified rules are identified, consistent, and associated with the specific CUI category.
+
+
+
+##### AC.L2-3.1.9[b] Privacy and security notices are displayed {#ac-l2-3-1-9-b}
+
+Yours. Determine if privacy and security notices are displayed.
+
+
+
+#### AC.L2-3.1.10 Session lock {#ac-l2-3-1-10}
+
+Use session lock with pattern-hiding displays to prevent access and viewing of data after a period of inactivity.
+
+##### AC.L2-3.1.10[a] The period of inactivity before session lock is defined {#ac-l2-3-1-10-a}
+
+Yours. Determine if the period of inactivity after which the system initiates a session lock is defined.
+
+
+
+##### AC.L2-3.1.10[b] A session lock prevents access and viewing of data after the period of inactivity {#ac-l2-3-1-10-b}
+
+Yours. Determine if access to the system and viewing of data is prevented by initiating a session lock after the defined period of inactivity.
+
+
+
+##### AC.L2-3.1.10[c] Previously visible information is concealed by a pattern-hiding display {#ac-l2-3-1-10-c}
+
+Yours. Determine if previously visible information is concealed via a pattern-hiding display after the defined period of inactivity.
+
+
+
+#### AC.L2-3.1.11 Session termination {#ac-l2-3-1-11}
+
+Terminate (automatically) a user session after a defined condition.
+
+##### AC.L2-3.1.11[a] Conditions requiring a session to end are defined {#ac-l2-3-1-11-a}
+
+Yours. Determine if conditions requiring a user session to terminate are defined.
+
+
+
+##### AC.L2-3.1.11[b] A user session ends automatically when a defined condition occurs {#ac-l2-3-1-11-b}
+
+Yours. Determine if a user session is automatically terminated after any of the defined conditions occur.
+
+
 
 #### AC.L2-3.1.12 Control remote access {#ac-l2-3-1-12}
 
@@ -1053,6 +953,38 @@ The organization authorizes each person who can view security-relevant informati
 
 In the Unmanned app, access to the organization’s files is limited to admins on the organization’s account and is audited.
 
+#### AC.L2-3.1.16 Wireless access authorization {#ac-l2-3-1-16}
+
+Authorize wireless access prior to allowing such connections.
+
+##### AC.L2-3.1.16[a] Wireless access points are identified {#ac-l2-3-1-16-a}
+
+Yours. Determine if wireless access points are identified.
+
+
+
+##### AC.L2-3.1.16[b] Wireless access is authorized before connections are allowed {#ac-l2-3-1-16-b}
+
+Yours. Determine if wireless access is authorized prior to allowing such connections.
+
+
+
+#### AC.L2-3.1.17 Wireless access protection {#ac-l2-3-1-17}
+
+Protect wireless access using authentication and encryption.
+
+##### AC.L2-3.1.17[a] Wireless access is protected using authentication {#ac-l2-3-1-17-a}
+
+Yours. Determine if wireless access to the system is protected using authentication.
+
+
+
+##### AC.L2-3.1.17[b] Wireless access is protected using encryption {#ac-l2-3-1-17-b}
+
+Yours. Determine if wireless access to the system is protected using encryption.
+
+
+
 #### AC.L2-3.1.18 Mobile device connection {#ac-l2-3-1-18}
 
 Control connection of mobile devices.
@@ -1153,9 +1085,49 @@ The organization limits the use of external systems to approved ones, and prohib
 
 Unmanned flags application consent settings that are too open, which the organization can tighten.
 
+#### AC.L2-3.1.21 Portable storage use {#ac-l2-3-1-21}
+
+Limit use of portable storage devices on external systems.
+
+##### AC.L2-3.1.21[a] Use of portable storage containing CUI on external systems is identified and documented {#ac-l2-3-1-21-a}
+
+Yours. Determine if the use of portable storage devices containing CUI on external systems is identified and documented.
+
+
+
+##### AC.L2-3.1.21[b] Limits on portable storage with CUI on external systems are defined {#ac-l2-3-1-21-b}
+
+Yours. Determine if limits on the use of portable storage devices containing CUI on external systems are defined.
+
+
+
+##### AC.L2-3.1.21[c] The use of portable storage with CUI on external systems is limited as defined {#ac-l2-3-1-21-c}
+
+Yours. Determine if the use of portable storage devices containing CUI on external systems is limited as defined.
+
+
+
 #### AC.L2-3.1.22 Control public information {#ac-l2-3-1-22}
 
 Control CUI posted or processed on publicly accessible systems.
+
+##### AC.L2-3.1.22[a] Individuals authorized to post on public systems are identified {#ac-l2-3-1-22-a}
+
+Yours. Determine if individuals authorized to post or process information on publicly accessible systems are identified.
+
+
+
+##### AC.L2-3.1.22[b] Procedures to keep CUI off public systems are identified {#ac-l2-3-1-22-b}
+
+Yours. Determine if procedures to ensure CUI is not posted or processed on publicly accessible systems are identified.
+
+
+
+##### AC.L2-3.1.22[c] A review process exists before content is posted publicly {#ac-l2-3-1-22-c}
+
+Yours. Determine if a review process is in place prior to posting of any content to publicly accessible systems.
+
+
 
 ##### AC.L2-3.1.22[d] Public content is reviewed to ensure it does not include CUI {#ac-l2-3-1-22-d}
 
@@ -1225,8 +1197,6 @@ The security lead keeps the acknowledgment records and follows up with anyone wh
 
 Ensure that personnel are trained to carry out their assigned information security-related duties and responsibilities.
 
-Related sections of our plan: Management commitment (#plan-commitment)
-
 ##### AT.L2-3.2.2[a] Security duties, roles and responsibilities are defined {#at-l2-3-2-2-a}
 
 Shared with Unmanned. Determine if information security-related duties, roles, and responsibilities are defined.
@@ -1247,11 +1217,15 @@ In the Unmanned app, the owner on each requirement records who is responsible fo
 
 Managers confirm the assignments with the security lead at least once every twelve (12) months.
 
+##### AT.L2-3.2.2[c] Personnel are trained for their security duties {#at-l2-3-2-2-c}
+
+Yours. Determine if personnel are adequately trained to carry out their assigned information security-related duties, roles, and responsibilities.
+
+
+
 #### AT.L2-3.2.3 Insider threat awareness {#at-l2-3-2-3}
 
 Provide security awareness training on recognizing and reporting potential indicators of insider threat.
-
-Related sections of our plan: Internal issues (#plan-internal)
 
 ##### AT.L2-3.2.3[a] Insider threat indicators are identified {#at-l2-3-2-3-a}
 
@@ -1263,6 +1237,12 @@ Unmanned reviews the organization’s recent activity every 15 minutes for clear
 
 The security lead reviews the list of indicators at least once every twelve (12) months and after any insider incident.
 
+##### AT.L2-3.2.3[b] Insider threat awareness training is provided {#at-l2-3-2-3-b}
+
+Yours. Determine if security awareness training on recognizing and reporting potential indicators of insider threat is provided to managers and employees.
+
+
+
 ### Audit and accountability (AU) {#cmmc-audit-and-accountability}
 
 How an organization creates, protects and reviews audit records so actions can be traced, with how Unmanned supports each step.
@@ -1270,8 +1250,6 @@ How an organization creates, protects and reviews audit records so actions can b
 #### AU.L2-3.3.1 System auditing {#au-l2-3-3-1}
 
 Create and retain system audit logs and records to the extent needed to enable the monitoring, analysis, investigation, and reporting of unlawful or unauthorized system activity.
-
-Related sections of our plan: Logging and monitoring (#operations-security-logging), Protection of log information (#operations-security-log-protection), Administrator and operator logs (#operations-security-admin-logs)
 
 ##### AU.L2-3.3.1[a] The event types to be logged are specified {#au-l2-3-3-1-a}
 
@@ -1325,8 +1303,6 @@ Unmanned holds audit history for the defined period, 90 days by default, and the
 
 Ensure that the actions of individual system users can be uniquely traced to those users so they can be held accountable for their actions.
 
-Related sections of our plan: Logging and monitoring (#operations-security-logging)
-
 ##### AU.L2-3.3.2[a] The content needed to trace users to their actions is defined {#au-l2-3-3-2-a}
 
 Shared with Unmanned. Determine if the content of the audit records needed to support the ability to uniquely trace users to their actions is defined.
@@ -1346,8 +1322,6 @@ Unmanned can search its history by user, asset or text and by date, which lets t
 #### AU.L2-3.3.3 Event review {#au-l2-3-3-3}
 
 Review and update logged events.
-
-Related sections of our plan: Logging and monitoring (#operations-security-logging)
 
 ##### AU.L2-3.3.3[a] A process for when to review logged events is defined {#au-l2-3-3-3-a}
 
@@ -1377,8 +1351,6 @@ Unmanned adds alert and event sources over time, and the organization connects n
 
 Alert in the event of an audit logging process failure.
 
-Related sections of our plan: Logging and monitoring (#operations-security-logging)
-
 ##### AU.L2-3.3.4[a] People or roles to alert on audit logging failure are identified {#au-l2-3-3-4-a}
 
 Shared with Unmanned. Determine if personnel or roles to be alerted in the event of an audit logging process failure are identified.
@@ -1407,8 +1379,6 @@ Unmanned’s notices go to the channels the organization has connected, and the 
 
 Correlate audit record review, analysis, and reporting processes for investigation and response to indications of unlawful, unauthorized, suspicious, or unusual activity.
 
-Related sections of our plan: Incident response process (#plan-process), Logging and monitoring (#operations-security-logging)
-
 ##### AU.L2-3.3.5[a] Review, analysis and reporting processes are defined {#au-l2-3-3-5-a}
 
 Covered by Unmanned. Determine if audit record review, analysis, and reporting processes for investigation and response to indications of unlawful, unauthorized, suspicious, or unusual activity are defined.
@@ -1429,8 +1399,6 @@ Unmanned brings events and alerts from many sources into one list of signals, ea
 
 Provide audit record reduction and report generation to support on-demand analysis and reporting.
 
-Related sections of our plan: Logging and monitoring (#operations-security-logging)
-
 ##### AU.L2-3.3.6[a] An audit record reduction capability supports on-demand analysis {#au-l2-3-3-6-a}
 
 Covered by Unmanned. Determine if an audit record reduction capability that supports on-demand analysis is provided.
@@ -1450,8 +1418,6 @@ Unmanned sends a monthly security report and keeps a daily assessment of its tes
 #### AU.L2-3.3.7 Authoritative time source {#au-l2-3-3-7}
 
 Provide a system capability that compares and synchronizes internal system clocks with an authoritative source to generate time stamps for audit records.
-
-Related sections of our plan: Clock synchronization (#operations-security-clocks)
 
 ##### AU.L2-3.3.7[a] Internal system clocks are used to generate timestamps {#au-l2-3-3-7-a}
 
@@ -1480,8 +1446,6 @@ Dots report endpoint events with times, and Unmanned records its own entries in 
 #### AU.L2-3.3.8 Audit protection {#au-l2-3-3-8}
 
 Protect audit information and audit logging tools from unauthorized access, modification, and deletion.
-
-Related sections of our plan: Protection of log information (#operations-security-log-protection)
 
 ##### AU.L2-3.3.8[a] Audit information is protected from unauthorized access {#au-l2-3-3-8-a}
 
@@ -1534,8 +1498,6 @@ Unmanned records the loss of a connection to a source in its audit history.
 #### AU.L2-3.3.9 Audit management {#au-l2-3-3-9}
 
 Limit management of audit logging functionality to a subset of privileged users.
-
-Related sections of our plan: Protection of log information (#operations-security-log-protection), Administrator and operator logs (#operations-security-admin-logs)
 
 ##### AU.L2-3.3.9[a] A subset of privileged users who manage audit logging is defined {#au-l2-3-3-9-a}
 
@@ -1649,6 +1611,12 @@ The organization reviews each change before it is made, looking at what it affec
 
 Unmanned does not review the organization’s changes. A person in the Unmanned security operations center signs off on the scripts Unmanned runs through Dots.
 
+##### CM.L2-3.4.3[c] Changes to the system are approved or disapproved {#cm-l2-3-4-3-c}
+
+Yours. Determine if changes to the system are approved or disapproved.
+
+
+
 ##### CM.L2-3.4.3[d] Changes to the system are logged {#cm-l2-3-4-3-d}
 
 Shared with Unmanned. Determine if changes to the system are logged.
@@ -1673,6 +1641,30 @@ Unmanned does not analyze the organization’s changes. After a change, Unmanned
 
 Define, document, approve, and enforce physical and logical access restrictions associated with changes to organizational systems.
 
+##### CM.L2-3.4.5[a] Physical access restrictions for changes are defined {#cm-l2-3-4-5-a}
+
+Yours. Determine if physical access restrictions associated with changes to the system are defined.
+
+
+
+##### CM.L2-3.4.5[b] Physical access restrictions for changes are documented {#cm-l2-3-4-5-b}
+
+Yours. Determine if physical access restrictions associated with changes to the system are documented.
+
+
+
+##### CM.L2-3.4.5[c] Physical access restrictions for changes are approved {#cm-l2-3-4-5-c}
+
+Yours. Determine if physical access restrictions associated with changes to the system are approved.
+
+
+
+##### CM.L2-3.4.5[d] Physical access restrictions for changes are enforced {#cm-l2-3-4-5-d}
+
+Yours. Determine if physical access restrictions associated with changes to the system are enforced.
+
+
+
 ##### CM.L2-3.4.5[e] Logical access restrictions for changes are defined {#cm-l2-3-4-5-e}
 
 Shared with Unmanned. Determine if logical access restrictions associated with changes to the system are defined.
@@ -1689,6 +1681,12 @@ The organization writes down the logical access restrictions for changes, includ
 
 Unmanned records who owns each requirement in its compliance view.
 
+##### CM.L2-3.4.5[g] Logical access restrictions for changes are approved {#cm-l2-3-4-5-g}
+
+Yours. Determine if logical access restrictions associated with changes to the system are approved.
+
+
+
 ##### CM.L2-3.4.5[h] Logical access restrictions for changes are enforced {#cm-l2-3-4-5-h}
 
 Shared with Unmanned. Determine if logical access restrictions associated with changes to the system are enforced.
@@ -1700,6 +1698,12 @@ Unmanned flags missing multifactor authentication and passwordless administrator
 #### CM.L2-3.4.6 Least functionality {#cm-l2-3-4-6}
 
 Employ the principle of least functionality by configuring organizational systems to provide only essential capabilities.
+
+##### CM.L2-3.4.6[a] Essential system capabilities are defined {#cm-l2-3-4-6-a}
+
+Yours. Determine if essential system capabilities are defined based on the principle of least functionality.
+
+
 
 ##### CM.L2-3.4.6[b] The system is configured to provide only the essential capabilities {#cm-l2-3-4-6-b}
 
@@ -1713,6 +1717,18 @@ Unmanned’s endpoint baseline turns on protections and removes conflicting secu
 
 Restrict, disable, or prevent the use of nonessential programs, functions, ports, protocols, and services.
 
+##### CM.L2-3.4.7[a] Essential programs are defined {#cm-l2-3-4-7-a}
+
+Yours. Determine if essential programs are defined.
+
+
+
+##### CM.L2-3.4.7[b] The use of nonessential programs is defined {#cm-l2-3-4-7-b}
+
+Yours. Determine if the use of nonessential programs is defined.
+
+
+
 ##### CM.L2-3.4.7[c] Nonessential programs are restricted, disabled or prevented as defined {#cm-l2-3-4-7-c}
 
 Shared with Unmanned. Determine if the use of nonessential programs is restricted, disabled, or prevented as defined.
@@ -1720,6 +1736,36 @@ Shared with Unmanned. Determine if the use of nonessential programs is restricte
 The organization removes or disables nonessential programs on its systems.
 
 Dot events record software that is installed, so a program that was added without approval can be noticed.
+
+##### CM.L2-3.4.7[d] Essential functions are defined {#cm-l2-3-4-7-d}
+
+Yours. Determine if essential functions are defined.
+
+
+
+##### CM.L2-3.4.7[e] The use of nonessential functions is defined {#cm-l2-3-4-7-e}
+
+Yours. Determine if the use of nonessential functions is defined.
+
+
+
+##### CM.L2-3.4.7[f] Nonessential functions are restricted, disabled or prevented as defined {#cm-l2-3-4-7-f}
+
+Yours. Determine if the use of nonessential functions is restricted, disabled, or prevented as defined.
+
+
+
+##### CM.L2-3.4.7[g] Essential ports are defined {#cm-l2-3-4-7-g}
+
+Yours. Determine if essential ports are defined.
+
+
+
+##### CM.L2-3.4.7[h] The use of nonessential ports is defined {#cm-l2-3-4-7-h}
+
+Yours. Determine if the use of nonessential ports is defined.
+
+
 
 ##### CM.L2-3.4.7[i] Nonessential ports are restricted, disabled or prevented as defined {#cm-l2-3-4-7-i}
 
@@ -1729,6 +1775,18 @@ The organization closes ports that are not needed and blocks them with firewall 
 
 Unmanned’s public exposure scan every 24 hours checks the domains it learns about from connected services and raises signals for open services that carry risk. Unmanned also turns on the firewall on Macs that run a Dot.
 
+##### CM.L2-3.4.7[j] Essential protocols are defined {#cm-l2-3-4-7-j}
+
+Yours. Determine if essential protocols are defined.
+
+
+
+##### CM.L2-3.4.7[k] The use of nonessential protocols is defined {#cm-l2-3-4-7-k}
+
+Yours. Determine if the use of nonessential protocols is defined.
+
+
+
 ##### CM.L2-3.4.7[l] Nonessential protocols are restricted, disabled or prevented as defined {#cm-l2-3-4-7-l}
 
 Shared with Unmanned. Determine if the use of nonessential protocols is restricted, disabled, or prevented as defined.
@@ -1736,6 +1794,18 @@ Shared with Unmanned. Determine if the use of nonessential protocols is restrict
 The organization disables insecure and unneeded protocols and keeps a record of exceptions.
 
 Unmanned flags legacy sign-in methods that are not blocked in connected identity services.
+
+##### CM.L2-3.4.7[m] Essential services are defined {#cm-l2-3-4-7-m}
+
+Yours. Determine if essential services are defined.
+
+
+
+##### CM.L2-3.4.7[n] The use of nonessential services is defined {#cm-l2-3-4-7-n}
+
+Yours. Determine if the use of nonessential services is defined.
+
+
 
 ##### CM.L2-3.4.7[o] Nonessential services are restricted, disabled or prevented as defined {#cm-l2-3-4-7-o}
 
@@ -1749,6 +1819,18 @@ Unmanned’s public exposure scan can show services that are reachable from the 
 
 Apply deny-by-exception (blacklisting) policy to prevent the use of unauthorized software or deny-all, permit-by-exception (whitelisting) policy to allow the execution of authorized software.
 
+##### CM.L2-3.4.8[a] A policy specifies whether allowlisting or blocklisting is used {#cm-l2-3-4-8-a}
+
+Yours. Determine if a policy specifying whether whitelisting or blacklisting is to be implemented is specified.
+
+
+
+##### CM.L2-3.4.8[b] The software allowed or denied is specified {#cm-l2-3-4-8-b}
+
+Yours. Determine if the software allowed to execute under whitelisting or denied use under blacklisting is specified.
+
+
+
 ##### CM.L2-3.4.8[c] Allowlisting or blocklisting is implemented as specified {#cm-l2-3-4-8-c}
 
 Shared with Unmanned. Determine if whitelisting to allow the execution of authorized software or blacklisting to prevent the use of unauthorized software is implemented as specified.
@@ -1760,6 +1842,12 @@ Unmanned records software installs and runs a threat scan on computers weekly, a
 #### CM.L2-3.4.9 User-installed software {#cm-l2-3-4-9}
 
 Control and monitor user-installed software.
+
+##### CM.L2-3.4.9[a] A policy for controlling software installed by users is established {#cm-l2-3-4-9-a}
+
+Yours. Determine if a policy for controlling the installation of software by users is established.
+
+
 
 ##### CM.L2-3.4.9[b] Installation of software by users is controlled based on the policy {#cm-l2-3-4-9-b}
 
@@ -1885,6 +1973,22 @@ The organization uses authentication that cannot be replayed by an attacker who 
 
 In Microsoft, Unmanned flags tenants that do not block legacy authentication, which is more open to replay. The organization enforces replay-resistant methods in its own identity services.
 
+#### IA.L2-3.5.5 Identifier reuse {#ia-l2-3-5-5}
+
+Prevent reuse of identifiers for a defined period.
+
+##### IA.L2-3.5.5[a] A period in which identifiers cannot be reused is defined {#ia-l2-3-5-5-a}
+
+Yours. Determine if a period within which identifiers cannot be reused is defined.
+
+
+
+##### IA.L2-3.5.5[b] Reuse of identifiers is prevented within the defined period {#ia-l2-3-5-5-b}
+
+Yours. Determine if reuse of identifiers is prevented within the defined period.
+
+
+
 #### IA.L2-3.5.6 Identifier handling {#ia-l2-3-5-6}
 
 Disable identifiers after a defined period of inactivity.
@@ -1909,6 +2013,18 @@ Unmanned flags stale and inactive accounts in Google and Microsoft every hour, a
 
 Enforce a minimum password complexity and change of characters when new passwords are created.
 
+##### IA.L2-3.5.7[a] Password complexity requirements are defined {#ia-l2-3-5-7-a}
+
+Yours. Determine if password complexity requirements are defined.
+
+
+
+##### IA.L2-3.5.7[b] Password change of character requirements are defined {#ia-l2-3-5-7-b}
+
+Yours. Determine if password change of character requirements are defined.
+
+
+
 ##### IA.L2-3.5.7[c] Minimum password complexity is enforced when new passwords are created {#ia-l2-3-5-7-c}
 
 Shared with Unmanned. Determine if minimum password complexity requirements as defined are enforced when new passwords are created.
@@ -1916,6 +2032,38 @@ Shared with Unmanned. Determine if minimum password complexity requirements as d
 The organization enforces the minimum rules in its identity services and systems wherever it can, so that a weak password cannot be set.
 
 In JumpCloud, Unmanned flags accounts that are exempt from password expiration.
+
+##### IA.L2-3.5.7[d] Minimum password change of character requirements are enforced {#ia-l2-3-5-7-d}
+
+Yours. Determine if minimum password change of character requirements as defined are enforced when new passwords are created.
+
+
+
+#### IA.L2-3.5.8 Password reuse {#ia-l2-3-5-8}
+
+Prohibit password reuse for a specified number of generations.
+
+##### IA.L2-3.5.8[a] The number of generations before a password can be reused is specified {#ia-l2-3-5-8-a}
+
+Yours. Determine if the number of generations during which a password cannot be reused is specified.
+
+
+
+##### IA.L2-3.5.8[b] Reuse of passwords is prohibited during the specified number of generations {#ia-l2-3-5-8-b}
+
+Yours. Determine if reuse of passwords is prohibited during the specified number of generations.
+
+
+
+#### IA.L2-3.5.9 Temporary passwords {#ia-l2-3-5-9}
+
+Allow temporary password use for system logons with an immediate change to a permanent password.
+
+##### IA.L2-3.5.9[a] An immediate change to a permanent password is required after a temporary password is used {#ia-l2-3-5-9-a}
+
+Yours. Determine if an immediate change to a permanent password is required when a temporary password is used for system logon.
+
+
 
 #### IA.L2-3.5.10 Cryptographically protected passwords {#ia-l2-3-5-10}
 
@@ -1936,6 +2084,16 @@ Shared with Unmanned. Determine if passwords are cryptographically protected in 
 The organization sends passwords only over encrypted connections and does not send them in email or chat.
 
 Unmanned’s connections are encrypted in transit.
+
+#### IA.L2-3.5.11 Obscure feedback {#ia-l2-3-5-11}
+
+Obscure feedback of authentication information.
+
+##### IA.L2-3.5.11[a] Authentication information is obscured during authentication {#ia-l2-3-5-11-a}
+
+Yours. Determine if authentication information is obscured during the authentication process.
+
+
 
 ### Maintenance (MA) {#cmmc-maintenance}
 
@@ -2017,8 +2175,6 @@ The security lead confirms sanitization before the equipment is released and kee
 
 Check media containing diagnostic and test programs for malicious code before the media are used in organizational systems.
 
-Related sections of our plan: Protection from malware (#operations-security-malware)
-
 ##### MA.L2-3.7.4[a] Diagnostic and test media are checked for malicious code {#ma-l2-3-7-4-a}
 
 Shared with Unmanned. Determine if media containing diagnostic and test programs are checked for malicious code before being used in organizational systems that process, store, or transmit CUI.
@@ -2053,6 +2209,16 @@ Each maintenance action Unmanned runs on a computer runs to completion and ends,
 
 The security lead reviews open remote sessions and temporary accounts at least once every month.
 
+#### MA.L2-3.7.6 Maintenance personnel {#ma-l2-3-7-6}
+
+Supervise the maintenance activities of maintenance personnel without required access authorization.
+
+##### MA.L2-3.7.6[a] Maintenance personnel without authorization are supervised {#ma-l2-3-7-6-a}
+
+Yours. Determine if maintenance personnel without required access authorization are supervised during maintenance activities.
+
+
+
 ### Media protection (MP) {#cmmc-media-protection}
 
 How an organization protects, marks, moves and disposes of media that hold CUI, with how Unmanned protects the data it stores.
@@ -2061,6 +2227,12 @@ How an organization protects, marks, moves and disposes of media that hold CUI, 
 
 Protect (i.e., physically control and securely store) system media containing CUI, both paper and digital.
 
+##### MP.L2-3.8.1[a] Paper media containing CUI is physically controlled {#mp-l2-3-8-1-a}
+
+Yours. Determine if paper media containing CUI is physically controlled.
+
+
+
 ##### MP.L2-3.8.1[b] Digital media containing CUI is physically controlled {#mp-l2-3-8-1-b}
 
 Shared with Unmanned. Determine if digital media containing CUI is physically controlled.
@@ -2068,6 +2240,12 @@ Shared with Unmanned. Determine if digital media containing CUI is physically co
 The organization keeps digital media that contain CUI, such as drives, tapes, discs and laptops, under physical control and does not leave them unattended in public places.
 
 Unmanned’s hourly list of devices helps the organization keep track of computers that may hold CUI.
+
+##### MP.L2-3.8.1[c] Paper media containing CUI is securely stored {#mp-l2-3-8-1-c}
+
+Yours. Determine if paper media containing CUI is securely stored.
+
+
 
 ##### MP.L2-3.8.1[d] Digital media containing CUI is securely stored {#mp-l2-3-8-1-d}
 
@@ -2088,6 +2266,38 @@ Shared with Unmanned. Determine if access to CUI on system media is limited to a
 The organization limits access to CUI on media to the people who are authorized for it. Access is based on role and is removed when it is no longer needed.
 
 Files that Unmanned stores for the organization can be reached only by admins on the organization’s account and only through the Unmanned app, and every download is audited.
+
+#### MP.L2-3.8.3 Media disposal {#mp-l2-3-8-3}
+
+Sanitize or destroy system media containing CUI before disposal or release for reuse.
+
+##### MP.L2-3.8.3[a] Media containing CUI is sanitized or destroyed before disposal {#mp-l2-3-8-3-a}
+
+Yours. Determine if system media containing CUI is sanitized or destroyed before disposal.
+
+
+
+##### MP.L2-3.8.3[b] Media containing CUI is sanitized before it is released for reuse {#mp-l2-3-8-3-b}
+
+Yours. Determine if system media containing CUI is sanitized before it is released for reuse.
+
+
+
+#### MP.L2-3.8.4 Media markings {#mp-l2-3-8-4}
+
+Mark media with necessary CUI markings and distribution limitations.
+
+##### MP.L2-3.8.4[a] Media containing CUI is marked with CUI markings {#mp-l2-3-8-4-a}
+
+Yours. Determine if media containing CUI is marked with applicable CUI markings.
+
+
+
+##### MP.L2-3.8.4[b] Media containing CUI is marked with distribution limitations {#mp-l2-3-8-4-b}
+
+Yours. Determine if media containing CUI is marked with distribution limitations.
+
+
 
 #### MP.L2-3.8.5 Media accountability {#mp-l2-3-8-5}
 
@@ -2121,11 +2331,29 @@ The organization protects CUI on digital media in transport with encryption, or 
 
 On Macs, Unmanned reports whether disk encryption (FileVault) is on, so the organization can see which laptops are not encrypted. Unmanned encrypts data in transit.
 
+#### MP.L2-3.8.7 Removable media {#mp-l2-3-8-7}
+
+Control the use of removable media on system components.
+
+##### MP.L2-3.8.7[a] The use of removable media on system components is controlled {#mp-l2-3-8-7-a}
+
+Yours. Determine if the use of removable media on system components is controlled.
+
+
+
+#### MP.L2-3.8.8 Shared media {#mp-l2-3-8-8}
+
+Prohibit the use of portable storage devices when such devices have no identifiable owner.
+
+##### MP.L2-3.8.8[a] The use of portable storage devices with no identifiable owner is prohibited {#mp-l2-3-8-8-a}
+
+Yours. Determine if the use of portable storage devices is prohibited when such devices have no identifiable owner.
+
+
+
 #### MP.L2-3.8.9 Protect backups {#mp-l2-3-8-9}
 
 Protect the confidentiality of backup CUI at storage locations.
-
-Related sections of our plan: Information backup (#operations-security-backups)
 
 ##### MP.L2-3.8.9[a] The confidentiality of backup CUI is protected at storage locations {#mp-l2-3-8-9-a}
 
@@ -2157,7 +2385,11 @@ Human resources or the hiring manager records that screening was completed and t
 
 Ensure that organizational systems containing CUI are protected during and after personnel actions such as terminations and transfers.
 
-Related sections of our plan: Removal and adjustment of access rights (#access-control-removal)
+##### PS.L2-3.9.2[a] A process ends access and credentials with personnel actions {#ps-l2-3-9-2-a}
+
+Yours. Determine if a policy and/or process for terminating system access and any credentials coincident with personnel actions is established.
+
+
 
 ##### PS.L2-3.9.2[b] Access and credentials are ended in line with personnel actions {#ps-l2-3-9-2-b}
 
@@ -2187,6 +2419,18 @@ Where Unmanned supports an organization’s physical protection of its systems a
 
 Limit physical access to organizational systems, equipment, and the respective operating environments to authorized individuals.
 
+##### PE.L2-3.10.1[a] Authorized individuals allowed physical access are identified {#pe-l2-3-10-1-a}
+
+Yours. Determine if authorized individuals allowed physical access are identified.
+
+
+
+##### PE.L2-3.10.1[b] Physical access to systems is limited to authorized individuals {#pe-l2-3-10-1-b}
+
+Yours. Determine if physical access to organizational systems is limited to authorized individuals.
+
+
+
 ##### PE.L2-3.10.1[c] Physical access to equipment is limited to authorized individuals {#pe-l2-3-10-1-c}
 
 Shared with Unmanned. Determine if physical access to equipment is limited to authorized individuals.
@@ -2197,9 +2441,21 @@ Unmanned keeps an hourly inventory of the computers and accounts it can see thro
 
 People report lost or unattended equipment to the security lead right away, as required by the organization’s asset management policy.
 
+##### PE.L2-3.10.1[d] Physical access to operating environments is limited to authorized individuals {#pe-l2-3-10-1-d}
+
+Yours. Determine if physical access to operating environments is limited to authorized individuals.
+
+
+
 #### PE.L2-3.10.2 Monitor facility {#pe-l2-3-10-2}
 
 Protect and monitor the physical facility and support infrastructure for organizational systems.
+
+##### PE.L2-3.10.2[a] The physical facility is protected {#pe-l2-3-10-2-a}
+
+Yours. Determine if the physical facility where organizational systems reside is protected.
+
+
 
 ##### PE.L2-3.10.2[b] Support infrastructure is protected {#pe-l2-3-10-2-b}
 
@@ -2211,6 +2467,12 @@ Unmanned does not protect this infrastructure. Its service outage checks for con
 
 The facilities manager inspects support infrastructure at least once every twelve (12) months and after any incident.
 
+##### PE.L2-3.10.2[c] The physical facility is monitored {#pe-l2-3-10-2-c}
+
+Yours. Determine if the physical facility where organizational systems reside is monitored.
+
+
+
 ##### PE.L2-3.10.2[d] Support infrastructure is monitored {#pe-l2-3-10-2-d}
 
 Shared with Unmanned. Determine if the support infrastructure for organizational systems is monitored.
@@ -2221,9 +2483,41 @@ Unmanned does not monitor the organization’s power or cooling. For connected c
 
 The facilities manager keeps a list of monitored systems and who receives alerts, and reviews it at least once every twelve (12) months.
 
+#### PE.L2-3.10.3 Escort visitors {#pe-l2-3-10-3}
+
+Escort visitors and monitor visitor activity.
+
+##### PE.L2-3.10.3[a] Visitors are escorted {#pe-l2-3-10-3-a}
+
+Yours. Determine if visitors are escorted.
+
+
+
+##### PE.L2-3.10.3[b] Visitor activity is monitored {#pe-l2-3-10-3-b}
+
+Yours. Determine if visitor activity is monitored.
+
+
+
+#### PE.L2-3.10.4 Physical access logs {#pe-l2-3-10-4}
+
+Maintain audit logs of physical access.
+
+##### PE.L2-3.10.4[a] Audit logs of physical access are maintained {#pe-l2-3-10-4-a}
+
+Yours. Determine if audit logs of physical access are maintained.
+
+
+
 #### PE.L2-3.10.5 Manage physical access {#pe-l2-3-10-5}
 
 Control and manage physical access devices.
+
+##### PE.L2-3.10.5[a] Physical access devices are identified {#pe-l2-3-10-5-a}
+
+Yours. Determine if physical access devices are identified.
+
+
 
 ##### PE.L2-3.10.5[b] Physical access devices are controlled {#pe-l2-3-10-5-b}
 
@@ -2234,6 +2528,12 @@ The organization controls how physical access devices are issued, used and retur
 Unmanned has no part in this. It can help only indirectly: its list of accounts that stay active after someone leaves is a reminder to also check that their keys and badges were returned.
 
 The facilities manager records each issue, return and loss.
+
+##### PE.L2-3.10.5[c] Physical access devices are managed {#pe-l2-3-10-5-c}
+
+Yours. Determine if physical access devices are managed.
+
+
 
 #### PE.L2-3.10.6 Alternative work sites {#pe-l2-3-10-6}
 
@@ -2291,8 +2591,6 @@ The results of each assessment are documented, reviewed and approved by organiza
 
 Scan for vulnerabilities in organizational systems and applications periodically and when new vulnerabilities affecting those systems and applications are identified.
 
-Related sections of our plan: Technical vulnerability management (#operations-security-vulnerabilities)
-
 ##### RA.L2-3.11.2[a] Vulnerability scan frequency is defined {#ra-l2-3-11-2-a}
 
 Shared with Unmanned. Determine if the frequency to scan for vulnerabilities in organizational systems and applications is defined.
@@ -2347,8 +2645,6 @@ Application owners are notified of confirmed findings and are expected to respon
 
 Remediate vulnerabilities in accordance with risk assessments.
 
-Related sections of our plan: Technical vulnerability management (#operations-security-vulnerabilities)
-
 ##### RA.L2-3.11.3[a] Vulnerabilities are identified {#ra-l2-3-11-3-a}
 
 Covered by Unmanned. Determine if vulnerabilities are identified.
@@ -2401,8 +2697,6 @@ The security lead records each assessment’s result, shares it with leadership 
 
 Develop and implement plans of action designed to correct deficiencies and reduce or eliminate vulnerabilities in organizational systems.
 
-Related sections of our plan: Technical vulnerability management (#operations-security-vulnerabilities), Mitigation and remediation (#plan-mitigation)
-
 ##### CA.L2-3.12.2[a] Deficiencies and vulnerabilities to address are identified {#ca-l2-3-12-2-a}
 
 Shared with Unmanned. Determine if deficiencies and vulnerabilities to be addressed by the plan of action are identified.
@@ -2436,8 +2730,6 @@ The security lead keeps the completed plans as evidence and includes any that st
 #### CA.L2-3.12.3 Security control monitoring {#ca-l2-3-12-3}
 
 Monitor security controls on an ongoing basis to ensure the continued effectiveness of the controls.
-
-Related sections of our plan: Logging and monitoring (#operations-security-logging)
 
 ##### CA.L2-3.12.3[a] Security controls are monitored on an ongoing basis {#ca-l2-3-12-3-a}
 
@@ -2549,6 +2841,12 @@ The organization defines the external boundary of its system: which systems, net
 
 Unmanned’s inventory and list of connected sources give the organization a starting list of what is inside the boundary, and the Unmanned platform is part of the organization’s security protection boundary because it holds security protection data about those systems. It holds CUI only if the organization turns on the optional backup of its files.
 
+##### SC.L2-3.13.1[b] Key internal system boundaries are defined {#sc-l2-3-13-1-b}
+
+Yours. Determine if key internal system boundaries are defined.
+
+
+
 ##### SC.L2-3.13.1[c] Communications are monitored at the external boundary {#sc-l2-3-13-1-c}
 
 Shared with Unmanned. Determine if communications are monitored at the external system boundary.
@@ -2556,6 +2854,12 @@ Shared with Unmanned. Determine if communications are monitored at the external 
 The organization monitors traffic where its system meets the outside world, with firewalls, intrusion detection and logs, and reviews alerts.
 
 Unmanned collects alerts and events from connected services, including Cloudflare and AWS, every 5 to 10 minutes, and scans public exposures every 24 hours. Unmanned does not watch network traffic itself.
+
+##### SC.L2-3.13.1[d] Communications are monitored at key internal boundaries {#sc-l2-3-13-1-d}
+
+Yours. Determine if communications are monitored at key internal boundaries.
+
+
 
 ##### SC.L2-3.13.1[e] Communications are controlled at the external boundary {#sc-l2-3-13-1-e}
 
@@ -2565,6 +2869,12 @@ The organization controls traffic at its external boundary with firewalls and ac
 
 Unmanned’s public exposure scan every 24 hours shows what is reachable from the internet, which helps the organization check its rules. Firewall rules are set in the organization’s own tools.
 
+##### SC.L2-3.13.1[f] Communications are controlled at key internal boundaries {#sc-l2-3-13-1-f}
+
+Yours. Determine if communications are controlled at key internal boundaries.
+
+
+
 ##### SC.L2-3.13.1[g] Communications are protected at the external boundary {#sc-l2-3-13-1-g}
 
 Shared with Unmanned. Determine if communications are protected at the external system boundary.
@@ -2572,6 +2882,12 @@ Shared with Unmanned. Determine if communications are protected at the external 
 The organization protects communications that cross its external boundary, for example with encryption and secure gateways.
 
 Unmanned encrypts data in transit when it communicates with the organization’s services, and its scans check public sites for weak encryption settings.
+
+##### SC.L2-3.13.1[h] Communications are protected at key internal boundaries {#sc-l2-3-13-1-h}
+
+Yours. Determine if communications are protected at key internal boundaries.
+
+
 
 #### SC.L2-3.13.2 Security engineering {#sc-l2-3-13-2}
 
@@ -2584,6 +2900,12 @@ Shared with Unmanned. Determine if architectural designs that promote effective 
 The organization identifies the architectural designs that promote security, such as layered defenses, network segmentation, least privilege and secure defaults, and follows them for systems that handle CUI.
 
 Unmanned is built on managed cloud services and keeps each customer’s data separate by account. It encrypts stored data and uses just-in-time credentials to pull data from the organization’s systems.
+
+##### SC.L2-3.13.2[b] Software development techniques that promote security are identified {#sc-l2-3-13-2-b}
+
+Yours. Determine if software development techniques that promote effective information security are identified.
+
+
 
 ##### SC.L2-3.13.2[c] Systems engineering principles that promote security are identified {#sc-l2-3-13-2-c}
 
@@ -2601,6 +2923,12 @@ The organization applies the identified designs when it builds or changes system
 
 Unmanned’s asset inventory and public exposure scan show whether the environment still matches the intended design.
 
+##### SC.L2-3.13.2[e] Identified software development techniques are employed {#sc-l2-3-13-2-e}
+
+Yours. Determine if identified software development techniques that promote effective information security are employed.
+
+
+
 ##### SC.L2-3.13.2[f] Identified systems engineering principles are employed {#sc-l2-3-13-2-f}
 
 Shared with Unmanned. Determine if identified systems engineering principles that promote effective information security are employed.
@@ -2612,6 +2940,12 @@ Unmanned records its own actions in its audit history, which supports review.
 #### SC.L2-3.13.3 Role separation {#sc-l2-3-13-3}
 
 Separate user functionality from system management functionality.
+
+##### SC.L2-3.13.3[a] User functionality is identified {#sc-l2-3-13-3-a}
+
+Yours. Determine if user functionality is identified.
+
+
 
 ##### SC.L2-3.13.3[b] System management functionality is identified {#sc-l2-3-13-3-b}
 
@@ -2653,6 +2987,12 @@ The organization identifies the components that are reachable from the public in
 
 Unmanned scans public exposures every 24 hours across the domains it learns about from connected services, and lists what it finds.
 
+##### SC.L2-3.13.5[b] Subnetworks for public components are separated from internal networks {#sc-l2-3-13-5-b}
+
+Yours. Determine if subnetworks for publicly accessible system components are physically or logically separated from internal networks.
+
+
+
 #### SC.L2-3.13.6 Network communication by exception {#sc-l2-3-13-6}
 
 Deny network communications traffic by default and allow network communications traffic by exception (i.e., deny all, permit by exception).
@@ -2673,6 +3013,16 @@ The organization allows only the traffic that has been approved and documented, 
 
 Unmanned’s public exposure scan every 24 hours shows what is reachable, which helps the organization check that only approved services are open.
 
+#### SC.L2-3.13.7 Split tunneling {#sc-l2-3-13-7}
+
+Prevent remote devices from simultaneously establishing non-remote connections with organizational systems and communicating via some other connection to resources in external networks (i.e., split tunneling).
+
+##### SC.L2-3.13.7[a] Remote devices are prevented from split tunneling {#sc-l2-3-13-7-a}
+
+Yours. Determine if remote devices are prevented from simultaneously establishing non-remote connections with the system and communicating via some other connection to resources in external networks (i.e., split tunneling).
+
+
+
 #### SC.L2-3.13.8 Data in transit {#sc-l2-3-13-8}
 
 Implement cryptographic mechanisms to prevent unauthorized disclosure of CUI during transmission unless otherwise protected by alternative physical safeguards.
@@ -2684,6 +3034,12 @@ Shared with Unmanned. Determine if cryptographic mechanisms intended to prevent 
 The organization identifies the cryptographic mechanisms that prevent disclosure of CUI in transit, such as TLS for web traffic and encrypted tunnels, and the versions it allows.
 
 Unmanned encrypts data in transit with TLS 1.2, including when it pulls data from the organization’s systems.
+
+##### SC.L2-3.13.8[b] Alternative physical safeguards to prevent disclosure of CUI are identified {#sc-l2-3-13-8-b}
+
+Yours. Determine if alternative physical safeguards intended to prevent unauthorized disclosure of CUI are identified.
+
+
 
 ##### SC.L2-3.13.8[c] Cryptographic mechanisms or physical safeguards are implemented to prevent disclosure of CUI in transit {#sc-l2-3-13-8-c}
 
@@ -2697,6 +3053,12 @@ Unmanned encrypts data in transit. The organization is responsible for the paths
 
 Terminate network connections associated with communications sessions at the end of the sessions or after a defined period of inactivity.
 
+##### SC.L2-3.13.9[a] A period of inactivity after which network connections end is defined {#sc-l2-3-13-9-a}
+
+Yours. Determine if a period of inactivity to terminate network connections associated with communications sessions is defined.
+
+
+
 ##### SC.L2-3.13.9[b] Network connections end at the end of the session {#sc-l2-3-13-9-b}
 
 Shared with Unmanned. Determine if network connections associated with communications sessions are terminated at the end of the sessions.
@@ -2704,6 +3066,12 @@ Shared with Unmanned. Determine if network connections associated with communica
 The organization configures its systems to close network connections when a session ends.
 
 Each maintenance action that Unmanned runs on a computer runs to completion and ends.
+
+##### SC.L2-3.13.9[c] Network connections end after the defined period of inactivity {#sc-l2-3-13-9-c}
+
+Yours. Determine if network connections associated with communications sessions are terminated after the defined period of inactivity.
+
+
 
 #### SC.L2-3.13.10 Key management {#sc-l2-3-13-10}
 
@@ -2737,6 +3105,28 @@ The organization uses cryptography that is validated under the Federal Informati
 
 Unmanned does not hold CUI, except in the optional backup of the organization’s files. The data it holds is encrypted at rest with AES-256 and in transit with TLS 1.2.
 
+#### SC.L2-3.13.12 Collaborative device control {#sc-l2-3-13-12}
+
+Prohibit remote activation of collaborative computing devices and provide indication of devices in use to users present at the device.
+
+##### SC.L2-3.13.12[a] Collaborative computing devices are identified {#sc-l2-3-13-12-a}
+
+Yours. Determine if collaborative computing devices are identified.
+
+
+
+##### SC.L2-3.13.12[b] Collaborative computing devices indicate when they are in use {#sc-l2-3-13-12-b}
+
+Yours. Determine if collaborative computing devices provide indication to users of devices in use.
+
+
+
+##### SC.L2-3.13.12[c] Remote activation of collaborative computing devices is prohibited {#sc-l2-3-13-12-c}
+
+Yours. Determine if remote activation of collaborative computing devices is prohibited.
+
+
+
 #### SC.L2-3.13.13 Mobile code {#sc-l2-3-13-13}
 
 Control and monitor the use of mobile code.
@@ -2756,6 +3146,22 @@ Shared with Unmanned. Determine if use of mobile code is monitored.
 The organization monitors the use of mobile code and investigates unexpected use.
 
 Dots send endpoint events every 5 minutes, which can show unexpected software or scripts, and Unmanned runs a threat scan on computers weekly.
+
+#### SC.L2-3.13.14 Voice over internet protocol {#sc-l2-3-13-14}
+
+Control and monitor the use of Voice over Internet Protocol (VoIP) technologies.
+
+##### SC.L2-3.13.14[a] The use of voice over internet protocol is controlled {#sc-l2-3-13-14-a}
+
+Yours. Determine if use of Voice over Internet Protocol (VoIP) technologies is controlled.
+
+
+
+##### SC.L2-3.13.14[b] The use of voice over internet protocol is monitored {#sc-l2-3-13-14-b}
+
+Yours. Determine if use of Voice over Internet Protocol (VoIP) technologies is monitored.
+
+
 
 #### SC.L2-3.13.15 Communications authenticity {#sc-l2-3-13-15}
 
@@ -2788,8 +3194,6 @@ How an organization finds and fixes flaws, protects against malicious code and m
 #### SI.L2-3.14.1 Flaw remediation {#si-l2-3-14-1}
 
 Identify, report, and correct system flaws in a timely manner.
-
-Related sections of our plan: Technical vulnerability management (#operations-security-vulnerabilities)
 
 ##### SI.L2-3.14.1[a] The time within which to identify system flaws is specified {#si-l2-3-14-1-a}
 
@@ -2843,8 +3247,6 @@ Dots patch workstations and servers, and Unmanned’s monthly report lists what 
 
 Provide protection from malicious code at designated locations within organizational systems.
 
-Related sections of our plan: Protection from malware (#operations-security-malware)
-
 ##### SI.L2-3.14.2[a] Designated locations for malicious code protection are identified {#si-l2-3-14-2-a}
 
 Shared with Unmanned. Determine if designated locations for malicious code protection are identified.
@@ -2893,8 +3295,6 @@ Unmanned records each step on the signal and in the audit history, and the respo
 
 Update malicious code protection mechanisms when new releases are available.
 
-Related sections of our plan: Protection from malware (#operations-security-malware)
-
 ##### SI.L2-3.14.4[a] Malicious code protection mechanisms are updated when new releases are available {#si-l2-3-14-4-a}
 
 Shared with Unmanned. Determine if malicious code protection mechanisms are updated when new releases are available.
@@ -2906,8 +3306,6 @@ Unmanned applies operating system and third-party updates through Dots weekly on
 #### SI.L2-3.14.5 System and file scanning {#si-l2-3-14-5}
 
 Perform periodic scans of organizational systems and real-time scans of files from external sources as files are downloaded, opened, or executed.
-
-Related sections of our plan: Protection from malware (#operations-security-malware)
 
 ##### SI.L2-3.14.5[a] The frequency for malicious code scans is defined {#si-l2-3-14-5-a}
 
@@ -2937,8 +3335,6 @@ On computers, this is provided by the operating system’s built-in protection, 
 
 Monitor organizational systems, including inbound and outbound communications traffic, to detect attacks and indicators of potential attacks.
 
-Related sections of our plan: File integrity monitoring and intrusion detection (#operations-security-file-integrity), Logging and monitoring (#operations-security-logging)
-
 ##### SI.L2-3.14.6[a] The system is monitored to detect attacks and indicators of potential attacks {#si-l2-3-14-6-a}
 
 Covered by Unmanned. Determine if the system is monitored to detect attacks and indicators of potential attacks.
@@ -2966,8 +3362,6 @@ Unmanned collects events from connected services and does not capture network tr
 #### SI.L2-3.14.7 Identify unauthorized use {#si-l2-3-14-7}
 
 Identify unauthorized use of organizational systems.
-
-Related sections of our plan: File integrity monitoring and intrusion detection (#operations-security-file-integrity), Logging and monitoring (#operations-security-logging)
 
 ##### SI.L2-3.14.7[a] Authorized use of the system is defined {#si-l2-3-14-7-a}
 

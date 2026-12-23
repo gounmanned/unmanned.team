@@ -9,43 +9,30 @@
   --line: #262626;
   --text-body: #f2f2f0;
   --text-faint: #8b8b88;
+  --alarm: #860f15;
   color-scheme: dark;
 }
 
-/* site-header renders in a shadow root that can't be restyled from here.
-   Inverting it while light makes it solid black with a white logo, joining the console. */
-site-header {
-  --surface: #fff;
-  --surface-alt: #ececec;
-  --line: #fff;
-  --text-body: #0b0c0d;
-  --glass-opacity: 100%;
-  --glass-blur: none;
-  filter: invert(1) hue-rotate(180deg);
+/* Red while the account has an incident */
+body:has(#tenant-screen.is-incident) :is(#overview, .header-stats) {
+  --surface: var(--alarm);
+  --surface-alt: #a5282d;
+  --line: #b34a4a;
+  --text-body: #fff;
+  --text-faint: #f0c4c1;
+  --brand: #fff;   /* the EKG would be lost on red */
 }
 
-/* Red while the account has an incident. An inverted color can't reach this red, so site-header goes
-   see-through instead, over a red strip on the screen behind it */
-body:has(#tenant-screen.is-incident) {
-  --alarm: #a30d14;
-
-  :is(#overview, .header-stats) {
-    --surface: var(--alarm);
-    --surface-alt: #bf3036;
-    --line: #cf5a58;
-    --text-body: #fff;
-    --text-faint: #f6c9c6;
-    --brand: #fff;   /* the EKG would be lost on red */
-  }
-
-  site-header {
-    --surface: transparent;
-    --surface-alt: rgb(0 0 0 / 0.15);
-    --line: transparent;
-    --glass-opacity: 0%;
-  }
-
-  #tenant-screen { background: linear-gradient(var(--alarm) 0 0) top / 100% var(--header-h) no-repeat; }
+/* site-header renders in a shadow root that can't be restyled from here. This makes it see-through,
+   and the invert makes its logo white. The black or red behind it is the console's backdrop */
+site-header {
+  --surface: transparent;
+  --surface-alt: rgb(0 0 0 / 0.12);
+  --line: transparent;
+  --text-body: #0b0c0d;
+  --glass-opacity: 0%;
+  --glass-blur: none;
+  filter: invert(1) hue-rotate(180deg);
 }
 
 /* Laid over the header's right side, outside <site-header> so its invert can't shift brand colors */
@@ -122,23 +109,31 @@ body:has(#tenant-screen.is-incident) {
   position: relative;
   flex: none;
   padding: 10px 30px 6px;
-
-  /* Graph paper. 22px puts a line right under the trace: 6px padding + Ekg.PAD.b (16px) */
-  --grid: color-mix(in srgb, var(--text-body) 9%, transparent) 1px, transparent 1px;
-  background:
-    linear-gradient(var(--grid)) left 30px bottom / 22px 22px,
-    linear-gradient(90deg, var(--grid)) left 30px bottom / 22px 22px,
-    var(--surface);
+  clip-path: inset(calc(-1 * var(--header-h)) 0 0);   /* lets the backdrop reach up behind site-header */
   color: var(--text-body);
 }
 
-.console::after {
+/* Backdrop, back to front: black, the red (.ekg-link::before), then graph paper */
+.console::before, .console::after {
   content: '';
   position: absolute;
-  inset: auto 0 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--brand) 55%, transparent) 50%, transparent);
+  z-index: -1;
+  inset: 0;
   pointer-events: none;
+}
+
+.console::before {
+  top: calc(-1 * var(--header-h));
+  background: #000;
+}
+
+/* 22px puts a line right under the trace: 6px padding + Ekg.PAD.b (16px) */
+.console::after {
+  --grid: color-mix(in srgb, var(--text-body) 9%, transparent) 1px, transparent 1px;
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--brand) 55%, transparent) 50%, transparent) bottom / 100% 1px no-repeat,
+    linear-gradient(var(--grid)) left 30px bottom / 22px 22px,
+    linear-gradient(90deg, var(--grid)) left 30px bottom / 22px 22px;
 }
 
 .ekg {
@@ -153,12 +148,14 @@ body:has(#tenant-screen.is-incident) {
   flex: 1;
   min-width: 0;
   height: 100%;
-  overflow: hidden;
+  overflow: visible;
+  clip-path: inset(0 -24px -12px 0);   /* cuts the trace on the left, leaves the dot's glow room on the right */
 }
 
 /* Centered on the trace's baseline, Ekg.PAD.b (16px) above the bottom: 5px margin + 22px / 2 */
 .ekg-link {
   all: unset;
+  position: relative;
   box-sizing: border-box;
   flex: none;
   display: inline-flex;
@@ -188,6 +185,43 @@ body:has(#tenant-screen.is-incident) {
   &:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 }
 
+/* On an incident the EKG's dot beats twice, then red spreads from it. The circle is centered on the dot,
+   which is always 26px left of this link (.ekg's gap + Ekg.PAD.r), and its solid part (52%) is wide enough to fill the screen */
+.ekg-link::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: -26px;
+  width: 400vw;
+  height: 400vw;
+  translate: -50% -50%;
+  scale: 0;
+  background: radial-gradient(closest-side, var(--alarm) 52%, #b51b23 76%, transparent);
+  pointer-events: none;
+  transition: scale 1.5s;   /* drawing back afterwards */
+}
+
+/* .is-settling: the console is still hidden, so the beats would be missed */
+.is-incident:not(.is-settling) {
+  .ekg-link::before { scale: 1; transition: none; animation: alarm-spread 2.6s; }
+  #ekg-svg .ekg-head { animation: alarm-beat 2.6s, ekg-beat 1.6s 2.6s ease-out infinite; }
+}
+
+@keyframes alarm-spread {
+  0% { scale: 0; }
+  8% { scale: 0.1; }
+  17% { scale: 0.05; }
+  26% { scale: 0.16; }
+  36% { scale: 0.1; }
+}
+
+@keyframes alarm-beat {
+  0%, 17%, 36%, 100% { transform: scale(1); }
+  8% { transform: scale(2); }
+  26% { transform: scale(2.5); }
+}
+
 #ekg-svg .ekg-axis text {
   font-size: 9.5px;
   font-weight: 500;
@@ -201,6 +235,7 @@ body:has(#tenant-screen.is-incident) {
   stroke-width: 1.75;
   stroke-linejoin: round;
   stroke-linecap: round;
+  transition: stroke 0.8s;
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--brand) 70%, transparent));
 }
 
@@ -213,6 +248,7 @@ body:has(#tenant-screen.is-incident) {
   fill: var(--brand);
   stroke: var(--surface);
   stroke-width: 1.5;
+  transition: fill 0.8s, stroke 0.8s;
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--brand) 80%, transparent));
   animation: ekg-beat 1.6s ease-out infinite;
 }
@@ -325,5 +361,5 @@ body:has(.is-settling) .header-stats { visibility: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.console, .header-stats) :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+  :is(.console, .header-stats) *, .ekg-link::before { animation: none !important; transition: none !important; }
 }

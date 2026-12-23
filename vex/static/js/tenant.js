@@ -262,7 +262,7 @@ class Ekg {
 }
 
 /* An account with no identities yet: one instruction takes the table's place (tenant.css hides
-   #signal-section while .onboard is in the page). Identities sync once an IdP source is connected. */
+   #signal-section while .onboard is in the page), plus a link to the pen test hidden with it. Identities sync once an IdP is connected. */
 class Onboarding {
     reset() {
         this.section?.remove();
@@ -280,7 +280,8 @@ class Onboarding {
 
         const template = document.getElementById('onboard-template');
         this.section = template.content.firstElementChild.cloneNode(true);
-        this.section.querySelector('.onboard-connect').addEventListener('click', () => document.getElementById('open-source-sidebar').click());
+        this.section.querySelectorAll('[data-opens]').forEach(button =>
+            button.addEventListener('click', () => document.getElementById(button.dataset.opens).click()));
         template.after(this.section);
     }
 }

@@ -19,15 +19,15 @@ class Table {
         CH: 'Resolved',
         CR: 'Risk accepted',
         CV: 'Auto-closed',
-        R2: 'Investigation started',
-        R3: 'Patch started',
+        R1: 'Investigation started',
+        R2: 'Patch started',
     };
 
     static HOUR = 3600000;
     static AUTOCLOSE = 96;   // hours unseen before the backend closes an advisory
     static DETAIL_TTL = 60000;
-    static INVESTIGATE = 'R2';
-    static FIX = 'R3';
+    static INVESTIGATE = 'R1';
+    static FIX = 'R2';
     static INVESTIGATE_POLL = 10000;
     static INVESTIGATE_LIMIT = 6 * 60000;
 

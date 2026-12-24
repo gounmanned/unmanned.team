@@ -2,7 +2,6 @@
    Other screens open from buttons that workspace.js binds by id (open-*-rollup, open-*-sidebar). */
 class TenantScreen {
     static COUNTS = '.setup-chip-count, #identity-count, #day-count, #signals-count';
-    static DAY = 24 * 60 * 60 * 1000;
 
     constructor(state) {
         this.state = state;
@@ -55,12 +54,12 @@ class TenantScreen {
         if (!this.ekg.running) this.ekg.start();
 
         this.inventory = this.api.inventory.list();
+        const midnight = new Date().setHours(0, 0, 0, 0);   // in the viewer's time zone
 
         await Promise.all([
-            // Defaults to the last 24 hours
-            this.count('#day-count', this.api.audit.estimate().catch(() => null), total => total ?? null),
+            this.count('#day-count', this.api.audit.estimate(new Date(midnight).toISOString()).catch(() => null), total => total ?? null),
             // The table's reload is what fills state.signals
-            this.count('#signals-count', this.table.reload(), () => this.signals()),
+            this.count('#signals-count', this.table.reload(), () => this.signals(midnight)),
             // chip() writes the count itself; this only clears the shimmer
             this.count('.setup-chip-count', this.api.sources.list(), sources => void SourceSidebar.chip(SourceSidebar.count(sources))),
             this.count('#identity-count', this.inventory, assets => {
@@ -70,14 +69,10 @@ class TenantScreen {
         ]);
     }
 
-    // Signals raised in the last 24 hours
-    signals() {
-        const since = Date.now() - TenantScreen.DAY;
+    // Signals created since a time, not older ones seen again
+    signals(since) {
         const signals = Object.values(this.state.signals[this.state.account()] ?? {});
-        const total = signals.filter(signal => Workspace.time(signal.created) >= since).length;
-
-        document.getElementById('signals-noun').textContent = total === 1 ? 'became a signal' : 'became signals';
-        return total;
+        return signals.filter(signal => Workspace.time(signal.created) >= since).length;
     }
 
     // A null tally keeps the count pending; undefined leaves its text alone
@@ -95,7 +90,7 @@ class TenantScreen {
 
 /* The heartbeat: one beat per second that had audit events, taller for more, over the last minute. It plays back one
    minute behind, so each poll's results arrive before they're due. As a beat springs up, the dot beside it pops.
-   Also writes the time the line starts at, and the last-minute count: always the events in the beats on the line. */
+   Also writes the time the line starts at, and the this-minute count: always the events in the beats on the line. */
 class Ekg {
     static WINDOW = 60;                     // seconds on the line
     static POLL = 60000;

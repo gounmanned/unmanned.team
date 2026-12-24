@@ -1,5 +1,6 @@
 #signal-sidebar {
   --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
+  --avatar-surface: var(--surface);   /* logos keep the page's background in the war room */
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -82,7 +83,7 @@
       height: 28px;
       border-radius: 50%;
       object-fit: cover;
-      background: var(--surface);
+      background: var(--avatar-surface);
       box-shadow: 0 0 0 1px var(--line);
 
       /* Workspace.agent() adds .is-agent when a source has no logo of its own */
@@ -383,6 +384,107 @@
       width: 32px;
       height: 32px;
       margin: 0 18px 18px 0;
+    }
+  }
+
+  &:not(.is-incident) :is(.war-icon, .war-title, .war-clock) { display: none; }
+
+  /* War room: signal.js adds .is-incident while the signal is an active incident */
+  &.is-incident {
+    --war-red: #b80f1c;
+
+    .signal-banner {
+      --text-body: #fff;
+      --text-faint: rgb(255 255 255 / 0.85);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "icon title clock"
+        "icon name  clock"
+        "calc calc  calc";
+      gap: 0 14px;
+      height: auto;
+      padding: 16px 18px;
+      border: none;
+      background: var(--war-red);
+    }
+
+    .war-icon {
+      grid-area: icon;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 32px;
+      color: var(--war-red);
+    }
+
+    .war-title {
+      grid-area: title;
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      color: #fff;
+    }
+
+    .banner-label {
+      grid-area: name;
+      font-weight: 500;
+    }
+
+    .war-clock {
+      grid-area: clock;
+      display: grid;
+      justify-items: end;
+      font-size: 12px;
+      white-space: nowrap;
+      color: var(--text-faint);
+
+      b {
+        font-size: 24px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+        color: #fff;
+      }
+    }
+
+    .banner-calc {
+      grid-area: calc;
+      margin: 16px -18px -16px;
+      padding: 9px 18px;
+      background: rgb(0 0 0 / 0.2);
+    }
+
+    /* Risk colors don't read on red */
+    .calc-item { --level: #fff; }
+
+    .thread, .composer {
+      --surface: #000;
+      --surface-alt: #1c1c1c;
+      --text-body: #f5f5f5;
+      --text-faint: #a3a3a3;
+      --line: #2e2e2e;
+      --brand: #d4d4d4;
+      --risk-high: #ff6b61;
+      color-scheme: dark;
+      scrollbar-color: #404040 transparent;
+      background: var(--surface);   /* here, not on the sidebar: site-sidebar paints its own panel over that */
+      color: var(--text-body);
+    }
+
+    .thread, pre { scrollbar-width: thin; }
+
+    .choice:first-child {
+      border-color: var(--war-red);
+      background: var(--war-red);
+      color: #fff;
+
+      &:hover { background: #d01826; }
     }
   }
 

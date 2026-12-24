@@ -5,6 +5,7 @@ class SignalSidebar {
     static NEXT = { R1: "Investigate", R2: "Fix" };   // handed to the agent; signal.css makes the first primary
     static CLOSE = { CH: "Resolve", CR: "Accept risk" };
     static CLOSED_AS = { CH: "resolved", CR: "accepted risk", CV: "auto-closed" };
+    static INCIDENT = "OR";
     static POLL = 3750;
 
     static isOpen = (status) => !status.startsWith("C");
@@ -20,6 +21,7 @@ class SignalSidebar {
         this.label = find("signal-label");
         this.calc = find("signal-calc");
         this.factors = { impact: find("signal-impact"), probability: find("signal-probability"), risk: find("signal-risk") };
+        this.elapsed = find("war-elapsed");
         this.updates = find("updates");
         this.turn = find("next-turn");
         this.prompt = find("next-turn-prompt");
@@ -42,6 +44,7 @@ class SignalSidebar {
     }
 
     reset() {
+        this.incident = false;
         this.updates.replaceChildren();
         this.form.reset();
     }
@@ -73,8 +76,30 @@ class SignalSidebar {
         this.sidebar.classList.toggle("is-new", isNew);
         this.label.textContent = this.label.title = isNew ? "New signal" : this.signal.name || "Signal";
         this.response.placeholder = isNew ? "What happened, where, and what needs to be done?" : "Add context";
+        this.renderWarRoom();
         this.renderRisk();
         this.renderTurn();
+    }
+
+    // An incident handed to the agent moves to R*, but it's still an incident: stay in the war room until it leaves R*
+    renderWarRoom() {
+        const { status, created } = this.signal;
+        this.incident = status === SignalSidebar.INCIDENT || (this.incident && status.startsWith("R"));
+        this.sidebar.classList.toggle("is-incident", this.incident);
+
+        clearInterval(this.clock);
+        if (!this.incident) return;
+
+        const tick = () => (this.elapsed.textContent = SignalSidebar.duration(Date.now() - new Date(created)));
+        this.clock = setInterval(tick, 1000);
+        tick();
+    }
+
+    static duration(ms) {
+        const elapsed = Math.max(0, ms) || 0;   // 0 if created is missing or in the future
+        const days = Math.floor(elapsed / 86400000);
+        const clock = new Date(elapsed).toISOString().slice(11, 19);
+        return days ? `${days}d ${clock}` : clock;
     }
 
     renderRisk() {

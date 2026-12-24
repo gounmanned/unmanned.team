@@ -1,25 +1,39 @@
-/* The dashboard for one account: header counts, the console (day counts and EKG) and the signal table.
+/* The dashboard for one account: header counts, the console (mode, event counts and EKG) and the signal table.
    Other screens open from buttons that workspace.js binds by id (open-*-rollup, open-*-sidebar). */
 class TenantScreen {
-    static COUNTS = '.setup-chip-count, #identity-count, #day-count, #signals-count';
+    static COUNTS = '.setup-chip-count, #identity-count, #day-count';
 
     constructor(state) {
         this.state = state;
         this.api = state.api;
         this.run = 0;
+        this.incident = null;   // unknown until the table has loaded
         this.screen = document.getElementById('tenant-screen');
         this.onboarding = new Onboarding();
         this.table = new Table(state, document.getElementById('signal-section'), open => this.alarm(open));
         this.ekg = new Ekg(this.api, () => this.reload(), status => this.health(status));
+
+        this.renderMode();
     }
 
     health(status) {
         document.getElementById('overview').dataset.health = status;
     }
 
-    // tenant.css turns the header and console red
     alarm(on) {
-        this.screen.classList.toggle('is-incident', on);
+        this.incident = on;
+        this.renderMode();
+    }
+
+    renderMode() {
+        const { name, label, reason, pending } = Workspace.mode({ incident: this.incident, checked: this.incident !== null });
+
+        this.screen.dataset.mode = name;
+        document.getElementById('mode-label').classList.toggle('is-pending', pending);
+        Object.entries({ 'mode-label': label, 'mode-reason': reason }).forEach(([id, text]) => {
+            const el = document.getElementById(id);
+            if (el.textContent !== text) el.textContent = text;   // a rewrite could be announced again
+        });
     }
 
     async refresh() {
@@ -42,7 +56,7 @@ class TenantScreen {
         this.api.reset();
         this.ekg.stop();
         this.health('connecting');
-        this.alarm(false);
+        this.alarm(null);
         document.querySelector('.setup-seg').dataset.state = 'loading';
         document.querySelectorAll(TenantScreen.COUNTS).forEach(el => el.classList.add('is-pending'));
         this.table.reset();
@@ -54,12 +68,12 @@ class TenantScreen {
         if (!this.ekg.running) this.ekg.start();
 
         this.inventory = this.api.inventory.list();
-        const midnight = new Date().setHours(0, 0, 0, 0);   // in the viewer's time zone
+        const midnight = new Date();
+        midnight.setHours(0, 0, 0, 0);
 
         await Promise.all([
-            this.count('#day-count', this.api.audit.estimate(new Date(midnight).toISOString()).catch(() => null), total => total ?? null),
-            // The table's reload is what fills state.signals
-            this.count('#signals-count', this.table.reload(), () => this.signals(midnight)),
+            this.count('#day-count', this.api.audit.estimate(midnight.toISOString()).catch(() => null), total => total ?? null),
+            this.table.reload(),
             // chip() writes the count itself; this only clears the shimmer
             this.count('.setup-chip-count', this.api.sources.list(), sources => void SourceSidebar.chip(SourceSidebar.count(sources))),
             this.count('#identity-count', this.inventory, assets => {
@@ -67,12 +81,6 @@ class TenantScreen {
                 return assets && new Set(assets.map(a => a.asset.toLowerCase())).size;
             }),
         ]);
-    }
-
-    // Signals created since a time, not older ones seen again
-    signals(since) {
-        const signals = Object.values(this.state.signals[this.state.account()] ?? {});
-        return signals.filter(signal => Workspace.time(signal.created) >= since).length;
     }
 
     // A null tally keeps the count pending; undefined leaves its text alone
@@ -140,7 +148,7 @@ class Ekg {
         clearInterval(this.timer);
         cancelAnimationFrame(this.frame);
         this.timer = null;
-        this.primed = false;   // true once a poll has answered
+        this.primed = false;
         this.minute = null;
         this.count = null;
         this.slots.clear();
@@ -217,7 +225,7 @@ class Ekg {
 
         let d = `M${pt(-w, base)}`;
         let count = 0;
-        let newest = Infinity;   // seconds since the newest beat
+        let newest = Infinity;
 
         for (let t = Math.floor(start); t < cursor; t++) {
             const events = this.slots.get(t);

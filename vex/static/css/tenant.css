@@ -2,7 +2,8 @@
   --header-h: 52px;   /* site-header's own height (components.js) */
 }
 
-/* Redefining the theme tokens recolors everything inside, with no special cases */
+/* Redefining the theme tokens recolors everything inside, with no special cases.
+   Screens don't share styles, so managed.css repeats these colors: change both */
 #overview, .header-stats {
   --surface: #000;
   --surface-alt: #1a1a1a;
@@ -12,8 +13,7 @@
   color-scheme: dark;
 }
 
-/* Red while the account has an incident */
-body:has(#tenant-screen.is-incident) :is(#overview, .header-stats) {
+body:has(#tenant-screen[data-mode="warroom"]) :is(#overview, .header-stats) {
   --surface: #860f15;
   --surface-alt: #a5282d;
   --line: #b34a4a;
@@ -46,7 +46,6 @@ site-header {
   color: var(--text-body);
 }
 
-/* The text links, in the header and at the end of the EKG */
 :is(.setup-link, .ekg-link) {
   all: unset;
   box-sizing: border-box;
@@ -58,7 +57,7 @@ site-header {
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 
-  > :last-child { transition: transform 0.15s; }   /* the chevron */
+  > :last-child { transition: transform 0.15s; }
 
   &:hover { background: var(--surface-alt); color: var(--text-body); }
   &:hover > :last-child { transform: translateX(2px); }
@@ -204,7 +203,6 @@ site-header {
 @keyframes ekg-pop { 30% { transform: scale(1.7); } }
 @keyframes ekg-ring { from { opacity: 0.6; } to { transform: scale(2.8); opacity: 0; } }
 
-/* A count still loading */
 :is(.header-stats, .console-stats) .is-pending {
   min-width: 2.2ch;
   border-radius: 4px;
@@ -218,6 +216,7 @@ site-header {
 }
 
 #day-count.is-pending { min-width: 4ch; }
+#mode-label.is-pending + span { visibility: hidden; }
 
 @keyframes tenant-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
@@ -295,6 +294,7 @@ body:has(.is-settling) .header-stats { visibility: hidden; }
 @media (max-width: 640px) {
   .console { padding-inline: 16px; }
   .console-stats {
+    grid-template-columns: auto repeat(2, minmax(0, 1fr));
     column-gap: 8px;
     b { font-size: 18px; line-height: 22px; }
     span { font-size: 11px; line-height: 14px; }

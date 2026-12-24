@@ -1,10 +1,8 @@
 /* The account switcher: every account the user administers. Opens on login and from the account name in the header.
-   Status codes are listed at the top of table.js. */
+   Signal statuses used here: OR incident, OB advisory. */
 class ManagedRollup {
     static ROWS = '[data-domain], [data-create]';
 
-    static plural = (n, one, many = `${one}s`) => n === 1 ? one : many;
-    static count = (n, one, many) => `${n.toLocaleString()} ${ManagedRollup.plural(n, one, many)}`;
     static shimmer = width => `<i class="shimmer" style="width:${width}px"></i>`;
 
     constructor(state) {
@@ -13,6 +11,7 @@ class ManagedRollup {
 
         const find = id => document.getElementById(id);
         this.head = document.querySelector('.managed-head');
+        this.greeting = document.querySelector('.managed-greeting');
         this.totals = find('managed-totals');
         this.search = find('managed-search');
         this.list = find('managed-accounts');
@@ -20,16 +19,16 @@ class ManagedRollup {
 
         this.members = new Map();     // domain -> admin emails
         this.assets = new Map();      // domain -> { dots, names: identity -> has a dot }
-        this.incidents = new Set();   // signal keys
         this.managing = null;         // domain whose admins are open in the panel
         this.rejected = null;         // last name the backend refused to create
 
-        // Still waiting for accounts, signals and assets
+        // Still waiting for accounts, signals and assets. A failed request leaves its flag on, so nothing shows as clear
         this.loading = true;
         this.scanning = true;
         this.counting = true;
 
         this.listen();
+        this.renderMode(false);
     }
 
     get me() {
@@ -150,12 +149,12 @@ class ManagedRollup {
         this.render();
 
         // Not awaited: the list is usable while these stream in
-        this.loadSignals();
-        this.loadAssets();
+        this.loadSignals().catch(console.error);
+        this.loadAssets().catch(console.error);
     }
 
     async loadSignals() {
-        await this.api.managed.signals(new CustomEvent('signal:managed')).catch(console.error);
+        await this.api.managed.signals(new CustomEvent('signal:managed'));
         this.scanning = false;
         this.schedule();
     }
@@ -214,19 +213,12 @@ class ManagedRollup {
         document.querySelector('site-overlay').click();
     }
 
-    // An incident leaves OR while the agent works on it, but still counts until the backend settles it
-    isIncident(signal) {
-        const key = `${signal.account}:${signal.id}`;
-        if (signal.status === 'OR') this.incidents.add(key);
-        return signal.status === 'OR' || (signal.status.startsWith('R') && this.incidents.has(key));
-    }
-
     stats(domain) {
         const signals = Object.values(this.state.signals[domain] ?? {});
         const { dots = 0, names = new Map() } = this.assets.get(domain) ?? {};
 
         return {
-            incidents: signals.filter(s => this.isIncident(s)).length,
+            incidents: signals.filter(s => s.status === 'OR').length,
             advisories: signals.filter(s => s.status === 'OB').length,
             identities: names.size,
             covered: [...names.values()].filter(Boolean).length,
@@ -249,19 +241,30 @@ class ManagedRollup {
     }
 
     renderHead() {
-        const { plural, shimmer } = ManagedRollup;
+        const { shimmer } = ManagedRollup;
         const stats = [...this.members.keys()].map(domain => this.stats(domain));
         const sum = key => stats.reduce((n, s) => n + s[key], 0);
-        const total = (n, busy, one, many) =>
-            `<span class="total"><b>${busy ? shimmer(18) : n.toLocaleString()}</b>${plural(n, one, many)}</span>`;
+        const total = (n, busy, label) =>
+            `<span class="total"><b>${busy ? shimmer(18) : n.toLocaleString()}</b>${label}</span>`;
 
-        this.head.classList.toggle('is-incident', sum('incidents') > 0);
+        this.renderMode(sum('incidents') > 0);
         this.totals.innerHTML = [
-            total(this.members.size, this.loading, 'account'),
-            total(sum('identities'), this.counting, 'identity', 'identities'),
-            total(sum('dots'), this.counting, 'dot'),
-            total(sum('advisories'), this.scanning, 'advisory', 'advisories'),
+            total(this.members.size, this.loading, 'accounts'),
+            total(sum('identities'), this.counting, 'identities'),
+            total(sum('dots'), this.counting, 'dots'),
+            total(sum('advisories'), this.scanning, 'advisories'),
         ].join('<span class="total-divider"></span>');
+    }
+
+    renderMode(incident) {
+        const { name, label, pending } = Workspace.mode({ incident, checked: !this.scanning });
+        const html = pending ? ManagedRollup.shimmer(48) : label;
+
+        this.head.dataset.mode = name;
+        this.greeting.hidden = !this.loading && !this.members.size;
+        if (html === this.drawnMode) return;   // rewriting it would restart the shimmer
+        this.drawnMode = html;
+        this.greeting.innerHTML = html;
     }
 
     renderList() {
@@ -316,12 +319,12 @@ class ManagedRollup {
 
     row(domain, { incidents, advisories, identities, covered, dots }) {
         const esc = Workspace.esc;
-        const { count, shimmer } = ManagedRollup;
+        const { shimmer } = ManagedRollup;
 
         // Rounded, but never to 0% or 100% unless it's exact
         const share = this.counting || !identities ? 0 : covered / identities * 100;
         const pct = share > 0 && share < 0.5 ? '&lt;1%' : share >= 99.5 && share < 100 ? '&gt;99%' : `${Math.round(share)}%`;
-        const people = count(identities, 'identity', 'identities');
+        const people = `${identities.toLocaleString()} identities`;
 
         const sub = this.counting ? shimmer(120) : [
             incidents && `<b>${incidents.toLocaleString()} active</b>`,
@@ -331,13 +334,13 @@ class ManagedRollup {
 
         const status = advisories ? `<span class="acct-recs"><b>${advisories.toLocaleString()}</b>advisories</span>`
             : incidents ? '<span></span>'
-            : this.scanning ? shimmer(20)   // not all clear until the scan says so
+            : this.scanning ? shimmer(20)
             : '<span class="material-symbols-outlined acct-clear" role="img" aria-label="All clear" title="No threats or advisories">check_circle</span>';
 
         return `
             <li class="acct" data-domain="${esc(domain)}" tabindex="0" aria-selected="${domain === this.managing}">
                 <span class="acct-ring" style="--covered:${share}%"
-                      title="${identities ? `${covered.toLocaleString()} of ${people} dots · ${count(dots, 'dot')}` : ''}">${this.mark(domain)}</span>
+                      title="${identities ? `${covered.toLocaleString()} of ${people} dots · ${dots.toLocaleString()} dots` : ''}">${this.mark(domain)}</span>
                 <div class="acct-main">
                     <span class="acct-name" title="${esc(domain)}">${esc(domain)}</span>
                     <span class="acct-sub">${sub}</span>

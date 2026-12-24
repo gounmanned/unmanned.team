@@ -1,7 +1,6 @@
 class AppState {
     constructor(user) {
         this.user = user;
-        this.delegate;
         this.signals = {};
         this.api = new Api(this);
     }
@@ -33,19 +32,19 @@ class Api {
         this.settings = new SettingsApi(state);
     }
 
-    reset(){
-        this.signals.set("account", this.state.account());
-        this.inventory.set("account", this.state.account());
-        this.managed.set("account", this.state.account());
-        this.audit.set("account", this.state.account());
-        this.file.set("account", this.state.account());
-        this.sources.set("account", this.state.account());
-        this.settings.set("account", this.state.account());
+    reset() {
+        const { state, ...clients } = this;
+        Object.values(clients).forEach(client => client.set('account', state.account()));
     }
 }
 
 class Workspace {
     static #instance;
+
+    static MODES = {
+        normal: { label: 'Secure', reason: 'No open incidents' },
+        warroom: { label: 'War room', reason: 'SOC investigating' },
+    };
 
     async render(code) {
         Workspace.#instance = this;
@@ -109,7 +108,7 @@ class Workspace {
                     await sidebar.reload();
                 });
             });
-        });      
+        });
     }
 
     async reload() {
@@ -120,6 +119,11 @@ class Workspace {
         state.reset();
         document.querySelector('site-header').setAccount(state.account(), `https://www.google.com/s2/favicons?domain=${state.account()}&sz=64`);
         await this.tenant.refresh();
+    }
+
+    static mode({ incident, checked }) {
+        const name = incident ? 'warroom' : 'normal';
+        return { name, ...Workspace.MODES[name], pending: name === 'normal' && !checked };
     }
 
     static avatar(s) {
@@ -154,7 +158,7 @@ class Workspace {
     }
 
     static encode(s) {
-        return Array.from(s).map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');        
+        return Array.from(s).map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
     }
 
     static risk(signal) {

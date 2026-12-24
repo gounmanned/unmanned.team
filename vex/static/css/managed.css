@@ -8,22 +8,21 @@
 
   [hidden] { display: none !important; }
 
-  /* Matches site-header, which it covers. Redefining the tokens recolors everything inside */
+  /* Matches site-header, which it covers. Redefining the tokens recolors everything inside.
+     Screens don't share styles, so tenant.css repeats these colors: change both */
   .managed-head {
     --surface: #000;
     --line: #262626;
     --text-body: #f2f2f0;
     --text-faint: #8b8b88;
-    color-scheme: dark;
 
     flex-shrink: 0;
     display: flex; align-items: center; gap: 24px;
-    height: var(--header-h, 52px); padding: 0 40px;
+    height: 52px; padding: 0 40px;
     background: var(--surface);
     transition: background 0.4s;
 
-    /* Any account has an active incident */
-    &.is-incident {
+    &[data-mode="warroom"] {
       --surface: #860f15;
       --line: #b34a4a;
       --text-body: #fff;
@@ -46,9 +45,11 @@
     background: var(--line);
   }
 
+  .managed-divider:has(+ [hidden]) { display: none; }
+
   .managed-greeting {
     min-width: 0; margin: 0;
-    font-size: 15px; font-weight: 600;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
     color: var(--text-body);
   }
 
@@ -248,7 +249,6 @@
 
   .acct-ghost {
     grid-template-columns: 42px minmax(0, 1fr);
-    cursor: default;
     pointer-events: none;
 
     i {
@@ -379,7 +379,6 @@
     .admin:hover &, &:focus-visible, &[data-armed] { opacity: 1; }
     &:hover { color: var(--threat); }
 
-    /* Clicked once; a second click removes the admin */
     &[data-armed] {
       padding: 0 6px 0 8px;
       background: var(--threat); color: #fff;

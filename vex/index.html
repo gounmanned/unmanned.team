@@ -54,17 +54,17 @@
       <span class="setup-go material-symbols-outlined" aria-hidden="true">chevron_right</span>
     </button>
     <a class="setup-link" href="https://unmanned.team/exp/policy" target="_blank" rel="noopener" title="Open the incident response plan in a new tab" aria-label="Incident response plan (opens in a new tab)">
-      <span>Incident response plan</span>
+      <span>Incident response</span>
       <span class="setup-go material-symbols-outlined" aria-hidden="true">open_in_new</span>
     </a>
   </nav>
 
-  <main class="container loading" id="tenant-screen">
+  <main class="container loading" id="tenant-screen" data-mode="normal">
     <section class="console" id="overview" data-health="connecting" data-state="pending" aria-label="Live overview">
       <div class="console-stats">
+        <div role="status"><b id="mode-label">Secure</b><span id="mode-reason">No open incidents</span></div>
         <div><b id="day-count">0</b><span>Events today</span></div>
         <div><b id="events-count">0</b><span>Events this minute</span></div>
-        <div><b id="signals-count">0</b><span>Signals today</span></div>
       </div>
       <div class="ekg" id="ekg">
         <span class="ekg-start" id="ekg-start"></span>
@@ -96,8 +96,6 @@
     </section>
 
   </main>
-
-  <!-- Rollups -->
 
   <site-rollup id="managed-screen">
     <header class="managed-head">
@@ -195,8 +193,6 @@
       </div>
     </div>
   </site-rollup>
-
-  <!-- Sidebars -->
 
   <site-sidebar id="signal-sidebar">
     <header class="signal-banner">

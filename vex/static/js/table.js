@@ -27,12 +27,11 @@ class Table {
         this.state = state;
         this.api = state.api;
         this.root = root;
-        this.onIncident = onIncident;   // told on every render whether an incident is open
+        this.onIncident = onIncident;   // told on every render, once loaded, whether an incident is open
 
         this.run = 0;               // bumped by reset(), so loads for the previous account are dropped
-        this.pending = new Set();   // lanes still loading
+        this.pending = new Set();   // lanes
         this.signals = new Map();
-        this.incidents = new Set();
         this.findings = new Map();
         this.moves = new Map();
         this.drawn = {};
@@ -175,7 +174,6 @@ class Table {
     // Called from outside: reset() when the account changes, reload() after that and every minute
     reset() {
         this.run++;
-        this.incidents.clear();
         this.findings.clear();
         this.drawn = {};
         this.revealed = false;
@@ -256,15 +254,6 @@ class Table {
         }
     }
 
-    // An incident leaves OR while the agent works on it, but stays pinned until the backend settles it
-    isIncident(signal) {
-        const key = Table.key(signal);
-        const pinned = signal.status === 'OR' || (signal.status.startsWith('R') && this.incidents.has(key));
-
-        this.incidents[pinned ? 'add' : 'delete'](key);
-        return pinned;
-    }
-
     static isThisMonth(signal) {
         const now = new Date();
         const date = new Date(Workspace.time(signal.updated));
@@ -305,8 +294,8 @@ class Table {
         const risk = s => Workspace.risk(s)?.risk.value ?? -1;
         const newest = (a, b) => Workspace.time(b.updated) - Workspace.time(a.updated);
 
-        const incidents = signals.filter(s => this.isIncident(s));
-        const advisories = signals.filter(s => /^(OB|R)/.test(s.status) && !incidents.includes(s));
+        const incidents = signals.filter(s => s.status === 'OR');
+        const advisories = signals.filter(s => /^(OB|R)/.test(s.status));
         const closed = signals.filter(s => s.status.startsWith('C') && Table.isThisMonth(s)).sort(newest);
 
         return {
@@ -380,9 +369,7 @@ class Table {
         try {
             const json = JSON.parse(value);
             if (json && typeof json === 'object') return json.description ?? '';
-        } catch {
-            // not JSON
-        }
+        } catch {}
 
         const { content } = Object.assign(document.createElement('template'), { innerHTML: Markdown.parse(value ?? '') });
         return (content.querySelector('p') ?? content).textContent.trim();
@@ -424,7 +411,6 @@ class Table {
 
     incident(signal, index, total) {
         const esc = Workspace.esc;
-        const working = { R1: 'Investigating…', R2: 'Fixing…' }[signal.status];
         const brief = Table.brief(this.findings.get(Table.key(signal))?.text) || Table.brief(signal.value);
 
         return `
@@ -439,15 +425,14 @@ class Table {
                             ${signal.asset ? `<span>${esc(signal.asset)}</span>` : ''}
                             <span>started <span data-ago="${esc(signal.created)}" title="${Workspace.date(signal.created, true)}"></span></span>
                             ${Table.mitre(signal)}
-                            ${working ? `<span class="inc-working">${working}</span>` : ''}
                         </p>
                     </div>
                 </header>
                 ${brief ? `<p class="inc-brief">${esc(brief)}</p>` : ''}
                 <div class="inc-actions">
                     <button type="button" class="is-primary">Review incident</button>
-                    <button type="button" data-status="CR" ${working ? 'disabled' : ''}>Accept risk</button>
-                    <button type="button" data-status="CH" ${working ? 'disabled' : ''}>Issue resolved</button>
+                    <button type="button" data-status="CR">Accept risk</button>
+                    <button type="button" data-status="CH">Issue resolved</button>
                 </div>
             </li>`;
     }

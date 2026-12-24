@@ -31,7 +31,7 @@ class SignalSidebar {
         this.response = find("response");
         this.asset = find("signal-asset");
         this.source = find("signal-source");
-        this.due = find("signal-due");
+        this.status = find("signal-status");
 
         document.addEventListener("signal:open", ({ detail }) => this.open(detail));
         document.addEventListener("signal:latest", ({ signal }) => this.sync(signal));
@@ -200,15 +200,13 @@ class SignalSidebar {
 
     async create() {
         if (!this.asset.reportValidity()) return;
-        const due = this.due.value;
 
         await SiteSpinner.withLoading(async () => {
             await this.api.signals.create({
-                status: this.signal.status,
+                status: this.status.value,
                 asset: this.asset.value.trim(),
                 source: this.source.value.trim(),
                 value: this.response.value.trim(),
-                ...(due && { due: new Date(due).toISOString() }),
             });
             SignalSidebar.emit("page:reload");
             SignalSidebar.close();

@@ -292,6 +292,7 @@ class Table {
 
     sort(signals) {
         const risk = s => Workspace.risk(s)?.risk.value ?? -1;
+        const working = s => s.status.startsWith('R');
         const newest = (a, b) => Workspace.time(b.updated) - Workspace.time(a.updated);
 
         const incidents = signals.filter(s => s.status === 'OR');
@@ -300,7 +301,7 @@ class Table {
 
         return {
             incidents: incidents.sort((a, b) => risk(b) - risk(a) || Workspace.time(a.created) - Workspace.time(b.created)),
-            advisories: advisories.sort((a, b) => risk(b) - risk(a) || newest(a, b)),
+            advisories: advisories.sort((a, b) => working(b) - working(a) || risk(b) - risk(a) || newest(a, b)),
             accepted: closed.filter(s => s.status === 'CR'),
             resolved: closed.filter(s => s.status !== 'CR'),
         };
@@ -458,12 +459,13 @@ class Table {
         const when = Workspace.date(signal.updated, true);
 
         if (signal.status.startsWith('R')) {
-            return this.row(signal, sub, `<span class="row-working" title="Started ${when}">Working…</span>`, true);
+            const doing = signal.status === 'R1' ? 'Investigating…' : 'Patching…';
+            return this.row(signal, sub, `<span class="row-working" title="Started ${when}">${doing}</span>`, true);
         }
 
         const hours = (Date.now() - Workspace.time(signal.updated)) / Table.HOUR;
         const left = Math.ceil(Table.AUTOCLOSE - hours);
-        const seen = hours < 24 ? 'Detected today' : left > 0 ? `Auto close in ${left}h` : 'Auto closing soon';
+        const seen = hours < 24 ? 'Seen today' : left > 0 ? `Auto close in ${left}h` : 'Auto closing soon';
 
         return this.row(signal, sub, `
             <span class="row-note" title="Last detected ${when}">${seen}</span>

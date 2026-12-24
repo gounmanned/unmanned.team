@@ -22,7 +22,6 @@
       <link rel="stylesheet" href="static/css/source.css?v=${v}">
       <link rel="stylesheet" href="static/css/audit.css?v=${v}">
       <link rel="stylesheet" href="static/css/signal.css?v=${v}">
-      <link rel="stylesheet" href="static/css/testing.css?v=${v}">
     `);
   </script>
   <title>Security Operations Center</title>
@@ -80,7 +79,6 @@
         <h2>Connect your identity provider</h2>
         <p>Sync your people and we'll secure them.</p>
         <button type="button" class="onboard-connect" data-opens="open-source-sidebar">Sync</button>
-        <button type="button" class="onboard-testing" data-opens="open-testing-rollup">Or run a pen test</button>
       </section>
     </template>
 
@@ -88,9 +86,6 @@
       <div class="lane-tools">
         <button type="button" id="open-signal-sidebar">
           <span class="material-symbols-outlined" aria-hidden="true">add</span>Import signal
-        </button>
-        <button type="button" id="open-testing-rollup" title="Run a penetration test against your exposed surface areas">
-          <span class="material-symbols-outlined" aria-hidden="true">directions_run</span>Run pen test
         </button>
       </div>
     </section>
@@ -137,61 +132,6 @@
 
     <div class="audit-cols" aria-hidden="true"><span>Time</span><span>Session</span><span>Group</span><span>Message</span></div>
     <ul class="audit-results" id="audit-results"></ul>
-  </site-rollup>
-
-  <site-rollup id="testing-screen">
-    <div class="testing-shell">
-      <header class="testing-head">
-        <h2>Penetration tests</h2>
-        <p>Unauthenticated tests against your exposed surface areas.</p>
-        <span class="testing-range" id="testing-range"></span>
-      </header>
-
-      <section class="testing-launch">
-        <div class="testing-welcome">
-          <h3>Run your first test</h3>
-          <p>Enter a domain and we'll probe it for unauthenticated ways in.</p>
-        </div>
-        <form class="testing-form" id="testing-form" autocomplete="off">
-          <div class="testing-field">
-            <span class="material-symbols-outlined" aria-hidden="true">radar</span>
-            <input type="text" id="testing-target" placeholder="Domain to test, like example.com" aria-label="Domain to test" inputmode="url" enterkeyhint="go"
-                   spellcheck="false" autocapitalize="off" aria-describedby="testing-error">
-            <button type="submit" class="testing-run" id="testing-run">Launch</button>
-          </div>
-          <p class="testing-error" id="testing-error" role="alert"></p>
-        </form>
-      </section>
-
-      <div class="testing-body">
-        <aside class="testing-aside" aria-label="Tests">
-          <ol class="testing-sessions" id="testing-sessions"></ol>
-        </aside>
-
-        <section class="testing-main">
-          <div class="testing-detail" id="testing-detail" hidden>
-            <header class="testing-detail-head">
-              <div class="testing-detail-name">
-                <h3>Penetration test</h3>
-                <p class="testing-facts" id="testing-facts"></p>
-              </div>
-              <div class="testing-detail-run">
-                <b id="testing-elapsed"></b>
-                <span id="testing-count"></span>
-              </div>
-            </header>
-            <canvas class="testing-scope" id="testing-scope" aria-hidden="true"></canvas>
-            <div class="testing-trace" id="testing-trace" tabindex="0" aria-label="Steps">
-              <div class="testing-steps" id="testing-steps"></div>
-              <p class="testing-tail">
-                <span class="testing-node"></span>
-                <span id="testing-tail-text"></span>
-              </p>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
   </site-rollup>
 
   <site-sidebar id="signal-sidebar">
@@ -291,7 +231,6 @@
     <script src="static/js/sidebars/identity.js?v=${v}"><\/script>
     <script src="static/js/rollups/managed.js?v=${v}"><\/script>
     <script src="static/js/rollups/audit.js?v=${v}"><\/script>
-    <script src="static/js/rollups/testing.js?v=${v}"><\/script>
   `);
 </script>
 

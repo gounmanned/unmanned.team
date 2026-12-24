@@ -255,15 +255,6 @@ class InventoryApi extends Gateway {
     }
 
     /**
-     * Run an immediate pentest or red team action against an asset.
-     * @param {string} asset - Asset name to scan.
-     * @returns {Promise<Lease>}
-     */
-    async scan(asset) {
-        return await this.call("POST", `asset/${encodeURIComponent(asset)}`, {});
-    }
-
-    /**
      * Permanently delete an asset.
      * @param {string} asset - Asset key.
      * @returns {Promise<null>}

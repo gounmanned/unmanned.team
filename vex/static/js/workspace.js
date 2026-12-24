@@ -56,7 +56,6 @@ class Workspace {
                 this.rollups = {
                     managed: new ManagedRollup(state),
                     audit: new AuditRollup(state),
-                    testing: new TestingRollup(state),
                 };
 
                 this.sidebars = {

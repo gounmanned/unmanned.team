@@ -1,6 +1,6 @@
 /* The signal table: incidents pinned on top, everything else in tabs. Built inside #signal-section.
    Signal statuses, set by the backend or by PATCH:
-     OR incident    OB advisory    R1 agent investigating    R2 agent fixing
+     OR incident    OB advisory    R1 agent investigating    R2 agent patching
      CH closed by a human    CV auto-closed    CR risk accepted
    The backend moves a signal out of R* when the agent finishes. */
 class Table {
@@ -470,7 +470,7 @@ class Table {
         return this.row(signal, sub, `
             <span class="row-note" title="Last detected ${when}">${seen}</span>
             <div class="row-actions">
-                ${Table.action('R2', 'medical_services', 'Fix')}
+                ${Table.action('R2', 'medical_services', 'Patch')}
                 ${Table.action('CR', 'shield', 'Accept risk')}
                 ${Table.action('CH', 'check', 'Issue resolved')}
             </div>`);

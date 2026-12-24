@@ -2,7 +2,7 @@
    Opens itself on 'signal:open' (detail: { account, id }), or blank from "Import signal", where workspace.js calls reload().
    Status codes are listed at the top of table.js. */
 class SignalSidebar {
-    static NEXT = { R1: "Investigate", R2: "Fix" };   // handed to the agent; signal.css makes the first primary
+    static NEXT = { R1: "Investigate", R2: "Patch" };   // handed to the agent; signal.css makes the first primary
     static CLOSE = { CH: "Resolve", CR: "Accept risk" };
     static CLOSED_AS = { CH: "resolved", CR: "accepted risk", CV: "auto-closed" };
     static INCIDENT = "OR";

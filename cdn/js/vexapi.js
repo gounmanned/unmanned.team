@@ -351,14 +351,6 @@ class AuditApi extends Gateway {
     async estimate(start = new Date(Date.now() - 1 * 864e5).toISOString(), end = new Date().toISOString()) {
         return this.call("GET", `audit/estimate?start=${start}&end=${end}`);
     }
-
-    /**
-     * Return an array of offensive security test sessions, sorted newest first.
-     * @returns {Promise<Lease[]>}
-     */
-    async sessions() {
-        return this.call("GET", "audit/session");
-    }
 }
 
 class SettingsApi extends Gateway {

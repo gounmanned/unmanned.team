@@ -406,7 +406,7 @@ Every 24 hours. We go through open advisories and close the ones that no longer 
 
 - We do the daily work. Monitoring, incident response and regular checks are what most frameworks ask for. They’re already running for you.
 - We keep the record. Every signal we raise and every action we take is written down, so there’s something to show an auditor.
-- You see what’s left. The Unmanned app has the full CMMC checklist, with who owns each item and the evidence for it.
+- You see what’s left. The list below shows who does what for every objective, so you know what’s yours.
 
 ### Incident response (IR) {#cmmc-incident-response}
 

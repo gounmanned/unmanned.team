@@ -465,7 +465,7 @@ class Table {
 
         const hours = (Date.now() - Workspace.time(signal.updated)) / Table.HOUR;
         const left = Math.ceil(Table.AUTOCLOSE - hours);
-        const seen = hours < 24 ? 'Seen today' : left > 0 ? `Auto close in ${left}h` : 'Auto closing soon';
+        const seen = hours < 24 ? 'Seen today' : left > 0 ? `Auto closing in ${left}h` : 'Auto closing soon';
 
         return this.row(signal, sub, `
             <span class="row-note" title="Last detected ${when}">${seen}</span>

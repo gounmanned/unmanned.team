@@ -343,12 +343,22 @@ class AuditApi extends Gateway {
     /**
      * Return an array of the last 250 event log matches for a search string and optional date range.
      * @param {string} [query=""]
-     * @param {string} [start] - RFC3339 timestamp, defaults to 30 days ago.
+     * @param {string} [start] - RFC3339 timestamp, defaults to 1 day ago.
      * @param {string} [end] - RFC3339 timestamp, defaults to now.
      * @returns {Promise<AuditEvent[]>}
      */
-    async search(query = "", start = new Date(Date.now() - 30 * 864e5).toISOString(), end = new Date().toISOString()) {
-        return this.call("GET", `audit?q=${encodeURIComponent(query)}&start=${start}&end=${end}`);
+    async search(query = "", start = new Date(Date.now() - 1 * 864e5).toISOString(), end = new Date().toISOString()) {
+        return this.call("GET", `audit/search?q=${encodeURIComponent(query)}&start=${start}&end=${end}`);
+    }
+    
+    /**
+     * Return a dict of {timestamp: count} of logs per hour between the start and end 
+     * @param {string} [start] - RFC3339 timestamp, defaults to 1 day ago.
+     * @param {string} [end] - RFC3339 timestamp, defaults to now.
+     * @returns {Promise<integer>}
+     */
+    async estimate(start = new Date(Date.now() - 1 * 864e5).toISOString(), end = new Date().toISOString()) {
+        return this.call("GET", `audit/estimate?start=${start}&end=${end}`);
     }
 
     /**
@@ -426,43 +436,6 @@ class FileApi extends Gateway {
      */
     async add(file) {
         await this.upload(`file/${this.root}?name=${file.name}`, file);
-    }
-}
-
-class ComplianceApi extends Gateway {
-    constructor(){
-        super();
-    }
-
-    /**
-     * Return an array of compliance controls with their assigned owners and evidence.
-     * @param {string} framework
-     * @returns {Promise<Control[]>}
-     */
-    async get(framework) {
-        return this.call("GET", `compliance/${framework}`);
-    }
-
-    /**
-     * Save a policy to your account with its owner and evidence.
-     * @param {string} framework
-     * @param {string} id - Objective ID.
-     * @param {string} owner
-     * @param {string} evidence
-     * @returns {Promise<null>}
-     */
-    async put(framework, id, owner, evidence) {
-        return this.call("POST", `compliance/${framework}/${encodeURIComponent(id)}`, { source: owner, value: evidence });
-    }
-
-    /**
-     * Remove a policy from your account.
-     * @param {string} framework
-     * @param {string} objectiveID
-     * @returns {Promise<null>}
-     */
-    async remove(framework, objectiveID) {
-        return this.call("DELETE", `compliance/${framework}/${encodeURIComponent(objectiveID)}`);
     }
 }
 

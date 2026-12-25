@@ -17,7 +17,7 @@ class ManagedRollup {
         this.panel = find('managed-detail');
 
         this.members = new Map();     // domain -> admin emails
-        this.assets = new Map();      // domain -> { dots, names: identity -> has a dot }
+        this.assets = new Map();      // domain -> identity names
         this.managing = null;         // domain whose admins are open in the panel
         this.rejected = null;         // last name the backend refused to create
 
@@ -53,15 +53,11 @@ class ManagedRollup {
             }, 600);
         });
 
-        // An identity can have several assets, and is covered once any of them runs a dot
-        document.addEventListener('managed:asset', ({ asset: { account, asset, metadata } }) => {
-            const counts = this.assets.get(account) ?? { dots: 0, names: new Map() };
-            const dot = !!metadata?.runtime;
-            const name = asset.toLowerCase();
-
-            counts.names.set(name, counts.names.get(name) || dot);
-            if (dot) counts.dots++;
-            this.assets.set(account, counts);
+        // An identity can have several assets, and is counted once
+        document.addEventListener('managed:asset', ({ asset: { account, asset } }) => {
+            const names = this.assets.get(account) ?? new Set();
+            names.add(asset.toLowerCase());
+            this.assets.set(account, names);
         });
 
         document.addEventListener('keydown', (e) => {
@@ -213,14 +209,11 @@ class ManagedRollup {
 
     stats(domain) {
         const signals = Object.values(this.state.signals[domain] ?? {});
-        const { dots = 0, names = new Map() } = this.assets.get(domain) ?? {};
 
         return {
             incidents: signals.filter(s => s.status === 'OR').length,
             advisories: signals.filter(s => s.status === 'OB').length,
-            identities: names.size,
-            covered: [...names.values()].filter(Boolean).length,
-            dots,
+            identities: this.assets.get(domain)?.size ?? 0,
         };
     }
 
@@ -249,7 +242,6 @@ class ManagedRollup {
         this.totals.innerHTML = [
             total(this.members.size, this.loading, 'accounts'),
             total(sum('identities'), this.counting, 'identities'),
-            total(sum('dots'), this.counting, 'dots'),
             total(sum('advisories'), this.scanning, 'advisories'),
         ].join('<span class="total-divider"></span>');
     }
@@ -304,19 +296,13 @@ class ManagedRollup {
         this.panel.innerHTML = this.managing ? this.adminPanel(this.managing) : '';
     }
 
-    row(domain, { incidents, advisories, identities, covered, dots }) {
+    row(domain, { incidents, advisories, identities }) {
         const esc = Workspace.esc;
         const { shimmer } = ManagedRollup;
 
-        // Rounded, but never to 0% or 100% unless it's exact
-        const share = this.counting || !identities ? 0 : covered / identities * 100;
-        const pct = share > 0 && share < 0.5 ? '&lt;1%' : share >= 99.5 && share < 100 ? '&gt;99%' : `${Math.round(share)}%`;
-        const people = `${identities.toLocaleString()} identities`;
-
         const sub = [
             incidents && '<b>War room open</b>',
-            this.counting ? shimmer(120) : people,
-            !this.counting && identities && !incidents && `${pct} dots`,
+            this.counting ? shimmer(80) : `${identities.toLocaleString()} identities`,
         ].filter(Boolean).join(' · ');
 
         const status = advisories ? `<span class="acct-recs"><b>${advisories.toLocaleString()}</b>advisories</span>`
@@ -326,8 +312,7 @@ class ManagedRollup {
 
         return `
             <li class="acct" data-domain="${esc(domain)}" tabindex="0" aria-selected="${domain === this.managing}">
-                <span class="acct-ring" style="--covered:${share}%"
-                      title="${identities ? `${covered.toLocaleString()} of ${people} dots · ${dots.toLocaleString()} dots` : ''}">${this.mark(domain)}</span>
+                ${this.mark(domain)}
                 <div class="acct-main">
                     <span class="acct-name" title="${esc(domain)}">${esc(domain)}</span>
                     <span class="acct-sub">${sub}</span>

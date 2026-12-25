@@ -1,39 +1,20 @@
-/* The dashboard for one account: header counts, the console (mode, event counts and EKG) and the signal table.
+/* The dashboard for one account: header counts, the console (event counts, response team, EKG) and the signal table.
    Other screens open from buttons that workspace.js binds by id (open-*-rollup, open-*-sidebar). */
 class TenantScreen {
-    static COUNTS = '.setup-chip-count, #identity-count, #day-count';
+    static COUNTS = '.setup-chip-count, #identity-count, #month-count, #day-count';
 
     constructor(state) {
         this.state = state;
         this.api = state.api;
-        this.run = 0;
-        this.incident = null;   // unknown until the table has loaded
+        this.run = 0;   // bumped on reset, so late replies for the last account are dropped
+
         this.screen = document.getElementById('tenant-screen');
+        this.overview = document.getElementById('overview');
+
+        this.team = new ResponseTeam(this.api);
         this.onboarding = new Onboarding();
-        this.table = new Table(state, document.getElementById('signal-section'), open => this.alarm(open));
+        this.table = new Table(state, document.getElementById('signal-section'), incident => this.alarm(incident));
         this.ekg = new Ekg(this.api, () => this.reload(), status => this.health(status));
-
-        this.renderMode();
-    }
-
-    health(status) {
-        document.getElementById('overview').dataset.health = status;
-    }
-
-    alarm(on) {
-        this.incident = on;
-        this.renderMode();
-    }
-
-    renderMode() {
-        const { name, label, reason, pending } = Workspace.mode({ incident: this.incident, checked: this.incident !== null });
-
-        this.screen.dataset.mode = name;
-        document.getElementById('mode-label').classList.toggle('is-pending', pending);
-        Object.entries({ 'mode-label': label, 'mode-reason': reason }).forEach(([id, text]) => {
-            const el = document.getElementById(id);
-            if (el.textContent !== text) el.textContent = text;   // a rewrite could be announced again
-        });
     }
 
     async refresh() {
@@ -43,7 +24,7 @@ class TenantScreen {
         if (!account) return;
 
         const run = this.run;
-        const loaded = this.reload();
+        const loaded = Promise.all([this.reload(), this.team.load(account)]);
 
         await SiteSpinner.withLoading(() => Promise.allSettled([this.inventory]));
         if (run === this.run) this.screen.classList.remove('is-settling');
@@ -53,28 +34,34 @@ class TenantScreen {
 
     reset() {
         this.run++;
+        this.pastUntil = null;
         this.api.reset();
+
         this.ekg.stop();
+        this.team.reset();
+        this.table.reset();
+        this.onboarding.reset();
+
         this.health('connecting');
         this.alarm(null);
         document.querySelector('.setup-seg').dataset.state = 'loading';
         document.querySelectorAll(TenantScreen.COUNTS).forEach(el => el.classList.add('is-pending'));
-        this.table.reset();
-        this.onboarding.reset();
     }
 
     async reload() {
         if (!this.state.account()) return;
         if (!this.ekg.running) this.ekg.start();
 
-        this.inventory = this.api.inventory.list();
         const midnight = new Date();
         midnight.setHours(0, 0, 0, 0);
+        const today = this.estimate(midnight);
+        this.inventory = this.api.inventory.list();
 
         await Promise.all([
-            this.count('#day-count', this.api.audit.estimate(midnight.toISOString()).catch(() => null), total => total ?? null),
             this.table.reload(),
-            // chip() writes the count itself; this only clears the shimmer
+            this.count('#month-count', this.month(midnight, today)),
+            this.count('#day-count', today),
+            // chip() writes the count itself
             this.count('.setup-chip-count', this.api.sources.list(), sources => void SourceSidebar.chip(SourceSidebar.count(sources))),
             this.count('#identity-count', this.inventory, assets => {
                 this.onboarding.update(assets);
@@ -83,8 +70,17 @@ class TenantScreen {
         ]);
     }
 
+    health(status) {
+        this.overview.dataset.health = status;
+    }
+
+    // null until the table has loaded
+    alarm(incident) {
+        this.screen.dataset.mode = Workspace.mode({ incident, checked: incident !== null }).name;
+    }
+
     // A null tally keeps the count pending; undefined leaves its text alone
-    async count(selector, request, tally) {
+    async count(selector, request, tally = total => total ?? null) {
         const run = this.run;
         const result = await request;
         if (run !== this.run) return;
@@ -94,18 +90,86 @@ class TenantScreen {
         el.classList.toggle('is-pending', value === null);
         if (value != null) el.textContent = value.toLocaleString();
     }
+
+    // The days before today are fetched once a day: too big a range to estimate every minute
+    async month(midnight, today) {
+        if (this.pastUntil !== midnight.getTime()) {
+            const first = new Date(midnight);
+            first.setDate(1);
+            this.pastUntil = midnight.getTime();
+            this.past = first < midnight ? this.estimate(first, midnight) : 0;
+        }
+
+        const [past, now] = await Promise.all([this.past, today]);
+        if (past == null) this.pastUntil = null;
+        return past == null || now == null ? null : past + now;
+    }
+
+    // Events from the first date to the second, or to now; null if the request fails
+    estimate(...dates) {
+        return this.api.audit.estimate(...dates.map(date => date.toISOString())).catch(() => null);
+    }
 }
 
-/* The heartbeat: one beat per second that had audit events, taller for more, over the last minute. It plays back one
-   minute behind, so each poll's results arrive before they're due. As a beat springs up, the dot beside it pops.
-   Also writes the time the line starts at, and the this-minute count: always the events in the beats on the line. */
+/* The account's admins: faces in the console, emails on hover. */
+class ResponseTeam {
+    static DOMAIN = '@unmanned.team';
+    static FACES = 8;
+
+    constructor(api) {
+        this.api = api;
+        this.run = 0;
+
+        this.faces = document.getElementById('team-faces');
+        this.list = document.getElementById('team-list');
+    }
+
+    reset() {
+        this.run++;
+        this.render([]);
+    }
+
+    async load(account) {
+        const run = this.run;
+        const grants = await this.api.managed.grants().catch(() => null);
+        if (run === this.run) this.render(grants?.[account] ?? []);
+    }
+
+    render(admins) {
+        const sorted = [...admins].sort();
+        const responders = sorted.filter(email => email.endsWith(ResponseTeam.DOMAIN));
+        const customers = sorted.filter(email => !email.endsWith(ResponseTeam.DOMAIN));
+        const shown = [...responders, ...customers].slice(0, ResponseTeam.FACES);
+        const more = sorted.length - shown.length;
+
+        this.faces.innerHTML = shown.map(ResponseTeam.face).join('') + (more ? `<b>+${more}</b>` : '');
+        this.list.innerHTML = ResponseTeam.group('Response team', responders) + ResponseTeam.group('Administrators', customers);
+    }
+
+    static face(email) {
+        return `<img src="${Workspace.esc(Workspace.avatar(email))}" alt="">`;
+    }
+
+    static group(title, emails) {
+        if (!emails.length) return '';
+        const rows = emails.map(email => `<li>${ResponseTeam.face(email)}${Workspace.esc(email)}</li>`);
+        return `<h3>${title}</h3><ul>${rows.join('')}</ul>`;
+    }
+}
+
+/* One beat per second that had audit events, over the last minute, scaled to the busiest second. It plays back behind
+   real time, so each poll's results arrive before their beats are due. Also writes the line's start time and event count. */
 class Ekg {
-    static WINDOW = 60;                     // seconds on the line
-    static POLL = 60000;
+    // All in seconds
+    static WINDOW = 60;
+    static POLL = 60;
+    static DELAY = 65;                      // more than POLL, with time to spare for the request
+    static SPRING = 0.4;
+    static POP = 0.9;                       // over the CSS animations, under the 1s between beats
+
+    static PEAK = 3;                        // a busiest second below this doesn't reach full height
     static PAD = { t: 8, b: 14, r: 8 };     // r: the dot. b: half the height of the text beside it, in tenant.css
     static LEAD = 11;                       // a new beat lands this far left of the dot's center, clear of it
-    static SPRING = 0.4;                    // seconds a beat takes to spring up
-    static POP = 0.9;                       // seconds .is-beat stays on: over the CSS animations, under the 1s between beats
     static CLOCK = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
     constructor(api, onMinute, onHealth) {
@@ -114,7 +178,7 @@ class Ekg {
         this.onHealth = onHealth;
         this.run = 0;
         this.timer = null;
-        this.slots = new Map();   // second: events
+        this.perSecond = new Map();
         this.size = { right: 0, base: 0 };
         this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -125,7 +189,6 @@ class Ekg {
             <path class="ekg-trace"/>
             <circle class="ekg-halo" r="7"/>
             <circle class="ekg-head" r="7"/>`;
-
         this.trace = this.svg.querySelector('.ekg-trace');
         this.dots = this.svg.querySelectorAll('circle');
 
@@ -138,7 +201,7 @@ class Ekg {
 
     start() {
         this.stop();
-        this.timer = setInterval(() => this.poll(), Ekg.POLL);
+        this.timer = setInterval(() => this.poll(), Ekg.POLL * 1000);
         this.poll();
         this.loop();
     }
@@ -149,9 +212,10 @@ class Ekg {
         cancelAnimationFrame(this.frame);
         this.timer = null;
         this.primed = false;
+        this.pollFrom = 0;
         this.minute = null;
         this.count = null;
-        this.slots.clear();
+        this.perSecond.clear();
         this.trace.removeAttribute('d');
         this.clock.textContent = '';
         this.counter.classList.add('is-pending');
@@ -164,29 +228,25 @@ class Ekg {
 
     async poll() {
         const run = this.run;
-        const end = Math.floor(Date.now() / 1000);
-        const start = end - Ekg.WINDOW * 2;
-        const iso = second => new Date(second * 1000).toISOString();
+        const now = Date.now();
+        const end = Math.floor(now / 1000);
+        const oldest = end - Ekg.WINDOW - Ekg.DELAY - 1;
+        const start = Math.max(this.pollFrom, oldest);
 
         try {
-            const logs = await this.api.audit.search('', iso(start), iso(end)) ?? [];
+            const logs = await this.api.audit.search('', new Date(start * 1000).toISOString(), new Date(now).toISOString()) ?? [];
             if (run !== this.run) return;
 
-            const seconds = new Map();
+            for (const second of this.perSecond.keys()) {
+                if (second >= start || second < oldest) this.perSecond.delete(second);
+            }
             for (const log of logs) {
-                const t = Math.floor(Date.parse(log.timestamp) / 1000);
-                seconds.set(t, (seconds.get(t) ?? 0) + 1);
+                const second = Math.floor(Date.parse(log.timestamp) / 1000);
+                this.perSecond.set(second, (this.perSecond.get(second) ?? 0) + 1);
             }
 
-            // Seconds already on the line are kept, so it doesn't rewrite itself
-            const cursor = Math.floor((Date.now() - Ekg.POLL) / 1000);
-            for (let t = start; t < end; t++) {
-                if (t >= cursor || !this.slots.has(t)) this.slots.set(t, seconds.get(t) ?? 0);
-            }
-            for (const t of this.slots.keys()) {
-                if (t < cursor - Ekg.WINDOW) this.slots.delete(t);
-            }
-
+            // Back to the first second the next poll will find undrawn, to catch late events
+            this.pollFrom = end + Ekg.POLL - Ekg.DELAY + 1;
             this.primed = true;
             this.counter.classList.remove('is-pending');
             this.render();
@@ -217,9 +277,10 @@ class Ekg {
         this.tick(Math.floor(now / 60000));
 
         const { right, base } = this.size;
-        const playback = (now - Ekg.POLL) / 1000;
+        const playback = now / 1000 - Ekg.DELAY;
         const cursor = this.still ? Math.floor(playback) : playback;
         const start = cursor - Ekg.WINDOW;
+        const peak = Math.max(Ekg.PEAK, ...this.perSecond.values());
         const w = (right - Ekg.LEAD) / Ekg.WINDOW;
         const pt = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`;
 
@@ -228,7 +289,7 @@ class Ekg {
         let newest = Infinity;
 
         for (let t = Math.floor(start); t < cursor; t++) {
-            const events = this.slots.get(t);
+            const events = this.perSecond.get(t);
             const age = cursor - (t + .75);   // a beat ends three quarters into its second, and is drawn from then on
             if (!events || age < 0 || age >= Ekg.WINDOW) continue;
 
@@ -236,7 +297,7 @@ class Ekg {
             newest = age;
 
             const x = (t - start) * w;
-            const h = (base - Ekg.PAD.t) * Math.max(.3, Math.min(1, events / 3)) * (this.still ? 1 : Ekg.spring(age));
+            const h = (base - Ekg.PAD.t) * Math.max(.3, events / peak) * (this.still ? 1 : Ekg.spring(age));
             d += ` L${pt(x + w * .3, base)} L${pt(x + w * .45, base - h)}`
                + ` L${pt(x + w * .6, base + Math.min(h * .4, 5))} L${pt(x + w * .75, base)}`;
         }
@@ -250,7 +311,7 @@ class Ekg {
         }
     }
 
-    // On each new minute, moves the start time (always two whole minutes back) and reports it, except the first
+    // The line starts WINDOW + DELAY back: about two minutes
     tick(minute) {
         if (minute === this.minute) return;
         const first = this.minute === null;
@@ -259,7 +320,7 @@ class Ekg {
         if (!first) this.onMinute();
     }
 
-    // A beat's height at a given age: 0 to 1, overshooting by about a sixth on the way
+    // 0 to 1, overshooting by about a sixth on the way
     static spring(age) {
         const t = Math.min(age / Ekg.SPRING, 1) - 1;
         return 1 + 3.4 * t ** 3 + 2.4 * t ** 2;

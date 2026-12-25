@@ -24,7 +24,7 @@
       <link rel="stylesheet" href="static/css/signal.css?v=${v}">
     `);
   </script>
-  <title>Security Operations Center</title>
+  <title>Emergency Response Team</title>
 </head>
 <body>
 
@@ -52,23 +52,30 @@
       <span>Identities</span>
       <span class="setup-go material-symbols-outlined" aria-hidden="true">chevron_right</span>
     </button>
-    <a class="setup-link" href="https://unmanned.team/exp/policy" target="_blank" rel="noopener" title="Open the incident response plan in a new tab" aria-label="Incident response plan (opens in a new tab)">
-      <span>Incident response</span>
-      <span class="setup-go material-symbols-outlined" aria-hidden="true">open_in_new</span>
-    </a>
   </nav>
 
   <main class="container loading" id="tenant-screen" data-mode="normal">
-    <section class="console" id="overview" data-health="connecting" data-state="pending" aria-label="Live overview">
-      <div class="console-stats">
-        <div role="status"><b id="mode-label">Secure</b><span id="mode-reason">No open incidents</span></div>
-        <div><b id="day-count">0</b><span>Events today</span></div>
-        <div><b id="events-count">0</b><span>Events this minute</span></div>
+    <section class="console" id="overview" data-health="connecting" aria-label="Live overview">
+      <div class="console-head">
+        <div class="console-events">
+          <span><b id="month-count">0</b> events this month</span>
+          <span><b id="day-count">0</b> today</span>
+          <span><b id="events-count">0</b> this minute</span>
+        </div>
+        <div class="response">
+          <div class="response-team" tabindex="0" role="group" aria-label="Response team">
+            <div class="team-faces" id="team-faces"></div>
+            <div class="team-list" id="team-list"></div>
+          </div>
+          <a class="console-link" href="https://unmanned.team/exp/policy" target="_blank" rel="noopener" title="Cybersecurity Incident Response Plan">
+            Response plan<span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+          </a>
+        </div>
       </div>
-      <div class="ekg" id="ekg">
+      <div class="ekg">
         <span class="ekg-start" id="ekg-start"></span>
         <svg id="ekg-svg" aria-hidden="true"></svg>
-        <button type="button" class="ekg-link" id="open-audit-rollup" title="Tail and search the event log">
+        <button type="button" class="console-link" id="open-audit-rollup" title="Tail and search the event log">
           Watch live<span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
         </button>
       </div>
@@ -220,8 +227,6 @@
     </div>
   </site-sidebar>
 
-</body>
-
 <script src="https://cdn.unmanned.team/js/components.js"></script>
 <script src="https://cdn.unmanned.team/js/cognito.js"></script>
 <script src="https://cdn.unmanned.team/js/vexapi.js"></script>
@@ -245,4 +250,6 @@
     await workspace.render(Cognito.code());
   }
 </script>
+
+</body>
 </html>

@@ -1,6 +1,4 @@
-:root {
-  --header-h: 52px;   /* site-header's own height (components.js) */
-}
+#tenant-screen, .header-stats { --header-h: 52px; }   /* site-header's own height (components.js) */
 
 /* Redefining the theme tokens recolors everything inside, with no special cases.
    Screens don't share styles, so managed.css repeats these colors: change both */
@@ -38,7 +36,7 @@ site-header {
 .header-stats {
   position: fixed;
   top: 0;
-  right: 34px;
+  right: 18px;   /* lines its last chevron up with the console links below */
   z-index: 11;   /* site-header is 10; rollups and sidebars (1000+) still cover it */
   display: flex;
   align-items: center;
@@ -46,7 +44,7 @@ site-header {
   color: var(--text-body);
 }
 
-:is(.setup-link, .ekg-link) {
+:is(.setup-link, .console-link) {
   all: unset;
   box-sizing: border-box;
   flex: none;
@@ -82,6 +80,8 @@ site-header {
     color: var(--text-body);
   }
 
+  [data-state="empty"] b { color: var(--text-faint); }
+
   + .setup-link::before {
     content: '';
     width: 1px;
@@ -89,9 +89,12 @@ site-header {
     margin: 0 6px 0 -12px;
     background: var(--line);
   }
-}
 
-.setup-seg[data-state="empty"] .setup-chip-count { color: var(--text-faint); }
+  @media (max-width: 1180px) {
+    > span:not(.material-symbols-outlined, .setup-seg),
+    .setup-chip-noun { display: none; }
+  }
+}
 
 #tenant-screen {
   position: fixed;
@@ -101,6 +104,8 @@ site-header {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+
+  &:has(> .onboard) #signal-section { display: none; }
 }
 
 #signal-section { padding: 6px 30px 0; }
@@ -111,24 +116,115 @@ site-header {
   padding: calc(var(--header-h) + 18px) 30px 10px;
   background: var(--surface);
   color: var(--text-body);
+
+  @media (max-height: 820px) { padding-top: calc(var(--header-h) + 14px); }
 }
 
-.console-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 176px));
+.console-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 30px;   /* the faces, which load late */
   margin-bottom: 4px;
+}
 
-  div { display: flex; flex-direction: column; align-items: flex-start; }
+/* The negative margin lets the hover fill hang outside while the icon meets the console's edge */
+.console-link {
+  gap: 1px;
+  height: 28px;
+  margin-right: -8px;
+  padding: 0 2px 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-faint);
+
+  .material-symbols-outlined { font-size: 18px; }
+}
+
+.console-events {
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+  font-size: 12.5px;
+  line-height: 18px;
+  white-space: nowrap;
+  color: var(--text-faint);
 
   b {
-    font-size: 24px;
+    display: inline-block;
+    margin-right: 2px;
+    font-size: 15px;
     font-weight: 600;
-    line-height: 28px;
-    letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums;
+    color: var(--text-body);
+  }
+}
+
+.response {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  .console-link { gap: 4px; padding-right: 5px; }
+  .console-link .material-symbols-outlined { font-size: 15px; }
+}
+
+.response-team {
+  position: relative;
+  display: flex;
+  border-radius: 8px;
+  outline: none;
+
+  &:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
+  &:has(.team-faces:empty) { display: none; }
+
+  /* Bridges the gap to the list, so it stays open as the pointer crosses */
+  &::after { content: ''; position: absolute; inset: 100% 0 -8px; }
+
+  img, .team-faces b { width: 30px; height: 30px; border-radius: 50%; }
+  img { background: #dcdcd8; }
+
+  .team-faces {
+    display: flex;
+
+    > * { box-shadow: 0 0 0 2px var(--surface); }
+    > * + * { margin-left: -6px; }
+
+    b {
+      display: grid;
+      place-content: center;
+      background: var(--surface-alt);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-faint);
+    }
   }
 
-  span { font-size: 13px; line-height: 18px; color: var(--text-faint); }
+  .team-list {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 5;
+    visibility: hidden;
+    max-height: calc(100vh - 160px);
+    margin-top: 8px;
+    padding: 8px 18px 8px 12px;
+    overflow-y: auto;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 8px 28px rgb(0 0 0 / 0.3);
+    color: #0b0c0d;
+    opacity: 0;
+    transition: opacity 0.15s, visibility 0.15s;
+
+    h3 { margin: 6px 0 2px; font-size: 12px; font-weight: 500; line-height: 18px; color: #6b6b68; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    ul + h3 { margin-top: 10px; padding-top: 12px; border-top: 1px solid #e8e8e5; }
+    li { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 13px; white-space: nowrap; }
+  }
+
+  &:is(:hover, :focus) .team-list { visibility: visible; opacity: 1; }
 }
 
 .ekg {
@@ -136,27 +232,20 @@ site-header {
   align-items: flex-end;
   gap: 6px;
   height: 54px;
+
+  @media (max-height: 820px) { height: 46px; }
 }
 
-/* Both 28px tall, which centers them on the trace: Ekg.PAD.b is half that */
-.ekg-start, .ekg-link { height: 28px; font-size: 13px; font-weight: 500; }
-
+/* 28px tall like .console-link, which centers both on the trace: Ekg.PAD.b is half that */
 .ekg-start {
+  height: 28px;
   padding-right: 8px;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 28px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--text-faint);
-}
-
-/* The negative margin lets the hover fill hang outside while the chevron meets the console's edge */
-.ekg-link {
-  gap: 1px;
-  margin-right: -8px;
-  padding: 0 2px 0 8px;
-  color: var(--text-body);
-
-  .material-symbols-outlined { font-size: 18px; }
 }
 
 #ekg-svg {
@@ -194,16 +283,16 @@ site-header {
     .ekg-head { animation: var(--breathe), ekg-pop 0.45s ease-out; }
     .ekg-halo { animation: var(--glow), ekg-ring 0.8s ease-out; }
   }
-}
 
-.console[data-health="stale"] #ekg-svg circle { fill: var(--text-faint); animation: none !important; }
+  [data-health="stale"] & circle { fill: var(--text-faint); animation: none !important; }
+}
 
 @keyframes ekg-breathe { 50% { transform: scale(1.12); } }
 @keyframes ekg-glow { 50% { transform: scale(2); opacity: 0.35; } }
 @keyframes ekg-pop { 30% { transform: scale(1.7); } }
 @keyframes ekg-ring { from { opacity: 0.6; } to { transform: scale(2.8); opacity: 0; } }
 
-:is(.header-stats, .console-stats) .is-pending {
+:is(.header-stats, .console-events) .is-pending {
   min-width: 2.2ch;
   border-radius: 4px;
   background: linear-gradient(90deg,
@@ -216,16 +305,14 @@ site-header {
 }
 
 #day-count.is-pending { min-width: 4ch; }
-#mode-label.is-pending + span { visibility: hidden; }
+#month-count.is-pending { min-width: 6ch; }
 
 @keyframes tenant-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 /* Hidden behind the spinner until the inventory answers; the black console stays, its contents wait */
 #tenant-screen.is-settling > :not(.console),
 #tenant-screen.is-settling > .console > *,
-body:has(.is-settling) .header-stats { visibility: hidden; }
-
-#tenant-screen:has(> .onboard) #signal-section { display: none; }
+body:has(#tenant-screen.is-settling) .header-stats { visibility: hidden; }
 
 .onboard {
   flex: 1;
@@ -262,44 +349,6 @@ body:has(.is-settling) .header-stats { visibility: hidden; }
 
   &:hover { background: color-mix(in srgb, var(--text-body) 86%, var(--surface)); }
   &:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-}
-
-.onboard-testing {
-  all: unset;
-  margin-top: 18px;
-  font-size: 13px;
-  color: color-mix(in srgb, var(--text-body) 64%, var(--surface));
-  cursor: pointer;
-
-  &:hover { color: var(--text-body); text-decoration: underline; text-underline-offset: 3px; }
-  &:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
-}
-
-@media (max-height: 820px) {
-  .console { padding-top: calc(var(--header-h) + 14px); }
-  .ekg { height: 46px; }
-}
-
-@media (max-width: 1180px) {
-  .setup-link > span:not(.material-symbols-outlined, .setup-seg),
-  .setup-chip-noun { display: none; }
-}
-
-@media (max-width: 720px) {
-  .header-stats { right: 12px; }
-  .setup-link { padding: 0 4px 0 6px; }
-  .setup-go, .setup-link + .setup-link::before { display: none; }
-}
-
-@media (max-width: 640px) {
-  .console { padding-inline: 16px; }
-  .console-stats {
-    grid-template-columns: auto repeat(2, minmax(0, 1fr));
-    column-gap: 8px;
-    b { font-size: 18px; line-height: 22px; }
-    span { font-size: 11px; line-height: 14px; }
-  }
-  #signal-section { padding: 6px 16px 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

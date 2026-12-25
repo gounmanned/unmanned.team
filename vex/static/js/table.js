@@ -431,7 +431,7 @@ class Table {
                 </header>
                 ${brief ? `<p class="inc-brief">${esc(brief)}</p>` : ''}
                 <div class="inc-actions">
-                    <button type="button" class="is-primary">Review incident</button>
+                    <button type="button" class="is-primary">War room</button>
                     <button type="button" data-status="CR">Accept risk</button>
                     <button type="button" data-status="CH">Issue resolved</button>
                 </div>

@@ -158,8 +158,25 @@
 
   .acct-sub {
     font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--text-faint);
+  }
 
-    b { font-weight: 600; color: var(--threat); }
+  /* managed.js adds a <b> only when a war room is open, which turns this line into the card's banner */
+  .acct:has(.acct-sub b) { min-height: 100px; padding-top: 38px; padding-bottom: 6px; }
+
+  .acct-sub:has(b) {
+    position: absolute; inset: 10px 20px auto;
+    padding: 0 10px; border-radius: 6px;
+    background: #860f15;   /* matches .managed-head in war room mode */
+    font-size: 12px; line-height: 24px; color: #f0c4c1;
+
+    b { font-weight: 600; color: #fff; }
+
+    b::before {
+      content: 'e911_emergency' / '';
+      margin-right: 6px;
+      font: 16px/1 'Material Symbols Outlined'; font-feature-settings: 'liga';
+      vertical-align: -3px;
+    }
   }
 
   .acct-recs {

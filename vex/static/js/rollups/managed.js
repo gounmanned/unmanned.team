@@ -326,10 +326,10 @@ class ManagedRollup {
         const pct = share > 0 && share < 0.5 ? '&lt;1%' : share >= 99.5 && share < 100 ? '&gt;99%' : `${Math.round(share)}%`;
         const people = `${identities.toLocaleString()} identities`;
 
-        const sub = this.counting ? shimmer(120) : [
-            incidents && `<b>${incidents.toLocaleString()} active</b>`,
-            people,
-            identities && !incidents && `${pct} dots`,
+        const sub = [
+            incidents && '<b>War room open</b>',
+            this.counting ? shimmer(120) : people,
+            !this.counting && identities && !incidents && `${pct} dots`,
         ].filter(Boolean).join(' · ');
 
         const status = advisories ? `<span class="acct-recs"><b>${advisories.toLocaleString()}</b>advisories</span>`

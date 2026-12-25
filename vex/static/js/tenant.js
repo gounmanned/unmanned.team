@@ -10,6 +10,7 @@ class TenantScreen {
 
         this.screen = document.getElementById('tenant-screen');
         this.overview = document.getElementById('overview');
+        this.meter = document.getElementById('autoclosed');
 
         this.team = new ResponseTeam(this.api);
         this.onboarding = new Onboarding();
@@ -44,6 +45,8 @@ class TenantScreen {
 
         this.health('connecting');
         this.alarm(false);
+        this.meter.classList.remove('is-ready');
+        this.meter.style.setProperty('--share', '0%');
         document.querySelector('.setup-seg').dataset.state = 'loading';
         document.querySelectorAll(TenantScreen.COUNTS).forEach(el => el.classList.add('is-pending'));
     }
@@ -58,7 +61,7 @@ class TenantScreen {
         this.inventory = this.api.inventory.list();
 
         await Promise.all([
-            this.table.reload(),
+            this.count('#autoclosed b', this.table.reload(), () => this.autoclosed()),
             this.count('#month-count', this.month(midnight, today)),
             this.count('#day-count', today),
             // chip() writes the count itself
@@ -88,6 +91,25 @@ class TenantScreen {
         const el = document.querySelector(selector);
         el.classList.toggle('is-pending', value === null);
         if (value != null) el.textContent = value.toLocaleString();
+    }
+
+    // The share of this month's signals. Rounded, but never to 0% or 100% unless it's exact
+    autoclosed() {
+        const month = new Date();
+        month.setDate(1);
+        month.setHours(0, 0, 0, 0);
+
+        const signals = Object.values(this.state.signals[this.state.account()] ?? {}).filter(s => Workspace.time(s.created) >= month);
+        const closed = signals.filter(s => s.status === 'CV').length;
+        const exact = closed / signals.length * 100;
+        const share = `${exact > 0 && exact < 100 ? Math.min(99, Math.max(1, Math.round(exact))) : exact}%`;
+
+        this.meter.classList.toggle('is-ready', signals.length > 0);
+        if (!signals.length) return;
+
+        this.meter.style.setProperty('--share', share);
+        this.meter.title = `${closed.toLocaleString()} of ${signals.length.toLocaleString()} signals`;
+        return share;
     }
 
     // The days before today are fetched once a day: too big a range to estimate every minute

@@ -89,11 +89,6 @@ site-header {
     margin: 0 6px 0 -12px;
     background: var(--line);
   }
-
-  @media (max-width: 1180px) {
-    > span:not(.material-symbols-outlined, .setup-seg),
-    .setup-chip-noun { display: none; }
-  }
 }
 
 #tenant-screen {
@@ -109,6 +104,32 @@ site-header {
 }
 
 #signal-section { padding: 6px 30px 0; }
+
+/* Registered so the meter can animate as it fills */
+@property --share { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+
+.autoclosed {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 28px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--text-body) 60%, var(--surface));
+  transition: --share 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:not(.is-ready) { visibility: hidden; }
+
+  b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-body); }
+}
+
+/* 20 ticks, one per 5% */
+.autoclosed-meter {
+  width: 77px;
+  height: 10px;
+  background: linear-gradient(90deg, var(--brand) var(--share), color-mix(in srgb, var(--text-body) 22%, transparent) 0);
+  mask: repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 4px);
+}
 
 /* Starts at the top of the screen, to be site-header's background too */
 .console {
@@ -352,5 +373,5 @@ body:has(#tenant-screen.is-settling) .header-stats { visibility: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.console, .header-stats) * { animation: none !important; transition: none !important; }
+  :is(.console, .header-stats) *, .autoclosed { animation: none !important; transition: none !important; }
 }

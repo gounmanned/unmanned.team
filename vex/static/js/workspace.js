@@ -54,11 +54,11 @@ class Workspace {
                 };
 
                 this.sidebars = {
-                    signal: new SignalSidebar(state),
                     source: new SourceSidebar(state),
                     identity: new IdentitySidebar(state),
                 };
 
+                this.signal = new SignalSidebar(state);
                 this.tenant = new TenantScreen(state);
                 this.listen();
                 this.open('managed');

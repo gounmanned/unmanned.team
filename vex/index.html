@@ -40,14 +40,12 @@
   <nav class="header-stats" aria-label="Your SOC">
     <button type="button" class="setup-link" id="open-source-sidebar" title="Connect and manage data sources">
       <span class="setup-seg" data-state="empty">
-        <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
         <b class="setup-chip-count">0</b>
         <span class="setup-chip-noun">Data sources</span>
       </span>
       <span class="setup-go material-symbols-outlined" aria-hidden="true">chevron_right</span>
     </button>
     <button type="button" class="setup-link" id="open-identity-sidebar" title="People and devices your SOC monitors">
-      <span class="material-symbols-outlined" aria-hidden="true">fingerprint</span>
       <b id="identity-count">0</b>
       <span>Identities</span>
       <span class="setup-go material-symbols-outlined" aria-hidden="true">chevron_right</span>
@@ -91,9 +89,10 @@
 
     <section id="signal-section">
       <div class="lane-tools">
-        <button type="button" id="open-signal-sidebar">
-          <span class="material-symbols-outlined" aria-hidden="true">add</span>Import signal
-        </button>
+        <div class="autoclosed" id="autoclosed">
+          <i class="autoclosed-meter"></i>
+          <span><b></b> autoclosed this month</span>
+        </div>
       </div>
     </section>
 
@@ -169,29 +168,8 @@
     </div>
 
     <form class="composer" id="reply-form">
-      <textarea class="composer-input" id="response"></textarea>
-
-      <div class="fields">
-        <div class="field">
-          <label for="signal-asset">Asset</label>
-          <input type="text" id="signal-asset" placeholder="Asset" required />
-        </div>
-        <div class="field">
-          <label for="signal-source">Source</label>
-          <input type="text" id="signal-source" placeholder="Source" />
-        </div>
-        <div class="field">
-          <label for="signal-status">Status</label>
-          <select id="signal-status">
-            <option value="OR">Incident</option>
-            <option value="OB" selected>Advisory</option>
-            <option value="R1">Investigate</option>
-            <option value="CH">Closed</option>
-          </select>
-        </div>
-      </div>
-
-      <button type="button" class="send-btn" id="signal-save">
+      <textarea class="composer-input" id="response" placeholder="Add context" aria-label="Add context" required></textarea>
+      <button class="send-btn" aria-label="Send">
         <span class="material-symbols-outlined">arrow_upward</span>
       </button>
     </form>

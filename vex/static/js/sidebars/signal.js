@@ -1,5 +1,5 @@
 /* The signal sidebar: one signal's thread of updates, then what to do next.
-   Opens itself on 'signal:open' (detail: { account, id }), or blank from "Import signal", where workspace.js calls reload().
+   Opens itself on 'signal:open' (detail: { account, id }).
    Status codes are listed at the top of table.js. */
 class SignalSidebar {
     static NEXT = { R1: "Investigate", R2: "Patch" };   // handed to the agent; signal.css makes the first primary
@@ -29,13 +29,13 @@ class SignalSidebar {
         this.closes = find("next-turn-closes");
         this.form = find("reply-form");
         this.response = find("response");
-        this.asset = find("signal-asset");
-        this.source = find("signal-source");
-        this.status = find("signal-status");
 
         document.addEventListener("signal:open", ({ detail }) => this.open(detail));
         document.addEventListener("signal:latest", ({ signal }) => this.sync(signal));
-        find("signal-save").addEventListener("click", () => (this.signal.id ? this.note() : this.create()));
+        this.form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            this.note();
+        });
         this.turn.addEventListener("click", ({ target }) => {
             const { status, delete: remove } = target.closest("button")?.dataset ?? {};
             if (status) this.decide(status);
@@ -43,26 +43,18 @@ class SignalSidebar {
         });
     }
 
-    reset() {
-        this.incident = false;
-        this.updates.replaceChildren();
-        this.form.reset();
-    }
-
-    reload() {
-        this.reset();
-        this.signal = { id: null, status: "OB" };
-        this.render();
-    }
-
     async open({ account, id }) {
         await SiteSpinner.withLoading(async () => {
             const updates = await this.api.signals.get(id);
-            this.reset();
+            updates.sort((a, b) => new Date(a.updated) - new Date(b.updated));
+
             this.signal = this.state.signals[account][id];
+            this.incident = false;
+            this.updates.replaceChildren();
+            this.form.reset();
             this.render();
             this.add(this.signal, this.signal.created);
-            updates.sort((a, b) => new Date(a.updated) - new Date(b.updated)).forEach((update) => this.add(update));
+            updates.forEach((update) => this.add(update));
 
             this.sidebar.show();
             this.turn.scrollIntoView({ block: "end" });
@@ -71,11 +63,7 @@ class SignalSidebar {
     }
 
     render() {
-        const isNew = !this.signal.id;
-
-        this.sidebar.classList.toggle("is-new", isNew);
-        this.label.textContent = this.label.title = isNew ? "New signal" : this.signal.name || "Signal";
-        this.response.placeholder = isNew ? "What happened, where, and what needs to be done?" : "Add context";
+        this.label.textContent = this.label.title = this.signal.name || "Signal";
         this.renderWarRoom();
         this.renderRisk();
         this.renderTurn();
@@ -96,7 +84,7 @@ class SignalSidebar {
     }
 
     static duration(ms) {
-        const elapsed = Math.max(0, ms) || 0;   // 0 if created is missing or in the future
+        const elapsed = Math.max(0, ms) || 0;
         const days = Math.floor(elapsed / 86400000);
         const clock = new Date(elapsed).toISOString().slice(11, 19);
         return days ? `${days}d ${clock}` : clock;
@@ -198,21 +186,6 @@ class SignalSidebar {
         });
     }
 
-    async create() {
-        if (!this.asset.reportValidity()) return;
-
-        await SiteSpinner.withLoading(async () => {
-            await this.api.signals.create({
-                status: this.status.value,
-                asset: this.asset.value.trim(),
-                source: this.source.value.trim(),
-                value: this.response.value.trim(),
-            });
-            SignalSidebar.emit("page:reload");
-            SignalSidebar.close();
-        });
-    }
-
     async decide(status) {
         await this.note();   // text left in the composer is saved as context first
         if (status.startsWith("R")) return this.ask(status);
@@ -258,7 +231,7 @@ class SignalSidebar {
 
                 updates.slice(seen).forEach((update) => this.add(update));
                 seen = updates.length;
-                this.updates.append(thinking);   // back to the end
+                this.updates.append(thinking);
             }
         } finally {
             if (thinking.isConnected) {

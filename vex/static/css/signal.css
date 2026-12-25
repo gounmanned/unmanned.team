@@ -274,8 +274,6 @@
     }
   }
 
-  .fields { display: none; }
-
   .send-btn {
     grid-area: input;
     z-index: 1;
@@ -297,91 +295,7 @@
     .material-symbols-outlined { font-size: 17px; }
   }
 
-  .composer:has(.composer-input:placeholder-shown) .send-btn { opacity: 0.2; }
-
-  &.is-new {
-    .thread { display: none; }
-
-    .composer {
-      flex: 1;
-      min-height: 0;
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-rows: minmax(0, 1fr) auto;
-      grid-template-areas:
-        "input  input"
-        "fields send";
-      padding: 0;
-    }
-
-    .composer-input {
-      height: auto;
-      padding: 18px;
-      border-bottom: 1px solid var(--line);
-      border-radius: 0;
-      background: none;
-      font-size: 14px;
-
-      &:focus { box-shadow: none; }
-    }
-
-    .fields {
-      grid-area: fields;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px 8px;
-      min-width: 0;
-      padding: 14px 8px 18px 18px;
-    }
-
-    .field {
-      flex: 1 1 120px;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-
-      label {
-        font-size: 10.5px;
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--text-faint);
-      }
-
-      input, select {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        height: 32px;
-        padding: 0 10px;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        outline: none;
-        background: var(--surface);
-        font: inherit;
-        font-size: 12.5px;
-        color: var(--text-body);
-        transition: border-color 0.15s, box-shadow 0.15s;
-
-        &:focus {
-          border-color: var(--text-body);
-          box-shadow: 0 0 0 3px color-mix(in srgb, var(--text-body) 8%, transparent);
-        }
-      }
-
-      select {
-        padding-right: 6px;
-        cursor: pointer;
-      }
-    }
-
-    .send-btn {
-      grid-area: send;
-      width: 32px;
-      height: 32px;
-      margin: 0 18px 18px 0;
-    }
-  }
+  .composer:invalid .send-btn { opacity: 0.2; }
 
   &:not(.is-incident) :is(.war-icon, .war-title, .war-clock) { display: none; }
 

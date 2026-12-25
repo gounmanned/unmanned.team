@@ -11,7 +11,6 @@ class ManagedRollup {
 
         const find = id => document.getElementById(id);
         this.head = document.querySelector('.managed-head');
-        this.greeting = document.querySelector('.managed-greeting');
         this.totals = find('managed-totals');
         this.search = find('managed-search');
         this.list = find('managed-accounts');
@@ -28,7 +27,6 @@ class ManagedRollup {
         this.counting = true;
 
         this.listen();
-        this.renderMode(false);
     }
 
     get me() {
@@ -247,24 +245,13 @@ class ManagedRollup {
         const total = (n, busy, label) =>
             `<span class="total"><b>${busy ? shimmer(18) : n.toLocaleString()}</b>${label}</span>`;
 
-        this.renderMode(sum('incidents') > 0);
+        this.head.dataset.mode = Workspace.mode(sum('incidents') > 0);
         this.totals.innerHTML = [
             total(this.members.size, this.loading, 'accounts'),
             total(sum('identities'), this.counting, 'identities'),
             total(sum('dots'), this.counting, 'dots'),
             total(sum('advisories'), this.scanning, 'advisories'),
         ].join('<span class="total-divider"></span>');
-    }
-
-    renderMode(incident) {
-        const { name, label, pending } = Workspace.mode({ incident, checked: !this.scanning });
-        const html = pending ? ManagedRollup.shimmer(48) : label;
-
-        this.head.dataset.mode = name;
-        this.greeting.hidden = !this.loading && !this.members.size;
-        if (html === this.drawnMode) return;   // rewriting it would restart the shimmer
-        this.drawnMode = html;
-        this.greeting.innerHTML = html;
     }
 
     renderList() {

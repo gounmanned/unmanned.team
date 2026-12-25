@@ -43,7 +43,7 @@ class TenantScreen {
         this.onboarding.reset();
 
         this.health('connecting');
-        this.alarm(null);
+        this.alarm(false);
         document.querySelector('.setup-seg').dataset.state = 'loading';
         document.querySelectorAll(TenantScreen.COUNTS).forEach(el => el.classList.add('is-pending'));
     }
@@ -74,9 +74,8 @@ class TenantScreen {
         this.overview.dataset.health = status;
     }
 
-    // null until the table has loaded
     alarm(incident) {
-        this.screen.dataset.mode = Workspace.mode({ incident, checked: incident !== null }).name;
+        this.screen.dataset.mode = Workspace.mode(incident);
     }
 
     // A null tally keeps the count pending; undefined leaves its text alone
@@ -143,7 +142,7 @@ class ResponseTeam {
         const more = sorted.length - shown.length;
 
         this.faces.innerHTML = shown.map(ResponseTeam.face).join('') + (more ? `<b>+${more}</b>` : '');
-        this.list.innerHTML = ResponseTeam.group('Response team', responders) + ResponseTeam.group('Administrators', customers);
+        this.list.innerHTML = ResponseTeam.group('Response team', responders) + ResponseTeam.group('Security operations', customers);
     }
 
     static face(email) {

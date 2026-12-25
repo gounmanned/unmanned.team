@@ -41,11 +41,6 @@ class Api {
 class Workspace {
     static #instance;
 
-    static MODES = {
-        normal: { label: 'Secure', reason: 'No open incidents' },
-        warroom: { label: 'War room', reason: 'SOC investigating' },
-    };
-
     async render(code) {
         Workspace.#instance = this;
 
@@ -120,9 +115,8 @@ class Workspace {
         await this.tenant.refresh();
     }
 
-    static mode({ incident, checked }) {
-        const name = incident ? 'warroom' : 'normal';
-        return { name, ...Workspace.MODES[name], pending: name === 'normal' && !checked };
+    static mode(incident) {
+        return incident ? 'warroom' : 'normal';
     }
 
     static avatar(s) {

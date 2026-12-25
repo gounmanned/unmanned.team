@@ -39,20 +39,6 @@
     span { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; line-height: 1; }
   }
 
-  .managed-divider, .total-divider {
-    flex-shrink: 0;
-    width: 1px; height: 20px;
-    background: var(--line);
-  }
-
-  .managed-divider:has(+ [hidden]) { display: none; }
-
-  .managed-greeting {
-    min-width: 0; margin: 0;
-    font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-    color: var(--text-body);
-  }
-
   .managed-totals {
     display: flex; align-items: baseline; gap: 28px;
     margin-left: auto;
@@ -67,7 +53,11 @@
     b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-body); }
   }
 
-  .total-divider { align-self: center; height: 14px; margin: 0 -8px; }
+  .total-divider {
+    align-self: center; flex-shrink: 0;
+    width: 1px; height: 14px; margin: 0 -8px;
+    background: var(--line);
+  }
 
   .managed-body {
     display: flex;
@@ -212,7 +202,7 @@
     }
   }
 
-  .managed-greeting, .acct-name, .acct-sub, .panel-title h3, .admin-email {
+  .acct-name, .acct-sub, .panel-title h3, .admin-email {
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
 

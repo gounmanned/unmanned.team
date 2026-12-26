@@ -195,21 +195,12 @@ class InventoryApi extends Gateway {
     }
 
     /**
-     * Return an array of actions associated with an asset.
+     * Return an array of actions run on an asset.
      * @param {string} asset - Asset key.
      * @returns {Promise<Action[]>}
      */
     async get(asset) {
         return await this.call("GET", `asset/${encodeURIComponent(asset)}`);
-    }
-
-    /**
-     * Create a net-new asset object.
-     * @param {{asset: string, source: string}} asset
-     * @returns {Promise<Asset>}
-     */
-    async create(asset) {
-        return await this.call("POST", "asset", asset);
     }
 
     /**
@@ -243,7 +234,7 @@ class InventoryApi extends Gateway {
     }
 
     /**
-     * Permanently delete an asset.
+     * Remove an asset.
      * @param {string} asset - Asset key.
      * @returns {Promise<null>}
      */

@@ -1,161 +1,137 @@
 #sensor-sidebar {
   --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
-  --bad: var(--risk-high, #dc2626);
-  --fill: color-mix(in srgb, var(--text-faint) 9%, transparent);
+  --fill: color-mix(in srgb, var(--text-faint) 11%, transparent);
+  --red: var(--risk-high, #dc2626);
+  --yellow: #eab308;
+  --green: var(--risk-low, #16a34a);
   color: var(--text-body);
 
-  [hidden] { display: none !important; }
-  button { font: inherit; cursor: pointer; }
-  button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
-  ul { margin: 0; padding: 0; list-style: none; }
-
-  /* ── Banner: the title, or the way back from a sensor ─────────── */
-  .sensor-banner {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    height: var(--header-h, 52px);
-    padding: 0 24px;
-    border-bottom: 1px solid var(--line);
-
-    h2 { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; }
-    > .sensor-icon-btn { margin-left: -7px; }
-    > .sensor-quiet { margin-left: auto; }
+  button {
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    &:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+    &:disabled { opacity: 0.5; cursor: default; }
   }
 
-  /* No top padding, so the sticky search sits flush under the banner */
-  #sensor-wrap {
+  /* ── The sentence ─────────────────────────────────────────────── */
+  .sensor-focus {
+    flex-shrink: 0;
+    box-sizing: border-box;
+    min-height: 168px;   /* so the list holds still between picks */
+    padding: 36px 36px 24px;
+    border-bottom: 1px solid var(--line);
+
+    h2 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+    p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--text-faint); }
+    a { color: inherit; }
+
+    ul { max-height: 160px; margin: 12px 0 0; padding: 0; overflow-y: auto; list-style: none; }
+    li { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: 13.5px; }
+    code { font-size: 12px; color: var(--text-faint); }
+    b { min-width: 4ch; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+
+    .is-error { color: var(--red); }
+
+    textarea {
+      box-sizing: border-box;
+      display: block;
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 10px;
+      outline: none;
+      background: var(--fill);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-body);
+      resize: none;
+      &::placeholder { color: var(--text-faint); }
+      &:focus { box-shadow: 0 0 0 2px var(--brand); }
+    }
+  }
+
+  .sensor-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+
+    button {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 8px;
+      background: var(--fill);
+      font-size: 13.5px;
+      font-weight: 600;
+      &:hover:enabled { background: color-mix(in srgb, var(--text-faint) 20%, transparent); }
+      &.is-primary { background: var(--text-body); color: var(--surface); }
+      &.is-primary:hover:enabled { background: color-mix(in srgb, var(--text-body) 85%, var(--surface)); }
+      &.is-danger, &.is-danger:hover:enabled { background: var(--red); color: #fff; }
+    }
+  }
+
+  /* ── The list ─────────────────────────────────────────────────── */
+  .sensor-list {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    display: block;
-    padding: 0 24px 24px;
+    padding: 20px 24px;
+
+    section + section { margin-top: 24px; }
+    h3 { margin: 0 0 4px; padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--text-faint); }
+    p { margin: 0; padding: 0 12px; font-size: 13.5px; color: var(--text-faint); }
   }
 
-  .sensor-logo { flex-shrink: 0; width: 20px; height: 20px; object-fit: contain; }
-  .sensor-go { flex-shrink: 0; width: 18px; font-size: 18px; color: var(--text-faint); }
-
-  /* ── Buttons ──────────────────────────────────────────────────── */
-  .sensor-icon-btn {
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    border: none;
-    border-radius: 6px;
-    background: none;
-    color: var(--text-faint);
-    transition: background 0.15s, color 0.15s;
-    .material-symbols-outlined { font-size: 18px; }
-    &:hover { background: var(--fill); color: var(--text-body); }
-    &.is-locked { background: color-mix(in srgb, var(--bad) 10%, transparent); color: var(--bad); }
-  }
-  .sensor-quiet {
-    flex-shrink: 0;
-    height: 30px;
-    padding: 0 12px;
-    border: none;
-    border-radius: 6px;
-    background: var(--fill);
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--text-faint);
-    transition: background 0.15s, color 0.15s;
-    &:hover { color: var(--text-body); }
-    &.is-sure { background: var(--bad); color: #fff; }
-  }
-  .sensor-invite, .sensor-primary {
-    border: none;
-    background: var(--text-body);
-    font-weight: 600;
-    color: var(--surface);
-    transition: background 0.15s;
-    &:hover { background: color-mix(in srgb, var(--text-body) 85%, var(--surface)); }
-    &:disabled { opacity: 0.5; cursor: default; }
-  }
-  .sensor-invite { flex-shrink: 0; height: 28px; padding: 0 12px; border-radius: 6px; font-size: 12.5px; }
-  .sensor-primary { width: 100%; height: 40px; border-radius: 8px; font-size: 13px; }
-
-  /* ── Sensors ──────────────────────────────────────────────────── */
-  .sensor-section {
-    padding-top: 20px;
-    h3 { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--text-faint); }
-    + .sensor-section { padding-top: 28px; }
-    li + li { border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
-  }
-  .sensor-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: calc(100% + 20px);
-    height: 44px;
-    margin: 0 -10px;
-    padding: 0 10px;
-    border: none;
-    border-radius: 6px;
-    background: none;
-    font-size: 13.5px;
-    text-align: left;
-    color: inherit;
-    transition: background 0.15s;
-    &:hover { background: var(--surface-alt); }
-  }
-  .sensor-row-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-  .sensor-row-note { margin-left: auto; font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text-faint); }
-
-  /* ── Setup ────────────────────────────────────────────────────── */
-  .sensor-field-head {
-    display: flex;
-    justify-content: space-between;
-    margin: 20px 0 8px;
-    font-size: 12.5px;
-    font-weight: 600;
-    a { display: flex; align-items: center; gap: 2px; font-weight: 500; color: var(--text-faint); text-decoration: none; }
-    a:hover { color: var(--text-body); }
-    .material-symbols-outlined { font-size: 14px; }
-  }
-  .sensor-cred {
-    box-sizing: border-box;
-    display: block;
-    width: 100%;
-    padding: 12px 14px;
-    border: none;
-    border-radius: 10px;
-    outline: none;
-    background: var(--fill);
-    font-size: 12px;
-    line-height: 1.6;
-    color: var(--text-body);
-    resize: none;
-    transition: background 0.15s, box-shadow 0.15s;
-    &::placeholder { color: var(--text-faint); }
-    &:focus { background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 6px 20px rgb(0 0 0 / 0.06); }
-  }
-  .sensor-hint {
-    margin: 8px 0 20px;
-    font-size: 12px;
-    line-height: 1.5;
-    color: var(--text-faint);
-    &.is-error { color: var(--bad); }
-  }
-
-  /* ── Identities ───────────────────────────────────────────────── */
-  .sensor-search {
-    position: sticky;
-    top: 0;
-    z-index: 2;
+  .sensor-row, .sensor-add {
     display: flex;
     align-items: center;
     gap: 10px;
-    height: 48px;
-    border-bottom: 1px solid var(--line);
-    background: var(--surface);
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    text-align: left;
+    &:hover { background: var(--surface-alt); }
+  }
+  .sensor-row[aria-pressed="true"] { background: var(--fill); font-weight: 600; }
+  .sensor-add { padding-left: 40px; color: var(--text-faint); }
+
+  .sensor-mark {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+
+    img { width: 18px; height: 18px; object-fit: contain; }
+    i { width: 8px; height: 8px; border-radius: 50%; }
+    .is-red { background: var(--red); }
+    .is-yellow { background: var(--yellow); }
+    .is-green { background: var(--green); }
+  }
+  .sensor-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sensor-note { margin-left: auto; font-size: 12.5px; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text-faint); }
+
+  .sensor-search {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    margin: 12px 24px 20px;
+    padding: 0 14px;
+    border-radius: 10px;
+    background: var(--fill);
     color: var(--text-faint);
     cursor: text;
     .material-symbols-outlined { font-size: 17px; }
+    &:focus-within { box-shadow: 0 0 0 2px var(--brand); }
+
     input {
       flex: 1;
       min-width: 0;
@@ -163,108 +139,16 @@
       outline: none;
       background: none;
       font: inherit;
-      font-size: 13px;
+      font-size: 13.5px;
       color: var(--text-body);
       &::placeholder { color: var(--text-faint); }
     }
-    &:focus-within { color: var(--text-body); }
-  }
-  .sensor-empty { margin: 0; padding: 24px 0; font-size: 13px; line-height: 1.55; color: var(--text-faint); }
-
-  .sensor-identity + .sensor-identity { border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
-  .sensor-identity-head {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 56px;
-    > .sensor-invite, > .sensor-icon-btn { position: relative; }   /* above the name's click area */
-  }
-  .sensor-identity-text {
-    flex: 1;
-    min-width: 0;
-    p { margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; line-height: 1.4; color: var(--text-faint); }
-    b { font-weight: 600; color: var(--bad); }
-  }
-  .sensor-identity-name {
-    display: block;
-    width: 100%;
-    padding: 0;
-    border: none;
-    background: none;
-    font-size: 13.5px;
-    font-weight: 500;
-    line-height: 1.4;
-    text-align: left;
-    color: inherit;
-    span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  }
-  button.sensor-identity-name::after { content: ''; position: absolute; inset: 0; }   /* the whole row opens it */
-
-  .sensor-devices {
-    margin-bottom: 14px;
-    padding: 4px 14px;
-    border-radius: 10px;
-    background: var(--fill);
-  }
-  .sensor-device {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 42px;
-    font-size: 13px;
-    code { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--text-faint); }
-    > .sensor-icon-btn { margin-right: -6px; }
-  }
-  .sensor-device-name { font-weight: 500; white-space: nowrap; }
-  .sensor-device-note { margin-left: auto; font-size: 12.5px; white-space: nowrap; color: var(--text-faint); }
-  .sensor-another {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-    height: 42px;
-    padding: 0;
-    border: none;
-    border-top: 1px solid var(--line);
-    background: none;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--text-body);
-    .material-symbols-outlined { font-size: 16px; }
   }
 
-  .sensor-menu {
-    position: absolute;
-    top: 38px;
-    right: -6px;
-    z-index: 1;
-    display: grid;
-    min-width: 160px;
-    padding: 5px;
-    border-radius: 10px;
-    background: var(--surface);
-    box-shadow: 0 0 0 1px var(--line), 0 6px 24px rgb(0 0 0 / 0.16);
-    button {
-      height: 34px;
-      padding: 0 12px;
-      border: none;
-      border-radius: 6px;
-      background: none;
-      font-size: 13px;
-      text-align: left;
-      white-space: nowrap;
-      color: var(--text-body);
-      &:hover { background: var(--fill); }
-      &.is-danger { color: var(--bad); }
-    }
-  }
-
-  /* ── Toast: centered on the sidebar, which covers the right half ── */
+  /* Centered on the sidebar, which covers the right half */
   .sensor-toast {
     position: fixed;
-    bottom: 22px;
+    bottom: 76px;
     right: 25%;
     z-index: 30;
     padding: 9px 16px;
@@ -282,6 +166,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
+    * { transition: none !important; }
   }
 }

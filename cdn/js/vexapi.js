@@ -160,36 +160,36 @@ class SignalApi extends Gateway {
     }  
 }
 
-class SourceApi extends Gateway {
+class SensorApi extends Gateway {
     constructor(){
         super();
     }
 
     /**
-     * Return an array of connected data source keys in "/account/vendor/id" format.
+     * Return an array of connected sensor keys in "/account/vendor/id" format.
      * @returns {Promise<string[]>}
      */
     async list() {
-        return await this.call("GET", `source`);
+        return await this.call("GET", `sensor`);
     }
 
     /**
-     * Connect a new source by vendor name and JSON-encoded integration credentials.
+     * Connect a new sensor by vendor name and JSON-encoded integration credentials.
      * @param {string} name
      * @param {string} blob
      * @returns {Promise<void>}
      */
     async connect(name, blob) {
-        await this.call("POST", `source/${name}`, JSON.parse(blob));
+        await this.call("POST", `sensor/${name}`, JSON.parse(blob));
     }
 
     /**
-     * Disconnect a source by its account-relative key in "vendor/id" format.
+     * Disconnect a sensor by its account-relative key in "vendor/id" format.
      * @param {string} key
      * @returns {Promise<void>}
      */
     async disconnect(key) {
-        await this.call("DELETE", `source/${key}`);
+        await this.call("DELETE", `sensor/${key}`);
     }
 }
 

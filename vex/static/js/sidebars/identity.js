@@ -1,6 +1,6 @@
 /* The identities sidebar: a list of everyone (and every service) the SOC monitors, swapped for a detail
-   view of one identity's devices and the dot runs on each. An identity is every inventory asset sharing
-   a name; each asset is one device, and a device with a runtime has a dot installed. */
+   view of one identity's devices and the sensor runs on each. An identity is every inventory asset sharing
+   a name; each asset is one device, and a device with a runtime has a sensor installed. */
 class IdentitySidebar {
     static RUN_STATUS = {
         T0: { tone: 'ok', label: 'Success', icon: 'check' },
@@ -62,7 +62,7 @@ class IdentitySidebar {
     async reload() {
         await this.load();
         this.render();
-        this.loadSeen();   // one request per dot, so nothing waits on it
+        this.loadSeen();   // one request per sensor, so nothing waits on it
     }
 
     async refresh() {
@@ -171,13 +171,8 @@ class IdentitySidebar {
     }
 
     statsView() {
-        const stat = (count, one, many) =>
-            `<span class="identity-stat"><b>${this.loaded ? count.toLocaleString() : '—'}</b>${count === 1 ? one : many}</span>`;
-
-        return `
-            ${stat(this.items.size, 'identity', 'identities')}
-            <span class="identity-stat-divider"></span>
-            ${stat(this.devices().filter(d => d.runtime).length, 'dot', 'dots')}`;
+        const count = this.items.size;
+        return `<span class="identity-stat"><b>${this.loaded ? count.toLocaleString() : '—'}</b>${count === 1 ? 'identity' : 'identities'}</span>`;
     }
 
     listView() {
@@ -312,7 +307,7 @@ class IdentitySidebar {
         return `
             <header class="identity-runs-head">
                 <h4>Runs <span>${summary}</span></h4>
-                ${this.button('key', { icon: 'key', label: 'Copy key', title: 'Copy the dot key for this device' })}
+                ${this.button('key', { icon: 'key', label: 'Copy key', title: 'Copy the sensor key for this device' })}
                 ${this.button('delete', { icon: 'delete', label: 'Delete device', title: removal, cls: 'is-danger' })}
             </header>`;
     }
@@ -321,8 +316,8 @@ class IdentitySidebar {
         return `
             <div class="identity-install">
                 <span class="identity-install-mark"></span>
-                <h4>No dot on this device</h4>
-                <p>Install a dot on this computer to keep it hardened.</p>
+                <h4>No sensor on this device</h4>
+                <p>Install one to keep it secure.</p>
                 <button type="button" class="identity-primary" data-act="invite"><span class="material-symbols-outlined">mail</span>Invite</button>
             </div>`;
     }
@@ -452,7 +447,7 @@ class IdentitySidebar {
 
     async copyKey() {
         await navigator.clipboard.writeText(this.device().asset.token);
-        this.notify('Dot key copied');
+        this.notify('Sensor key copied');
     }
 
     async invite() {

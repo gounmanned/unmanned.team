@@ -65,7 +65,7 @@ class TenantScreen {
             this.count('#month-count', this.month(midnight, today)),
             this.count('#day-count', today),
             // chip() writes the count itself
-            this.count('.setup-chip-count', this.api.sources.list(), sources => void SourceSidebar.chip(SourceSidebar.count(sources))),
+            this.count('.setup-chip-count', this.api.sensors.list(), sources => void SourceSidebar.chip(SourceSidebar.count(sources))),
             this.count('#identity-count', this.inventory, assets => {
                 this.onboarding.update(assets);
                 return assets && new Set(assets.map(a => a.asset.toLowerCase())).size;

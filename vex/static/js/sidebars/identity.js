@@ -71,10 +71,10 @@ class IdentitySidebar {
     }
 
     async load() {
-        const [sources, assets] = await Promise.all([this.api.sources.list(), this.api.inventory.list()]);
+        const [sensors, assets] = await Promise.all([this.api.sensors.list(), this.api.inventory.list()]);
 
-        this.sources = sources.map(SourceSidebar.parse);
-        this.items = this.group(assets, sources);
+        this.sources = sensors.map(SourceSidebar.parse);
+        this.items = this.group(assets, sensors);
         this.loaded = true;
     }
 

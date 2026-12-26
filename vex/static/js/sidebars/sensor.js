@@ -102,7 +102,7 @@ class SourceSidebar {
     }
 
     async load() {
-        const sources = await this.api.sources.list();
+        const sources = await this.api.sensors.list();
 
         this.conns = sources
             .map(SourceSidebar.parse)
@@ -300,7 +300,7 @@ class SourceSidebar {
         this.render();
 
         try {
-            await this.api.sources.connect(vendor, value);
+            await this.api.sensors.connect(vendor, value);
         } catch {
             this.connecting = false;
             this.error = "Those credentials weren't accepted. If they're JSON, check that every quote is a straight double quote.";
@@ -320,7 +320,7 @@ class SourceSidebar {
 
     disconnect(ref) {
         const name = SourceSidebar.name(this.conns.find(c => c.ref === ref), this.conns);
-        this.api.sources.disconnect(ref);
+        this.api.sensors.disconnect(ref);
         this.conns = this.conns.filter(c => c.ref !== ref);
         this.confirming = null;
         this.render();

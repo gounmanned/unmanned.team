@@ -27,7 +27,10 @@ class SensorSidebar {
         teams: 'Microsoft Teams',
     };
 
+    static EMAIL_LOGO = `<img src="${APP.logo}" alt="">`;
+
     constructor(state) {
+        this.state = state;
         this.api = state.api;
         this.sidebar = document.getElementById('sensor-sidebar');
         this.list = document.getElementById('sensor-list');
@@ -129,12 +132,13 @@ class SensorSidebar {
 
     // ── picking ────────────────────────────────────────────────────
 
-    // A pick is "app:<key>", "person:<key>" or "new:<vendor>"
+    // A pick is "app:<key>", "person:<key>", "new:<vendor>" or "email:"
     resolve() {
         const [, kind, key] = /^(\w+):(.*)$/s.exec(this.picked ?? '') ?? [];
         const item = kind === 'app' ? this.apps.find(a => a.key === key)
             : kind === 'person' ? this.people.find(p => p.key === key)
             : kind === 'new' ? { vendor: key, name: SensorSidebar.APPS[key] }
+            : kind === 'email' ? { address: `${Workspace.encode(this.state.account())}@vex.unmanned.team` }
             : null;
         return { kind, item };
     }
@@ -167,6 +171,7 @@ class SensorSidebar {
 
         const applications = [
             ...this.apps.map(a => this.row(`app:${a.key}`, this.logo(a.vendor), a.name, { info: a.found ? [this.plural(a.found, 'identity', 'identities')] : [] })),
+            this.row('email:', SensorSidebar.EMAIL_LOGO, 'Email'),
             this.apps.length ? `<button type="button" class="sensor-toggle" data-act="expand" aria-expanded="${this.expanded}">${this.expanded ? 'Hide' : 'Add'}</button>` : '',
             ...(this.expanded || !this.apps.length ? available.map(vendor => this.row(`new:${vendor}`, this.logo(vendor), APPS[vendor])) : []),
         ];
@@ -204,7 +209,8 @@ class SensorSidebar {
         this.bar.hidden = !item;
         if (!item) return;
 
-        this.bar.innerHTML = kind === 'person' ? this.personBar(item) : kind === 'app' ? this.appBar(item) : this.connectBar(item);
+        const bars = { person: this.personBar, app: this.appBar, new: this.connectBar, email: this.emailBar };
+        this.bar.innerHTML = bars[kind].call(this, item);
     }
 
     head(mark, title, note, actions = '') {
@@ -240,6 +246,11 @@ class SensorSidebar {
     appBar({ vendor, name, found }) {
         return this.head(this.logo(vendor), name, found ? `Connected, ${this.plural(found, 'identity', 'identities')}` : 'Connected',
             '<button type="button" data-act="disconnect">Disconnect</button>');
+    }
+
+    emailBar({ address }) {
+        return this.head(SensorSidebar.EMAIL_LOGO, 'Send telemetry by email', address,
+            '<button type="button" class="is-primary" data-act="copy">Copy</button>');
     }
 
     connectBar({ vendor, name }) {
@@ -346,6 +357,11 @@ class SensorSidebar {
         document.dispatchEvent(new CustomEvent('page:reload'));
     }
 
+    async copy({ address }) {
+        await navigator.clipboard.writeText(address);
+        this.notify('Address copied');
+    }
+
     // Runs a task behind the spinner, then redraws. Resolves to whether it worked
     async work(task) {
         const { run } = this;
@@ -380,6 +396,7 @@ class SensorSidebar {
             delete: (person, key) => this.delete(key),
             disconnect: app => this.disconnect(app),
             connect: app => this.connect(app),
+            copy: email => this.copy(email),
             close: () => this.pick(null),
             expand: () => {
                 this.expanded = !this.expanded;

@@ -29,7 +29,7 @@
  * @typedef {Object} Setting
  * @property {string} account
  * @property {string} key
- * @property {string} name
+ * @property {string} status
  */
 
 /**
@@ -346,21 +346,21 @@ class SettingsApi extends Gateway {
     }
 
     /**
-     * Enable a setting by name.
-     * @param {string} name
+     * Enable a setting by status.
+     * @param {string} status
      * @returns {Promise<null>}
      */
-    async enable(name) { 
-        return this.call("DELETE", `settings/${name}`);
+    async enable(status) { 
+        return this.call("DELETE", `settings/${status}`);
     }
 
     /**
-     * Disable a setting by name.
-     * @param {string} name
+     * Disable a setting by status.
+     * @param {string} status
      * @returns {Promise<null>}
      */
-    async disable(name){ 
-        return this.call("POST", `settings/${name}`);
+    async disable(status){ 
+        return this.call("POST", `settings/${status}`);
     }
 }
 

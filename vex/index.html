@@ -18,7 +18,6 @@
       <link rel="stylesheet" href="static/css/managed.css?v=${v}">
       <link rel="stylesheet" href="static/css/tenant.css?v=${v}">
       <link rel="stylesheet" href="static/css/table.css?v=${v}">
-      <link rel="stylesheet" href="static/css/identity.css?v=${v}">
       <link rel="stylesheet" href="static/css/sensor.css?v=${v}">
       <link rel="stylesheet" href="static/css/audit.css?v=${v}">
       <link rel="stylesheet" href="static/css/signal.css?v=${v}">
@@ -38,16 +37,11 @@
   </site-header>
 
   <nav class="header-stats" aria-label="Your SOC">
-    <button type="button" class="setup-link" id="open-source-sidebar" title="Connect your security telemetry">
+    <button type="button" class="setup-link" id="open-sensor-sidebar" title="Connect your security telemetry">
       <span class="setup-seg" data-state="empty">
         <b class="setup-chip-count">0</b>
         <span class="setup-chip-noun">Sensors</span>
       </span>
-      <span class="setup-go material-symbols-outlined" aria-hidden="true">chevron_right</span>
-    </button>
-    <button type="button" class="setup-link" id="open-identity-sidebar" title="People and devices your SOC monitors">
-      <b id="identity-count">0</b>
-      <span>Identities</span>
       <span class="setup-go material-symbols-outlined" aria-hidden="true">chevron_right</span>
     </button>
   </nav>
@@ -88,7 +82,7 @@
         </div>
         <h2>Connect your identity provider</h2>
         <p>We'll sync your people. Then keep them secure.</p>
-        <button type="button" class="onboard-connect" data-opens="open-source-sidebar">Start</button>
+        <button type="button" class="onboard-connect" data-opens="open-sensor-sidebar">Start</button>
       </section>
     </template>
 
@@ -180,57 +174,33 @@
     </form>
   </site-sidebar>
 
-  <site-sidebar id="source-sidebar">
-    <header class="source-banner">
-      <h2 class="source-banner-title">Sensors</h2>
-      <p class="source-banner-desc">Everything sending telemetry to your response team.</p>
-    </header>
+  <site-sidebar id="sensor-sidebar">
+    <header class="sensor-banner" id="sensor-banner"></header>
 
-    <div class="container" id="source-wrap"></div>
+    <div class="container" id="sensor-wrap"></div>
   </site-sidebar>
 
-  <site-sidebar id="identity-sidebar">
-    <header class="identity-banner">
-      <h2>Identities</h2>
-      <p>Every account we monitor.</p>
-      <div class="identity-stats" id="identity-stats"></div>
-    </header>
+  <script src="https://cdn.unmanned.team/js/components.js"></script>
+  <script src="https://cdn.unmanned.team/js/cognito.js"></script>
+  <script src="https://cdn.unmanned.team/js/vexapi.js"></script>
+  <script>
+    document.write(`
+      <script src="static/system/markdown.js?v=${v}"><\/script>
+      <script src="static/js/workspace.js?v=${v}"><\/script>
+      <script src="static/js/table.js?v=${v}"><\/script>
+      <script src="static/js/tenant.js?v=${v}"><\/script>
+      <script src="static/js/sidebars/signal.js?v=${v}"><\/script>
+      <script src="static/js/sidebars/sensor.js?v=${v}"><\/script>
+      <script src="static/js/rollups/managed.js?v=${v}"><\/script>
+      <script src="static/js/rollups/audit.js?v=${v}"><\/script>
+    `);
+  </script>
 
-    <div class="container" id="identity-wrap">
-      <section class="identity-list" id="identity-list">
-        <label class="identity-search">
-          <span class="material-symbols-outlined">search</span>
-          <input id="identity-search" type="text" placeholder="Filter identities" spellcheck="false" autocomplete="off">
-        </label>
-        <div class="identity-body" id="identity-body"></div>
-      </section>
-      <section class="identity-detail" id="identity-detail" hidden></section>
-    </div>
-  </site-sidebar>
-
-<script src="https://cdn.unmanned.team/js/components.js"></script>
-<script src="https://cdn.unmanned.team/js/cognito.js"></script>
-<script src="https://cdn.unmanned.team/js/vexapi.js"></script>
-<script>
-  document.write(`
-    <script src="static/system/markdown.js?v=${v}"><\/script>
-    <script src="static/js/workspace.js?v=${v}"><\/script>
-    <script src="static/js/table.js?v=${v}"><\/script>
-    <script src="static/js/tenant.js?v=${v}"><\/script>
-    <script src="static/js/sidebars/signal.js?v=${v}"><\/script>
-    <script src="static/js/sidebars/sensor.js?v=${v}"><\/script>
-    <script src="static/js/sidebars/identity.js?v=${v}"><\/script>
-    <script src="static/js/rollups/managed.js?v=${v}"><\/script>
-    <script src="static/js/rollups/audit.js?v=${v}"><\/script>
-  `);
-</script>
-
-<script>
-  window.onload = async() => {
-    const workspace = new Workspace();
-    await workspace.render(Cognito.code());
-  }
-</script>
-
+  <script>
+    window.onload = async() => {
+      const workspace = new Workspace();
+      await workspace.render(Cognito.code());
+    }
+  </script>
 </body>
 </html>

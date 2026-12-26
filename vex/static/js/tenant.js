@@ -1,7 +1,7 @@
 /* The dashboard for one account: header counts, the console (event counts, response team, EKG) and the signal table.
    Other screens open from buttons that workspace.js binds by id (open-*-rollup, open-*-sidebar). */
 class TenantScreen {
-    static COUNTS = '.setup-chip-count, #identity-count, #month-count, #day-count';
+    static COUNTS = '.setup-chip-count, #month-count, #day-count';
 
     constructor(state) {
         this.state = state;
@@ -55,6 +55,7 @@ class TenantScreen {
         if (!this.state.account()) return;
         if (!this.ekg.running) this.ekg.start();
 
+        const run = this.run;
         const midnight = new Date();
         midnight.setHours(0, 0, 0, 0);
         const today = this.estimate(midnight);
@@ -65,11 +66,8 @@ class TenantScreen {
             this.count('#month-count', this.month(midnight, today)),
             this.count('#day-count', today),
             // chip() writes the count itself
-            this.count('.setup-chip-count', this.api.sensors.list(), sources => void SourceSidebar.chip(SourceSidebar.count(sources))),
-            this.count('#identity-count', this.inventory, assets => {
-                this.onboarding.update(assets);
-                return assets && new Set(assets.map(a => a.asset.toLowerCase())).size;
-            }),
+            this.count('.setup-chip-count', this.api.sensors.list(), sources => void SensorSidebar.chip(SensorSidebar.count(sources))),
+            this.inventory.then(assets => run === this.run && this.onboarding.update(assets)),
         ]);
     }
 

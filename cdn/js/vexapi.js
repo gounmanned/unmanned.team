@@ -42,7 +42,6 @@
  * @property {string} value
  * @property {string} asset
  * @property {string} status
- * @property {string} due
  * @property {string} created
  * @property {string} updated
  * @property {Object<string, string>|null} metadata
@@ -79,17 +78,6 @@
  * @property {string} group
  * @property {string} source
  * @property {string} message
- */
-
-/**
- * @typedef {Object} Control
- * @property {string} family
- * @property {string} practice_id
- * @property {string} objective_id
- * @property {string} requirement_text
- * @property {string} assessment_objective
- * @property {string} owner
- * @property {string} evidence
  */
 
 class SignalApi extends Gateway {
@@ -270,7 +258,7 @@ class ManagedApi extends Gateway {
     }
 
     /**
-     * Dispatch an event for each OB or OR signal across all accounts the caller has access to.
+     * Dispatch an event for each open signal across all accounts the caller has access to.
      * @param {Event} event
      * @returns {Promise<void>}
      */

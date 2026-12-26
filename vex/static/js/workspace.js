@@ -55,7 +55,6 @@ class Workspace {
 
                 this.sidebars = {
                     sensor: new SensorSidebar(state),
-                    identity: new IdentitySidebar(state),
                 };
 
                 this.signal = new SignalSidebar(state);

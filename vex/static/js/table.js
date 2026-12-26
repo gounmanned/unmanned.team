@@ -42,7 +42,6 @@ class Table {
     }
 
     mount() {
-        const tools = this.root.querySelector('.lane-tools');
         const tabs = Object.entries(Table.TABS);
 
         this.root.innerHTML = `
@@ -50,15 +49,14 @@ class Table {
                 <section class="incidents" aria-label="Incidents"><ol></ol></section>
                 <header class="lane-head">
                     <div class="lane-bar">
-                        <p class="lane-calm" hidden>
-                            <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>No incidents
-                        </p>
+                        <p class="lane-calm" hidden>No incidents</p>
                         <div class="lane-tabs" role="tablist" aria-label="Signals">
                             ${tabs.map(([lane, { label }]) => `
                                 <button type="button" role="tab" id="tab-${lane}" data-lane="${lane}" aria-controls="lane-${lane}">
                                     ${label} <span class="lane-count">0</span>
                                 </button>`).join('')}
                         </div>
+                        <p class="autoclosed" hidden><i></i><b></b> autoclosed this month</p>
                     </div>
                     <p class="lane-notice" role="status"></p>
                 </header>
@@ -67,12 +65,11 @@ class Table {
             </div>`;
 
         const find = selector => this.root.querySelector(selector);
-        find('.lane-bar').append(tools);   // moved, not re-rendered: workspace.js has already bound its buttons
-
         this.scroller = find('.lane-scroll');
         this.pinned = find('.incidents');
         this.head = find('.lane-head');
         this.calm = find('.lane-calm');
+        this.meter = find('.autoclosed');
         this.notice = find('.lane-notice');
 
         this.tabs = {};
@@ -86,10 +83,6 @@ class Table {
     listen() {
         document.addEventListener('signal:account', ({ signal }) => this.track(signal));
         setInterval(() => this.tick(), 30000);
-
-        this.scroller.addEventListener('scroll', () => {
-            this.root.classList.toggle('is-scrolled', this.scroller.scrollTop > this.pinned.offsetHeight);
-        }, { passive: true });
 
         this.root.addEventListener('click', (e) => this.click(e));
         this.root.addEventListener('keydown', (e) => this.keydown(e));
@@ -176,7 +169,6 @@ class Table {
         this.run++;
         this.findings.clear();
         this.drawn = {};
-        this.revealed = false;
 
         const ghosts = [280, 240, 300, 220].map((width, i) => `
             <li class="row is-ghost" style="opacity:${1 - i * 0.25}" aria-hidden="true">
@@ -188,6 +180,7 @@ class Table {
             this.lists[lane].innerHTML = lane === 'incidents' ? '' : ghosts;
         }
 
+        this.meter.hidden = true;
         this.say('');
         this.show('advisories');
         this.scroller.scrollTop = 0;
@@ -254,9 +247,9 @@ class Table {
         }
     }
 
-    static isThisMonth(signal) {
+    static isThisMonth(iso) {
         const now = new Date();
-        const date = new Date(Workspace.time(signal.updated));
+        const date = new Date(Workspace.time(iso));
         return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
     }
 
@@ -281,13 +274,27 @@ class Table {
             this.draw(lane, this.rows(lane, lanes[lane]));
         }
 
+        if (!this.pending.size) this.measure();
+
         const loading = this.pending.has('incidents');
         this.calm.hidden = loading || lanes.incidents.length > 0;
         if (loading) return;
 
         this.onIncident(lanes.incidents.length > 0);
         lanes.incidents.forEach(s => this.loadFinding(s));
-        this.reveal();
+    }
+
+    // The share of this month's signals. Rounded, but never to 0% or 100% unless it's exact
+    measure() {
+        const signals = Object.values(this.state.signals[this.state.account()] ?? {}).filter(s => Table.isThisMonth(s.created));
+        const closed = signals.filter(s => s.status === 'CV').length;
+        const exact = closed / signals.length * 100;
+        const share = `${exact > 0 && exact < 100 ? Math.min(99, Math.max(1, Math.round(exact))) : exact}%`;
+
+        this.meter.hidden = !signals.length;
+        this.meter.title = `${closed.toLocaleString()} of ${signals.length.toLocaleString()} signals`;
+        this.meter.style.setProperty('--share', share);
+        this.meter.querySelector('b').textContent = share;
     }
 
     sort(signals) {
@@ -297,7 +304,7 @@ class Table {
 
         const incidents = signals.filter(s => s.status === 'OR');
         const advisories = signals.filter(s => /^(OB|R)/.test(s.status));
-        const closed = signals.filter(s => s.status.startsWith('C') && Table.isThisMonth(s)).sort(newest);
+        const closed = signals.filter(s => s.status.startsWith('C') && Table.isThisMonth(s.updated)).sort(newest);
 
         return {
             incidents: incidents.sort((a, b) => risk(b) - risk(a) || Workspace.time(a.created) - Workspace.time(b.created)),
@@ -311,11 +318,7 @@ class Table {
         if (lane === 'incidents') return signals.map((s, i) => this.incident(s, i, signals.length)).join('');
         if (signals.length) return signals.map(s => lane === 'advisories' ? this.advisory(s) : this.closed(s)).join('');
 
-        return `
-            <li class="empty">
-                <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
-                <h3>${Table.TABS[lane].empty}</h3>
-            </li>`;
+        return `<li class="empty">${Table.TABS[lane].empty}</li>`;
     }
 
     // Replaces a list only when its HTML changed, then restores focus: same button, else same row, else the row now in its place
@@ -344,18 +347,6 @@ class Table {
             const ms = Date.now() - Workspace.time(el.dataset.ago);
             el.textContent = ms < 60000 ? 'just now' : `${Table.span(ms)} ago`;
         });
-    }
-
-    reveal() {
-        if (this.revealed || this.pending.has('advisories')) return;
-        this.revealed = true;
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-        const shown = [...this.lists.incidents.children, ...this.lists[this.lane].children];
-        shown.slice(0, 14).forEach((li, i) => li.animate(
-            [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
-            { duration: 280, delay: i * 28, easing: 'ease-out', fill: 'backwards' },
-        ));
     }
 
     static span(ms) {
@@ -421,7 +412,7 @@ class Table {
                     ${Table.avatar(signal.source)}
                     <div class="inc-title">
                         <h3>${esc(signal.name)}</h3>
-                        <p>
+                        <p class="inc-meta">
                             ${Table.calculation(signal)}
                             ${signal.asset ? `<span>${esc(signal.asset)}</span>` : ''}
                             <span>started <span data-ago="${esc(signal.created)}" title="${Workspace.date(signal.created, true)}"></span></span>

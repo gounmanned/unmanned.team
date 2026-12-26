@@ -1,404 +1,195 @@
 #signal-sidebar {
-  --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
-  --avatar-surface: var(--surface);   /* logos keep the page's background in the war room */
-  display: flex;
-  flex-direction: column;
+  display: flex; flex-direction: column;
   height: 100%;
-  background: var(--surface);
+  --red: var(--risk-high, #d7261e);
+  --amber: var(--risk-medium, #b45309);
+  --green: var(--risk-low, #15803d);
+  --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
+  --brand: transparent;   /* no glow around the panel, which components.js draws from it */
+
+  > * { border-left: 1px solid var(--text-body); }   /* the panel's edge */
+  site-spinner { --brand: var(--text-body); }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 1px solid var(--text-body); outline-offset: 2px; }
+
+  /* ── Banner ── */
 
   .signal-banner {
     flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    height: 52px;   /* site-header's height */
-    padding: 0 18px;
+    display: flex; align-items: center; gap: 20px;
+    height: 52px; padding: 0 20px;
     border-bottom: 1px solid var(--line);
-    container-type: inline-size;
-
-    [hidden] { display: none !important; }
-  }
-
-  .banner-label {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 14px;
-    font-weight: 600;
     color: var(--text-body);
   }
 
+  .banner-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+
   .banner-calc {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 12.5px;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    display: flex; gap: 10px;
+    font-size: 12px;
     color: var(--text-faint);
   }
 
-  .calc-item {
-    --level: var(--text-faint);
-    display: flex;
-    align-items: center;
-    gap: 6px;
+  .calc-value { font-weight: 400; color: var(--text-body); }
 
-    &[data-level="low"]    { --level: var(--risk-low, #16a34a); }
-    &[data-level="medium"] { --level: var(--risk-medium, #ea580c); }
-    &[data-level="high"]   { --level: var(--risk-high, #dc2626); }
-
-    /* A ring filled to --fill, which signal.js sets */
-    &::before {
-      content: '';
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: conic-gradient(var(--level) var(--fill, 0%), color-mix(in srgb, var(--text-faint) 25%, transparent) 0);
-      mask: radial-gradient(closest-side, transparent 62%, #000 66%);
-    }
-
-    &.is-risk .calc-value { color: var(--level); }
+  .is-risk {
+    &[data-level="low"] .calc-value    { color: var(--green); }
+    &[data-level="medium"] .calc-value { color: var(--amber); }
+    &[data-level="high"] .calc-value   { color: var(--red); }
   }
 
-  .calc-value {
-    font-weight: 600;
-    color: var(--text-body);
-  }
+  &:not(.is-incident) :is(.war-title, .war-clock) { display: none; }
 
-  @container (max-width: 520px) {
-    .calc-item:not(.is-risk) .calc-name { display: none; }
-  }
-
-  .thread {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-
-    .avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: var(--avatar-surface);
-      box-shadow: 0 0 0 1px var(--line);
-
-      /* Workspace.agent() adds .is-agent when a source has no logo of its own */
-      &.is-agent { object-fit: contain; }
+  /* War room: signal.js adds .is-incident while the signal is an active incident */
+  &.is-incident {
+    .signal-banner {
+      --text-body: var(--surface);
+      --text-faint: var(--surface);
+      display: grid; grid-template: "title clock" "name clock" "calc calc" / minmax(0, 1fr) auto; gap: 4px 20px;
+      height: auto; padding: 16px 20px 14px;
+      border-bottom: none;
+      background: var(--red);
     }
 
-    .message { min-width: 0; }
+    .war-title { grid-area: title; margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; }
+    .banner-label { grid-area: name; }
+    .banner-calc { grid-area: calc; margin-top: 12px; }
+    .calc-item .calc-value { font-weight: 700; color: inherit; }
 
-    .meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      height: 28px;
+    .war-clock {
+      grid-area: clock;
+      font-size: 12px; text-align: right;
+
+      b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; line-height: 1.3; }
     }
 
-    .sender {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-body);
-    }
+    .choice:first-child {
+      border-color: var(--red);
+      background: var(--red);
 
-    .timestamp {
-      margin-left: auto;
-      font-size: 11px;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      color: var(--text-faint);
+      &:hover { background: none; color: var(--red); }
     }
   }
 
-  .updates > li:has(.avatar.is-agent) .sender::after {
-    content: 'AI agent';
-    display: inline-block;
-    margin-left: 8px;
-    padding: 1px 7px;
-    border-radius: 20px;
-    background: color-mix(in srgb, var(--brand) 10%, transparent);
-    font-size: 10.5px;
-    font-weight: 600;
-    line-height: 1.5;
-    white-space: nowrap;
-    color: var(--brand);
-  }
+  /* ── Thread ── */
+
+  .thread { flex: 1; min-height: 0; overflow-y: auto; }
+
+  .updates { margin: 0; padding: 0; list-style: none; }
 
   .updates > li, .next-turn {
-    display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
-    column-gap: 12px;
-    padding: 12px 18px;
+    display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 14px;
+    padding: 16px 20px 18px;
+  }
+  .updates > li { border-bottom: 1px solid var(--line); }
+
+  .avatar { width: 24px; height: 24px; object-fit: contain; filter: saturate(0.75); }
+  
+  .message { min-width: 0; }
+
+  .meta {
+    display: flex; align-items: center; gap: 10px;
+    height: 24px; margin-bottom: 4px;
+    font-size: 12px;
+    color: var(--text-faint);
   }
 
-  .body, .prompt {
-    font-size: 13.5px;
-    line-height: 1.6;
+  .sender { font-size: 13px; color: var(--text-body); }
+  .updates .is-agent + .message .sender::after { content: 'AI agent'; margin-left: 10px; font-size: 12px; color: var(--text-faint); }
+  .timestamp { margin-left: auto; white-space: nowrap; }
+
+  .body, .prompt { font-size: 13.5px; line-height: 1.65; overflow-wrap: anywhere; color: var(--text-body); }
+  .thinking { color: var(--text-faint); }
+
+  pre {
+    max-height: 420px;
+    margin: 4px 0 0; padding: 12px 14px;
+    border: 1px solid var(--line);
+    background: none;
+    overflow: auto;
+    font: 12px/1.6 ui-monospace, monospace;
     color: var(--text-body);
   }
 
-  .updates {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  /* ── Next turn ── */
 
-    > li { position: relative; }
-
-    /* The line up to the next avatar */
-    > li:not(:first-child)::before {
-      content: '';
-      position: absolute;
-      top: 44px;
-      bottom: -8px;
-      left: 31.5px;
-      width: 1px;
-      background: var(--line);
-    }
-
-    /* The signal itself */
-    > li:first-child {
-      margin-bottom: 6px;
-      padding: 18px;
-      border-bottom: 1px solid var(--line);
-
-      .body { font-size: 14.5px; }
-    }
-
-    .thinking { color: var(--text-faint); }
-
-    pre {
-      max-height: 420px;
-      margin: 4px 0 0;
-      padding: 12px 14px;
-      overflow: auto;
-      border-radius: 8px;
-      background: color-mix(in srgb, var(--text-faint) 7%, transparent);
-      font-size: 12px;
-      line-height: 1.6;
-      white-space: pre;
-      color: var(--text-body);
-    }
-  }
-
-  .next-turn { padding-bottom: 24px; }
+  .next-turn { padding-bottom: 28px; }
   .thread:has(.thinking) .next-turn { display: none; }
 
-  .prompt { margin: 0 0 12px; }
+  .prompt { margin: 0 0 14px; }
 
-  .choices {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
 
   .choice {
-    height: 32px;
-    padding: 0 14px;
+    height: 36px; padding: 0 18px;
     border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--surface);
-    font: inherit;
-    font-size: 12.5px;
-    font-weight: 500;
+    background: none;
+    font: inherit; font-size: 13px;
     color: var(--text-body);
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
 
-    &:hover { background: var(--surface-alt); }
-    &:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    &:hover { border-color: var(--text-body); }
 
     &:first-child {
       border-color: var(--text-body);
       background: var(--text-body);
       color: var(--surface);
 
-      &:hover { background: color-mix(in srgb, var(--text-body) 85%, var(--surface)); }
+      &:hover { background: none; color: var(--text-body); }
     }
   }
 
   .closes {
-    margin: 12px 0 0;
-    font-size: 12px;
-    color: var(--text-faint);
+    display: flex; gap: 20px;
+    margin: 16px 0 0;
 
     button {
       padding: 0;
-      border: none;
-      background: none;
-      font: inherit;
-      font-weight: 600;
-      color: var(--text-body);
+      border: none; background: none;
+      font: inherit; font-size: 12.5px;
+      color: var(--text-faint);
       cursor: pointer;
 
-      &:hover { color: var(--brand); }
-
-      &.is-danger:hover { color: var(--risk-high, #dc2626); }
+      &:hover { color: var(--text-body); }
+      &.is-danger:hover { color: var(--red); }
     }
   }
 
-  /* The send button shares the input's grid cell, over its corner */
+  /* ── Composer ── */
+
   .composer {
     flex-shrink: 0;
-    display: grid;
-    grid-template-areas: "input";
+    display: flex; align-items: flex-end;
     margin: 0;
-    padding: 8px 14px 14px;
+    border-top: 1px solid var(--line);
+
+    &:focus-within { border-top-color: var(--text-body); }
+    &:invalid .send-btn { color: var(--line); }
   }
 
   .composer-input {
-    grid-area: input;
-    box-sizing: border-box;
-    width: 100%;
-    height: 84px;
-    padding: 12px 52px 12px 16px;
-    border: none;
-    border-radius: 14px;
-    outline: none;
-    background: color-mix(in srgb, var(--text-faint) 8%, transparent);
-    font: inherit;
-    font-size: 13.5px;
-    line-height: 1.55;
+    flex: 1; min-width: 0;
+    height: 84px; padding: 16px 20px; box-sizing: border-box;
+    border: none; outline: none; background: none;
+    font: inherit; font-size: 13.5px; line-height: 1.6;
     color: var(--text-body);
     resize: none;
-    transition: background 0.15s, box-shadow 0.15s;
 
     &::placeholder { color: var(--text-faint); }
-
-    &:focus {
-      background: var(--surface);
-      box-shadow: 0 0 0 1px var(--line), 0 6px 20px rgb(0 0 0 / 0.06);
-    }
   }
 
   .send-btn {
-    grid-area: input;
-    z-index: 1;
-    align-self: end;
-    justify-self: end;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    margin: 0 10px 10px 0;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: var(--text-body);
-    color: var(--surface);
+    display: grid; place-items: center;
+    width: 36px; height: 36px; margin: 0 12px 12px 0; padding: 0;
+    border: none; background: none;
+    color: var(--text-body);
     cursor: pointer;
-    transition: opacity 0.15s;
 
-    .material-symbols-outlined { font-size: 17px; }
+    .material-symbols-outlined { font-size: 20px; }
   }
 
-  .composer:invalid .send-btn { opacity: 0.2; }
-
-  &:not(.is-incident) :is(.war-icon, .war-title, .war-clock) { display: none; }
-
-  /* War room: signal.js adds .is-incident while the signal is an active incident */
-  &.is-incident {
-    --war-red: #b80f1c;
-
-    .signal-banner {
-      --text-body: #fff;
-      --text-faint: rgb(255 255 255 / 0.85);
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      grid-template-areas:
-        "icon title clock"
-        "icon name  clock"
-        "calc calc  calc";
-      gap: 0 14px;
-      height: auto;
-      padding: 16px 18px;
-      border: none;
-      background: var(--war-red);
-    }
-
-    .war-icon {
-      grid-area: icon;
-      display: grid;
-      place-items: center;
-      width: 48px;
-      height: 48px;
-      border-radius: 10px;
-      background: #fff;
-      font-size: 32px;
-      color: var(--war-red);
-    }
-
-    .war-title {
-      grid-area: title;
-      margin: 0;
-      font-size: 22px;
-      font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: -0.01em;
-      color: #fff;
-    }
-
-    .banner-label {
-      grid-area: name;
-      font-weight: 500;
-    }
-
-    .war-clock {
-      grid-area: clock;
-      display: grid;
-      justify-items: end;
-      font-size: 12px;
-      white-space: nowrap;
-      color: var(--text-faint);
-
-      b {
-        font-size: 24px;
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-        line-height: 1.2;
-        color: #fff;
-      }
-    }
-
-    .banner-calc {
-      grid-area: calc;
-      margin: 16px -18px -16px;
-      padding: 9px 18px;
-      background: rgb(0 0 0 / 0.2);
-    }
-
-    /* Risk colors don't read on red */
-    .calc-item { --level: #fff; }
-
-    .thread, .composer {
-      --surface: #000;
-      --surface-alt: #1c1c1c;
-      --text-body: #f5f5f5;
-      --text-faint: #a3a3a3;
-      --line: #2e2e2e;
-      --brand: #d4d4d4;
-      --risk-high: #ff6b61;
-      color-scheme: dark;
-      scrollbar-color: #404040 transparent;
-      background: var(--surface);   /* here, not on the sidebar: site-sidebar paints its own panel over that */
-      color: var(--text-body);
-    }
-
-    .thread, pre { scrollbar-width: thin; }
-
-    .choice:first-child {
-      border-color: var(--war-red);
-      background: var(--war-red);
-      color: #fff;
-
-      &:hover { background: #d01826; }
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition: none !important; }
+  @media (max-width: 1100px) {
+    &:not(.is-incident) .calc-item:not(.is-risk), &:not(.is-incident) .calc-op { display: none; }
   }
 }

@@ -3,7 +3,7 @@
 class ManagedRollup {
     static ROWS = '[data-domain], [data-create]';
 
-    static shimmer = width => `<i class="shimmer" style="width:${width}px"></i>`;
+    static blank = width => `<i class="blank" style="width:${width}px"></i>`;
 
     constructor(state) {
         this.state = state;
@@ -232,18 +232,18 @@ class ManagedRollup {
     }
 
     renderHead() {
-        const { shimmer } = ManagedRollup;
+        const { blank } = ManagedRollup;
         const stats = [...this.members.keys()].map(domain => this.stats(domain));
         const sum = key => stats.reduce((n, s) => n + s[key], 0);
         const total = (n, busy, label) =>
-            `<span class="total"><b>${busy ? shimmer(18) : n.toLocaleString()}</b>${label}</span>`;
+            `<span><b>${busy ? blank(18) : n.toLocaleString()}</b>${label}</span>`;
 
         this.head.dataset.mode = Workspace.mode(sum('incidents') > 0);
         this.totals.innerHTML = [
             total(this.members.size, this.loading, 'accounts'),
             total(sum('identities'), this.counting, 'identities'),
             total(sum('advisories'), this.scanning, 'advisories'),
-        ].join('<span class="total-divider"></span>');
+        ].join('');
     }
 
     renderList() {
@@ -275,18 +275,15 @@ class ManagedRollup {
         if (focused) this.rows.find(row => key(row) === focused)?.focus({ preventScroll: true });
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-        this.rows.forEach((row, i) => {
+        this.rows.forEach(row => {
             const from = before.get(key(row));
-            if (!from) return row.animate(
-                [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
-                { duration: 280, delay: before.size ? 0 : Math.min(i, 12) * 28, easing: 'ease-out', fill: 'backwards' },
-            );
+            if (!from) return;
 
             const to = row.getBoundingClientRect();
             if (from.top === to.top && from.left === to.left) return;
             row.animate(
                 [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: 'none' }],
-                { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+                { duration: 240, easing: 'ease-out' },
             );
         });
     }
@@ -298,26 +295,26 @@ class ManagedRollup {
 
     row(domain, { incidents, advisories, identities }) {
         const esc = Workspace.esc;
-        const { shimmer } = ManagedRollup;
+        const { blank } = ManagedRollup;
 
         const sub = [
-            incidents && '<b>War room open</b>',
-            this.counting ? shimmer(80) : `${identities.toLocaleString()} identities`,
+            incidents && 'War room open',
+            this.counting ? blank(80) : `${identities.toLocaleString()} identities`,
         ].filter(Boolean).join(' · ');
 
-        const status = advisories ? `<span class="acct-recs"><b>${advisories.toLocaleString()}</b>advisories</span>`
-            : incidents ? '<span></span>'
-            : this.scanning ? shimmer(20)
-            : '<span class="material-symbols-outlined acct-clear" role="img" aria-label="All clear" title="No threats or advisories">check_circle</span>';
+        const status = advisories ? `<b>${advisories.toLocaleString()}</b>${advisories === 1 ? 'advisory' : 'advisories'}`
+            : incidents ? ''
+            : this.scanning ? blank(20)
+            : 'Clear';
 
         return `
-            <li class="acct" data-domain="${esc(domain)}" tabindex="0" aria-selected="${domain === this.managing}">
+            <li class="acct ${incidents ? 'is-incident' : ''}" data-domain="${esc(domain)}" tabindex="0" aria-selected="${domain === this.managing}">
                 ${this.mark(domain)}
                 <div class="acct-main">
                     <span class="acct-name" title="${esc(domain)}">${esc(domain)}</span>
                     <span class="acct-sub">${sub}</span>
                 </div>
-                ${status}
+                <span class="acct-status">${status}</span>
                 <button type="button" class="icon-button" data-manage title="Manage admins" aria-label="Manage admins for ${esc(domain)}">
                     <span class="material-symbols-outlined">group</span>
                 </button>
@@ -349,13 +346,13 @@ class ManagedRollup {
         return `
             <li class="acct acct-ghost" style="opacity:${opacity}" aria-hidden="true">
                 <span class="mark"></span>
-                <span class="acct-main"><i style="width:${width}px"></i><i style="width:${width * 0.7}px"></i></span>
+                <span class="acct-main">${ManagedRollup.blank(width)}</span>
             </li>`;
     }
 
     skeleton() {
         return `
-            <ol class="acct-list acct-skeleton" aria-busy="true" aria-label="Loading accounts">
+            <ol class="acct-list" aria-busy="true" aria-label="Loading accounts">
                 ${Array.from({ length: 12 }, (_, i) => this.ghost(100 + i * 37 % 70, 1 - i * 0.07)).join('')}
             </ol>`;
     }
@@ -365,8 +362,6 @@ class ManagedRollup {
 
         return `
             <ol class="acct-list">
-                ${this.ghost(132, 1)}${this.ghost(104, 0.6)}${this.ghost(150, 0.3)}
-
                 <li class="managed-empty">
                     <h3>Create your workspace</h3>
                     <p>Your workspace brings together the devices, identities, and services you want to protect.</p>
@@ -374,10 +369,10 @@ class ManagedRollup {
                     <form class="managed-start ${rejected ? 'is-rejected' : ''}">
                         <input name="workspace" value="${Workspace.esc(rejected ?? '')}" placeholder="acme.com" aria-label="Workspace name"
                                required pattern="\\S+" autocomplete="off" spellcheck="false">
-                        <button type="submit">Create <span class="material-symbols-outlined">arrow_forward</span></button>
+                        <button type="submit">Create</button>
                     </form>
 
-                    <p class="managed-start-note">${rejected ? this.taken(rejected) : "One word, no spaces. Your company's domain works well."}</p>
+                    <p>${rejected ? this.taken(rejected) : "One word, no spaces. Your company's domain works well."}</p>
                 </li>
             </ol>`;
     }
@@ -409,8 +404,7 @@ class ManagedRollup {
 
             <ul class="admin-list">
                 ${admins.map(email => `
-                    <li class="admin ${email === this.me ? 'is-me' : ''}">
-                        <span class="admin-initial">${esc(email[0].toUpperCase())}</span>
+                    <li class="admin">
                         <span class="admin-email" title="${esc(email)}">${esc(email)}</span>
                         ${email === this.me ? '<span class="admin-you">You</span>' : ''}
                         <button type="button" class="admin-remove" data-remove="${esc(email)}" title="Remove access">
@@ -421,7 +415,6 @@ class ManagedRollup {
             </ul>
 
             <form class="admin-invite">
-                <span class="material-symbols-outlined">person_add</span>
                 <input name="email" type="email" placeholder="Add admin by email" autocomplete="off" required>
                 <button type="submit">Add</button>
             </form>`;

@@ -95,11 +95,9 @@ class SignalSidebar {
         this.calc.hidden = !calc;
 
         for (const name in calc) {
-            const { value, text, level } = calc[name];
             const factor = this.factors[name];
-            factor.querySelector(".calc-value").textContent = text;
-            factor.style.setProperty("--fill", `${(value ?? 0) * 100}%`);
-            factor.dataset.level = level;
+            factor.querySelector(".calc-value").textContent = calc[name].text;
+            factor.dataset.level = calc[name].level;
         }
     }
 
@@ -121,7 +119,7 @@ class SignalSidebar {
         this.choices.replaceChildren(...(open ? buttons(NEXT, "choice") : []));
 
         const links = [...buttons(open ? CLOSE : { OB: "Reopen" }), button("Delete", { delete: true }, "is-danger")];
-        this.closes.replaceChildren(...links.flatMap((link, i) => (i ? [" · ", link] : [link])));
+        this.closes.replaceChildren(...links);
     }
 
     message(avatar, sender) {

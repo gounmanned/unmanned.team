@@ -244,6 +244,7 @@ class SensorSidebar {
                 <span class="sensor-mark">${this.logo(vendor)}</span>
                 <span class="sensor-name">${Workspace.esc(key.split(':').pop())}</span>
                 <span>${[`Seen ${this.ago(this.lastSeen(asset))}`, this.secure([asset])].filter(Boolean).join(' · ')}</span>
+                ${this.icon('download', 'download', 'Download results', '', key)}
                 ${this.icon('delete', 'delete', 'Delete', '', key)}
             </li>`;
     }
@@ -352,6 +353,26 @@ class SensorSidebar {
         document.dispatchEvent(new CustomEvent('page:reload'));
     }
 
+    // Everything a sensor has reported, newest first
+    async download(key) {
+        let actions;
+        const ok = await this.work(async () => {
+            actions = await this.api.inventory.get(key);
+        });
+        if (!ok) return;
+        if (!actions?.length) return this.notify('No results yet');
+
+        const text = actions
+            .toSorted((a, b) => Workspace.time(b.created) - Workspace.time(a.created))
+            .map(a => `${a.created} | ${a.name} | ${a.status}\n${a.value ?? ''}`)
+            .join('\n\n');
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+        link.download = `${key.split(':').pop()}.txt`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+
     async copy({ address }) {
         await navigator.clipboard.writeText(address);
         this.notify('Address copied');
@@ -388,6 +409,7 @@ class SensorSidebar {
         const acts = {
             invite: person => this.invite(person),
             lock: person => this.lock(person),
+            download: (person, key) => this.download(key),
             delete: (person, key) => this.delete(key),
             disconnect: app => this.disconnect(app),
             connect: app => this.connect(app),

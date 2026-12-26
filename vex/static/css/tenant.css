@@ -74,7 +74,7 @@ body:has(#tenant-screen[data-mode="warroom"]) {
   display: flex; align-items: center; gap: 10px;
   height: 32px;
 
-  img { border-radius: 50%; background: #ededed; filter: saturate(0.75); }
+  img { background: #ededed; filter: saturate(0.75); }
 
   .team-faces {
     display: flex; gap: 2px;
@@ -142,12 +142,32 @@ body:has(#tenant-screen[data-mode="warroom"]) {
 
 #ekg-svg {
   flex: 1; min-width: 0; height: 100%;
+  overflow: visible;
+  clip-path: inset(0 -16px -8px 0);   /* cuts the trace on the left, leaves the ring room on the right */
 
   .ekg-trace { fill: none; stroke: var(--brand); stroke-width: 1.25; }
-  .ekg-now { stroke: var(--text-body); }
 
-  [data-health="stale"] & :is(.ekg-trace, .ekg-now) { stroke: var(--text-faint); }
+  circle { fill: var(--brand); transform-box: fill-box; transform-origin: center; }
+  .ekg-ring { opacity: 0; fill: none; stroke: var(--brand); vector-effect: non-scaling-stroke; }
+
+  /* Ekg sets this as each beat lands */
+  &.is-beat {
+    .ekg-dot { animation: ekg-pop 0.45s ease-out; }
+    .ekg-ring { animation: ekg-ring 0.8s ease-out; }
+  }
+
+  [data-health="stale"] & {
+    .ekg-trace { stroke: var(--text-faint); }
+    circle { fill: var(--text-faint); animation: none !important; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    circle { animation: none !important; }
+  }
 }
+
+@keyframes ekg-pop { 30% { transform: scale(1.6); } }
+@keyframes ekg-ring { from { opacity: 0.7; } to { transform: scale(2.8); opacity: 0; } }
 
 /* A flat line stands in for a count until it loads */
 :is(.header-stats, .console-events) .is-pending {

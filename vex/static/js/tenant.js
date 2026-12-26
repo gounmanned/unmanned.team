@@ -167,10 +167,11 @@ class Ekg {
     static POLL = 60;
     static DELAY = 65;                      // more than POLL, with time to spare for the request
     static RISE = 0.2;
+    static POP = 0.9;                       // over the CSS animations, under the 1s between beats
 
     static PEAK = 3;                        // a busiest second below this doesn't reach full height
-    static PAD = { t: 4, b: 14, r: 1 };     // r: the now line. b: half the height of the text beside it, in tenant.css
-    static LEAD = 6;                        // a new beat lands this far left of the now line
+    static PAD = { t: 4, b: 14, r: 8 };     // r: the dot. b: half the height of the text beside it, in tenant.css
+    static LEAD = 11;                       // a new beat lands this far left of the dot's center, clear of it
     static CLOCK = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
     constructor(api, onMinute, onHealth) {
@@ -186,8 +187,8 @@ class Ekg {
         this.counter = document.getElementById('events-count');
         this.clock = document.getElementById('ekg-start');
         this.svg = document.getElementById('ekg-svg');
-        this.svg.innerHTML = '<path class="ekg-trace"/><path class="ekg-now"/>';
-        [this.trace, this.now] = this.svg.children;
+        this.svg.innerHTML = '<path class="ekg-trace"/><circle class="ekg-ring" r="7"/><circle class="ekg-dot" r="7"/>';
+        [this.trace, ...this.dots] = this.svg.children;
 
         new ResizeObserver(() => this.resize()).observe(this.svg);
     }
@@ -260,7 +261,10 @@ class Ekg {
         const base = this.svg.clientHeight - Ekg.PAD.b;
 
         this.size = { right, base };
-        this.now.setAttribute('d', `M${right - .5},${Ekg.PAD.t}V${this.svg.clientHeight}`);
+        this.dots.forEach(dot => {
+            dot.setAttribute('cx', right);
+            dot.setAttribute('cy', base);
+        });
         this.render();
     }
 
@@ -280,6 +284,7 @@ class Ekg {
 
         let d = `M${pt(-w, base)}`;
         let count = 0;
+        let newest = Infinity;
 
         for (let t = Math.floor(start); t < cursor; t++) {
             const events = this.perSecond.get(t);
@@ -287,6 +292,7 @@ class Ekg {
             if (!events || age < 0 || age >= Ekg.WINDOW) continue;
 
             count += events;
+            newest = age;
 
             const x = (t - start) * w;
             const shown = Math.min(age, now / 1000 - this.loaded);   // the first poll's beats all rise together
@@ -296,6 +302,7 @@ class Ekg {
         }
 
         this.trace.setAttribute('d', `${d} L${pt(right, base)}`);
+        this.svg.classList.toggle('is-beat', newest < Ekg.POP);
 
         if (count !== this.count) {
             this.count = count;

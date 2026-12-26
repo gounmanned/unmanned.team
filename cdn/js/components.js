@@ -79,7 +79,6 @@ class SiteHeader extends HTMLElement {
 
         .account-name {
           font-size: 15px;
-          font-weight: 600;
           color: var(--text-body);
         }
 

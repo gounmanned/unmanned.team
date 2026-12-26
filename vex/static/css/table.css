@@ -12,7 +12,7 @@
   ol { margin: 0; padding: 0; list-style: none; }
   [hidden] { display: none !important; }
 
-  /* Bleeds into the side padding, so brackets and focus rings aren't clipped */
+  /* Bleeds into the side padding, so focus rings aren't clipped */
   .lane-scroll {
     flex: 1; min-height: 0;
     margin: 0 -20px; padding: 0 20px;
@@ -39,19 +39,10 @@
   .incidents:not(:has(> ol:empty)) { padding: 24px 0 16px; }
 
   .incident {
-    position: relative;
     padding: 22px 24px 24px;
+    border: 1px solid var(--red);
 
     & + & { margin-top: 16px; }
-
-    /* Corner brackets, as on a hovered row, but always locked on */
-    &::after {
-      content: '';
-      position: absolute; inset: 0;
-      border: 2px solid var(--red);
-      mask: conic-gradient(at 20px 20px, #0000 75%, #000 0) 0 0 / calc(100% - 20px) calc(100% - 20px);
-      pointer-events: none;
-    }
   }
 
   .inc-tag {
@@ -172,20 +163,13 @@
   .lane { padding-bottom: 24px; }
 
   .row {
-    position: relative;
     display: grid; grid-template-columns: 20px minmax(0, 1fr) 76px auto; align-items: center; gap: 2px 14px;
     min-height: 44px; padding: 6px 12px; box-sizing: border-box;
     border-bottom: 1px solid var(--line);
-    outline: none;
     cursor: pointer;
 
-    &:is(:hover, :focus-visible)::after {
-      content: '';
-      position: absolute; inset: -1px 0;
-      border: 1px solid var(--text-body);
-      mask: conic-gradient(at 8px 8px, #0000 75%, #000 0) 0 0 / calc(100% - 8px) calc(100% - 8px);
-      pointer-events: none;
-    }
+    &:hover { background: var(--surface-alt); }
+    &:focus-visible { outline-offset: -1px; }
   }
 
   .row-main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: baseline; gap: 2px 20px; }

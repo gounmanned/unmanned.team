@@ -84,26 +84,20 @@
   }
 
   .acct {
-    position: relative;
     display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 28px; align-items: center; gap: 14px;
     min-height: 76px; margin: 0 -1px -1px 0; padding: 0 14px 0 18px; box-sizing: border-box;
     border: 1px solid var(--line);
-    outline: none;
     cursor: pointer; user-select: none;
 
-    /* Corner brackets mark the account in hand */
-    &:is(:hover, :focus-visible, [aria-selected="true"])::after {
-      content: '';
-      position: absolute; inset: -1px; z-index: 1;
-      border: 1px solid var(--text-body);
-      mask: conic-gradient(at 10px 10px, #0000 75%, #000 0) 0 0 / calc(100% - 10px) calc(100% - 10px);
-      pointer-events: none;
-    }
+    &:is(:hover, [aria-selected="true"]) { background: var(--surface-alt); }
+    &:focus-visible { outline-offset: -2px; }
 
     &.is-incident {
       --text-body: var(--surface);
       --text-faint: var(--surface);
       background: var(--red);
+
+      &:is(:hover, [aria-selected="true"]) { background: color-mix(in srgb, var(--red) 88%, #000); }
     }
   }
 
@@ -143,7 +137,7 @@
     .acct-name { color: var(--text-faint); }
     .acct-name b { color: var(--text-body); }
 
-    &.is-taken { cursor: default; .mark, .acct-name { color: var(--red); } }
+    &.is-taken { background: none; cursor: default; .mark, .acct-name { color: var(--red); } }
   }
 
   .acct-ghost { pointer-events: none; }

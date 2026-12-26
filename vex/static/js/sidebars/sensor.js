@@ -1,4 +1,4 @@
-/* The sensors sidebar: applications, and the identities they found. Picking a row opens a bar of its controls. */
+/* The sensors sidebar: connections, and the identities they found. Picking a row opens a bar of its controls. */
 class SensorSidebar {
     static POLL = 60000;
     static LIVE = 15 * 60000;   // a sensor quiet for longer turns yellow
@@ -55,7 +55,7 @@ class SensorSidebar {
         this.apps = [];
         this.people = [];
         this.invited = new Set();   // keys of people
-        this.expanded = false;      // whether the applications left to connect are showing
+        this.expanded = false;      // whether the connections left to connect are showing
         this.list.scrollTop = 0;
         this.pick(null);
     }
@@ -169,7 +169,7 @@ class SensorSidebar {
         const taken = new Set(this.apps.map(a => a.vendor));
         const available = Object.keys(APPS).filter(vendor => !taken.has(vendor)).sort((a, b) => APPS[a].localeCompare(APPS[b]));
 
-        const applications = [
+        const connections = [
             ...this.apps.map(a => this.row(`app:${a.key}`, this.logo(a.vendor), a.name, { info: a.found ? [this.plural(a.found, 'identity', 'identities')] : [] })),
             this.apps.length ? `<button type="button" class="sensor-toggle" data-act="expand" aria-expanded="${this.expanded}">${this.expanded ? 'Hide' : 'Add'}</button>` : '',
             ...(this.expanded || !this.apps.length ? [
@@ -177,7 +177,7 @@ class SensorSidebar {
                 ...available.map(vendor => this.row(`new:${vendor}`, this.logo(vendor), APPS[vendor])),
             ] : []),
         ];
-        this.list.innerHTML = this.section('Applications', this.apps.length, applications)
+        this.list.innerHTML = this.section('Connections', this.apps.length, connections)
             + this.section(`Identities (${this.people.length.toLocaleString()})`, this.people.flatMap(p => p.sensors).length, this.ranked().map(p => this.personRow(p)));
     }
 

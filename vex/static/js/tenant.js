@@ -235,7 +235,7 @@ class Ekg {
         clearInterval(this.timer);
         cancelAnimationFrame(this.frame);
         this.timer = null;
-        this.primed = false;
+        this.loaded = null;   // when the first poll answered, in seconds
         this.pollFrom = 0;
         this.minute = null;
         this.count = null;
@@ -271,7 +271,7 @@ class Ekg {
 
             // Back to the first second the next poll will find undrawn, to catch late events
             this.pollFrom = end + Ekg.POLL - Ekg.DELAY + 1;
-            this.primed = true;
+            this.loaded ??= Date.now() / 1000;
             this.counter.classList.remove('is-pending');
             this.render();
             this.onHealth('live');
@@ -295,7 +295,7 @@ class Ekg {
     }
 
     render() {
-        if (!this.primed) return;
+        if (!this.running) return;
 
         const now = Date.now();
         this.tick(Math.floor(now / 60000));
@@ -321,7 +321,8 @@ class Ekg {
             newest = age;
 
             const x = (t - start) * w;
-            const h = (base - Ekg.PAD.t) * Math.max(.3, events / peak) * (this.still ? 1 : Ekg.spring(age));
+            const shown = Math.min(age, now / 1000 - this.loaded);   // the first poll's beats all rise together
+            const h = (base - Ekg.PAD.t) * Math.max(.3, events / peak) * (this.still ? 1 : Ekg.spring(shown));
             d += ` L${pt(x + w * .3, base)} L${pt(x + w * .45, base - h)}`
                + ` L${pt(x + w * .6, base + Math.min(h * .4, 5))} L${pt(x + w * .75, base)}`;
         }

@@ -10,7 +10,6 @@ class TenantScreen {
 
         this.screen = document.getElementById('tenant-screen');
         this.overview = document.getElementById('overview');
-        this.meter = document.getElementById('autoclosed');
 
         this.team = new ResponseTeam(this.api);
         this.onboarding = new Onboarding();
@@ -45,8 +44,6 @@ class TenantScreen {
 
         this.health('connecting');
         this.alarm(false);
-        this.meter.classList.remove('is-ready');
-        this.meter.style.setProperty('--share', '0%');
         document.querySelectorAll(TenantScreen.COUNTS).forEach(el => el.classList.add('is-pending'));
     }
 
@@ -61,7 +58,7 @@ class TenantScreen {
         this.inventory = this.api.inventory.list();
 
         await Promise.all([
-            this.count('#autoclosed b', this.table.reload(), () => this.autoclosed()),
+            this.table.reload(),
             this.count('#month-count', this.month(midnight, today)),
             this.count('#day-count', today),
             this.count('#sensor-count', Promise.all([this.sources, this.inventory]), ([sources, assets]) => {
@@ -84,7 +81,7 @@ class TenantScreen {
         return sources.filter(source => !/\/[01]$/.test(source)).length + assets.filter(a => a.metadata?.runtime).length;
     }
 
-    // A null tally keeps the count pending; undefined leaves its text alone
+    // A null tally keeps the count pending
     async count(selector, request, tally = total => total ?? null) {
         const run = this.run;
         const result = await request;
@@ -94,25 +91,6 @@ class TenantScreen {
         const el = document.querySelector(selector);
         el.classList.toggle('is-pending', value === null);
         if (value != null) el.textContent = value.toLocaleString();
-    }
-
-    // The share of this month's signals. Rounded, but never to 0% or 100% unless it's exact
-    autoclosed() {
-        const month = new Date();
-        month.setDate(1);
-        month.setHours(0, 0, 0, 0);
-
-        const signals = Object.values(this.state.signals[this.state.account()] ?? {}).filter(s => Workspace.time(s.created) >= month);
-        const closed = signals.filter(s => s.status === 'CV').length;
-        const exact = closed / signals.length * 100;
-        const share = `${exact > 0 && exact < 100 ? Math.min(99, Math.max(1, Math.round(exact))) : exact}%`;
-
-        this.meter.classList.toggle('is-ready', signals.length > 0);
-        if (!signals.length) return;
-
-        this.meter.style.setProperty('--share', share);
-        this.meter.title = `${closed.toLocaleString()} of ${signals.length.toLocaleString()} signals`;
-        return share;
     }
 
     // The days before today are fetched once a day: too big a range to estimate every minute
@@ -188,12 +166,11 @@ class Ekg {
     static WINDOW = 60;
     static POLL = 60;
     static DELAY = 65;                      // more than POLL, with time to spare for the request
-    static SPRING = 0.4;
-    static POP = 0.9;                       // over the CSS animations, under the 1s between beats
+    static RISE = 0.2;
 
     static PEAK = 3;                        // a busiest second below this doesn't reach full height
-    static PAD = { t: 8, b: 14, r: 8 };     // r: the dot. b: half the height of the text beside it, in tenant.css
-    static LEAD = 11;                       // a new beat lands this far left of the dot's center, clear of it
+    static PAD = { t: 4, b: 14, r: 1 };     // r: the now line. b: half the height of the text beside it, in tenant.css
+    static LEAD = 6;                        // a new beat lands this far left of the now line
     static CLOCK = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
     constructor(api, onMinute, onHealth) {
@@ -209,12 +186,8 @@ class Ekg {
         this.counter = document.getElementById('events-count');
         this.clock = document.getElementById('ekg-start');
         this.svg = document.getElementById('ekg-svg');
-        this.svg.innerHTML = `
-            <path class="ekg-trace"/>
-            <circle class="ekg-halo" r="7"/>
-            <circle class="ekg-head" r="7"/>`;
-        this.trace = this.svg.querySelector('.ekg-trace');
-        this.dots = this.svg.querySelectorAll('circle');
+        this.svg.innerHTML = '<path class="ekg-trace"/><path class="ekg-now"/>';
+        [this.trace, this.now] = this.svg.children;
 
         new ResizeObserver(() => this.resize()).observe(this.svg);
     }
@@ -287,10 +260,7 @@ class Ekg {
         const base = this.svg.clientHeight - Ekg.PAD.b;
 
         this.size = { right, base };
-        this.dots.forEach(dot => {
-            dot.setAttribute('cx', right);
-            dot.setAttribute('cy', base);
-        });
+        this.now.setAttribute('d', `M${right - .5},${Ekg.PAD.t}V${this.svg.clientHeight}`);
         this.render();
     }
 
@@ -310,7 +280,6 @@ class Ekg {
 
         let d = `M${pt(-w, base)}`;
         let count = 0;
-        let newest = Infinity;
 
         for (let t = Math.floor(start); t < cursor; t++) {
             const events = this.perSecond.get(t);
@@ -318,17 +287,15 @@ class Ekg {
             if (!events || age < 0 || age >= Ekg.WINDOW) continue;
 
             count += events;
-            newest = age;
 
             const x = (t - start) * w;
             const shown = Math.min(age, now / 1000 - this.loaded);   // the first poll's beats all rise together
-            const h = (base - Ekg.PAD.t) * Math.max(.3, events / peak) * (this.still ? 1 : Ekg.spring(shown));
+            const h = (base - Ekg.PAD.t) * Math.max(.3, events / peak) * (this.still ? 1 : Math.min(shown / Ekg.RISE, 1));
             d += ` L${pt(x + w * .3, base)} L${pt(x + w * .45, base - h)}`
                + ` L${pt(x + w * .6, base + Math.min(h * .4, 5))} L${pt(x + w * .75, base)}`;
         }
 
         this.trace.setAttribute('d', `${d} L${pt(right, base)}`);
-        this.svg.classList.toggle('is-beat', newest < Ekg.POP);
 
         if (count !== this.count) {
             this.count = count;
@@ -343,12 +310,6 @@ class Ekg {
         this.minute = minute;
         this.clock.textContent = Ekg.CLOCK.format((minute - 2) * 60000);
         if (!first) this.onMinute();
-    }
-
-    // 0 to 1, overshooting by about a sixth on the way
-    static spring(age) {
-        const t = Math.min(age / Ekg.SPRING, 1) - 1;
-        return 1 + 3.4 * t ** 3 + 2.4 * t ** 2;
     }
 }
 

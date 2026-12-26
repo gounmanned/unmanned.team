@@ -129,6 +129,6 @@ class AuditRollup {
 
         new IntersectionObserver(([entry]) => {
             if (!entry.isIntersecting) this.stopTail();
-        }).observe(this.screen);
+        }).observe(this.results);
     }
 }

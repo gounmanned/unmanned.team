@@ -36,7 +36,6 @@ class SiteHeader extends HTMLElement {
           flex-shrink: 0;
         }
 
-        /* mark + product name, as one lockup */
         .brand {
           display: flex;
           align-items: center;
@@ -54,7 +53,6 @@ class SiteHeader extends HTMLElement {
 
         .brand-name {
           font-size: 15px;
-          font-weight: 800;
           letter-spacing: 0.06em;
           line-height: 1;
         }

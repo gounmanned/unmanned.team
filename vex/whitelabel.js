@@ -8,7 +8,7 @@ const APP = Object.freeze({
         "line": "#cbd4e1",
         "text-body": "#0b0c0d",
         "text-faint": "#c4c4c4",
-        "font-sans": "'Inter', system-ui, sans-serif",
+        "font-sans": "'B612', system-ui, sans-serif",
         "brand": "#e01280",
         "accent": "rgba(224,18,128,0.45)"
     })

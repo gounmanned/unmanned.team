@@ -1,382 +1,199 @@
-#tenant-screen, .header-stats { --header-h: 52px; }   /* site-header's own height (components.js) */
-
-/* Redefining the theme tokens recolors everything inside, with no special cases.
-   Screens don't share styles, so managed.css repeats these colors: change both */
-#overview, .header-stats {
-  --surface: #000;
-  --surface-alt: #1a1a1a;
-  --line: #262626;
-  --text-body: #f2f2f0;
-  --text-faint: #8b8b88;
-  color-scheme: dark;
-}
-
-body:has(#tenant-screen[data-mode="warroom"]) :is(#overview, .header-stats) {
-  --surface: #860f15;
-  --surface-alt: #a5282d;
-  --line: #b34a4a;
-  --text-body: #fff;
-  --text-faint: #f0c4c1;
-  --brand: #fff;   /* the EKG would be lost on red */
-}
-
-/* site-header renders in a shadow root that can't be restyled from here. This makes it see-through,
-   and the invert makes its logo white. The black or red behind it is the console's background */
-site-header {
-  --surface: transparent;
-  --surface-alt: rgb(0 0 0 / 0.12);
-  --line: transparent;
-  --text-body: #0b0c0d;
-  --glass-opacity: 0%;
-  --glass-blur: none;
-  filter: invert(1) hue-rotate(180deg);
-}
-
-/* Laid over the header's right side, outside <site-header> so its invert can't shift brand colors */
-.header-stats {
-  position: fixed;
-  top: 0;
-  right: 18px;   /* lines its last chevron up with the console links below */
-  z-index: 11;   /* site-header is 10; rollups and sidebars (1000+) still cover it */
-  display: flex;
-  align-items: center;
-  gap: 17px;
-  height: var(--header-h);
-  color: var(--text-body);
-}
-
-:is(.setup-link, .console-link) {
-  all: unset;
-  box-sizing: border-box;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  border-radius: 8px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-
-  > :last-child { transition: transform 0.15s; }
-
-  &:hover { background: var(--surface-alt); color: var(--text-body); }
-  &:hover > :last-child { transform: translateX(2px); }
-  &:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
-}
-
-.setup-link {
-  gap: 7px;
-  height: 32px;
-  padding: 0 6px 0 10px;
-  font-size: 12.5px;
-  color: var(--text-faint);
-
-  .setup-go { margin-left: -3px; }
-  .material-symbols-outlined { font-size: 16px; }
-
-  b {
-    font-size: 15px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-body);
-  }
+#tenant-screen, .header-stats {
+  --header-h: 52px;   /* site-header's own height */
+  --red: var(--risk-high, #d7261e);
+  --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
 }
 
 #tenant-screen {
-  position: fixed;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  margin: 0; padding: 0;
   overflow: hidden;
 
-  &:has(> .onboard) #signal-section { display: none; }
+  .onboard ~ * { display: none; }
 }
 
-#signal-section { padding: 6px 30px 0; }
-
-/* Registered so the meter can animate as it fills */
-@property --share { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
-
-.autoclosed {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 28px;
-  font-size: 13px;
-  white-space: nowrap;
-  color: color-mix(in srgb, var(--text-body) 60%, var(--surface));
-  transition: --share 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-
-  &:not(.is-ready) { visibility: hidden; }
-
-  b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-body); }
+/* The header and console are one black instrument panel */
+.console, .header-stats {
+  --surface: #000;
+  --line: #333;
+  --text-body: #f2f2f0;
+  --text-faint: #9a9a97;
 }
 
-/* 20 ticks, one per 5% */
-.autoclosed-meter {
-  width: 77px;
-  height: 10px;
-  background: linear-gradient(90deg, var(--brand) var(--share), color-mix(in srgb, var(--text-body) 22%, transparent) 0);
-  mask: repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 4px);
+/* See-through, over the console. The invert turns its text and logo white */
+site-header {
+  --text-body: #000;
+  --surface-alt: rgb(0 0 0 / 0.15);
+  --line: rgb(0 0 0 / 0.4);
+  --glass-opacity: 0%;
+  --glass-blur: none;
+  border-color: transparent;
+  filter: invert(1) hue-rotate(180deg);
 }
 
-/* Starts at the top of the screen, to be site-header's background too */
-.console {
-  flex: none;
-  padding: calc(var(--header-h) + 18px) 30px 10px;
-  background: var(--surface);
-  color: var(--text-body);
+body:has(#tenant-screen[data-mode="warroom"]) {
+  .header-stats { --text-body: #fff; --text-faint: #fff; }
 
-  @media (max-height: 820px) { padding-top: calc(var(--header-h) + 14px); }
-}
-
-/* The negative margin lets the hover fill hang outside while the icon meets the console's edge */
-.console-link {
-  gap: 1px;
-  height: 28px;
-  margin-right: -8px;
-  padding: 0 2px 0 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-faint);
-
-  .material-symbols-outlined { font-size: 18px; }
-}
-
-.console-events {
-  display: flex;
-  align-items: baseline;
-  gap: 22px;
-  margin-bottom: 14px;
-  font-size: 12.5px;
-  line-height: 18px;
-  white-space: nowrap;
-  color: var(--text-faint);
-
-  b {
-    display: inline-block;
-    margin-right: 2px;
-    font-size: 15px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-body);
+  .console {
+    --brand: color-mix(in srgb, var(--red) 80%, #fff);   /* lifted to read on black */
+    background: linear-gradient(var(--red) var(--header-h), var(--surface) 0);
   }
+}
+
+/* ── Header ── */
+
+/* Laid over site-header, outside its invert */
+.header-stats {
+  position: fixed; top: 0; right: 40px; z-index: 11;
+  display: flex; align-items: center; gap: 28px;
+  height: var(--header-h);
+  font-size: 12px;
+  color: var(--text-faint);
+
+  :focus-visible { outline: 1px solid var(--text-body); outline-offset: 4px; }
+}
+
+:is(.setup-link, .console-link) {
+  display: inline-flex; align-items: center; gap: 7px;
+  flex: none;
+  height: 28px; padding: 0;
+  border: none; background: none;
+  font: inherit; font-size: 12px; white-space: nowrap;
+  color: var(--text-faint);
+  cursor: pointer;
+
+  b { font-size: 14px; color: var(--text-body); }
+  .material-symbols-outlined { margin: 0 -5px 0 -6px; font-size: 18px; }
+
+  &:hover { color: var(--text-body); }
 }
 
 .response-team {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 9px;
+  display: flex; align-items: center; gap: 10px;
   height: 32px;
-  padding: 0 10px;
-  border-radius: 8px;
-  outline: none;
-  font-size: 12.5px;
-  color: var(--text-faint);
-  cursor: default;
-  transition: background 0.15s, color 0.15s;
 
-  &:is(:hover, :focus-within) { background: var(--surface-alt); color: var(--text-body); }
-  &:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  img { border-radius: 50%; background: #ededed; filter: saturate(0.75); }
 
-  /* The divider, in the middle of .header-stats' gap */
-  &::before {
-    content: '';
-    position: absolute;
-    right: -9px;
-    width: 1px;
-    height: 16px;
-    background: color-mix(in srgb, var(--text-faint) 50%, transparent);
+  .team-faces {
+    display: flex; gap: 2px;
+
+    > * { width: 22px; height: 22px; }
+    b { display: grid; place-content: center; font-size: 11px; color: var(--text-body); }
   }
 
   /* Bridges the gap to the card, so it stays open as the pointer crosses */
-  &::after { content: ''; position: absolute; inset: 100% 0 -8px; }
-
-  img { border-radius: 50%; background: #dcdcd8; }
-
-  .team-faces {
-    display: flex;
-
-    > * { box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
-    > * + * { margin-left: -7px; }
-    b { display: grid; place-content: center; background: var(--surface-alt); font-size: 10px; font-weight: 600; }
-  }
+  &::after { content: ''; position: absolute; inset: 100% 0 -10px; }
 
   .team-card {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    z-index: 1;
+    position: absolute; top: calc(100% + 10px); right: 0; z-index: 1;
     visibility: hidden;
-    min-width: 240px;
-    max-height: calc(100vh - 80px);
-    margin-top: 8px;
-    overflow-y: auto;
-    border-radius: 10px;
+    min-width: 260px; max-height: calc(100vh - 80px);
+    border: 1px solid #0b0c0d;
     background: #fff;
-    box-shadow: 0 8px 28px rgb(0 0 0 / 0.3);
-    color: #0b0c0d;
-    opacity: 0;
-    transition: opacity 0.15s, visibility 0.15s;
+    color: #636464;
+    overflow-y: auto;
 
-    #team-list { padding-top: 8px; border-bottom: 1px solid #e8e8e5; }
-    h3 { margin: 6px 16px 2px; font-size: 12px; font-weight: 500; line-height: 18px; color: #6b6b68; }
-    ul { margin: 0 16px 8px; padding: 0; list-style: none; }
-    ul + h3 { padding-top: 4px; }
-    li { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 13px; white-space: nowrap; }
-    img { width: 28px; height: 28px; }
+    h3 { margin: 14px 16px 4px; font-size: 12px; font-weight: 400; }
+    ul { margin: 0 16px 12px; padding: 0; list-style: none; }
+    li { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 12.5px; white-space: nowrap; color: #0b0c0d; }
+    img { width: 22px; height: 22px; }
 
     > a {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between;
       padding: 12px 16px;
-      font-size: 13px;
-      font-weight: 500;
-      text-decoration: none;
-      color: inherit;
-      &:hover { background: #f5f5f3; }
+      border-top: 1px solid #d4d4d4;
+      font-size: 12.5px; text-decoration: none;
+      color: #0b0c0d;
+
+      &:hover { background: #f2f2f2; }
     }
-    .material-symbols-outlined { font-size: 16px; color: #6b6b68; }
+    .material-symbols-outlined { font-size: 16px; }
   }
 
-  &:is(:hover, :focus-within) .team-card { visibility: visible; opacity: 1; }
+  &:is(:hover, :focus-within) .team-card { visibility: visible; }
 }
 
-.ekg {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 54px;
+/* ── Console ── */
 
-  @media (max-height: 820px) { height: 46px; }
+/* Starts at the top of the screen, to be site-header's background too */
+.console {
+  flex: none;
+  padding: calc(var(--header-h) + 16px) 40px 16px;
+  background: var(--surface);
+
+  :focus-visible { outline: 1px solid var(--text-body); outline-offset: 4px; }
 }
+
+.console-events {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px;
+  margin-bottom: 14px;
+  font-size: 12px; white-space: nowrap;
+  color: var(--text-faint);
+
+  b { display: inline-block; margin-right: 4px; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text-body); }
+}
+
+.ekg { display: flex; align-items: flex-end; gap: 16px; height: 54px; }
 
 /* 28px tall like .console-link, which centers both on the trace: Ekg.PAD.b is half that */
-.ekg-start {
-  height: 28px;
-  padding-right: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 28px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  color: var(--text-faint);
-}
+.ekg-start { font-size: 12px; line-height: 28px; white-space: nowrap; color: var(--text-faint); }
 
 #ekg-svg {
-  --breathe: ekg-breathe 3.2s ease-in-out infinite;
-  --glow: ekg-glow 3.2s ease-in-out infinite;
+  flex: 1; min-width: 0; height: 100%;
 
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  overflow: visible;
-  clip-path: inset(0 -24px -12px 0);   /* cuts the trace on the left, leaves the dot's glow room on the right */
+  .ekg-trace { fill: none; stroke: var(--brand); stroke-width: 1.25; }
+  .ekg-now { stroke: var(--text-body); }
 
-  .ekg-trace {
-    fill: none;
-    stroke: var(--brand);
-    stroke-width: 1.75;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--brand) 70%, transparent));
-  }
-
-  circle { fill: var(--brand); transform-box: fill-box; transform-origin: center; }
-
-  .ekg-head {
-    stroke: var(--surface);
-    stroke-width: 1.5;
-    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--brand) 80%, transparent));
-    animation: var(--breathe);
-  }
-
-  .ekg-halo { opacity: 0; animation: var(--glow); }
-
-  /* Ekg sets this as a beat lands. The slow pulse stays listed, so it carries on instead of restarting */
-  &.is-beat {
-    .ekg-head { animation: var(--breathe), ekg-pop 0.45s ease-out; }
-    .ekg-halo { animation: var(--glow), ekg-ring 0.8s ease-out; }
-  }
-
-  [data-health="stale"] & circle { fill: var(--text-faint); animation: none !important; }
+  [data-health="stale"] & :is(.ekg-trace, .ekg-now) { stroke: var(--text-faint); }
 }
 
-@keyframes ekg-breathe { 50% { transform: scale(1.12); } }
-@keyframes ekg-glow { 50% { transform: scale(2); opacity: 0.35; } }
-@keyframes ekg-pop { 30% { transform: scale(1.7); } }
-@keyframes ekg-ring { from { opacity: 0.6; } to { transform: scale(2.8); opacity: 0; } }
-
+/* A flat line stands in for a count until it loads */
 :is(.header-stats, .console-events) .is-pending {
-  min-width: 2.2ch;
-  border-radius: 4px;
-  background: linear-gradient(90deg,
-    color-mix(in srgb, var(--line) 80%, transparent) 25%,
-    color-mix(in srgb, var(--line) 35%, transparent) 50%,
-    color-mix(in srgb, var(--line) 80%, transparent) 75%) 0 0 / 300% 100%;
+  min-width: 2ch;
+  background: linear-gradient(var(--text-faint) 0 0) center / 100% 1px no-repeat;
   color: transparent;
-  user-select: none;
-  animation: tenant-shimmer 1.6s ease-in-out infinite;
 }
-
-#day-count.is-pending { min-width: 4ch; }
-#month-count.is-pending { min-width: 6ch; }
-
-@keyframes tenant-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+#day-count.is-pending { min-width: 5ch; }
+#month-count.is-pending { min-width: 7ch; }
 
 /* Hidden behind the spinner until the inventory answers. The console shows at once and fills in */
 #tenant-screen.is-settling > :not(.console),
 body:has(#tenant-screen.is-settling) .header-stats { visibility: hidden; }
 
+/* ── Onboarding ── */
+
 .onboard {
   flex: 1;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  padding: 32px 24px 12vh;
-  text-align: center;
-  color: var(--text-body);
+  display: grid; place-content: center; justify-items: start;
+  padding: 32px 40px 12vh;
 
-  h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
-
-  p {
-    max-width: 40ch;
-    margin: 8px 0 0;
-    font-size: 14px;
-    line-height: 1.5;
-    color: color-mix(in srgb, var(--text-body) 60%, var(--surface));
-  }
+  h2 { margin: 0; font-size: 22px; font-weight: 400; color: var(--text-body); }
+  p { margin: 8px 0 24px; font-size: 13px; color: var(--text-faint); }
 }
 
 .onboard-logos {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 20px;
+  display: flex; gap: 20px;
+  margin-bottom: 24px;
 
-  img { width: 36px; height: 36px; object-fit: contain; }
+  img { width: 28px; height: 28px; object-fit: contain; filter: saturate(0.75); }
 }
 
 .onboard-connect {
-  all: unset;
-  margin-top: 24px;
-  padding: 0 20px;
-  border-radius: 8px;
+  height: 36px; padding: 0 24px;
+  border: 1px solid var(--text-body);
   background: var(--text-body);
+  font: inherit; font-size: 13px;
   color: var(--surface);
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 38px;
   cursor: pointer;
-  transition: background 0.15s;
 
-  &:hover { background: color-mix(in srgb, var(--text-body) 86%, var(--surface)); }
-  &:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  &:hover { background: none; color: var(--text-body); }
+  &:focus-visible { outline: 1px solid var(--text-body); outline-offset: 2px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :is(.console, .header-stats) *, .autoclosed { animation: none !important; transition: none !important; }
+@media (max-width: 760px) {
+  .header-stats { right: 20px; }
+  .response-team, .setup-link span:not(.setup-go) { display: none; }
+  .console { padding-inline: 20px; }
 }

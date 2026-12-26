@@ -1,164 +1,108 @@
 #audit-screen {
+  --cols: 140px minmax(0, 200px) minmax(0, 120px) minmax(0, 1fr);
+  --pad: 40px;
   --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
-  --cols: 132px minmax(0, 160px) minmax(0, 180px) minmax(0, 1fr);
-  position: relative;
-  display: flex;
-  flex-direction: column;
+  --brand: transparent;   /* no glow around the panel, which components.js draws from it */
+  display: flex; flex-direction: column;
   min-height: 0;
   color: var(--text-body);
 
-  /* ── Header: header-height title row; the status shows Live while tailing, or the result count ── */
+  site-spinner { --brand: var(--text-body); }
 
   .audit-head {
     flex-shrink: 0;
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    height: var(--header-h, 52px);
-    padding: 0 24px;
+    display: flex; align-items: center; gap: 16px;
+    height: 52px; padding: 0 var(--pad);
     border-bottom: 1px solid var(--line);
-    line-height: var(--header-h, 52px);
-
-    h2 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
-    p { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--text-faint); }
-  }
-
-  .audit-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: auto;
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    font-size: 12px; white-space: nowrap;
     color: var(--text-faint);
+
+    h2 { margin: 0; font-size: 14px; font-weight: 400; color: var(--text-body); }
+    p { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; }
   }
+
+  .audit-status { margin-left: auto; }
 
   &.tailing .audit-status {
     color: var(--text-body);
 
     &::before {
       content: '';
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      color: var(--brand);
-      background: currentColor;
-      animation: audit-ping 1.8s ease-out infinite;
+      display: inline-block;
+      width: 7px; height: 7px; margin-right: 9px;
+      background: var(--text-body);
     }
   }
 
-  /* ── Search: an underlined row, like the account switcher's ───── */
-
   .audit-search {
     flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    height: 48px;
-    margin: 0 24px;
+    display: flex; align-items: center; gap: 12px;
+    height: 52px; margin: 0; padding: 0 var(--pad);
     border-bottom: 1px solid var(--line);
     color: var(--text-faint);
-    cursor: text;
 
-    &:focus-within { color: var(--text-body); }
-    .material-symbols-outlined { font-size: 17px; }
+    &:focus-within { border-color: var(--text-body); color: var(--text-body); }
+    .material-symbols-outlined { font-size: 18px; }
 
     input {
-      flex: 1;
-      min-width: 0;
-      border: none;
-      outline: none;
-      background: none;
-      font: inherit;
-      font-size: 13px;
+      flex: 1; min-width: 0;
+      border: none; outline: none; background: none;
+      font: inherit; font-size: 13px;
       color: var(--text-body);
 
       &::placeholder { color: var(--text-faint); }
     }
   }
 
-  /* ── Results: a plain table, like identities ──────────────────── */
-
   .audit-cols, .audit-results li {
-    display: grid;
-    grid-template-columns: var(--cols);
-    column-gap: 16px;
-    padding: 0 8px;
+    display: grid; grid-template-columns: var(--cols); column-gap: 20px;
+    padding: 0 var(--pad);
   }
 
   .audit-cols {
     flex-shrink: 0;
     align-items: center;
-    min-height: 30px;
-    margin: 8px 24px 2px;
-    border-bottom: 1px solid var(--line);
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    height: 36px;
+    font-size: 12px;
     color: var(--text-faint);
   }
 
   .audit-results {
-    flex: 1;
-    min-height: 0;
+    flex: 1; min-height: 0;
+    margin: 0; padding: 0 0 32px;
     overflow-y: auto;
-    margin: 0;
-    padding: 0 24px 32px;
     list-style: none;
-    font-size: 12.5px;
-    line-height: 1.55;
+    font-size: 12.5px; font-variant-numeric: tabular-nums; line-height: 20px;
+    color: var(--text-faint);
 
     li {
-      align-items: baseline;
-      padding-block: 7px;
-      border-radius: 6px;
+      padding-block: 3px;
       cursor: pointer;
-      transition: background 0.15s;
 
-      &:hover { background: var(--surface-alt); }
-      &.tail-new { animation: audit-arrive 2.4s ease-out; }
+      &:hover, &.expanded { background: var(--surface-alt); }
+      &.tail-new { animation: audit-arrive 2.4s; }
 
       > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       &.expanded .audit-message { white-space: pre-wrap; overflow-wrap: anywhere; }
     }
 
-    time { font-variant-numeric: tabular-nums; color: var(--text-faint); }
-    .audit-session, .audit-group { color: var(--text-faint); }
+    .audit-message { color: var(--text-body); }
+    mark { background: var(--text-body); color: var(--surface); }
 
-    mark {
-      padding: 0 1px;
-      border-radius: 2px;
-      background: color-mix(in srgb, var(--brand) 18%, transparent);
-      color: inherit;
-    }
-
-    li.audit-empty {
-      display: block;
-      padding: 48px 0;
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-faint);
-      cursor: default;
-
-      &:hover { background: none; }
-    }
+    li.audit-empty { display: block; padding-block: 24px; background: none; font-size: 13px; cursor: default; }
   }
 
   @media (max-width: 760px) {
-    --cols: 112px minmax(0, 1fr);
+    --cols: 120px minmax(0, 1fr);
+    --pad: 20px;
+
     .audit-session, .audit-group, .audit-cols > :nth-child(2), .audit-cols > :nth-child(3) { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .tail-new { animation: none !important; }
   }
 }
 
-/* New tail rows arrive with a brief brand tint */
-@keyframes audit-arrive { from { background: color-mix(in srgb, var(--brand) 8%, transparent); } }
-@keyframes audit-ping {
-  from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); }
-  to   { box-shadow: 0 0 0 8px transparent; }
-}
+/* New rows arrive tinted */
+@keyframes audit-arrive { from { background: color-mix(in srgb, var(--text-body) 16%, transparent); } }

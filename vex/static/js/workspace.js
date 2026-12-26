@@ -119,11 +119,17 @@ class Workspace {
     }
 
     static avatar(s) {
-        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) {
-            return `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(s)}`;
-        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return `static/img/source/${s}.png`;
 
-        return `static/img/source/${s}.png`;
+        const [first, last] = s.split('@')[0].match(/[\p{L}\p{N}]+/gu) ?? ['?'];
+        const initials = (last ? first[0] + last[0] : first.slice(0, 2)).toUpperCase();
+        const hue = [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0);
+
+        return `data:image/svg+xml,${encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <rect width="24" height="24" fill="hsl(${hue} 40% 32%)"/>
+                <text x="12" y="16" text-anchor="middle" font-family="system-ui" font-size="11" fill="#fff">${initials}</text>
+            </svg>`)}`;
     }
 
     static agent(img) {

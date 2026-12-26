@@ -28,7 +28,7 @@ class Api {
         this.managed = new ManagedApi(state);
         this.audit = new AuditApi(state);
         this.file = new FileApi(state);
-        this.sources = new SourceApi(state);
+        this.sensors = new SensorApi(state);
         this.settings = new SettingsApi(state);
     }
 
@@ -54,8 +54,7 @@ class Workspace {
                 };
 
                 this.sidebars = {
-                    source: new SourceSidebar(state),
-                    identity: new IdentitySidebar(state),
+                    sensor: new SensorSidebar(state),
                 };
 
                 this.signal = new SignalSidebar(state);

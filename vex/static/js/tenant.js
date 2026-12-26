@@ -1,7 +1,7 @@
 /* The dashboard for one account: header counts, the console (event counts, response team, EKG) and the signal table.
    Other screens open from buttons that workspace.js binds by id (open-*-rollup, open-*-sidebar). */
 class TenantScreen {
-    static COUNTS = '.setup-chip-count, #identity-count, #month-count, #day-count';
+    static COUNTS = '#identity-count, #month-count, #day-count';
 
     constructor(state) {
         this.state = state;
@@ -47,7 +47,6 @@ class TenantScreen {
         this.alarm(false);
         this.meter.classList.remove('is-ready');
         this.meter.style.setProperty('--share', '0%');
-        document.querySelector('.setup-seg').dataset.state = 'loading';
         document.querySelectorAll(TenantScreen.COUNTS).forEach(el => el.classList.add('is-pending'));
     }
 
@@ -64,8 +63,6 @@ class TenantScreen {
             this.count('#autoclosed b', this.table.reload(), () => this.autoclosed()),
             this.count('#month-count', this.month(midnight, today)),
             this.count('#day-count', today),
-            // chip() writes the count itself
-            this.count('.setup-chip-count', this.api.sources.list(), sources => void SourceSidebar.chip(SourceSidebar.count(sources))),
             this.count('#identity-count', this.inventory, assets => {
                 this.onboarding.update(assets);
                 return assets && new Set(assets.map(a => a.asset.toLowerCase())).size;

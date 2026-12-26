@@ -172,8 +172,12 @@ class Autopilot {
         this.run = 0;   // bumped on reset and on each change, so a list from before it is dropped
 
         this.button = document.getElementById('autopilot');
-        this.word = this.button.querySelector('b');
-        this.button.addEventListener('click', () => this.toggle());
+        this.sides = this.button.querySelectorAll('b');   // Off, On
+
+        // Clicking the side that's already lit does nothing
+        this.button.addEventListener('click', (e) => {
+            if (e.target !== this.sides[Number(this.on)]) this.toggle();
+        });
     }
 
     // Until the setting is known, the switch is disabled and shows neither state
@@ -183,7 +187,6 @@ class Autopilot {
         this.button.disabled = true;
         this.button.removeAttribute('aria-checked');
         this.button.title = '';
-        this.word.textContent = '';
     }
 
     async load() {
@@ -203,7 +206,6 @@ class Autopilot {
         this.button.disabled = false;
         this.button.setAttribute('aria-checked', on);
         this.button.title = on ? 'Auto patching is enabled' : 'Auto patching is disabled';
-        this.word.textContent = on ? 'On' : 'Off';
     }
 
     // Shows the new state at once, and puts it back if the change fails

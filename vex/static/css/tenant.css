@@ -79,28 +79,18 @@ body:has(#tenant-screen[data-mode="warroom"]) {
   &:hover { color: var(--text-body); }
 }
 
-/* A squared switch: a solid block in a hairline housing, empty until the setting loads */
+/* A two-position selector with the current side lit. Neither is until the setting loads */
 .autopilot {
   i {
-    box-sizing: border-box;
-    width: 28px; height: 14px; padding: 2px;
-    border: 1px solid var(--text-faint);
+    display: flex;
+    border: 1px solid color-mix(in srgb, var(--text-faint) 55%, transparent);
+    font-style: normal;
   }
-  b { width: 24px; text-align: left; }
+  b { width: 28px; font-size: 11px; font-weight: 400; line-height: 18px; color: var(--text-faint); }
 
-  &[aria-checked] i::before {
-    content: '';
-    display: block;
-    width: 10px; height: 8px;
-    background: var(--text-faint);
-
-    @media (prefers-reduced-motion: no-preference) { transition: translate 0.15s; }
-  }
-
-  &[aria-checked="true"] {
-    i { border-color: var(--text-body); }
-    i::before { background: var(--text-body); translate: 12px; }
-  }
+  &[aria-checked] b:hover { color: var(--text-body); }
+  &[aria-checked="false"] b:first-child,
+  &[aria-checked="true"] b:last-child { background: var(--text-body); color: var(--surface); }
 
   &:disabled { color: var(--text-faint); cursor: default; }
 }

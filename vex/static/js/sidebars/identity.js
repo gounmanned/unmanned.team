@@ -307,7 +307,7 @@ class IdentitySidebar {
         return `
             <header class="identity-runs-head">
                 <h4>Runs <span>${summary}</span></h4>
-                ${this.button('key', { icon: 'key', label: 'Copy key', title: 'Copy the sensor key for this device' })}
+                ${this.button('key', { icon: 'key', label: 'Copy key', title: 'Copy the key for this device' })}
                 ${this.button('delete', { icon: 'delete', label: 'Delete device', title: removal, cls: 'is-danger' })}
             </header>`;
     }
@@ -316,7 +316,7 @@ class IdentitySidebar {
         return `
             <div class="identity-install">
                 <span class="identity-install-mark"></span>
-                <h4>No sensor on this device</h4>
+                <h4>Missing sensor</h4>
                 <p>Install one to keep it secure.</p>
                 <button type="button" class="identity-primary" data-act="invite"><span class="material-symbols-outlined">mail</span>Invite</button>
             </div>`;
@@ -447,7 +447,7 @@ class IdentitySidebar {
 
     async copyKey() {
         await navigator.clipboard.writeText(this.device().asset.token);
-        this.notify('Sensor key copied');
+        this.notify('Key copied');
     }
 
     async invite() {

@@ -39,7 +39,21 @@
     padding: 16px 0;
 
     section + section { margin-top: 28px; }
-    h3 { margin: 0 0 4px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--text-faint); }
+    h3 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 6px;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-body);
+
+      /* The line between the title and its count */
+      &::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+      span { order: 1; }
+    }
   }
 
   .sensor-row, .sensor-toggle {

@@ -1,7 +1,7 @@
-/* The dashboard for one account: the header (response team, identity count), the console (event counts, EKG) and the signal table.
+/* The dashboard for one account: the header (response team, sensor count), the console (event counts, EKG) and the signal table.
    Other screens open from buttons that workspace.js binds by id (open-*-rollup, open-*-sidebar). */
 class TenantScreen {
-    static COUNTS = '#identity-count, #month-count, #day-count';
+    static COUNTS = '#sensor-count, #month-count, #day-count';
 
     constructor(state) {
         this.state = state;
@@ -27,7 +27,7 @@ class TenantScreen {
         const run = this.run;
         const loaded = Promise.all([this.reload(), this.team.load(account)]);
 
-        await SiteSpinner.withLoading(() => Promise.allSettled([this.inventory]));
+        await SiteSpinner.withLoading(() => Promise.allSettled([this.sources, this.inventory]));
         if (run === this.run) this.screen.classList.remove('is-settling');
 
         await loaded;
@@ -57,15 +57,16 @@ class TenantScreen {
         const midnight = new Date();
         midnight.setHours(0, 0, 0, 0);
         const today = this.estimate(midnight);
+        this.sources = this.api.sensors.list().catch(() => null);
         this.inventory = this.api.inventory.list();
 
         await Promise.all([
             this.count('#autoclosed b', this.table.reload(), () => this.autoclosed()),
             this.count('#month-count', this.month(midnight, today)),
             this.count('#day-count', today),
-            this.count('#identity-count', this.inventory, assets => {
+            this.count('#sensor-count', Promise.all([this.sources, this.inventory]), ([sources, assets]) => {
                 this.onboarding.update(assets);
-                return assets && new Set(assets.map(a => a.asset.toLowerCase())).size;
+                return sources && assets && this.sensors(sources, assets);
             }),
         ]);
     }
@@ -76,6 +77,11 @@ class TenantScreen {
 
     alarm(incident) {
         this.screen.dataset.mode = Workspace.mode(incident);
+    }
+
+    // Connected applications, except ids 0 and 1, which aren't the customer's, plus devices with a sensor installed
+    sensors(sources, assets) {
+        return sources.filter(source => !/\/[01]$/.test(source)).length + assets.filter(a => a.metadata?.runtime).length;
     }
 
     // A null tally keeps the count pending; undefined leaves its text alone

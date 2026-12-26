@@ -91,13 +91,13 @@ class SensorSidebar {
                 const [, , vendor, id] = source.split('/');
                 return { source, vendor, id };
             })
-            .filter(({ vendor, id }) => vendor in APPS && id !== '0' && id !== '1');
+            .filter(({ id }) => id !== '0' && id !== '1');
 
         return apps
             .map(({ source, vendor, id }) => ({
                 key: `${vendor}/${id}`,
                 vendor,
-                name: APPS[vendor] + (apps.filter(a => a.vendor === vendor).length > 1 ? ` · ${id}` : ''),
+                name: (APPS[vendor] ?? vendor) + (apps.filter(a => a.vendor === vendor).length > 1 ? ` · ${id}` : ''),
                 found: this.people.filter(p => p.assets.some(a => a.source && `${source}/`.includes(`/${a.source.replace(/^\/|\/$/g, '')}/`))).length,
             }))
             .sort((a, b) => a.name.localeCompare(b.name));
@@ -171,15 +171,19 @@ class SensorSidebar {
 
         const applications = [
             ...this.apps.map(a => this.row(`app:${a.key}`, this.logo(a.vendor), a.name, { info: a.found ? [this.plural(a.found, 'identity', 'identities')] : [] })),
-            this.row('email:', SensorSidebar.EMAIL_LOGO, 'Email'),
             this.apps.length ? `<button type="button" class="sensor-toggle" data-act="expand" aria-expanded="${this.expanded}">${this.expanded ? 'Hide' : 'Add'}</button>` : '',
-            ...(this.expanded || !this.apps.length ? available.map(vendor => this.row(`new:${vendor}`, this.logo(vendor), APPS[vendor])) : []),
+            ...(this.expanded || !this.apps.length ? [
+                this.row('email:', SensorSidebar.EMAIL_LOGO, 'Email'),
+                ...available.map(vendor => this.row(`new:${vendor}`, this.logo(vendor), APPS[vendor])),
+            ] : []),
         ];
-        this.list.innerHTML = this.section('Applications', applications) + this.section('Identities', this.ranked().map(p => this.personRow(p)));
+        this.list.innerHTML = this.section('Applications', this.apps.length, applications)
+            + this.section(`Identities (${this.people.length.toLocaleString()})`, this.people.flatMap(p => p.sensors).length, this.ranked().map(p => this.personRow(p)));
     }
 
-    section(title, rows) {
-        return rows.length ? `<section><h3>${title}</h3>${rows.join('')}</section>` : '';
+    // The sensors of both sections add up to the count in the header
+    section(title, sensors, rows) {
+        return rows.length ? `<section><h3>${title}<span>${this.plural(sensors, 'sensor')}</span></h3>${rows.join('')}</section>` : '';
     }
 
     row(pick, mark, name, { info = [], locked = false } = {}) {
@@ -249,7 +253,7 @@ class SensorSidebar {
     }
 
     emailBar({ address }) {
-        return this.head(SensorSidebar.EMAIL_LOGO, 'Send telemetry by email', address,
+        return this.head(SensorSidebar.EMAIL_LOGO, 'Send more telemetry by email', address,
             '<button type="button" class="is-primary" data-act="copy">Copy</button>');
     }
 
@@ -274,7 +278,7 @@ class SensorSidebar {
     }
 
     logo(vendor) {
-        return `<img src="static/img/source/${vendor}.png" alt="">`;
+        return `<img src="${Workspace.esc(Workspace.avatar(vendor))}" alt="" onerror="Workspace.agent(this)">`;
     }
 
     // Logos of wherever an identity was found. A source is a name or a path holding one

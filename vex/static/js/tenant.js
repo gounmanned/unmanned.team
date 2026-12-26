@@ -1,4 +1,4 @@
-/* The dashboard for one account: header counts, the console (event counts, response team, EKG) and the signal table.
+/* The dashboard for one account: the header (response team, identity count), the console (event counts, EKG) and the signal table.
    Other screens open from buttons that workspace.js binds by id (open-*-rollup, open-*-sidebar). */
 class TenantScreen {
     static COUNTS = '#identity-count, #month-count, #day-count';
@@ -129,10 +129,10 @@ class TenantScreen {
     }
 }
 
-/* The account's admins: faces in the console, emails on hover. */
+/* The account's admins: faces in the header, emails on hover. */
 class ResponseTeam {
     static DOMAIN = '@unmanned.team';
-    static FACES = 8;
+    static FACES = 5;
 
     constructor(api) {
         this.api = api;

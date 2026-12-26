@@ -40,6 +40,7 @@ site-header {
   z-index: 11;   /* site-header is 10; rollups and sidebars (1000+) still cover it */
   display: flex;
   align-items: center;
+  gap: 17px;
   height: var(--header-h);
   color: var(--text-body);
 }
@@ -130,15 +131,6 @@ site-header {
   @media (max-height: 820px) { padding-top: calc(var(--header-h) + 14px); }
 }
 
-.console-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  min-height: 30px;   /* the faces, which load late */
-  margin-bottom: 10px;
-}
-
 /* The negative margin lets the hover fill hang outside while the icon meets the console's edge */
 .console-link {
   gap: 1px;
@@ -156,6 +148,7 @@ site-header {
   display: flex;
   align-items: baseline;
   gap: 22px;
+  margin-bottom: 14px;
   font-size: 12.5px;
   line-height: 18px;
   white-space: nowrap;
@@ -171,55 +164,55 @@ site-header {
   }
 }
 
-.response {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-
-  .console-link { gap: 4px; padding-right: 5px; }
-  .console-link .material-symbols-outlined { font-size: 15px; }
-}
-
 .response-team {
   position: relative;
   display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding: 0 10px;
   border-radius: 8px;
   outline: none;
+  font-size: 12.5px;
+  color: var(--text-faint);
+  cursor: default;
+  transition: background 0.15s, color 0.15s;
 
-  &:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
-  &:has(.team-faces:empty) { display: none; }
+  &:is(:hover, :focus-within) { background: var(--surface-alt); color: var(--text-body); }
+  &:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 
-  /* Bridges the gap to the list, so it stays open as the pointer crosses */
+  /* The divider, in the middle of .header-stats' gap */
+  &::before {
+    content: '';
+    position: absolute;
+    right: -9px;
+    width: 1px;
+    height: 16px;
+    background: color-mix(in srgb, var(--text-faint) 50%, transparent);
+  }
+
+  /* Bridges the gap to the card, so it stays open as the pointer crosses */
   &::after { content: ''; position: absolute; inset: 100% 0 -8px; }
 
-  img, .team-faces b { width: 30px; height: 30px; border-radius: 50%; }
-  img { background: #dcdcd8; }
+  img { border-radius: 50%; background: #dcdcd8; }
 
   .team-faces {
     display: flex;
 
-    > * { box-shadow: 0 0 0 2px var(--surface); }
-    > * + * { margin-left: -6px; }
-
-    b {
-      display: grid;
-      place-content: center;
-      background: var(--surface-alt);
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-faint);
-    }
+    > * { box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
+    > * + * { margin-left: -7px; }
+    b { display: grid; place-content: center; background: var(--surface-alt); font-size: 10px; font-weight: 600; }
   }
 
-  .team-list {
+  .team-card {
     position: absolute;
     top: 100%;
     right: 0;
-    z-index: 5;
+    z-index: 1;
     visibility: hidden;
-    max-height: calc(100vh - 160px);
+    min-width: 240px;
+    max-height: calc(100vh - 80px);
     margin-top: 8px;
-    padding: 8px 18px 8px 12px;
     overflow-y: auto;
     border-radius: 10px;
     background: #fff;
@@ -228,13 +221,28 @@ site-header {
     opacity: 0;
     transition: opacity 0.15s, visibility 0.15s;
 
-    h3 { margin: 6px 0 2px; font-size: 12px; font-weight: 500; line-height: 18px; color: #6b6b68; }
-    ul { margin: 0; padding: 0; list-style: none; }
-    ul + h3 { margin-top: 10px; padding-top: 12px; border-top: 1px solid #e8e8e5; }
+    #team-list { padding-top: 8px; border-bottom: 1px solid #e8e8e5; }
+    h3 { margin: 6px 16px 2px; font-size: 12px; font-weight: 500; line-height: 18px; color: #6b6b68; }
+    ul { margin: 0 16px 8px; padding: 0; list-style: none; }
+    ul + h3 { padding-top: 4px; }
     li { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 13px; white-space: nowrap; }
+    img { width: 28px; height: 28px; }
+
+    > a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      color: inherit;
+      &:hover { background: #f5f5f3; }
+    }
+    .material-symbols-outlined { font-size: 16px; color: #6b6b68; }
   }
 
-  &:is(:hover, :focus) .team-list { visibility: visible; opacity: 1; }
+  &:is(:hover, :focus-within) .team-card { visibility: visible; opacity: 1; }
 }
 
 .ekg {

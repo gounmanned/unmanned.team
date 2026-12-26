@@ -143,7 +143,6 @@ class SensorSidebar {
         this.picked = pick;
         this.draft = '';
         this.error = '';
-        this.sure = false;   // whether the next click on Disconnect goes through
         this.renderList();
         this.renderBar();
         this.list.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
@@ -239,9 +238,8 @@ class SensorSidebar {
     }
 
     appBar({ vendor, name, found }) {
-        const { sure } = this;
         return this.head(this.logo(vendor), name, found ? `Connected, ${this.plural(found, 'identity', 'identities')}` : 'Connected',
-            `<button type="button" class="${sure ? 'is-danger' : ''}" data-act="disconnect">${sure ? 'Confirm' : 'Disconnect'}</button>`);
+            '<button type="button" data-act="disconnect">Disconnect</button>');
     }
 
     connectBar({ vendor, name }) {
@@ -331,8 +329,6 @@ class SensorSidebar {
     }
 
     disconnect({ key, name }) {
-        this.sure = !this.sure;
-        if (this.sure) return this.renderBar();
         return this.remove(`${name} disconnected`, () => this.api.sensors.disconnect(key));
     }
 

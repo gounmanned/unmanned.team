@@ -227,20 +227,21 @@ class SensorSidebar {
             </header>`;
     }
 
-    personBar({ name, assets, sensors, locked, key }) {
+    personBar({ name, sensors, locked, key }) {
         const note = sensors.length ? this.plural(sensors.length, 'sensor') : this.invited.has(key) ? 'Invited' : 'No sensor';
         return `
-            ${this.head(this.origins(assets) || this.dot(this.latest(sensors)), name, locked ? `${note}, locked` : note, `
+            ${this.head(this.dot(this.latest(sensors)), name, locked ? `${note}, locked` : note, `
                 ${locked ? this.icon('lock', 'lock', 'Unlock', 'is-on') : this.icon('lock', 'lock_open', 'Lock')}
                 <button type="button" class="is-primary" data-act="invite">Invite</button>`)}
             ${sensors.length ? `<ul>${sensors.toSorted((a, b) => this.lastSeen(b) - this.lastSeen(a)).map(asset => this.device(asset)).join('')}</ul>` : ''}`;
     }
 
     device(asset) {
-        const { key } = asset;
+        const { key, source } = asset;
+        const vendor = source?.split('/').find(part => part in SensorSidebar.APPS) ?? source;   // a name, or a path holding one
         return `
             <li>
-                <span class="material-symbols-outlined" aria-hidden="true">computer</span>
+                <span class="sensor-mark">${this.logo(vendor)}</span>
                 <span class="sensor-name">${Workspace.esc(key.split(':').pop())}</span>
                 <span>${[`Seen ${this.ago(this.lastSeen(asset))}`, this.secure([asset])].filter(Boolean).join(' · ')}</span>
                 ${this.icon('delete', 'delete', 'Delete', '', key)}
@@ -279,16 +280,6 @@ class SensorSidebar {
 
     logo(vendor) {
         return `<img src="${Workspace.esc(Workspace.avatar(vendor))}" alt="" onerror="Workspace.agent(this)">`;
-    }
-
-    // Logos of wherever an identity was found. A source is a name or a path holding one
-    origins(assets) {
-        const { APPS } = SensorSidebar;
-        const sources = assets.filter(a => a.source).map(({ source }) => source.split('/').find(part => part in APPS) ?? source);
-        return [...new Set(sources)].map(source => {
-            const label = Workspace.esc(APPS[source] ?? source);
-            return `<img src="${Workspace.esc(Workspace.avatar(source))}" alt="${label}" title="${label}" onerror="Workspace.agent(this)">`;
-        }).join('');
     }
 
     ago(time) {

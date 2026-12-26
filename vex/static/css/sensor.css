@@ -56,14 +56,8 @@
   }
   .sensor-toggle { padding-left: 54px; font-size: 13px; &:hover { color: var(--text-body); } }
 
-  /* Corner brackets mark the row whose controls are open below */
-  .sensor-row[aria-pressed="true"]::after {
-    content: '';
-    position: absolute; inset: -1px 0;
-    border: 1px solid var(--text-body);
-    mask: conic-gradient(at 8px 8px, #0000 75%, #000 0) 0 0 / calc(100% - 8px) calc(100% - 8px);
-    pointer-events: none;
-  }
+  /* The row whose controls are open below, on the same fill as the bar */
+  .sensor-row[aria-pressed="true"] { background: var(--surface-alt); }
 
   .sensor-name {
     flex: 1; min-width: 0;
@@ -93,10 +87,14 @@
 
   /* ── Bar ── */
 
+  /* Raised over the list: its own fill, and a shadow cast up onto the rows */
   .sensor-bar {
+    position: relative; z-index: 1;
     flex-shrink: 0;
     padding: 16px 20px;
     border-top: 1px solid var(--text-body);
+    background: var(--surface-alt);
+    box-shadow: 0 -14px 24px -12px rgb(0 0 0 / 0.28);
     font-size: 12px;
     color: var(--text-faint);
 
@@ -112,6 +110,7 @@
       flex-shrink: 0;
       height: 32px; padding: 0 16px;
       border: 1px solid var(--line);
+      background: var(--surface);
       font-size: 12.5px;
       color: var(--text-body);
 
@@ -121,7 +120,7 @@
       &.is-primary:hover:enabled { background: none; color: var(--text-body); }
       &.is-wide { width: 100%; height: 36px; margin-top: 10px; }
 
-      &.is-icon { display: grid; place-items: center; width: 32px; padding: 0; border: none; color: var(--text-faint); }
+      &.is-icon { display: grid; place-items: center; width: 32px; padding: 0; border: none; background: none; color: var(--text-faint); }
       &.is-icon:hover { color: var(--text-body); }
       &.is-icon.is-on { color: var(--amber); }
       .material-symbols-outlined { font-size: 18px; }
@@ -130,7 +129,7 @@
     textarea {
       display: block;
       width: 100%; margin-top: 16px; padding: 10px 12px; box-sizing: border-box;
-      border: 1px solid var(--line); outline: none; background: none;
+      border: 1px solid var(--line); outline: none; background: var(--surface);
       font: 12px/1.6 ui-monospace, monospace;
       color: var(--text-body);
       resize: none;

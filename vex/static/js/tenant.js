@@ -1,4 +1,4 @@
-/* The dashboard for one account: the header (response team, sensor count, autopilot), the console (event counts, EKG) and the signal table.
+/* The dashboard for one account: the header (response team, sensor count), the console (event counts, EKG) and the signal table.
    Other screens open from buttons that workspace.js binds by id (open-*-rollup, open-*-sidebar). */
 class TenantScreen {
     static COUNTS = '#sensor-count, #month-count, #day-count';
@@ -14,7 +14,6 @@ class TenantScreen {
         this.team = new ResponseTeam(this.api);
         this.onboarding = new Onboarding();
         this.table = new Table(state, document.getElementById('signal-section'), incident => this.alarm(incident));
-        this.autopilot = new Autopilot(this.api, text => this.table.say(text));
         this.ekg = new Ekg(this.api, () => this.reload(), status => this.health(status));
     }
 
@@ -41,7 +40,6 @@ class TenantScreen {
         this.ekg.stop();
         this.team.reset();
         this.table.reset();
-        this.autopilot.reset();
         this.onboarding.reset();
 
         this.health('connecting');
@@ -61,7 +59,6 @@ class TenantScreen {
 
         await Promise.all([
             this.table.reload(),
-            this.autopilot.load(),
             this.count('#month-count', this.month(midnight, today)),
             this.count('#day-count', today),
             this.count('#sensor-count', Promise.all([this.sources, this.inventory]), ([sources, assets]) => {
@@ -148,7 +145,7 @@ class ResponseTeam {
         const more = sorted.length - shown.length;
 
         this.faces.innerHTML = shown.map(ResponseTeam.face).join('') + (more ? `<b>+${more}</b>` : '');
-        this.list.innerHTML = ResponseTeam.group('Response team', responders) + ResponseTeam.group('Security operations', customers);
+        this.list.innerHTML = ResponseTeam.group('Response team', responders) + ResponseTeam.group('Operations team', customers);
     }
 
     static face(email) {
@@ -159,74 +156,6 @@ class ResponseTeam {
         if (!emails.length) return '';
         const rows = emails.map(email => `<li>${ResponseTeam.face(email)}${Workspace.esc(email)}</li>`);
         return `<h3>${title}</h3><ul>${rows.join('')}</ul>`;
-    }
-}
-
-/* The switch for auto patching. A settings row turns it off, so no row means on. */
-class Autopilot {
-    static SETTING = 'E1';
-
-    constructor(api, say) {
-        this.api = api;
-        this.say = say;
-        this.run = 0;   // bumped on reset and on each change, so a list from before it is dropped
-
-        this.button = document.getElementById('autopilot');
-        this.sides = this.button.querySelectorAll('b');   // Off, On
-
-        // Clicking the side that's already lit does nothing
-        this.button.addEventListener('click', (e) => {
-            if (e.target !== this.sides[Number(this.on)]) this.toggle();
-        });
-    }
-
-    // Until the setting is known, the switch is disabled and shows neither state
-    reset() {
-        this.run++;
-        this.saving = false;
-        this.button.disabled = true;
-        this.button.removeAttribute('aria-checked');
-        this.button.title = '';
-    }
-
-    async load() {
-        if (this.saving) return;
-
-        const run = this.run;
-        try {
-            const settings = await this.api.settings.list() ?? [];
-            if (run === this.run) this.render(!settings.some(s => s.status === Autopilot.SETTING));
-        } catch (err) {
-            console.error('settings failed to load', err);
-        }
-    }
-
-    render(on) {
-        this.on = on;
-        this.button.disabled = false;
-        this.button.setAttribute('aria-checked', on);
-        this.button.title = on ? 'Auto patching is enabled' : 'Auto patching is disabled';
-    }
-
-    // Shows the new state at once, and puts it back if the change fails
-    async toggle() {
-        if (this.saving) return;
-
-        const run = ++this.run;
-        const on = !this.on;
-        this.saving = true;
-        this.say('');
-        this.render(on);
-
-        try {
-            await (on ? this.api.settings.enable(Autopilot.SETTING) : this.api.settings.disable(Autopilot.SETTING));
-        } catch (err) {
-            console.error('autopilot update failed', err);
-            if (run !== this.run) return;
-            this.render(!on);
-            this.say(`Couldn't turn autopilot ${on ? 'on' : 'off'}. Try again.`);
-        }
-        if (run === this.run) this.saving = false;
     }
 }
 

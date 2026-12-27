@@ -64,7 +64,7 @@ body:has(#tenant-screen[data-mode="warroom"]) {
   }
 }
 
-:is(.setup-link, .console-link, .autopilot) {
+:is(.setup-link, .console-link) {
   display: inline-flex; align-items: center; gap: 7px;
   flex: none;
   height: 28px; padding: 0;
@@ -77,22 +77,6 @@ body:has(#tenant-screen[data-mode="warroom"]) {
   .material-symbols-outlined { margin: 0 -5px 0 -6px; font-size: 18px; }
 
   &:hover { color: var(--text-body); }
-}
-
-/* A two-position selector with the current side lit. Neither is until the setting loads */
-.autopilot {
-  i {
-    display: flex;
-    border: 1px solid color-mix(in srgb, var(--text-faint) 55%, transparent);
-    font-style: normal;
-  }
-  b { width: 28px; font-size: 11px; font-weight: 400; line-height: 18px; color: var(--text-faint); }
-
-  &[aria-checked] b:hover { color: var(--text-body); }
-  &[aria-checked="false"] b:first-child,
-  &[aria-checked="true"] b:last-child { background: var(--text-body); color: var(--surface); }
-
-  &:disabled { color: var(--text-faint); cursor: default; }
 }
 
 .response-team {
@@ -154,8 +138,18 @@ body:has(#tenant-screen[data-mode="warroom"]) {
 .console-events {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px;
   margin-bottom: 14px;
+  overflow: hidden;   /* cuts the divider off a count that wraps to a new line */
   font-size: 12px; white-space: nowrap;
   color: var(--text-faint);
+
+  /* Dividers, centered in the gaps */
+  > * { position: relative; }
+  > * + *::before {
+    content: '';
+    position: absolute; top: calc(50% - 6px); left: -14px;
+    width: 1px; height: 12px;
+    background: color-mix(in srgb, var(--text-faint) 45%, transparent);
+  }
 
   b { display: inline-block; margin-right: 4px; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text-body); }
 }
@@ -245,8 +239,4 @@ body:has(#tenant-screen.is-settling) .header-stats { visibility: hidden; }
   .header-stats { right: 20px; }
   .response-team, .setup-link::before, .setup-link span:not(.setup-go) { display: none; }
   .console { padding-inline: 20px; }
-}
-
-@media (max-width: 560px) {
-  .autopilot { display: none; }
 }

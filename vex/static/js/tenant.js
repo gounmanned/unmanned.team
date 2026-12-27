@@ -54,7 +54,7 @@ class TenantScreen {
         const midnight = new Date();
         midnight.setHours(0, 0, 0, 0);
         const today = this.estimate(midnight);
-        this.sources = this.api.sensors.list().catch(() => null);
+        this.sources = this.api.connection.list().catch(() => null);
         this.inventory = this.api.inventory.list();
 
         await Promise.all([

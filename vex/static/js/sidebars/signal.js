@@ -1,16 +1,13 @@
-/* The signal sidebar: one signal's thread of updates, then what to do next.
-   Opens itself on 'signal:open' (detail: { account, id }).
-   Status codes are listed at the top of table.js. */
+/* The signal sidebar: one signal's thread, and the commands that act on it.
+   Opens on 'signal:open' (detail: { account, id }). Status codes are listed at the top of table.js. */
 class SignalSidebar {
-    static NEXT = { R1: "Investigate", R2: "Patch" };   // handed to the agent; signal.css makes the first primary
-    static CLOSE = { CH: "Resolve", CR: "Accept risk" };
-    static CLOSED_AS = { CH: "resolved", CR: "accepted risk", CV: "auto-closed" };
+    static WORKING = { R1: "investigating", R2: "patching" };   // other statuses show their code
     static INCIDENT = "OR";
-    static POLL = 3750;
+    static POLL = 5000;
 
-    static isOpen = (status) => !status.startsWith("C");
     static emit = (name) => document.dispatchEvent(new CustomEvent(name));
     static close = () => document.querySelector("site-overlay").click();
+    static isData = (value) => value !== null && typeof value === "object" && Object.keys(value).length > 0;
 
     constructor(state) {
         this.state = state;
@@ -22,13 +19,15 @@ class SignalSidebar {
         this.calc = find("signal-calc");
         this.factors = { impact: find("signal-impact"), probability: find("signal-probability"), risk: find("signal-risk") };
         this.elapsed = find("war-elapsed");
+        this.thread = this.sidebar.querySelector(".thread");
         this.updates = find("updates");
-        this.turn = find("next-turn");
-        this.prompt = find("next-turn-prompt");
-        this.choices = find("next-turn-choices");
-        this.closes = find("next-turn-closes");
+        this.commands = find("commands");
+        this.more = find("commands-more");
+        this.status = find("signal-status");
+        this.time = find("signal-time");
         this.form = find("reply-form");
         this.response = find("response");
+        this.version = 0;   // goes up with every local change, so older responses can be dropped
 
         document.addEventListener("signal:open", ({ detail }) => this.open(detail));
         document.addEventListener("signal:latest", ({ signal }) => this.sync(signal));
@@ -36,55 +35,112 @@ class SignalSidebar {
             e.preventDefault();
             this.note();
         });
-        this.turn.addEventListener("click", ({ target }) => {
+        this.response.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+            e.preventDefault();
+            this.note();
+        });
+        this.sidebar.addEventListener("click", ({ target }) => {
+            if (!target.closest("summary")) this.more.open = false;
+        });
+        this.commands.addEventListener("click", ({ target }) => {
             const { status, delete: remove } = target.closest("button")?.dataset ?? {};
             if (status) this.decide(status);
             if (remove) this.delete();
         });
+        setInterval(() => this.tick(), 1000);
     }
 
     async open({ account, id }) {
         await SiteSpinner.withLoading(async () => {
-            const updates = await this.api.signals.get(id);
-            updates.sort((a, b) => new Date(a.updated) - new Date(b.updated));
+            const log = await this.fetch(id);
 
+            this.version++;
             this.signal = this.state.signals[account][id];
+            this.log = log;
             this.incident = false;
-            this.updates.replaceChildren();
+            this.workStarted = null;
+            delete this.sidebar.dataset.status;
+            this.more.open = false;
             this.form.reset();
             this.render();
-            this.add(this.signal, this.signal.created);
-            updates.forEach((update) => this.add(update));
+            this.renderThread();
 
             this.sidebar.show();
-            this.turn.scrollIntoView({ block: "end" });
+            this.showLatest();
+            this.poll();
         });
         SignalSidebar.emit("page:reload");
     }
 
+    async fetch(id) {
+        const updates = await this.api.signals.get(id);
+        return updates.sort((a, b) => new Date(a.updated) - new Date(b.updated));
+    }
+
+    poll() {
+        clearTimeout(this.timer);
+        this.timer = setTimeout(async () => {
+            if (!this.form.checkVisibility({ visibilityProperty: true })) return;   // closed
+            try {
+                await this.refresh();
+            } finally {
+                this.poll();
+            }
+        }, SignalSidebar.POLL);
+    }
+
+    async refresh() {
+        const { id } = this.signal;
+        const version = (this.polled = this.saving ? null : this.version);   // mid-save, the server may have the old status
+
+        // Today's list includes any signal being worked on; signal:latest hands each one to sync()
+        const today = new Date().toISOString().slice(0, 10);
+        await this.api.signals.list(`date=${today}`, new CustomEvent("signal:latest"));
+        const log = await this.fetch(id);
+
+        if (version !== this.version || JSON.stringify(log) === JSON.stringify(this.log)) return;
+        this.log = log;
+        this.renderThread();
+    }
+
     render() {
         this.label.textContent = this.label.title = this.signal.name || "Signal";
-        this.renderWarRoom();
+        this.renderStatus();
         this.renderRisk();
-        this.renderTurn();
+        this.tick();
     }
 
-    // An incident handed to the agent moves to R*, but it's still an incident: stay in the war room until it leaves R*
-    renderWarRoom() {
-        const { status, created } = this.signal;
-        this.incident = status === SignalSidebar.INCIDENT || (this.incident && status.startsWith("R"));
+    // signal.css styles the dock from data-status. Work is timed only if it started while the sidebar was open
+    renderStatus() {
+        const { WORKING, INCIDENT } = SignalSidebar;
+        const { status } = this.signal;
+        const previous = this.sidebar.dataset.status;
+        const working = status.startsWith("R");
+
+        // An incident stays one while it's being worked on
+        this.incident = status === INCIDENT || (this.incident && working);
         this.sidebar.classList.toggle("is-incident", this.incident);
 
-        clearInterval(this.clock);
-        if (!this.incident) return;
-
-        const tick = () => (this.elapsed.textContent = SignalSidebar.duration(Date.now() - new Date(created)));
-        this.clock = setInterval(tick, 1000);
-        tick();
+        if (status === previous) return;
+        this.time.textContent = this.workStarted ? `${WORKING[previous] ?? previous} took ${this.worked()}` : "";
+        this.status.textContent = WORKING[status] ?? status;
+        this.sidebar.dataset.status = status;
+        this.workStarted = previous && working ? Date.now() : null;
     }
 
-    static duration(ms) {
-        const elapsed = Math.max(0, ms) || 0;
+    tick() {
+        if (this.incident) this.elapsed.textContent = SignalSidebar.duration(this.signal.created);
+        if (this.workStarted) this.time.textContent = this.worked();
+        this.time.title = this.time.textContent;
+    }
+
+    worked() {
+        return SignalSidebar.duration(this.workStarted).replace(/^00:/, "");
+    }
+
+    static duration(since) {
+        const elapsed = Math.max(0, Date.now() - new Date(since)) || 0;
         const days = Math.floor(elapsed / 86400000);
         const clock = new Date(elapsed).toISOString().slice(11, 19);
         return days ? `${days}d ${clock}` : clock;
@@ -101,95 +157,137 @@ class SignalSidebar {
         }
     }
 
-    renderTurn() {
-        const { status } = this.signal;
-        const { NEXT, CLOSE, CLOSED_AS } = SignalSidebar;
-        const open = SignalSidebar.isOpen(status);
+    // Follows new messages unless the reader has scrolled away
+    renderThread() {
+        const { scrollHeight, scrollTop, clientHeight } = this.thread;
+        const following = scrollTop === this.shownAt || scrollHeight - scrollTop - clientHeight < 40;
 
-        const button = (label, data, className = "") => {
-            const el = Object.assign(document.createElement("button"), { type: "button", className, textContent: label });
-            Object.assign(el.dataset, data);
-            return el;
-        };
-        const buttons = (labels, className) => Object.entries(labels).map(([code, label]) => button(label, { status: code }, className));
-
-        this.prompt.textContent = !open ? `This has been ${CLOSED_AS[status]}.`
-            : status === "OB" ? "How do you want to handle this?" : "What's next?";
-
-        this.choices.replaceChildren(...(open ? buttons(NEXT, "choice") : []));
-
-        const links = [...buttons(open ? CLOSE : { OB: "Reopen" }), button("Delete", { delete: true }, "is-danger")];
-        this.closes.replaceChildren(...links);
+        const count = this.log.length;
+        const divider = Object.assign(document.createElement("li"), { className: "replies", textContent: count === 1 ? "1 reply" : `${count} replies` });
+        this.updates.replaceChildren(this.message(this.signal, this.signal.created));
+        if (count) this.updates.append(divider, ...this.log.map((update) => this.message(update)));
+        if (following) this.showLatest();
     }
 
-    message(avatar, sender) {
+    // A long message shows from its start; a short one lands at the end of the thread
+    showLatest() {
+        const top = (el) => el.getBoundingClientRect().top;
+        this.thread.scrollTop += top(this.updates.lastElementChild) - top(this.thread);
+        this.shownAt = this.thread.scrollTop;
+    }
+
+    message({ source, value, updated }, when = updated) {
         const li = document.createElement("li");
         li.innerHTML = `
             <img class="avatar" alt="">
             <div class="message">
-                <div class="meta"><span class="sender"></span></div>
-                <div class="body"></div>
+                <div class="meta"><span class="sender"></span><time class="timestamp"></time></div>
+                <div class="body markdown"></div>
             </div>`;
 
         const img = li.querySelector(".avatar");
         img.onerror = () => Workspace.agent(img);
-        img.src = avatar;
-        li.querySelector(".sender").textContent = sender;
-
-        this.updates.append(li);
-        return li;
-    }
-
-    add({ source, value, updated }, when = updated) {
-        const li = this.message(Workspace.avatar(source), source);
-
-        const time = Object.assign(document.createElement("time"), { className: "timestamp", dateTime: when ?? "", textContent: Workspace.date(when, true) });
-        li.querySelector(".meta").append(time);
+        img.src = Workspace.avatar(source);
+        li.querySelector(".sender").textContent = source;
+        Object.assign(li.querySelector("time"), { dateTime: when ?? "", textContent: Workspace.date(when, true) });
 
         const body = li.querySelector(".body");
-        body.classList.add("markdown");
-        const json = SignalSidebar.json(value);
-        if (json) body.append(Object.assign(document.createElement("pre"), { textContent: json }));
+        const data = SignalSidebar.json(value);
+        if (data) body.append(SignalSidebar.data(data));
         else body.innerHTML = Markdown.parse(value ?? "");
 
-        li.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        for (const pre of body.querySelectorAll("pre")) {
+            const quoted = SignalSidebar.json(pre.textContent);
+            if (quoted) pre.replaceWith(SignalSidebar.data(quoted));
+        }
+        return li;
     }
 
     static json(text) {
         try {
             const value = JSON.parse(text);
-            return typeof value === "object" && value ? JSON.stringify(value, null, 2) : null;
+            return SignalSidebar.isData(value) ? value : null;
         } catch {
             return null;
         }
     }
 
-    // While this is in the thread, signal.css hides the next turn
-    thinking() {
-        const li = this.message(APP.logo, APP.name);
-        const body = li.querySelector(".body");
-        body.classList.add("thinking");
-        body.innerHTML = `${SiteSpinner.inline} Working...`;
-        li.scrollIntoView({ block: "nearest" });
-        return li;
+    // JSON as rows of key and value, with nested data indented under its key
+    static data(object) {
+        const list = Object.assign(document.createElement("dl"), { className: "signal-data" });
+
+        for (const [key, value] of Object.entries(object)) {
+            const nested = SignalSidebar.isData(value);
+            const dt = Object.assign(document.createElement("dt"), { textContent: key });
+            const dd = Object.assign(document.createElement("dd"), { className: nested ? "is-nested" : `is-${typeof value}` });
+
+            if (nested) dd.append(SignalSidebar.data(value));
+            else dd.textContent = typeof value === "string" && value ? value : JSON.stringify(value);
+            list.append(dt, dd);
+        }
+        return list;
     }
 
     async note() {
         const value = this.response.value.trim();
         if (!value) return;
 
-        await SiteSpinner.withLoading(async () => {
-            this.add(await this.api.signals.update(this.signal.id, value));
-            this.response.value = "";
-        });
+        const { id } = this.signal;
+        this.response.value = "";
+
+        let update;
+        try {
+            update = await this.api.signals.update(id, value);
+        } catch (error) {
+            if (this.signal.id === id) {
+                this.response.value ||= value;
+                this.time.textContent = "not saved";
+            }
+            throw error;
+        }
+
+        if (this.signal.id !== id) return;   // another signal was opened meanwhile
+
+        this.version++;
+        this.time.textContent = "";
+        this.log = [...this.log, update];
+        this.renderThread();
+        this.showLatest();
     }
 
     async decide(status) {
-        await this.note();   // text left in the composer is saved as context first
-        if (status.startsWith("R")) return this.ask(status);
+        const saved = await this.save(status);
+        if (saved && status.startsWith("C")) SignalSidebar.close();
+    }
 
-        await SiteSpinner.withLoading(async () => this.apply(await this.api.signals.patch(this.signal.id, { status })));
-        if (!SignalSidebar.isOpen(status)) SignalSidebar.close();
+    // Shows the new status at once, and reverts if it can't be saved. False if something newer replaced it meanwhile
+    async save(status) {
+        const previous = this.signal;
+        const next = (this.signal = this.saving = { ...previous, status });
+        this.version++;
+        this.render();
+
+        try {
+            const signal = await this.api.signals.patch(previous.id, { status });
+            if (this.signal !== next) {
+                this.state.track(signal);
+                return false;
+            }
+            this.version++;
+            this.apply(signal);
+            return true;
+        } catch (error) {
+            if (this.signal === next) {
+                this.version++;
+                this.signal = previous;
+                this.workStarted = null;
+                this.render();
+                this.time.textContent = "not saved";
+            }
+            throw error;
+        } finally {
+            if (this.saving === next) this.saving = null;
+        }
     }
 
     apply(signal) {
@@ -200,43 +298,11 @@ class SignalSidebar {
     }
 
     sync(signal) {
-        const changed = signal.id === this.signal?.id && signal.status !== this.signal.status;
-        if (changed) this.apply(signal);
+        const current = signal.id === this.signal?.id;
+        if (current && this.polled !== this.version) return;   // older than what's on screen
+
+        if (current && signal.status !== this.signal.status) this.apply(signal);
         else this.state.track(signal);
-    }
-
-    // Hands the signal to the agent, then polls until the backend moves it out of R*.
-    // Opening another signal clears the thread, which disconnects `thinking`: check it after every await, or this writes to the wrong thread
-    async ask(status) {
-        const { id } = this.signal;
-        const thinking = this.thinking();
-
-        try {
-            let seen = (await this.api.signals.get(id)).length;
-            const signal = await this.api.signals.patch(id, { status });
-            if (!thinking.isConnected) return this.state.track(signal);
-            this.apply(signal);
-
-            while (this.signal.status.startsWith("R")) {
-                await new Promise((resolve) => setTimeout(resolve, SignalSidebar.POLL));
-
-                // Status before updates, so a reply posted just before the status moves isn't missed.
-                // Today's list always includes a signal the agent is working on; signal:latest brings it to sync()
-                const today = new Date().toISOString().slice(0, 10);
-                await this.api.signals.list(`date=${today}`, new CustomEvent("signal:latest"));
-                const updates = await this.api.signals.get(id);
-                if (!thinking.isConnected) return;
-
-                updates.slice(seen).forEach((update) => this.add(update));
-                seen = updates.length;
-                this.updates.append(thinking);
-            }
-        } finally {
-            if (thinking.isConnected) {
-                thinking.remove();
-                this.turn.scrollIntoView({ behavior: "smooth", block: "end" });
-            }
-        }
     }
 
     async delete() {
@@ -244,6 +310,7 @@ class SignalSidebar {
 
         await SiteSpinner.withLoading(async () => {
             await this.api.signals.delete(id);
+            this.version++;
             delete this.state.signals[account][id];
             SignalSidebar.emit("page:reset");
             SignalSidebar.close();

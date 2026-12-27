@@ -68,7 +68,7 @@ class SensorSidebar {
 
     async load() {
         const { run } = this;
-        const [sources, assets] = await Promise.all([this.api.sensors.list(), this.api.inventory.list()]);
+        const [sources, assets] = await Promise.all([this.api.connection.list(), this.api.inventory.list()]);
         if (run !== this.run) return;
 
         this.people = [...Map.groupBy(assets ?? [], a => a.asset.toLowerCase())]
@@ -318,7 +318,7 @@ class SensorSidebar {
         if (!value) return;
 
         try {
-            await this.api.sensors.connect(vendor, value);
+            await this.api.connection.connect(vendor, value);
         } catch {
             this.error = 'Not accepted. Check for curly quotes in the JSON.';
         }
@@ -336,7 +336,7 @@ class SensorSidebar {
     }
 
     disconnect({ key, name }) {
-        return this.remove(`${name} disconnected`, () => this.api.sensors.disconnect(key));
+        return this.remove(`${name} disconnected`, () => this.api.connection.disconnect(key));
     }
 
     delete(key) {

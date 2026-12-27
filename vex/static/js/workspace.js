@@ -28,7 +28,7 @@ class Api {
         this.managed = new ManagedApi(state);
         this.audit = new AuditApi(state);
         this.file = new FileApi(state);
-        this.sensors = new SensorApi(state);
+        this.connection = new ConnectionApi(state);
         this.settings = new SettingsApi(state);
     }
 

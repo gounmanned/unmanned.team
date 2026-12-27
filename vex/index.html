@@ -127,8 +127,6 @@
 
   <site-sidebar id="signal-sidebar">
     <header class="signal-banner">
-      <h2 class="war-title">War room</h2>
-      <div class="war-clock">Incident open for <b id="war-elapsed" role="timer"></b></div>
       <span class="banner-label" id="signal-label"></span>
       <div class="banner-calc" id="signal-calc" role="group" aria-label="Risk calculation" title="Impact × probability = risk" hidden>
         <span class="calc-item" id="signal-impact"><span class="calc-name">Impact</span> <b class="calc-value"></b></span>
@@ -137,20 +135,11 @@
         <span class="calc-op">=</span>
         <span class="calc-item is-risk" id="signal-risk"><span class="calc-name">Risk</span> <b class="calc-value"></b></span>
       </div>
+      <b class="war-clock" id="war-elapsed" role="timer" aria-label="Incident open for" title="Incident open for"></b>
     </header>
 
     <div class="thread">
       <ol class="updates" id="updates"></ol>
-
-      <div class="next-turn" id="next-turn">
-        <img class="avatar" data-brand-logo alt="">
-        <div class="message">
-          <div class="meta"><span class="sender" data-brand-name></span></div>
-          <p class="prompt" id="next-turn-prompt"></p>
-          <div class="choices" id="next-turn-choices"></div>
-          <p class="closes" id="next-turn-closes"></p>
-        </div>
-      </div>
     </div>
 
     <form class="composer" id="reply-form">
@@ -159,6 +148,29 @@
         <span class="material-symbols-outlined">arrow_upward</span>
       </button>
     </form>
+
+    <div class="signal-dock">
+      <div class="signal-ruler" aria-hidden="true"></div>
+      <span class="status-word" id="signal-status" role="status"></span>
+      <span class="status-time" id="signal-time"></span>
+
+      <div class="commands" id="commands" role="group" aria-label="Signal actions">
+        <button type="button" class="command" data-status="R1">Investigate</button>
+        <button type="button" class="command" data-status="R2">Patch</button>
+        <button type="button" class="command" data-status="CH">Complete</button>
+        <button type="button" class="command" data-status="OB">Reopen</button>
+        <details class="signal-more" id="commands-more">
+          <summary class="command">More</summary>
+          <div class="more-menu">
+            <button type="button" class="command is-redirect" data-status="R1">Investigate</button>
+            <button type="button" class="command is-redirect" data-status="R2">Patch</button>
+            <button type="button" class="command is-redirect" data-status="CH">Complete</button>
+            <button type="button" class="command" data-status="CR">Accept risk</button>
+            <button type="button" class="command is-danger" data-delete="true">Delete</button>
+          </div>
+        </details>
+      </div>
+    </div>
   </site-sidebar>
 
   <site-sidebar id="sensor-sidebar">

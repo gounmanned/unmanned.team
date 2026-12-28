@@ -1,0 +1,260 @@
+#signal-section {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  padding: 0 40px;
+  --red: var(--risk-high, #d7261e);
+  --amber: var(--risk-medium, #b45309);
+  --green: var(--risk-low, #15803d);
+  --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
+
+  button { padding: 0; border: none; background: none; font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 1px solid var(--text-body); outline-offset: 2px; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  [hidden] { display: none !important; }
+
+  /* Bleeds into the side padding, so focus rings aren't clipped */
+  .lane-scroll {
+    flex: 1; min-height: 0;
+    margin: 0 -20px; padding: 0 20px;
+    overflow: hidden auto;
+    scroll-padding: 64px 0 24px;   /* keeps focused rows clear of the sticky tabs */
+  }
+
+  .avatar { width: 20px; height: 20px; object-fit: contain; filter: saturate(0.75); }
+
+  .is-agent + * :is(.row-name, .inc-meta)::after { content: 'AI agent'; font-size: 12px; color: var(--text-faint); }
+  .is-agent + * .row-name::after { margin-left: 12px; }
+
+  .row-risk, .risk {
+    font-size: 12px; white-space: nowrap;
+    color: var(--text-faint);
+
+    &[data-risk="low"]    { color: var(--green); }
+    &[data-risk="medium"] { color: var(--amber); }
+    &[data-risk="high"]   { color: var(--red); }
+  }
+
+  /* ── Incidents ── */
+
+  .incidents:not(:has(> ol:empty)) { padding: 24px 0 16px; }
+
+  .incident {
+    padding: 22px 24px 24px;
+    border: 1px solid var(--red);
+
+    & + & { margin-top: 16px; }
+  }
+
+  .inc-tag {
+    margin: 0 0 14px;
+    font-size: 13px; color: var(--red);
+
+    span { margin-left: 8px; color: var(--text-faint); }
+  }
+
+  .inc-head {
+    display: flex; gap: 16px;
+
+    .avatar { flex: none; width: 30px; height: 30px; }
+  }
+
+  .inc-title {
+    flex: 1; min-width: 0;
+
+    h3 { margin: 0; font-size: 24px; font-weight: 400; line-height: 30px; overflow-wrap: anywhere; color: var(--text-body); }
+    a { color: inherit; text-underline-offset: 3px; &:hover { color: var(--text-body); } }
+  }
+
+  .inc-meta {
+    display: flex; flex-wrap: wrap; gap: 4px 20px;
+    margin: 8px 0 0;
+    font-size: 12.5px; overflow-wrap: anywhere;
+    color: var(--text-faint);
+  }
+
+  .risk-calc b { font-weight: 400; color: var(--text-body); }
+
+  .inc-brief {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+    max-width: 80ch; margin: 16px 0 0 46px;
+    font-size: 14px; line-height: 1.6; overflow: hidden; overflow-wrap: anywhere;
+    color: var(--text-body);
+  }
+
+  .inc-actions {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin: 20px 0 0 46px;
+
+    button {
+      height: 36px; padding: 0 18px;
+      border: 1px solid var(--line);
+      font-size: 13px; white-space: nowrap;
+      color: var(--text-body);
+
+      &:hover { border-color: var(--text-body); }
+    }
+
+    .is-primary {
+      border-color: var(--red);
+      background: var(--red);
+      color: var(--surface);
+
+      &:hover { border-color: var(--red); background: none; color: var(--red); }
+    }
+  }
+
+  /* ── Tabs ── */
+
+  .lane-head { position: sticky; top: 0; z-index: 3; background: var(--surface); }
+
+  .lane-bar { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+
+  .lane-tabs {
+    display: flex; gap: 28px;
+    min-width: 0;
+    overflow-x: auto; scrollbar-width: none;
+
+    button {
+      height: 48px;
+      font-size: 13px; white-space: nowrap;
+      color: var(--text-faint);
+
+      &:hover, &[aria-selected="true"] { color: var(--text-body); }
+      &[aria-selected="true"] { box-shadow: inset 0 -1px var(--text-body); }
+      &:focus-visible { outline-offset: -4px; }
+    }
+  }
+
+  .lane-count {
+    margin-left: 6px;
+
+    &.is-pending { background: linear-gradient(var(--text-faint) 0 0) center / 100% 1px no-repeat; color: transparent; }
+  }
+
+  .lane-calm { margin: 0 28px 0 0; font-size: 13px; white-space: nowrap; color: var(--green); }
+
+  .autoclosed {
+    margin: 0 0 0 auto; padding-left: 24px;
+    font-size: 12px; white-space: nowrap;
+    color: var(--text-faint);
+
+    b { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text-body); }
+
+    /* 20 ticks, one per 5% */
+    i {
+      display: inline-block;
+      width: 77px; height: 10px; margin-right: 12px;
+      background: linear-gradient(90deg, var(--text-body) var(--share), var(--line) 0);
+      mask: repeating-linear-gradient(90deg, #000 0 1px, #0000 1px 4px);
+    }
+  }
+
+  .lane-notice {
+    margin: 0; padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px; overflow-wrap: anywhere;
+    color: var(--red);
+
+    &:empty { display: none; }
+  }
+
+  /* ── Rows ── */
+
+  .lane { padding-bottom: 24px; }
+
+  .row {
+    display: grid; grid-template-columns: 20px minmax(0, 1fr) 76px auto; align-items: center; gap: 2px 14px;
+    min-height: 44px; padding: 6px 12px; box-sizing: border-box;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+
+    &:hover { background: var(--surface-alt); }
+    &:focus-visible { outline-offset: -1px; }
+  }
+
+  .row-main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: baseline; gap: 2px 20px; }
+  .row-name, .row-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row-name { font-size: 13px; color: var(--text-body); }
+  .row-sub { font-size: 12px; color: var(--text-faint); }
+  .row-risk { text-align: right; }
+
+  /* Every row is its own grid, so these fixed widths are what line the columns up */
+  .row-end { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 250px; font-size: 12px; white-space: nowrap; color: var(--text-faint); }
+  time.row-note { min-width: 50px; text-align: right; }
+
+  .row-outcome {
+    display: flex; align-items: center; gap: 8px;
+    width: 130px;
+
+    .material-symbols-outlined { font-size: 16px; }
+  }
+
+  .row-actions {
+    display: flex;
+
+    button {
+      position: relative;
+      display: grid; place-items: center;
+      width: 30px; height: 30px;
+      color: var(--text-faint);
+
+      .material-symbols-outlined { font-size: 18px; }
+      &:is(:hover, :focus-visible) { background: var(--text-body); color: var(--surface); outline: none; }
+
+      &:is(:hover, :focus-visible)::after {
+        content: attr(aria-label);
+        position: absolute; bottom: calc(100% + 4px); right: 0; z-index: 2;
+        padding: 5px 8px;
+        background: var(--text-body);
+        font-size: 12px; line-height: 1.2; white-space: nowrap;
+        color: var(--surface);
+        pointer-events: none;
+      }
+      &.is-tip-below::after { bottom: auto; top: calc(100% + 4px); }
+    }
+  }
+
+  .row-working {
+    color: var(--brand);
+
+    &::before {
+      content: '';
+      display: inline-block;
+      width: 7px; height: 7px; margin-right: 9px;
+      background: currentColor;
+      animation: table-blink 1.2s steps(2, jump-none) infinite;
+    }
+  }
+
+  .is-ghost {
+    pointer-events: none;
+    i { height: 1px; background: var(--text-faint); }
+  }
+
+  .empty { padding: 40px 0; font-size: 13px; color: var(--text-faint); }
+
+  @media (max-width: 860px) {
+    .incident { padding: 18px; }
+    .inc-title h3 { font-size: 20px; line-height: 1.3; }
+    :is(.inc-brief, .inc-actions) { margin-left: 0; }
+
+    .row { grid-template-columns: 20px minmax(0, 1fr) auto; }
+    .row-main { grid-template-columns: minmax(0, 1fr); }
+    .row-risk { grid-area: 2 / 2; text-align: left; &:empty { display: none; } }
+    .row-end { grid-area: 1 / 3 / 3; flex-wrap: wrap; gap: 2px 12px; min-width: 0; max-width: 130px; }
+  }
+
+  @media (max-width: 760px) {
+    padding: 0 20px;
+
+    .lane-bar { flex-wrap: wrap; }
+    .lane-tabs { order: 1; flex-basis: 100%; gap: 20px; }
+    :is(.lane-calm, .autoclosed) { margin-right: 0; padding: 14px 0 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row-working::before { animation: none; }
+  }
+}
+
+@keyframes table-blink { to { opacity: 0.15; } }

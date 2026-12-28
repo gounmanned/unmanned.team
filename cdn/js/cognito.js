@@ -11,9 +11,10 @@ class Cognito {
         Cognito.client_id = client;
         Cognito.domain = domain;
         Cognito.redirect = redirect;
+        Cognito.session = sessionStorage.getItem('id_token');
     }
 
-    static async login(){
+    static async login() {
         const verifier = `${crypto.randomUUID()}${crypto.randomUUID()}`;
         const state = crypto.randomUUID();
         sessionStorage.setItem('verifier', verifier);
@@ -27,53 +28,91 @@ class Cognito {
         throw new Error('Redirecting - stop execution');
     }
 
-    static logout(){
-        const redirect = encodeURIComponent("https://unmanned.team");
-        window.location.href = `https://${Cognito.domain}/logout?client_id=${Cognito.client_id}&logout_uri=${redirect}`;
-        throw new Error('Redirecting - stop execution');
-    }
-
     static code() {
         const url = new URL(window.location.href);
         const code = url.searchParams.get('code');
         if (!code) return null;
 
-        url.searchParams.delete('code');
-        window.history.replaceState({}, document.title, url.pathname);
+        const state = url.searchParams.get('state');
 
-        if (url.searchParams.get('state') !== sessionStorage.getItem('state')) return null;
-        return code;
+        url.searchParams.delete('code');
+        url.searchParams.delete('state');
+        window.history.replaceState({}, document.title, url);
+
+        return state && state === sessionStorage.getItem('state') ? code : null;
     }
 
-    static async exchange(code) {
-        const params = new URLSearchParams();
-        params.append('client_id', Cognito.client_id);
-        params.append('redirect_uri', Cognito.redirect);
-        params.append('grant_type', 'authorization_code');
-        params.append('code', code);
-        params.append('code_verifier', sessionStorage.getItem('verifier'));
+    static claims() {
+        try {
+            return JSON.parse(new TextDecoder().decode(
+                Uint8Array.fromBase64(Cognito.session.split('.')[1], { alphabet: 'base64url' })
+            ));
+        } catch {
+            return null;
+        }
+    }
+
+    static async exchange(code = null) {
+        if (!code) {
+            const claims = Cognito.claims();
+            if (claims?.exp > Date.now() / 1000 + 60) return claims;
+        }
+
+        const refresh_token = sessionStorage.getItem('refresh_token');
+        if (!code && !refresh_token) return Cognito.login();
 
         const response = await fetch(`https://${Cognito.domain}/oauth2/token`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded'
             },
-            body: params
+            body: new URLSearchParams({
+                client_id: Cognito.client_id,
+                ...(code ? {
+                    grant_type: 'authorization_code',
+                    redirect_uri: Cognito.redirect,
+                    code,
+                    code_verifier: sessionStorage.getItem('verifier')
+                } : {
+                    grant_type: 'refresh_token',
+                    refresh_token
+                })
+            })
         });
 
         if (!response.ok) {
-            await Cognito.login();
+            const error = await response.json().catch(() => ({}));
+
+            if (error.error === 'invalid_grant') {
+                sessionStorage.removeItem('id_token');
+                sessionStorage.removeItem('refresh_token');
+                Cognito.session = null;
+                return Cognito.login();
+            }
+
+            throw new Error(`Token exchange failed: ${response.status}`);
         }
 
-        const { id_token } = await response.json();
-        Cognito.session = id_token;
+        const tokens = await response.json();
+        Cognito.session = tokens.id_token;
+        sessionStorage.setItem('id_token', tokens.id_token);
 
-        return JSON.parse(atob(id_token.split('.')[1]));
+        if (tokens.refresh_token) {
+            sessionStorage.setItem('refresh_token', tokens.refresh_token);
+        }
+
+        if (code) {
+            sessionStorage.removeItem('verifier');
+            sessionStorage.removeItem('state');
+        }
+
+        return Cognito.claims();
     }
 }
 
 class Gateway {
-    constructor(headers = {}){
+
+    constructor(headers = {}) {
         this.headers = headers;
     }
 
@@ -87,6 +126,8 @@ class Gateway {
 
     async call(method, route, body = null) {
         try {
+            await Cognito.exchange();
+
             const url = `https://${Cognito.backend}/${route}`;
 
             const options = {
@@ -96,15 +137,13 @@ class Gateway {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${Cognito.session}`,
                 }
-            }
+            };
 
             if (body) {
                 options.body = JSON.stringify(body);
             }
 
             const response = await fetch(url, options);
-
-            if (response.status === 401) await Cognito.login();
             return response.ok ? response.json() : null;
 
         } catch (error) {

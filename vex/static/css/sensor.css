@@ -1,0 +1,172 @@
+#sensor-sidebar {
+  --red: var(--risk-high, #d7261e);
+  --amber: var(--risk-medium, #b45309);
+  --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
+  --brand: transparent;   /* no glow around the panel, which components.js draws from it */
+  color: var(--text-body);
+
+  > :not(.sensor-toast) { border-left: 1px solid var(--text-body); }   /* the panel's edge */
+  ul { margin: 0; padding: 0; list-style: none; }
+  button {
+    border: none; background: none;
+    font: inherit; color: inherit;
+    cursor: pointer;
+
+    &:focus-visible { outline: 1px solid var(--text-body); outline-offset: 2px; }
+    &:disabled { opacity: 0.5; cursor: default; }
+  }
+
+  .sensor-banner {
+    flex-shrink: 0;
+    display: flex; align-items: center; gap: 16px;
+    height: 52px; padding: 0 20px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+
+    h2 { margin: 0; font-size: 14px; font-weight: 400; }
+    p { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--text-faint); }
+  }
+
+  /* ── List ── */
+
+  .sensor-list {
+    flex: 1; min-height: 0;
+    padding-bottom: 24px;
+    overflow-y: auto;
+
+    h3 {
+      display: flex; justify-content: space-between;
+      margin: 0; padding: 24px 20px 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px; font-weight: 400;
+      color: var(--text-faint);
+    }
+  }
+
+  .sensor-row, .sensor-toggle {
+    position: relative;
+    display: flex; align-items: center; gap: 14px;
+    width: 100%; min-height: 42px; padding: 0 20px; box-sizing: border-box;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px; text-align: left; white-space: nowrap;
+    color: var(--text-faint);
+
+    &:hover { background: var(--surface-alt); }
+    &:focus-visible { outline-offset: -2px; }
+  }
+  .sensor-toggle { padding-left: 54px; font-size: 13px; &:hover { color: var(--text-body); } }
+
+  /* The row whose controls are open below, on the same fill as the bar */
+  .sensor-row[aria-pressed="true"] { background: var(--surface-alt); }
+
+  .sensor-name {
+    flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis;
+    font-size: 13px; line-height: 1.5;
+    color: var(--text-body);
+
+    .material-symbols-outlined { margin-left: 8px; font-size: 14px; vertical-align: -2px; color: var(--text-faint); }
+  }
+  .sensor-info { flex-shrink: 0; min-width: 84px; text-align: right; }
+
+  .sensor-mark {
+    flex-shrink: 0;
+    display: flex; justify-content: center;
+    width: 20px;
+
+    img { width: 20px; height: 20px; object-fit: contain; filter: saturate(0.75); }
+  }
+
+  .sensor-dot {
+    width: 7px; height: 7px;
+
+    &.is-none { box-shadow: inset 0 0 0 1px var(--text-faint); }
+    &.is-yellow { background: var(--amber); }
+    &.is-green { background: var(--risk-low, #15803d); }
+  }
+
+  /* ── Bar ── */
+
+  /* Raised over the list: its own fill, and a shadow cast up onto the rows */
+  .sensor-bar {
+    position: relative; z-index: 1;
+    flex-shrink: 0;
+    padding: 16px 20px;
+    border-top: 1px solid var(--text-body);
+    background: var(--surface-alt);
+    box-shadow: 0 -14px 24px -12px rgb(0 0 0 / 0.28);
+    font-size: 12px;
+    color: var(--text-faint);
+
+    &[hidden] { display: none; }
+    header { display: flex; align-items: center; gap: 8px; }
+    a { color: var(--text-body); text-underline-offset: 3px; }
+
+    ul { max-height: 180px; margin: 14px -20px -16px; overflow-y: auto; }
+    li { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 20px; border-top: 1px solid var(--line); }
+    li .sensor-name { margin-left: 6px; }
+
+    button {
+      flex-shrink: 0;
+      height: 32px; padding: 0 16px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 12.5px;
+      color: var(--text-body);
+
+      &:hover:enabled { border-color: var(--text-body); }
+
+      &.is-primary { border-color: var(--text-body); background: var(--text-body); color: var(--surface); }
+      &.is-primary:hover:enabled { background: none; color: var(--text-body); }
+      &.is-wide { width: 100%; height: 36px; margin-top: 10px; }
+
+      &.is-icon { display: grid; place-items: center; width: 32px; padding: 0; border: none; background: none; color: var(--text-faint); }
+      &.is-icon:hover { color: var(--text-body); }
+      &.is-icon.is-on { color: var(--amber); }
+      .material-symbols-outlined { font-size: 18px; }
+    }
+
+    textarea {
+      display: block;
+      width: 100%; margin-top: 16px; padding: 10px 12px; box-sizing: border-box;
+      border: 1px solid var(--line); outline: none; background: var(--surface);
+      font: 12px/1.6 ui-monospace, monospace;
+      color: var(--text-body);
+      resize: none;
+
+      &::placeholder { color: var(--text-faint); }
+      &:focus { border-color: var(--text-body); }
+    }
+  }
+
+  .sensor-title {
+    flex: 1; min-width: 0;
+    margin-left: 6px;
+    line-height: 1.5;
+
+    :is(h3, p) { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    h3 { font-size: 13.5px; font-weight: 400; color: var(--text-body); }
+  }
+  .sensor-error { margin: 10px 0 0; color: var(--red); }
+
+  /* Centered on the sidebar, which covers the right half */
+  .sensor-toast {
+    position: fixed; top: 66px; right: 25%; z-index: 30;
+    translate: 50%;
+    visibility: hidden;
+    padding: 9px 16px;
+    background: var(--text-body);
+    font-size: 12.5px; white-space: nowrap;
+    color: var(--surface);
+
+    &.is-shown { visibility: visible; }
+  }
+
+  @media (max-width: 1024px) {
+    .sensor-toast { right: 50%; }   /* the sidebar is full width */
+  }
+
+  @media (max-width: 760px) {
+    .sensor-info:not(:last-child) { display: none; }
+  }
+}

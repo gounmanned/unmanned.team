@@ -1,264 +1,319 @@
-const isOpen = (status) => !status.startsWith("C");
-
+/* The signal sidebar: one signal's thread, and the commands that act on it.
+   Opens on 'signal:open' (detail: { account, id }). Status codes are listed at the top of table.js. */
 class SignalSidebar {
-    static RECOMMEND = [
-        { status: "R2", label: "Run investigation", when: isOpen },
-    ];
+    static WORKING = { R1: "investigating", R2: "patching" };   // other statuses show their code
+    static INCIDENT = "OR";
+    static POLL = 5000;
 
-    static CLOSES = [
-        { status: "CH", label: "Resolve", when: isOpen },
-        { status: "CR", label: "Accept risk", when: isOpen },
-        { status: "OB", label: "Reopen", when: (s) => !isOpen(s) },
-    ];
-
-    static CLOSED_AS = { CH: "resolved", CR: "accepted risk", CV: "auto-closed" };
+    static emit = (name) => document.dispatchEvent(new CustomEvent(name));
+    static close = () => document.querySelector("site-overlay").click();
+    static isData = (value) => value !== null && typeof value === "object" && Object.keys(value).length > 0;
 
     constructor(state) {
         this.state = state;
         this.api = state.api;
-        this.listen();
+
+        const find = (id) => document.getElementById(id);
+        this.sidebar = find("signal-sidebar");
+        this.label = find("signal-label");
+        this.calc = find("signal-calc");
+        this.factors = { impact: find("signal-impact"), probability: find("signal-probability"), risk: find("signal-risk") };
+        this.elapsed = find("war-elapsed");
+        this.thread = this.sidebar.querySelector(".thread");
+        this.updates = find("updates");
+        this.commands = find("commands");
+        this.more = find("commands-more");
+        this.status = find("signal-status");
+        this.time = find("signal-time");
+        this.form = find("reply-form");
+        this.response = find("response");
+        this.version = 0;   // goes up with every local change, so older responses can be dropped
+
+        document.addEventListener("signal:open", ({ detail }) => this.open(detail));
+        document.addEventListener("signal:latest", ({ signal }) => this.sync(signal));
+        this.form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            this.note();
+        });
+        this.response.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+            e.preventDefault();
+            this.note();
+        });
+        this.sidebar.addEventListener("click", ({ target }) => {
+            if (!target.closest("summary")) this.more.open = false;
+        });
+        this.commands.addEventListener("click", ({ target }) => {
+            const { status, delete: remove } = target.closest("button")?.dataset ?? {};
+            if (status) this.decide(status);
+            if (remove) this.delete();
+        });
+        setInterval(() => this.tick(), 1000);
     }
 
-    reset() {
-        document.getElementById("updates").replaceChildren();
-        document.getElementById("reply-form").reset();
+    async open({ account, id }) {
+        await SiteSpinner.withLoading(async () => {
+            const log = await this.fetch(id);
+
+            this.version++;
+            this.signal = this.state.signals[account][id];
+            this.log = log;
+            this.incident = false;
+            this.workStarted = null;
+            delete this.sidebar.dataset.status;
+            this.more.open = false;
+            this.form.reset();
+            this.render();
+            this.renderThread();
+
+            this.sidebar.show();
+            this.showLatest();
+            this.poll();
+        });
+        SignalSidebar.emit("page:reload");
     }
 
-    reload() {
-        this.reset();
-        this.signal = { id: null, status: "OB" };
-        this.render();
+    async fetch(id) {
+        const updates = await this.api.signals.get(id);
+        return updates.sort((a, b) => new Date(a.updated) - new Date(b.updated));
     }
 
-    inject(signal, updates) {
-        this.signal = this.state.signals[signal.account][signal.id];
-        this.render();
-        this.add(this.signal, this.signal.created);
+    poll() {
+        clearTimeout(this.timer);
+        this.timer = setTimeout(async () => {
+            if (!this.form.checkVisibility({ visibilityProperty: true })) return;   // closed
+            try {
+                await this.refresh();
+            } finally {
+                this.poll();
+            }
+        }, SignalSidebar.POLL);
+    }
 
-        updates.sort((a, b) => new Date(a.updated) - new Date(b.updated)).forEach((update) => this.add(update));
-        document.getElementById("next-turn").scrollIntoView({ block: "end" });
-        document.dispatchEvent(new CustomEvent("page:reload"));
+    async refresh() {
+        const { id } = this.signal;
+        const version = (this.polled = this.saving ? null : this.version);   // mid-save, the server may have the old status
+
+        // Today's list includes any signal being worked on; signal:latest hands each one to sync()
+        const today = new Date().toISOString().slice(0, 10);
+        await this.api.signals.list(`date=${today}`, new CustomEvent("signal:latest"));
+        const log = await this.fetch(id);
+
+        if (version !== this.version || JSON.stringify(log) === JSON.stringify(this.log)) return;
+        this.log = log;
+        this.renderThread();
     }
 
     render() {
-        const isNew = !this.signal.id;
-        const risk = isNew ? null : Workspace.risk(this.signal.metadata?.threat);
-
-        const sidebar = document.getElementById("signal-sidebar");
-        sidebar.classList.toggle("is-new", isNew);
-        if (risk) sidebar.dataset.risk = risk.level;
-        else delete sidebar.dataset.risk;
-
-        const label = document.getElementById("signal-label");
-        label.textContent = isNew ? "New signal" : this.signal.name || "Signal";
-        label.title = label.textContent;
-        document.getElementById("signal-icon").textContent = "notifications";
-
-        const threat = document.getElementById("signal-threat");
-        threat.hidden = isNew;
-        threat.textContent = risk ? `${risk.pct}%` : "—";
-        threat.title = risk ? `${risk.pct}% likely malicious · ${risk.label}` : "No threat score";
-
-        document.getElementById("response").placeholder = isNew ? "What happened, where, and what needs to be done?" : "Add context";
-        this.renderMeta(isNew);
-        this.renderTurn();
+        this.label.textContent = this.label.title = this.signal.name || "Signal";
+        this.renderStatus();
+        this.renderRisk();
+        this.tick();
     }
 
-    renderMeta(isNew) {
-        const code = isNew ? null : SignalSidebar.technique(this.signal);
-        const mitre = document.getElementById("signal-mitre");
-        mitre.hidden = !code;
-        if (!code) return;
-
-        mitre.href = SignalSidebar.attack(code);
-        mitre.title = `How this could be exploited: ${code} on MITRE ATT&CK`;
-        mitre.querySelector("b").textContent = code;
-    }
-
-    renderTurn() {
+    // signal.css styles the dock from data-status. Work is timed only if it started while the sidebar was open
+    renderStatus() {
+        const { WORKING, INCIDENT } = SignalSidebar;
         const { status } = this.signal;
-        const open = isOpen(status);
+        const previous = this.sidebar.dataset.status;
+        const working = status.startsWith("R");
 
-        document.getElementById("next-turn-prompt").textContent = !open
-            ? `This one's closed as ${SignalSidebar.CLOSED_AS[status]}.`
-            : status === "OB" ? "How do you want to handle this?" : "What's next?";
+        // An incident stays one while it's being worked on
+        this.incident = status === INCIDENT || (this.incident && working);
+        this.sidebar.classList.toggle("is-incident", this.incident);
 
-        const choices = SignalSidebar.RECOMMEND.filter((c) => c.when(status)).map((c) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "choice";
-            button.classList.toggle("is-primary", !!c.primary);
-            button.dataset.status = c.status;
-            button.textContent = c.label;
-            return button;
-        });
-
-        document.getElementById("next-turn-choices").replaceChildren(...choices);
-
-        const closes = SignalSidebar.CLOSES.filter((c) => c.when(status)).flatMap((c, i) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.dataset.status = c.status;
-            button.textContent = c.label;
-            return i ? [" · ", button] : [button];
-        });
-
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "is-danger";
-        remove.dataset.delete = "";
-        remove.textContent = "Delete";
-
-        document.getElementById("next-turn-closes").replaceChildren(open ? "Close it out: " : "", ...closes, " · ", remove);
+        if (status === previous) return;
+        this.time.textContent = this.workStarted ? `${WORKING[previous] ?? previous} took ${this.worked()}` : "";
+        this.status.textContent = WORKING[status] ?? status;
+        this.sidebar.dataset.status = status;
+        this.workStarted = previous && working ? Date.now() : null;
     }
 
-    add(update, when = update.updated) {
-        const source = update.source;
+    tick() {
+        if (this.incident) this.elapsed.textContent = SignalSidebar.duration(this.signal.created);
+        if (this.workStarted) this.time.textContent = this.worked();
+        this.time.title = this.time.textContent;
+    }
 
+    worked() {
+        return SignalSidebar.duration(this.workStarted).replace(/^00:/, "");
+    }
+
+    static duration(since) {
+        const elapsed = Math.max(0, Date.now() - new Date(since)) || 0;
+        const days = Math.floor(elapsed / 86400000);
+        const clock = new Date(elapsed).toISOString().slice(11, 19);
+        return days ? `${days}d ${clock}` : clock;
+    }
+
+    renderRisk() {
+        const calc = Workspace.risk(this.signal);
+        this.calc.hidden = !calc;
+
+        for (const name in calc) {
+            const factor = this.factors[name];
+            factor.querySelector(".calc-value").textContent = calc[name].text;
+            factor.dataset.level = calc[name].level;
+        }
+    }
+
+    // Follows new messages unless the reader has scrolled away
+    renderThread() {
+        const { scrollHeight, scrollTop, clientHeight } = this.thread;
+        const following = scrollTop === this.shownAt || scrollHeight - scrollTop - clientHeight < 40;
+
+        const count = this.log.length;
+        const divider = Object.assign(document.createElement("li"), { className: "replies", textContent: count === 1 ? "1 reply" : `${count} replies` });
+        this.updates.replaceChildren(this.message(this.signal, this.signal.created));
+        if (count) this.updates.append(divider, ...this.log.map((update) => this.message(update)));
+        if (following) this.showLatest();
+    }
+
+    // A long message shows from its start; a short one lands at the end of the thread
+    showLatest() {
+        const top = (el) => el.getBoundingClientRect().top;
+        this.thread.scrollTop += top(this.updates.lastElementChild) - top(this.thread);
+        this.shownAt = this.thread.scrollTop;
+    }
+
+    message({ source, value, updated }, when = updated) {
         const li = document.createElement("li");
         li.innerHTML = `
             <img class="avatar" alt="">
             <div class="message">
-                <div class="meta">
-                    <span class="sender"></span>
-                    <time class="timestamp"></time>
-                </div>
+                <div class="meta"><span class="sender"></span><time class="timestamp"></time></div>
                 <div class="body markdown"></div>
             </div>`;
 
-        const avatar = li.querySelector(".avatar");
-        avatar.src = Workspace.avatar(source);
-
-        const timestamp = li.querySelector(".timestamp");
-        timestamp.textContent = Workspace.date(when, true);
-        timestamp.dateTime = when ?? "";
-
+        const img = li.querySelector(".avatar");
+        img.onerror = () => Workspace.agent(img);
+        img.src = Workspace.avatar(source);
         li.querySelector(".sender").textContent = source;
+        Object.assign(li.querySelector("time"), { dateTime: when ?? "", textContent: Workspace.date(when, true) });
 
         const body = li.querySelector(".body");
-        const json = SignalSidebar.json(update.value);
-        if (json) body.replaceChildren(Object.assign(document.createElement("pre"), { textContent: json }));
-        else body.innerHTML = Markdown.parse(update.value ?? "");
+        const data = SignalSidebar.json(value);
+        if (data) body.append(SignalSidebar.data(data));
+        else body.innerHTML = Markdown.parse(value ?? "");
 
-        document.getElementById("updates").append(li);
-        document.getElementById("response").value = "";
-        li.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    static technique(signal) {
-        const code = String(signal.metadata?.mitre ?? "").trim().toUpperCase();
-        return /^T\d{4}(\.\d{3})?$/.test(code) ? code : null;
-    }
-
-    static attack(code) {
-        return `https://attack.mitre.org/techniques/${code.replace(".", "/")}/`;
+        for (const pre of body.querySelectorAll("pre")) {
+            const quoted = SignalSidebar.json(pre.textContent);
+            if (quoted) pre.replaceWith(SignalSidebar.data(quoted));
+        }
+        return li;
     }
 
     static json(text) {
         try {
             const value = JSON.parse(text);
-            return typeof value === "object" && value ? JSON.stringify(value, null, 2) : null;
+            return SignalSidebar.isData(value) ? value : null;
         } catch {
             return null;
         }
     }
 
-    async note() {
-        const value = document.getElementById("response").value.trim();
-        if (!value) return;
-        await SiteSpinner.withLoading(async () => {
-            this.add(await this.api.signals.update(this.signal.id, value));
-        });
+    // JSON as rows of key and value, with nested data indented under its key
+    static data(object) {
+        const list = Object.assign(document.createElement("dl"), { className: "signal-data" });
+
+        for (const [key, value] of Object.entries(object)) {
+            const nested = SignalSidebar.isData(value);
+            const dt = Object.assign(document.createElement("dt"), { textContent: key });
+            const dd = Object.assign(document.createElement("dd"), { className: nested ? "is-nested" : `is-${typeof value}` });
+
+            if (nested) dd.append(SignalSidebar.data(value));
+            else dd.textContent = typeof value === "string" && value ? value : JSON.stringify(value);
+            list.append(dt, dd);
+        }
+        return list;
     }
 
-    async create() {
-        const asset = document.getElementById("signal-asset");
-        if (!asset.reportValidity()) return;
+    async note() {
+        const value = this.response.value.trim();
+        if (!value) return;
 
-        const due = document.getElementById("signal-due").value;
+        const { id } = this.signal;
+        this.response.value = "";
 
-        await SiteSpinner.withLoading(async () => {
-            await this.api.signals.create({
-                status: this.signal.status,
-                asset: asset.value.trim(),
-                source: document.getElementById("signal-source").value.trim(),
-                value: document.getElementById("response").value.trim(),
-                ...(due && { due: new Date(due).toISOString() }),
-            });
-            document.dispatchEvent(new CustomEvent("page:reload"));
-            document.querySelector("site-overlay").click();
-        });
+        let update;
+        try {
+            update = await this.api.signals.update(id, value);
+        } catch (error) {
+            if (this.signal.id === id) {
+                this.response.value ||= value;
+                this.time.textContent = "not saved";
+            }
+            throw error;
+        }
+
+        if (this.signal.id !== id) return;   // another signal was opened meanwhile
+
+        this.version++;
+        this.time.textContent = "";
+        this.log = [...this.log, update];
+        this.renderThread();
+        this.showLatest();
     }
 
     async decide(status) {
-        await this.note();
-        if (status.startsWith("R")) return this.ask(status);
-
-        await SiteSpinner.withLoading(async () => {
-            const signal = await this.api.signals.patch(this.signal.id, { status });
-            this.state.signals[signal.account][signal.id] = signal;
-            this.signal = signal;
-            this.render();
-            document.dispatchEvent(new CustomEvent("page:reload"));
-        });
-        if (!isOpen(status)) document.querySelector("site-overlay").click();
+        const saved = await this.save(status);
+        if (saved && status.startsWith("C")) SignalSidebar.close();
     }
 
-    async ask(status) {
-        const sidebar = document.getElementById("signal-sidebar");
-        sidebar.classList.add("is-busy");
+    // Shows the new status at once, and reverts if it can't be saved. False if something newer replaced it meanwhile
+    async save(status) {
+        const previous = this.signal;
+        const next = (this.signal = this.saving = { ...previous, status });
+        this.version++;
+        this.render();
 
-        const thinking = document.createElement("li");
-        thinking.innerHTML = `
-            <img class="avatar" alt="">
-            <div class="message">
-                <div class="meta"><span class="sender"></span></div>
-                <div class="body thinking">${SiteSpinner.inline} Thinking…</div>
-            </div>`;
-
-        thinking.querySelector(".avatar").src = APP.logo;
-        thinking.querySelector(".sender").textContent = APP.name;
-        document.getElementById("updates").append(thinking);
-        thinking.scrollIntoView({ block: "nearest" });
-
-        const seen = (await this.api.signals.get(this.signal.id)).length;
-        await this.api.signals.patch(this.signal.id, { status });
-        this.signal.status = status;
-        this.renderTurn();
-
-        while (thinking.isConnected) {
-            await new Promise((r) => setTimeout(r, 3750));
-            const updates = await this.api.signals.get(this.signal.id);
-            if (updates.length > seen) {
-                thinking.remove();
-                updates.slice(seen).forEach((u) => this.add(u));
+        try {
+            const signal = await this.api.signals.patch(previous.id, { status });
+            if (this.signal !== next) {
+                this.state.track(signal);
+                return false;
             }
+            this.version++;
+            this.apply(signal);
+            return true;
+        } catch (error) {
+            if (this.signal === next) {
+                this.version++;
+                this.signal = previous;
+                this.workStarted = null;
+                this.render();
+                this.time.textContent = "not saved";
+            }
+            throw error;
+        } finally {
+            if (this.saving === next) this.saving = null;
         }
+    }
 
-        sidebar.classList.remove("is-busy");
-        document.getElementById("next-turn").scrollIntoView({ behavior: "smooth", block: "end" });
+    apply(signal) {
+        this.state.track(signal);
+        this.signal = signal;
+        this.render();
+        SignalSidebar.emit("page:reload");
+    }
+
+    sync(signal) {
+        const current = signal.id === this.signal?.id;
+        if (current && this.polled !== this.version) return;   // older than what's on screen
+
+        if (current && signal.status !== this.signal.status) this.apply(signal);
+        else this.state.track(signal);
     }
 
     async delete() {
         const { id, account } = this.signal;
+
         await SiteSpinner.withLoading(async () => {
             await this.api.signals.delete(id);
+            this.version++;
             delete this.state.signals[account][id];
-            document.dispatchEvent(new CustomEvent("page:reset"));
-            document.querySelector("site-overlay").click();
-        });
-    }
-
-    listen() {
-        document.getElementById("signal-save").addEventListener("click", () => {
-            this.signal.id ? this.note() : this.create();
-        });
-
-        document.getElementById("next-turn").addEventListener("click", (ev) => {
-            if (ev.target.closest("button[data-delete]")) return this.delete();
-
-            const button = ev.target.closest("button[data-status]");
-            if (button) this.decide(button.dataset.status);
+            SignalSidebar.emit("page:reset");
+            SignalSidebar.close();
         });
     }
 }

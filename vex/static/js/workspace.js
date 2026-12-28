@@ -1,7 +1,6 @@
 class AppState {
     constructor(user) {
         this.user = user;
-        this.delegate;
         this.signals = {};
         this.api = new Api(this);
     }
@@ -29,20 +28,13 @@ class Api {
         this.managed = new ManagedApi(state);
         this.audit = new AuditApi(state);
         this.file = new FileApi(state);
-        this.sources = new SourceApi(state);
+        this.connection = new ConnectionApi(state);
         this.settings = new SettingsApi(state);
-        this.compliance = new ComplianceApi(state);
     }
 
-    reset(){
-        this.signals.set("account", this.state.account());
-        this.inventory.set("account", this.state.account());
-        this.managed.set("account", this.state.account());
-        this.audit.set("account", this.state.account());
-        this.file.set("account", this.state.account());
-        this.sources.set("account", this.state.account());
-        this.settings.set("account", this.state.account());
-        this.compliance.set("account", this.state.account());
+    reset() {
+        const { state, ...clients } = this;
+        Object.values(clients).forEach(client => client.set('account', state.account()));
     }
 }
 
@@ -56,21 +48,20 @@ class Workspace {
             .then(user => {
                 const state = new AppState(user);
 
+                this.core = {
+                    signal: new SignalSidebar(state),
+                    tenant: new TenantScreen(state),
+                };
+
                 this.rollups = {
                     managed: new ManagedRollup(state),
-                    identity: new IdentityRollup(state),
                     audit: new AuditRollup(state),
                 };
 
                 this.sidebars = {
-                    signal: new SignalSidebar(state),
-                    source: new SourceSidebar(state),
-                    compliance: new ComplianceSidebar(state),
-                    settings: new SettingsSidebar(state),
-                    testing: new TestingSidebar(state),
+                    sensor: new SensorSidebar(state),
                 };
 
-                this.tenant = new TenantScreen(state);
                 this.listen();
                 this.open('managed');
                 this.reveal();
@@ -113,25 +104,41 @@ class Workspace {
                     await sidebar.reload();
                 });
             });
-        });      
+        });
     }
 
     async reload() {
-        await this.tenant.reload();
+        await this.core.tenant.reload();
     }
 
     async reset(state) {
         state.reset();
         document.querySelector('site-header').setAccount(state.account(), `https://www.google.com/s2/favicons?domain=${state.account()}&sz=64`);
-        await this.tenant.refresh();
+        await this.core.tenant.refresh();
+    }
+
+    static mode(incident) {
+        return incident ? 'warroom' : 'normal';
     }
 
     static avatar(s) {
-        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) {
-            return `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(s)}`;
-        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return `static/img/source/${s}.png`;
 
-        return `static/img/source/${s}.png`;
+        const [first, last] = s.split('@')[0].match(/[\p{L}\p{N}]+/gu) ?? ['?'];
+        const initials = (last ? first[0] + last[0] : first.slice(0, 2)).toUpperCase();
+        const hue = [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0);
+
+        return `data:image/svg+xml,${encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <rect width="24" height="24" fill="hsl(${hue} 40% 32%)"/>
+                <text x="12" y="16" text-anchor="middle" font-family="system-ui" font-size="11" fill="#fff">${initials}</text>
+            </svg>`)}`;
+    }
+
+    static agent(img) {
+        if (!img.src.includes("static/img/source/")) return;
+        img.classList.add("is-agent");
+        img.src = APP.logo;
     }
 
     static time(v) {
@@ -152,16 +159,30 @@ class Workspace {
     }
 
     static encode(s) {
-        return Array.from(s).map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');        
+        return Array.from(s).map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
     }
 
-    static risk(threat) {
-        if (threat == null || Number.isNaN(Number(threat))) return null;
-        const pct = Math.min(100, Math.max(0, Math.round(Number(threat) * 100)));
+    static risk(signal) {
+        const impact = parseFloat(signal?.metadata?.impact);
+        const probability = parseFloat(signal?.metadata?.probability);
+        if (Number.isNaN(impact) && Number.isNaN(probability)) return null;
 
-        if (pct <= 50) return { pct, level: 'low',    label: 'Likely benign',    icon: 'verified_user' };
-        if (pct <= 75) return { pct, level: 'medium', label: 'Suspicious',       icon: 'warning' };
-        return               { pct, level: 'high',   label: 'Likely malicious', icon: 'dangerous' };
+        const grade = (value, [medium, high]) => {
+            if (Number.isNaN(value)) return { value: null, text: '–', level: 'none' };
+
+            const pct = Math.round(value * 100);
+            return {
+                value,
+                text: value > 0 && !pct ? '<1%' : `${pct}%`,
+                level: value >= high ? 'high' : value >= medium ? 'medium' : 'low',
+            };
+        };
+
+        return {
+            impact: grade(impact, [1 / 3, 2 / 3]),
+            probability: grade(probability, [1 / 3, 2 / 3]),
+            risk: grade(impact * probability, [1 / 9, 4 / 9]),
+        };
     }
 
     static get sidebars() {

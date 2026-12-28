@@ -1,5 +1,3 @@
-/* The dashboard for one account: the header (response team, sensor count), the console (event counts, EKG) and the signal table.
-   Other screens open from buttons that workspace.js binds by id (open-*-rollup, open-*-sidebar). */
 class TenantScreen {
     static COUNTS = '#sensor-count, #month-count, #day-count';
 
@@ -107,13 +105,11 @@ class TenantScreen {
         return past == null || now == null ? null : past + now;
     }
 
-    // Events from the first date to the second, or to now; null if the request fails
     estimate(...dates) {
         return this.api.audit.estimate(...dates.map(date => date.toISOString())).catch(() => null);
     }
 }
 
-/* The account's admins: faces in the header, emails on hover. */
 class ResponseTeam {
     static DOMAIN = '@unmanned.team';
     static FACES = 5;
@@ -159,8 +155,7 @@ class ResponseTeam {
     }
 }
 
-/* One beat per second that had audit events, over the last minute, scaled to the busiest second. It plays back behind
-   real time, so each poll's results arrive before their beats are due. Also writes the line's start time and event count. */
+/* Plays back behind real time, so each poll's results arrive before their beats are due. */
 class Ekg {
     // All in seconds
     static WINDOW = 60;
@@ -169,9 +164,9 @@ class Ekg {
     static RISE = 0.2;
     static POP = 0.9;                       // over the CSS animations, under the 1s between beats
 
-    static PEAK = 3;                        // a busiest second below this doesn't reach full height
+    static PEAK = 3;
     static PAD = { t: 4, b: 14, r: 8 };     // r: the dot. b: half the height of the text beside it, in tenant.css
-    static LEAD = 11;                       // a new beat lands this far left of the dot's center, clear of it
+    static LEAD = 11;
     static CLOCK = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
     constructor(api, onMinute, onHealth) {
@@ -209,7 +204,7 @@ class Ekg {
         clearInterval(this.timer);
         cancelAnimationFrame(this.frame);
         this.timer = null;
-        this.loaded = null;   // when the first poll answered, in seconds
+        this.loaded = null;
         this.pollFrom = 0;
         this.minute = null;
         this.count = null;
@@ -295,7 +290,7 @@ class Ekg {
             newest = age;
 
             const x = (t - start) * w;
-            const shown = Math.min(age, now / 1000 - this.loaded);   // the first poll's beats all rise together
+            const shown = Math.min(age, now / 1000 - this.loaded);
             const h = (base - Ekg.PAD.t) * Math.max(.3, events / peak) * (this.still ? 1 : Math.min(shown / Ekg.RISE, 1));
             d += ` L${pt(x + w * .3, base)} L${pt(x + w * .45, base - h)}`
                + ` L${pt(x + w * .6, base + Math.min(h * .4, 5))} L${pt(x + w * .75, base)}`;
@@ -320,8 +315,7 @@ class Ekg {
     }
 }
 
-/* For an account with no identities yet, which sync once an IdP is connected.
-   tenant.css hides the table while .onboard is in the page. */
+/* tenant.css hides the table while .onboard is in the page. */
 class Onboarding {
     reset() {
         this.section?.remove();

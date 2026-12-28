@@ -13,7 +13,6 @@
   .onboard ~ * { display: none; }
 }
 
-/* The header and console are one black instrument panel */
 .console, .header-stats {
   --surface: #000;
   --line: #333;
@@ -36,14 +35,11 @@ body:has(#tenant-screen[data-mode="warroom"]) {
   .header-stats { --text-body: #fff; --text-faint: #fff; }
 
   .console {
-    --brand: color-mix(in srgb, var(--red) 80%, #fff);   /* lifted to read on black */
+    --brand: color-mix(in srgb, var(--red) 80%, #fff);
     background: linear-gradient(var(--red) var(--header-h), var(--surface) 0);
   }
 }
 
-/* ── Header ── */
-
-/* Laid over site-header, outside its invert */
 .header-stats {
   position: fixed; top: 0; right: 40px; z-index: 11;
   display: flex; align-items: center; gap: 36px;
@@ -53,7 +49,6 @@ body:has(#tenant-screen[data-mode="warroom"]) {
 
   :focus-visible { outline: 1px solid var(--text-body); outline-offset: 4px; }
 
-  /* Dividers, centered in the gaps */
   > * { position: relative; }
   > * + *::before {
     content: '';
@@ -124,8 +119,6 @@ body:has(#tenant-screen[data-mode="warroom"]) {
   &:is(:hover, :focus-within) .team-card { visibility: visible; }
 }
 
-/* ── Console ── */
-
 /* Starts at the top of the screen, to be site-header's background too */
 .console {
   flex: none;
@@ -142,7 +135,6 @@ body:has(#tenant-screen[data-mode="warroom"]) {
   font-size: 12px; white-space: nowrap;
   color: var(--text-faint);
 
-  /* Dividers, centered in the gaps */
   > * { position: relative; }
   > * + *::before {
     content: '';
@@ -169,7 +161,6 @@ body:has(#tenant-screen[data-mode="warroom"]) {
   circle { fill: var(--brand); transform-box: fill-box; transform-origin: center; }
   .ekg-ring { opacity: 0; fill: none; stroke: var(--brand); vector-effect: non-scaling-stroke; }
 
-  /* Ekg sets this as each beat lands */
   &.is-beat {
     .ekg-dot { animation: ekg-pop 0.45s ease-out; }
     .ekg-ring { animation: ekg-ring 0.8s ease-out; }
@@ -188,7 +179,6 @@ body:has(#tenant-screen[data-mode="warroom"]) {
 @keyframes ekg-pop { 30% { transform: scale(1.6); } }
 @keyframes ekg-ring { from { opacity: 0.7; } to { transform: scale(2.8); opacity: 0; } }
 
-/* A flat line stands in for a count until it loads */
 :is(.header-stats, .console-events) .is-pending {
   min-width: 2ch;
   background: linear-gradient(var(--text-faint) 0 0) center / 100% 1px no-repeat;
@@ -197,11 +187,8 @@ body:has(#tenant-screen[data-mode="warroom"]) {
 #day-count.is-pending { min-width: 5ch; }
 #month-count.is-pending { min-width: 7ch; }
 
-/* Hidden behind the spinner until the inventory answers. The console shows at once and fills in */
 #tenant-screen.is-settling > :not(.console),
 body:has(#tenant-screen.is-settling) .header-stats { visibility: hidden; }
-
-/* ── Onboarding ── */
 
 .onboard {
   flex: 1;

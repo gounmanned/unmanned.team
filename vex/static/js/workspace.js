@@ -48,6 +48,11 @@ class Workspace {
             .then(user => {
                 const state = new AppState(user);
 
+                this.core = {
+                    signal: new SignalSidebar(state),
+                    tenant: new TenantScreen(state),
+                };
+
                 this.rollups = {
                     managed: new ManagedRollup(state),
                     audit: new AuditRollup(state),
@@ -57,8 +62,6 @@ class Workspace {
                     sensor: new SensorSidebar(state),
                 };
 
-                this.signal = new SignalSidebar(state);
-                this.tenant = new TenantScreen(state);
                 this.listen();
                 this.open('managed');
                 this.reveal();
@@ -105,13 +108,13 @@ class Workspace {
     }
 
     async reload() {
-        await this.tenant.reload();
+        await this.core.tenant.reload();
     }
 
     async reset(state) {
         state.reset();
         document.querySelector('site-header').setAccount(state.account(), `https://www.google.com/s2/favicons?domain=${state.account()}&sz=64`);
-        await this.tenant.refresh();
+        await this.core.tenant.refresh();
     }
 
     static mode(incident) {

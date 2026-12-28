@@ -18,7 +18,7 @@ When we find something to fix, we send you an advisory. Each one is settled in 3
 
 ### You stay in charge {#commit-control}
 
-We recommend changes; we don’t change your settings. Dots on your computers do apply patches and keep a security baseline on, such as the firewall.
+We recommend changes; we don’t change your settings. Sensors on your computers do apply patches and keep a security baseline on, such as the firewall.
 
 ### People behind it {#commit-people}
 
@@ -66,9 +66,9 @@ These run every day, so we notice an incident early and prevent the next one.
 
 Every signal we raise and every action we take is written down. That record is how we work out what happened, and when.
 
-#### Dots protect your computers {#operations-security-malware}
+#### Sensors protect your computers {#operations-security-malware}
 
-A Dot looks after one Mac or Windows computer. It keeps the built-in protection on, installs updates and runs threat scans. It also checks browsers for malicious extensions and collects event logs, so we can see what happened.
+A sensor looks after one Mac or Windows computer. It keeps the built-in protection on, installs updates and runs threat scans. It also checks browsers for malicious extensions and collects event logs, so we can see what happened.
 
 #### We send advisories {#plan-advisories}
 
@@ -472,7 +472,7 @@ We do it together. Determine if the operational incident-handling capability inc
 
 The organization includes the people affected in the response: telling users what happened and what to do, helping them recover and learning from what they report.
 
-Unmanned sends each signal and its updates to the notification channels the organization has connected, such as Slack, Microsoft Teams or Jira, and a Dot can show a notice on a user’s computer.
+Unmanned sends each signal and its updates to the notification channels the organization has connected, such as Slack, Microsoft Teams or Jira, and a sensor can show a notice on a user’s computer.
 
 #### IR.L2-3.6.2 Incident reporting {#ir-l2-3-6-2}
 
@@ -568,7 +568,7 @@ We do it together. Determine if devices (and other systems) authorized to connec
 
 The organization keeps an inventory of the devices and other systems that are authorized to connect to its systems. A device is added to the inventory before it is allowed to connect.
 
-Unmanned lists the devices that its connected services and Dots report every hour. Each Dot reports under its own token, so Unmanned can tell devices apart. A device that appears in the list and not in the organization’s own inventory is a lead to investigate.
+Unmanned lists the devices that its connected services and sensors report every hour. Each sensor reports under its own token, so Unmanned can tell devices apart. A device that appears in the list and not in the organization’s own inventory is a lead to investigate.
 
 The security lead compares the two lists at least once every quarter.
 
@@ -594,7 +594,7 @@ We do it together. Determine if system access is limited to authorized devices (
 
 The organization limits access to systems to authorized devices, including other systems. Devices are enrolled before they connect, and unmanaged or unknown devices are blocked or limited to low-risk services.
 
-Unmanned enforces a security baseline on computers that run a Dot once a month and lists the devices it finds, including ones the organization may not know about. Blocking an unknown device is done in the organization’s own identity or network tools.
+Unmanned enforces a security baseline on computers that run a sensor once a month and lists the devices it finds, including ones the organization may not know about. Blocking an unknown device is done in the organization’s own identity or network tools.
 
 #### AC.L2-3.1.2 Transaction and function control {#ac-l2-3-1-2}
 
@@ -748,7 +748,7 @@ We do it together. Determine if privileged functions are defined.
 
 The organization defines which functions are privileged in each system, for example creating accounts, changing permissions, reading all data, changing configuration and running code as root.
 
-Unmanned does not define the organization’s privileged functions. It runs its own privileged maintenance through Dots using scripts that a person in the Unmanned security operations center signs off on before they run.
+Unmanned does not define the organization’s privileged functions. It runs its own privileged maintenance through sensors using scripts that a person in the Unmanned security operations center signs off on before they run.
 
 ##### AC.L2-3.1.7[b] Non-privileged users are defined {#ac-l2-3-1-7-b}
 
@@ -772,7 +772,7 @@ We do it together. Determine if the execution of privileged functions is capture
 
 The organization logs the execution of privileged functions, including who did it, what was done, when and from where, and keeps the logs as set out in the audit policy.
 
-Unmanned collects event logs from connected services every 10 minutes and endpoint events from Dots every 5 minutes, and it records each of its own actions in its audit history.
+Unmanned collects event logs from connected services every 10 minutes and endpoint events from sensors every 5 minutes, and it records each of its own actions in its audit history.
 
 #### AC.L2-3.1.8 Unsuccessful logon attempts {#ac-l2-3-1-8}
 
@@ -934,7 +934,7 @@ We do it together. Determine if privileged commands authorized for remote execut
 
 The organization identifies the privileged commands that may be run remotely, and who may run them. Everything else is not allowed to run remotely.
 
-Unmanned runs privileged maintenance on computers through the Dot using scripts that Unmanned manages.
+Unmanned runs privileged maintenance on computers through the sensor using scripts that Unmanned manages.
 
 ##### AC.L2-3.1.15[b] Security-relevant information authorized for remote access is identified {#ac-l2-3-1-15-b}
 
@@ -950,7 +950,7 @@ We do it together. Determine if the execution of the identified privileged comma
 
 The organization authorizes each remote execution of privileged commands, in advance or through an approved procedure, and records it.
 
-A person in the Unmanned security operations center signs off on scripts before they run through a Dot. Unmanned records each action it runs in its audit history.
+A person in the Unmanned security operations center signs off on scripts before they run through a sensor. Unmanned records each action it runs in its audit history.
 
 ##### AC.L2-3.1.15[d] Remote access to the identified security-relevant information is authorized {#ac-l2-3-1-15-d}
 
@@ -1002,7 +1002,7 @@ We do it together. Determine if mobile devices that process, store, or transmit 
 
 The organization identifies every mobile device that processes, stores or transmits CUI, including phones, tablets and laptops, and who uses each.
 
-Unmanned lists the devices its connected services and Dots report each hour. Mobile devices appear when a connected service reports them.
+Unmanned lists the devices its connected services and sensors report each hour. Mobile devices appear when a connected service reports them.
 
 ##### AC.L2-3.1.18[b] Mobile device connections are authorized {#ac-l2-3-1-18-b}
 
@@ -1186,7 +1186,7 @@ We do it together. Determine if managers, systems administrators, and users of t
 
 The organization makes managers, system administrators and users aware of the security risks that come with their activities. Awareness is provided when someone joins, before they are given access to CUI and at least once every twelve (12) months after that. Content is matched to the role: administrators learn about privileged account misuse, and managers learn about their part in approving access.
 
-Unmanned adds reminders in the moment. A Dot can show a notice on a user’s computer, such as a security greeting with a security score or a service outage message. These reinforce training but do not replace it.
+Unmanned adds reminders in the moment. A sensor can show a notice on a user’s computer, such as a security greeting with a security score or a service outage message. These reinforce training but do not replace it.
 
 The organization records who was made aware, when and of what, for example in a training platform report or sign-in sheet, and keeps the record for at least one (1) year.
 
@@ -1264,7 +1264,7 @@ We do it together. Determine if audit logs needed (i.e., event types to be logge
 
 The organization specifies the events its systems must log so that unlawful or unauthorized activity can be monitored, analyzed, investigated and reported. At minimum these are sign-ins and sign-outs, failed sign-ins, account and permission changes, administrator actions, changes to security settings, access to CUI, software installs and system faults.
 
-Unmanned collects security alerts from connected services every 5 minutes and event logs every 10 minutes. Dots send endpoint events every 5 minutes, including software installs, new services, scheduled tasks and changes to administrator groups. These cover many of the events the organization specified, depending on what each source provides.
+Unmanned collects security alerts from connected services every 5 minutes and event logs every 10 minutes. Sensors send endpoint events every 5 minutes, including software installs, new services, scheduled tasks and changes to administrator groups. These cover many of the events the organization specified, depending on what each source provides.
 
 ##### AU.L2-3.3.1[b] The content of audit records is defined {#au-l2-3-3-1-b}
 
@@ -1448,7 +1448,7 @@ We do it together. Determine if internal system clocks used to generate time sta
 
 The organization configures every system to synchronize its clock with the specified source, and checks at least once every quarter that the clocks agree.
 
-Dots report endpoint events with times, and Unmanned records its own entries in UTC, which makes events from different sources easier to line up.
+Sensors report endpoint events with times, and Unmanned records its own entries in UTC, which makes events from different sources easier to line up.
 
 #### AU.L2-3.3.8 Audit protection {#au-l2-3-3-8}
 
@@ -1536,7 +1536,7 @@ We do it together. Determine if a baseline configuration is established.
 
 The organization establishes a baseline configuration for each type of system it uses: the approved operating system and version, settings, services and software. New systems are built from the baseline.
 
-Unmanned enforces a security baseline on computers that run a Dot once a month. It removes third-party antivirus and turns on the operating system’s own protection: Microsoft Defender on Windows, and the firewall, Gatekeeper and XProtect on Macs. It keeps the result in its audit history.
+Unmanned enforces a security baseline on computers that run a sensor once a month. It removes third-party antivirus and turns on the operating system’s own protection: Microsoft Defender on Windows, and the firewall, Gatekeeper and XProtect on Macs. It keeps the result in its audit history.
 
 ##### CM.L2-3.4.1[b] The baseline configuration includes hardware, software, firmware and documentation {#cm-l2-3-4-1-b}
 
@@ -1544,7 +1544,7 @@ We do it together. Determine if the baseline configuration includes hardware, so
 
 The baseline covers the hardware, software and firmware of each system and the documents that describe it, such as diagrams and settings.
 
-Unmanned’s hourly inventory lists the devices and identities its connected services report, and Dot events record software installs. The organization adds firmware and documentation to its baseline records.
+Unmanned’s hourly inventory lists the devices and identities its connected services report, and sensor events record software installs. The organization adds firmware and documentation to its baseline records.
 
 ##### CM.L2-3.4.1[c] The baseline configuration is maintained throughout the system life cycle {#cm-l2-3-4-1-c}
 
@@ -1552,7 +1552,7 @@ We do it together. Determine if the baseline configuration is maintained (review
 
 The organization reviews and updates each baseline at least once every twelve (12) months, after significant changes and when systems are retired.
 
-Unmanned’s monthly enforcement and weekly updates on Dots keep computers close to their baseline, and the results are in the audit history.
+Unmanned’s monthly enforcement and weekly updates on sensors keep computers close to their baseline, and the results are in the audit history.
 
 ##### CM.L2-3.4.1[d] A system inventory is established {#cm-l2-3-4-1-d}
 
@@ -1560,7 +1560,7 @@ We do it together. Determine if a system inventory is established.
 
 The organization keeps an inventory of its systems: hardware, software, firmware and the documentation that goes with them, with an owner for each.
 
-Unmanned builds an inventory of identities, domains and devices from the connected services and Dots. Items Unmanned cannot see, such as network equipment and printers, are added by the organization.
+Unmanned builds an inventory of identities, domains and devices from the connected services and sensors. Items Unmanned cannot see, such as network equipment and printers, are added by the organization.
 
 ##### CM.L2-3.4.1[e] The system inventory includes hardware, software, firmware and documentation {#cm-l2-3-4-1-e}
 
@@ -1568,7 +1568,7 @@ We do it together. Determine if the system inventory includes hardware, software
 
 The inventory records hardware, installed software, firmware versions and where the documentation is kept for each system.
 
-Unmanned’s inventory covers devices and identities. Dots report new software installs as events but do not keep a list of what is installed. The organization records software versions, firmware and documentation.
+Unmanned’s inventory covers devices and identities. Sensors report new software installs as events but do not keep a list of what is installed. The organization records software versions, firmware and documentation.
 
 ##### CM.L2-3.4.1[f] The system inventory is maintained throughout the system life cycle {#cm-l2-3-4-1-f}
 
@@ -1588,7 +1588,7 @@ We do it together. Determine if security configuration settings for information 
 
 The organization defines the security settings for each product it uses, such as password rules, encryption, firewall state and logging, and includes them in the baseline. Where it can, it follows a recognized benchmark.
 
-The security settings Unmanned applies through Dots are the operating system’s built-in protection (Microsoft Defender on Windows; the firewall, Gatekeeper and XProtect on Macs) and removal of conflicting antivirus. Unmanned also flags settings in cloud identity services that weaken security, such as missing multifactor authentication.
+The security settings Unmanned applies through sensors are the operating system’s built-in protection (Microsoft Defender on Windows; the firewall, Gatekeeper and XProtect on Macs) and removal of conflicting antivirus. Unmanned also flags settings in cloud identity services that weaken security, such as missing multifactor authentication.
 
 ##### CM.L2-3.4.2[b] Security configuration settings are enforced {#cm-l2-3-4-2-b}
 
@@ -1596,7 +1596,7 @@ We do it together. Determine if security configuration settings for information 
 
 The organization enforces the settings with management tools and checks for drift. Settings that drift are corrected.
 
-Unmanned enforces the endpoint baseline once a month through Dots and checks every hour for suspicious browser notification permissions. For cloud services Unmanned flags settings that have drifted as recommendations for the organization to review.
+Unmanned enforces the endpoint baseline once a month through sensors and checks every hour for suspicious browser notification permissions. For cloud services Unmanned flags settings that have drifted as recommendations for the organization to review.
 
 #### CM.L2-3.4.3 System change management {#cm-l2-3-4-3}
 
@@ -1608,7 +1608,7 @@ We do it together. Determine if changes to the system are tracked.
 
 The organization tracks every change to its systems in a ticket, change record or the version history of code and configuration.
 
-Unmanned records its own maintenance in its audit history, and Dots report software installs, new services, scheduled tasks and changes to administrator groups.
+Unmanned records its own maintenance in its audit history, and sensors report software installs, new services, scheduled tasks and changes to administrator groups.
 
 ##### CM.L2-3.4.3[b] Changes to the system are reviewed {#cm-l2-3-4-3-b}
 
@@ -1616,7 +1616,7 @@ We do it together. Determine if changes to the system are reviewed.
 
 The organization reviews each change before it is made, looking at what it affects and whether it is needed. Someone other than the requester reviews it.
 
-Unmanned does not review the organization’s changes. A person in the Unmanned security operations center signs off on the scripts Unmanned runs through Dots.
+Unmanned does not review the organization’s changes. A person in the Unmanned security operations center signs off on the scripts Unmanned runs through sensors.
 
 ##### CM.L2-3.4.3[c] Changes to the system are approved or disapproved {#cm-l2-3-4-3-c}
 
@@ -1630,7 +1630,7 @@ We do it together. Determine if changes to the system are logged.
 
 The organization keeps a log of changes, showing what changed, who changed it and when.
 
-Unmanned collects audit events from connected services every 10 minutes and endpoint events from Dots every 5 minutes, which include changes where the source records them.
+Unmanned collects audit events from connected services every 10 minutes and endpoint events from sensors every 5 minutes, which include changes where the source records them.
 
 #### CM.L2-3.4.4 Security impact analysis {#cm-l2-3-4-4}
 
@@ -1742,7 +1742,7 @@ We do it together. Determine if the use of nonessential programs is restricted, 
 
 The organization removes or disables nonessential programs on its systems.
 
-Dot events record software that is installed, so a program that was added without approval can be noticed.
+Sensor events record software that is installed, so a program that was added without approval can be noticed.
 
 ##### CM.L2-3.4.7[d] Essential functions are defined {#cm-l2-3-4-7-d}
 
@@ -1780,7 +1780,7 @@ We do it together. Determine if the use of nonessential ports is restricted, dis
 
 The organization closes ports that are not needed and blocks them with firewall rules.
 
-Unmanned’s public exposure scan every 24 hours checks the domains it learns about from connected services and raises signals for open services that carry risk. Unmanned also turns on the firewall on Macs that run a Dot.
+Unmanned’s public exposure scan every 24 hours checks the domains it learns about from connected services and raises signals for open services that carry risk. Unmanned also turns on the firewall on Macs that run a sensor.
 
 ##### CM.L2-3.4.7[j] Essential protocols are defined {#cm-l2-3-4-7-j}
 
@@ -1870,7 +1870,7 @@ We do it together. Determine if installation of software by users is monitored.
 
 The organization monitors software that users install and reviews the reports.
 
-Dots collect endpoint events every 5 minutes, including software installs, and Unmanned raises a signal when something looks wrong.
+Sensors collect endpoint events every 5 minutes, including software installs, and Unmanned raises a signal when something looks wrong.
 
 ### Identification and authentication (IA) {#cmmc-identification-and-authentication}
 
@@ -1902,7 +1902,7 @@ We do it together. Determine if devices accessing the system are identified.
 
 The organization gives each device that connects to its systems an identifier and keeps an inventory, so that every connection can be tied to a known device.
 
-Unmanned lists the devices that its connected services and Dots report every hour. Each Dot reports under its own token, which identifies the device to Unmanned.
+Unmanned lists the devices that its connected services and sensors report every hour. Each sensor reports under its own token, which identifies the device to Unmanned.
 
 #### IA.L2-3.5.2 Authentication {#ia-l2-3-5-2}
 
@@ -1930,7 +1930,7 @@ We do it together. Determine if the identity of each device accessing or connect
 
 The organization authenticates each device before it connects, for example with a certificate, an enrolled-device check or a device token.
 
-Each Dot identifies itself to Unmanned with its own token, so Unmanned can tell which device is reporting and which device an action is for.
+Each sensor identifies itself to Unmanned with its own token, so Unmanned can tell which device is reporting and which device an action is for.
 
 #### IA.L2-3.5.3 Multifactor authentication {#ia-l2-3-5-3}
 
@@ -2116,7 +2116,7 @@ We do it together. Determine if system maintenance is performed.
 
 The organization performs maintenance on its systems on a defined schedule and when something fails. Maintenance includes installing operating system and application updates, repairing faults, checking storage and hardware health and restarting systems that have been running too long. Changes made during maintenance follow the organization’s change management process.
 
-Unmanned performs routine maintenance on computers that run a Dot, including servers: weekly operating system and third-party updates, a weekly disk space check, a monthly battery health check and a daily check for whether a restart is needed. When a computer has run for seven (7) days, the user is asked to restart it. An optional pack adds system file repair and disk cleanup. Each action and its result is kept in the Unmanned audit history.
+Unmanned performs routine maintenance on computers that run a sensor, including servers: weekly operating system and third-party updates, a weekly disk space check, a monthly battery health check and a daily check for whether a restart is needed. When a computer has run for seven (7) days, the user is asked to restart it. An optional pack adds system file repair and disk cleanup. Each action and its result is kept in the Unmanned audit history.
 
 The organization’s security lead reviews maintenance results, follows up on failures and keeps the Unmanned history as evidence that maintenance took place.
 
@@ -2130,7 +2130,7 @@ We do it together. Determine if tools used to conduct system maintenance are con
 
 The organization allows only approved tools to be used for maintenance. New maintenance tools, scripts and software are reviewed and approved by the security lead before use, and unapproved tools are removed.
 
-Standard maintenance actions that Unmanned runs through Dots come from a defined set of scripts that Unmanned manages, so the same tools are used on every computer. A person in the Unmanned security operations center signs off on scripts, including any written for a specific computer, before they run. Unmanned records each action it runs.
+Standard maintenance actions that Unmanned runs through sensors come from a defined set of scripts that Unmanned manages, so the same tools are used on every computer. A person in the Unmanned security operations center signs off on scripts, including any written for a specific computer, before they run. Unmanned records each action it runs.
 
 The organization keeps a list of approved maintenance tools and reviews it at least once every twelve (12) months.
 
@@ -2150,7 +2150,7 @@ We do it together. Determine if mechanisms used to conduct system maintenance ar
 
 The organization controls the mechanisms used to perform maintenance, such as remote management agents, administrative consoles and service accounts. Only approved mechanisms are installed, each is tied to an owner and each is removed when it is no longer needed.
 
-On computers, the mechanism Unmanned uses is the Dot. Each Dot reports to Unmanned with its own token, so Unmanned can tell which device an action is for. Connections to cloud services use credentials the organization grants, and the organization can remove them at any time.
+On computers, the mechanism Unmanned uses is the sensor. Each sensor reports to Unmanned with its own token, so Unmanned can tell which device an action is for. Connections to cloud services use credentials the organization grants, and the organization can remove them at any time.
 
 The security lead reviews the list of maintenance mechanisms at least once every twelve (12) months.
 
@@ -2188,7 +2188,7 @@ We do it together. Determine if media containing diagnostic and test programs ar
 
 The organization checks any media that holds diagnostic or test programs, such as USB drives or discs from a repair provider, for malicious code before it is used in a system that processes, stores or transmits CUI. Media that cannot be checked is not used.
 
-Unmanned does not inspect removable media. Dots run a weekly threat scan on computers, which can find malicious code that reaches a machine.
+Unmanned does not inspect removable media. Sensors run a weekly threat scan on computers, which can find malicious code that reaches a machine.
 
 The person who uses the media records the check, and the security lead reviews exceptions.
 
@@ -2202,7 +2202,7 @@ We do it together. Determine if multifactor authentication is used to establish 
 
 The organization requires multifactor authentication for any maintenance session that starts from outside the organization’s network, including sessions by service providers. Sessions that cannot use multifactor authentication are not allowed.
 
-People at Unmanned who connect to the organization’s systems for maintenance or support do so with approval and multifactor authentication, and their access is logged. When Unmanned pulls data from connected systems, it uses just-in-time credentials. Maintenance on computers is delivered by the Dot and is not an interactive remote session.
+People at Unmanned who connect to the organization’s systems for maintenance or support do so with approval and multifactor authentication, and their access is logged. When Unmanned pulls data from connected systems, it uses just-in-time credentials. Maintenance on computers is delivered by the sensor and is not an interactive remote session.
 
 The security lead reviews the remote access methods in use at least once every twelve (12) months.
 
@@ -2552,7 +2552,7 @@ We do it together. Determine if safeguarding measures for CUI are defined for al
 
 The organization defines the safeguards that apply when CUI is handled at alternate work sites, such as home offices, travel locations and shared workspaces. They include using only approved devices, keeping screens private, locking the screen when away, storing paper and devices securely and using approved networks.
 
-Unmanned supports remote workers through the Dot. It can ask the user to restart a computer that has run too long, report disk encryption status on Macs and enforce a security baseline of built-in protection once a month.
+Unmanned supports remote workers through the sensor. It can ask the user to restart a computer that has run too long, report disk encryption status on Macs and enforce a security baseline of built-in protection once a month.
 
 The organization communicates the safeguards to everyone who works away from the office and reviews them at least once every twelve (12) months.
 
@@ -2562,7 +2562,7 @@ We do it together. Determine if safeguarding measures for CUI are enforced for a
 
 The organization enforces the safeguards for alternate work sites. People acknowledge them before they work remotely, devices used there must be managed and encrypted and breaches of the safeguards are handled under the code of conduct and the incident response plan.
 
-Unmanned enforces the security baseline once a month on computers that run a Dot and keeps the result in its audit history. Settings Unmanned checks but does not change, such as disk encryption on Macs, are reported so the organization can act.
+Unmanned enforces the security baseline once a month on computers that run a sensor and keeps the result in its audit history. Settings Unmanned checks but does not change, such as disk encryption on Macs, are reported so the organization can act.
 
 The security lead reviews Unmanned’s results for remote computers and follows up on any that fall out of line.
 
@@ -2604,7 +2604,7 @@ We do it together. Determine if the frequency to scan for vulnerabilities in org
 
 The organization defines the frequency of vulnerability scanning as follows: Unmanned collects security alerts every 5 minutes, event logs every 10 minutes, service outages every 15 minutes, identities and policy infringements every hour and file backups and public exposures every 24 hours. Every connected source is therefore refreshed at least once every 24 hours. In addition, scans are triggered on demand when a new vulnerability affecting the organization’s systems or applications is identified, when a significant change is made to the environment or after a security incident.
 
-This frequency is delivered by Unmanned, which performs security testing 24 hours a day, seven days a week. It scans the organization’s public exposures every 24 hours, checks cloud and identity configuration every hour and runs a threat scan on computers that run a Dot every week. Domains Unmanned learns about from connected services are brought into scanning without manual enrollment.
+This frequency is delivered by Unmanned, which performs security testing 24 hours a day, seven days a week. It scans the organization’s public exposures every 24 hours, checks cloud and identity configuration every hour and runs a threat scan on computers that run a sensor every week. Domains Unmanned learns about from connected services are brought into scanning without manual enrollment.
 
 The organization’s security lead is responsible for confirming that all CUI-relevant assets are in scope, and that the defined frequency is documented and reviewed at least annually. Any proposed decrease in scanning frequency requires written approval from the security lead and a documented risk justification.
 
@@ -2614,7 +2614,7 @@ We do it. Determine if vulnerability scans are performed on organizational syste
 
 The organization scans all in-scope organizational systems for vulnerabilities at the frequency defined in RA.L2-3.11.2[a]. In-scope systems include endpoints, servers, network and perimeter devices, cloud infrastructure, identity providers and databases that process, store or transmit CUI or that provide security protection for systems that do.
 
-Unmanned performs this scanning continuously as part of its 24/7 security testing program. Scanning includes a daily scan of the organization’s public exposures and perimeter penetration testing, with human sign-off before higher-risk perimeter testing activities are carried out. Cloud and identity settings are checked every hour, and Dots apply updates to computers and report on their state.
+Unmanned performs this scanning continuously as part of its 24/7 security testing program. Scanning includes a daily scan of the organization’s public exposures and perimeter penetration testing, with human sign-off before higher-risk perimeter testing activities are carried out. Cloud and identity settings are checked every hour, and sensors apply updates to computers and report on their state.
 
 Scan results are recorded in the Unmanned app and are available to the organization as evidence. Scan failures, coverage gaps or assets that cannot be scanned are investigated and either corrected or documented as exceptions by the security lead. Scan history is retained to demonstrate that scanning occurred at the defined frequency.
 
@@ -2668,7 +2668,7 @@ We do it together. Determine if vulnerabilities are remediated in accordance wit
 
 The organization remediates identified vulnerabilities according to risk, using the severity of the vulnerability, the criticality of the affected asset (with CUI systems prioritized), exposure to the internet and evidence of active exploitation. Every finding is resolved within thirty (30) days in one of three ways: it is remediated, its risk is accepted by the organization or Unmanned closes it. Vulnerabilities known to be actively exploited are remediated on an accelerated basis.
 
-Unmanned supports remediation by triaging findings immediately through human analysts and AI and by responding within defined service levels: sixty (60) minutes for critical items and twenty-four (24) hours for high and medium items. Its US-based security operations center staffs these service levels around the clock. Remediation guidance is provided, and Dots patch workstations and servers, which closes common gaps such as missing patches. Where a fix cannot be applied within thirty (30) days, the risk is accepted in writing and compensating controls are put in place.
+Unmanned supports remediation by triaging findings immediately through human analysts and AI and by responding within defined service levels: sixty (60) minutes for critical items and twenty-four (24) hours for high and medium items. Its US-based security operations center staffs these service levels around the clock. Remediation guidance is provided, and sensors patch workstations and servers, which closes common gaps such as missing patches. Where a fix cannot be applied within thirty (30) days, the risk is accepted in writing and compensating controls are put in place.
 
 The organization’s security lead reviews open vulnerabilities against the timelines, approves any risk acceptance or exception in writing with a defined review date and verifies remediation through re-scanning. Remediation status, exceptions and verification results are retained as evidence, and unresolved items feed into the next formal risk assessment under RA.L2-3.11.1.
 
@@ -2730,7 +2730,7 @@ We do it together. Determine if the plan of action is implemented to correct ide
 
 The organization carries out each plan of action, tracks it until it is finished and verifies that the fix worked, for example by scanning again or testing the control. Items that are overdue are escalated to the security lead and then to leadership.
 
-Unmanned tracks each item to resolution. Dots patch workstations and servers, and public exposures are scanned every 24 hours, which shows whether a fix worked. The monthly report states plainly what is resolved and what is not, and does not describe an unresolved issue as resolved.
+Unmanned tracks each item to resolution. Sensors patch workstations and servers, and public exposures are scanned every 24 hours, which shows whether a fix worked. The monthly report states plainly what is resolved and what is not, and does not describe an unresolved issue as resolved.
 
 The security lead keeps the completed plans as evidence and includes any that stayed open in the next control assessment.
 
@@ -2768,7 +2768,7 @@ We do it together. Determine if the system boundary is described and documented 
 
 The plan describes the system boundary: which users, devices, networks, cloud services and locations are inside the system and which are outside. The boundary includes any service provider that stores or processes CUI for the organization, and any provider that protects those systems. Unmanned is the second kind: it holds security protection data. If the organization turns on the optional backup, Unmanned is also the first kind, because backups of the organization’s files may include CUI.
 
-Unmanned’s asset inventory, refreshed every hour, lists the identities, domains and devices Unmanned can see through connected sources and Dots. Items Unmanned cannot see, such as network equipment and paper records, are added by the organization.
+Unmanned’s asset inventory, refreshed every hour, lists the identities, domains and devices Unmanned can see through connected sources and sensors. Items Unmanned cannot see, such as network equipment and paper records, are added by the organization.
 
 The boundary is shown in a diagram and a list, and it is checked whenever the system changes.
 
@@ -3010,7 +3010,7 @@ We do it together. Determine if network communications traffic is denied by defa
 
 The organization denies network traffic by default on its firewalls and network devices.
 
-Unmanned does not manage the organization’s firewalls. It turns on the host firewall on Macs that run a Dot.
+Unmanned does not manage the organization’s firewalls. It turns on the host firewall on Macs that run a sensor.
 
 ##### SC.L2-3.13.6[b] Network communications traffic is allowed by exception {#sc-l2-3-13-6-b}
 
@@ -3144,7 +3144,7 @@ We do it together. Determine if use of mobile code is controlled.
 
 The organization controls mobile code, such as scripts, macros and browser extensions, by allowing only approved types and sources.
 
-Unmanned checks every hour for suspicious browser notification permissions in Edge and Chrome on computers that run a Dot.
+Unmanned checks every hour for suspicious browser notification permissions in Edge and Chrome on computers that run a sensor.
 
 ##### SC.L2-3.13.13[b] The use of mobile code is monitored {#sc-l2-3-13-13-b}
 
@@ -3152,7 +3152,7 @@ We do it together. Determine if use of mobile code is monitored.
 
 The organization monitors the use of mobile code and investigates unexpected use.
 
-Dots send endpoint events every 5 minutes, which can show unexpected software or scripts, and Unmanned runs a threat scan on computers weekly.
+Sensors send endpoint events every 5 minutes, which can show unexpected software or scripts, and Unmanned runs a threat scan on computers weekly.
 
 #### SC.L2-3.13.14 Voice over internet protocol {#sc-l2-3-13-14}
 
@@ -3180,7 +3180,7 @@ We do it together. Determine if the authenticity of communications sessions is p
 
 The organization protects the authenticity of sessions so that each side knows it is talking to the right party, using certificates and mutual checks, and rejects sessions that fail.
 
-Unmanned uses encrypted connections with the services it connects to, and each Dot identifies itself with its own token.
+Unmanned uses encrypted connections with the services it connects to, and each sensor identifies itself with its own token.
 
 #### SC.L2-3.13.16 Data at rest {#sc-l2-3-13-16}
 
@@ -3248,7 +3248,7 @@ We do it together. Determine if system flaws are corrected within the specified 
 
 The organization corrects flaws within the specified time, and escalates any that will miss it so that a risk decision is made.
 
-Dots patch workstations and servers, and Unmanned’s monthly report lists what is resolved, accepted and still outstanding.
+Sensors patch workstations and servers, and Unmanned’s monthly report lists what is resolved, accepted and still outstanding.
 
 #### SI.L2-3.14.2 Malicious code protection {#si-l2-3-14-2}
 
@@ -3260,7 +3260,7 @@ We do it together. Determine if designated locations for malicious code protecti
 
 The organization identifies where malicious code protection is needed: endpoints, servers, email, web gateways and cloud storage.
 
-Unmanned covers computers that run a Dot, which include workstations and servers, and collects alerts from connected security services.
+Unmanned covers computers that run a sensor, which include workstations and servers, and collects alerts from connected security services.
 
 ##### SI.L2-3.14.2[b] Protection from malicious code is provided at designated locations {#si-l2-3-14-2-b}
 
@@ -3268,7 +3268,7 @@ We do it together. Determine if protection from malicious code at designated loc
 
 The organization provides malicious code protection at the designated locations, and does not allow it to be turned off without approval.
 
-Unmanned enforces a security baseline on computers that run a Dot once a month, which relies on the operating system’s built-in protection and removes conflicting third-party antivirus, and it runs a threat scan weekly.
+Unmanned enforces a security baseline on computers that run a sensor once a month, which relies on the operating system’s built-in protection and removes conflicting third-party antivirus, and it runs a threat scan weekly.
 
 #### SI.L2-3.14.3 Security alerts and advisories {#si-l2-3-14-3}
 
@@ -3308,7 +3308,7 @@ We do it together. Determine if malicious code protection mechanisms are updated
 
 The organization keeps malicious code protection current. Updates and definitions install automatically, and systems that fall behind are corrected.
 
-Unmanned applies operating system and third-party updates through Dots weekly on computers, and the built-in protection that the operating system provides updates with it.
+Unmanned applies operating system and third-party updates through sensors weekly on computers, and the built-in protection that the operating system provides updates with it.
 
 #### SI.L2-3.14.5 System and file scanning {#si-l2-3-14-5}
 
@@ -3320,7 +3320,7 @@ We do it together. Determine if the frequency for malicious code scans is define
 
 The organization defines how often it scans systems for malicious code: a full scan at least once every week, and files scanned continuously as they are opened, downloaded or run.
 
-Unmanned runs a threat scan on computers that run a Dot weekly.
+Unmanned runs a threat scan on computers that run a sensor weekly.
 
 ##### SI.L2-3.14.5[b] Malicious code scans are performed with the defined frequency {#si-l2-3-14-5-b}
 
@@ -3328,7 +3328,7 @@ We do it together. Determine if malicious code scans are performed with the defi
 
 The organization runs the scans on the defined schedule and acts on what they find.
 
-The weekly scan is run by Unmanned through the Dot, and what it finds is raised as a signal that a person reviews.
+The weekly scan is run by Unmanned through the sensor, and what it finds is raised as a signal that a person reviews.
 
 ##### SI.L2-3.14.5[c] Real-time scans of files from external sources are performed {#si-l2-3-14-5-c}
 

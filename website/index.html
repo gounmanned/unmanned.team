@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Incident response on autopilot | Unmanned</title>
-<meta name="description" content="This isn’t an AI SOC. We’re an army of first responders for security teams outnumbered by threats.">
+<title>Incident response for teams that can’t go down | Unmanned</title>
+<meta name="description" content="For the five-person security team protecting a company millions of people depend on.">
 <link rel="canonical" href="https://unmanned.team/">
-<meta property="og:title" content="Incident response on autopilot." />
-<meta property="og:description" content="This isn’t an AI SOC. We’re an army of first responders for security teams outnumbered by threats." />
+<meta property="og:title" content="Incident response for teams that can’t go down." />
+<meta property="og:description" content="For the five-person security team protecting a company millions of people depend on." />
 <meta property="og:url" content="https://unmanned.team/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Unmanned" />
 <meta property="og:image" content="https://unmanned.team/static/og/home.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Incident response on autopilot. Unmanned" />
+<meta property="og:image:alt" content="Incident response for teams that can’t go down. Unmanned" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -161,11 +161,10 @@
   .au-hero .wrap{width:min(1312px,calc(100% - 2 * var(--gutter)));display:flex;flex-direction:column;align-items:stretch;padding:40px 0 56px;}
   @media (orientation:landscape){.au-hero .wrap{min-height:calc(100svh - 61px);}}
   .au-hero-top{display:flex;flex-direction:column;gap:28px;}
-  .au-hero h1{font-weight:800;font-size:clamp(28px,min(calc(12.1vw - 9px),calc((100svh - 420px) / 1.8)),160px);line-height:.9;letter-spacing:-0.055em;color:var(--color-text-primary);}
+  .au-hero h1{font-weight:800;font-size:clamp(28px,min(calc(12.1vw - 9px),calc((100svh - 420px) / 2.7)),160px);line-height:.9;letter-spacing:-0.055em;color:var(--color-text-primary);}
   .au-copy{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:24px 40px;}
   .au-copy .au-hero-lede{max-width:600px;}
   .au-copy h1{margin-bottom:16px;}
-  .au-hero-lede b{font-weight:600;color:var(--color-text-primary);}
   .au-hero-lede{font-size:var(--type-body-lede-size);line-height:var(--type-body-lede-line-height);color:var(--color-text-secondary);}
 
   /* the heartbeat: events per second across every account, one minute per sweep, with the auto-close rate under it */
@@ -233,6 +232,29 @@
   .au-cat-grid span{padding-left:18px;color:var(--color-text-secondary);}
   .au-call{display:block;margin-bottom:8px;font-weight:700;color:var(--color-text-primary);}
 
+  /* war room: the one red band, in the app’s own war room reds, with a picture of the room */
+  .au-war{--war:#d7261e;--war-lift:#ff5a4f;padding:112px 0;background:var(--war);color:var(--color-neutral-0);}
+  .au-war .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:64px;align-items:center;}
+  .au-war-copy{display:flex;flex-direction:column;align-items:flex-start;gap:16px;}
+  .au-war .pulse-eyebrow,.au-war .au-h2,.au-war .au-lede{color:inherit;}
+  .au-war-copy .au-lede{max-width:500px;}
+  .au-room{overflow:hidden;border-radius:8px;background:var(--color-surface-page);color:var(--color-text-primary);font-size:15px;line-height:22px;box-shadow:0 24px 60px -20px rgba(11,12,13,.6);}
+  .au-room-top{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--color-border-default);font-weight:600;}
+  .au-room-top::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--war-lift);animation:au-blink 1.4s ease-in-out infinite;}
+  .au-room-clock{margin-left:auto;font:500 14px/20px var(--font-mono);font-variant-numeric:tabular-nums;color:var(--war-lift);}
+  .au-room-what{padding:18px 20px 0;font-weight:700;font-size:20px;line-height:26px;letter-spacing:-0.01em;}
+  .au-room-who{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px 18px;border-bottom:1px solid var(--color-border-default);}
+  .au-room-who span{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border:1px solid var(--color-border-strong);border-radius:99px;font-size:13px;line-height:20px;color:var(--color-text-secondary);}
+  .au-room-who .is-us{border-color:transparent;background:var(--war);color:var(--color-neutral-0);}
+  .au-room-who .pulse-icon{width:14px;height:14px;font-size:14px;}
+  .au-room-log{display:grid;gap:14px;padding:18px 20px 22px;}
+  .au-room-log p{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;color:var(--color-text-secondary);}
+  .au-room-log time{font:500 12px/22px var(--font-mono);color:var(--color-text-tertiary);}
+  .au-room-log b{display:block;font-weight:600;color:var(--color-text-primary);}
+  .au-room-log .is-you b{color:var(--war-lift);}
+  /* the room fills once, when it's first seen */
+  .au-room :is(.au-room-who span,.au-room-log p){transition:opacity .4s ease var(--d,0s),transform .4s ease var(--d,0s);}
+  .au-room.is-waiting :is(.au-room-who span,.au-room-log p){opacity:0;transform:translateY(8px);transition:none;}
 
   /* closing */
   .au-close{padding:160px 0;text-align:center;background:radial-gradient(60% 80% at 50% 100%,color-mix(in srgb,var(--color-accent-default) 22%,transparent),transparent 70%);}
@@ -245,6 +267,9 @@
     .au-problem .wrap{grid-template-columns:minmax(0,1fr);gap:48px;}
     .au-problem .vx-fig{width:min(480px,100%);justify-self:center;}
     .au-cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .au-war{padding:88px 0;}
+    .au-war .wrap{grid-template-columns:minmax(0,1fr);gap:40px;}
+    .au-room{width:100%;max-width:560px;}
   }
   @media (max-width:767px){
     .au-hero .wrap{padding:28px 0 40px;}
@@ -258,6 +283,11 @@
     .au-hunt{margin-top:16px;}
     .au-steps{gap:16px;}
     .au-close{padding:80px 0;}
+    .au-war{padding:56px 0;}
+    .au-war .wrap{gap:28px;}
+    .au-room-top,.au-room-what,.au-room-who,.au-room-log{padding-inline:16px;}
+    .au-room-log p{gap:8px;}
+    .au-room-log .is-extra{display:none;}
     .au-cats .au-h2,.au-center{text-align:left;margin-inline:0;}
     .au-cat-grid{grid-template-columns:minmax(0,1fr);margin-top:28px;}
     .au-cat-grid li{gap:2px;padding:14px 0;}
@@ -271,7 +301,7 @@
     .au-cat-btn[aria-expanded="true"] .pulse-icon{transform:rotate(180deg);}
     .au-cat-more{display:inline-flex;align-items:center;gap:6px;margin-top:16px;}
   }
-  @media (prefers-reduced-motion:reduce){.au-ekg-dot,.au-ekg-svg .halo{animation:none;} .au-cat-btn .pulse-icon{transition:none;}}
+  @media (prefers-reduced-motion:reduce){.au-ekg-dot,.au-ekg-svg .halo,.au-room-top::before{animation:none;} .au-cat-btn .pulse-icon{transition:none;}}
   /* phones: everything left-aligned */
   @media (max-width:767px){.au-close{text-align:left;} .au-close h2{margin:0 0 32px;}}
 </style>
@@ -302,8 +332,8 @@
     <div class="wrap">
       <div class="au-hero-top">
         <div class="au-copy">
-          <h1 id="vx-title">Incident response on autopilot.</h1>
-          <p class="au-hero-lede"><b>This isn’t an AI SOC.</b> We’re an army of first responders for security teams outnumbered by threats.</p>
+          <h1 id="vx-title">Incident response for teams that can’t go down.</h1>
+          <p class="au-hero-lede">For the five-person security team protecting a company millions of people depend on.</p>
         </div>
       </div>
       <figure class="au-ekg" id="au-ekg" aria-label="Live from Unmanned">
@@ -316,7 +346,7 @@
       <button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm pulse-popover__close" type="button" popovertarget="vx-p-int" popovertargetaction="hide" aria-label="Close"><i class="pulse-icon pulse-icon--x" aria-hidden="true"></i></button>
       <div class="pulse-popover__content">
         <h3 class="pulse-popover__title" id="vx-p-int-t">Watch every platform</h3>
-        <p class="pulse-popover__body">We read your platforms: Microsoft 365, Google Workspace, AWS, Cloudflare, anything your business connects to. <button class="pulse-link pulse-link--inline vx-more" type="button" aria-expanded="false" aria-controls="vx-all">View all</button></p>
+        <p class="pulse-popover__body">Sensors run on your devices, servers, websites and code, and connect to your platforms: Microsoft 365, Google Workspace, AWS, Cloudflare and more. <button class="pulse-link pulse-link--inline vx-more" type="button" aria-expanded="false" aria-controls="vx-all">View all</button></p>
         <div class="vx-all" id="vx-all" tabindex="-1" hidden><ul role="list">
           <li><span><img src="vex/static/logos/google.svg" width="22" height="22" alt=""></span>Google Workspace</li>
           <li><span><img src="vex/static/logos/microsoft.png" width="22" height="22" alt=""></span>Microsoft 365</li>
@@ -374,17 +404,40 @@
       <div class="au-problem-copy">
         <p class="pulse-eyebrow">The problem</p>
         <h2 id="au-problem-title" class="au-h2">Your security team is stretched thin.</h2>
-        <p class="au-lede" id="au-problem-lede">If you have one at all. Alerts pile up, settings go unchecked and nobody knows what to fix first.</p>
-        <h3 class="au-hunt">The security of the future doesn’t just watch. <em>It hunts.</em></h3>
-        <ul class="au-steps" role="list">
-          <li><b>We watch</b><span>More surface area than anyone else: your laptops, servers, websites and code, on top of every tool you already use.</span></li>
-          <li><b>We hunt</b><span>We run our own detection engine and probe your systems for weak spots. What we find, we fix or hand to our analysts.</span></li>
-        </ul>
+        <p class="au-lede" id="au-problem-lede">Alerts pile up, settings go unchecked and nobody knows what to fix first.</p>
+        <h3 class="au-hunt">Every event in. <em>Only what matters out.</em></h3>
+        <ol class="au-steps" role="list">
+          <li><b>We take in every event</b><span>Sensors send us what happens on your laptops, servers, websites and code, and in every tool you already use.</span></li>
+          <li><b>We analyze it</b><span>Day and night, we separate the real threats from the noise.</span></li>
+          <li><b>We respond</b><span>Most of it is handled automatically. When it’s serious, we open a war room.</span></li>
+        </ol>
       </div>
       <div class="vx-fig vx-eco"><button class="pulse-btn pulse-btn--ghost-neutral pulse-btn--icon pulse-btn--sm vx-play" type="button" aria-label="Pause animation" hidden><i class="pulse-icon pulse-icon--pause" aria-hidden="true"></i></button><svg id="vx-svg" role="img" aria-label="Your devices and connected sources such as Microsoft 365, Google Workspace, AWS, Cloudflare and GitHub feed into Unmanned. Signals come out, such as impossible travel, a brute-force attack and an end-of-life device, each with its outcome: handled automatically, found by testing or checked by our analyst."></svg>
-        <button class="vx-tag vx-tag--int" style="--x:19.9%;--y:4%;--py:9.4%" type="button" popovertarget="vx-p-int" aria-controls="vx-p-int" aria-expanded="false">Integrations<i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button>
+        <button class="vx-tag vx-tag--int" style="--x:19.9%;--y:4%;--py:9.4%" type="button" popovertarget="vx-p-int" aria-controls="vx-p-int" aria-expanded="false">Sensors<i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button>
         <button class="vx-tag vx-tag--sig" style="--x:67.8%;--y:4%;--py:62%" type="button" popovertarget="vx-p-sig" aria-controls="vx-p-sig" aria-expanded="false">Signals<i class="pulse-icon pulse-icon--info" aria-hidden="true"></i></button>
         </div>
+    </div>
+  </section>
+
+  <section class="au-war" aria-labelledby="au-war-title">
+    <div class="wrap">
+      <div class="au-war-copy">
+        <p class="pulse-eyebrow">War rooms</p>
+        <h2 id="au-war-title" class="au-h2">Every incident opens a war&nbsp;room.</h2>
+        <p class="au-lede">When an incident starts, your team is dropped into a war room with expert hackers already diagnosing it.</p>
+        <p class="au-lede">It opens by itself, and everyone who needs to be there is invited.</p>
+      </div>
+      <div class="au-room" id="au-room" role="img" aria-label="A war room for a taken-over admin account. It opened by itself and invited the security lead, the IT admin and the CTO. Two Unmanned hackers have traced a stolen session and locked the account by the time the security lead joins.">
+        <div class="au-room-top">War room<span class="au-room-clock" id="au-room-clock">00:14:32</span></div>
+        <p class="au-room-what">Admin account taken over</p>
+        <div class="au-room-who"><span class="is-us"><i class="pulse-icon pulse-icon--users"></i>2 hackers</span><span><i class="pulse-icon pulse-icon--user"></i>Security lead</span><span><i class="pulse-icon pulse-icon--user"></i>IT admin</span><span><i class="pulse-icon pulse-icon--user"></i>CTO</span></div>
+        <div class="au-room-log">
+          <p><time>9:41</time><span><b>War room opened</b>Three people invited from your team.</span></p>
+          <p class="is-extra"><time>9:49</time><span><b>Hacker</b>They stole a session, not a password. Tracing what it touched.</span></p>
+          <p><time>9:53</time><span><b>Hacker</b>Account is locked. They opened two mailboxes, checking both now.</span></p>
+          <p class="is-you"><time>9:55</time><span><b>You joined</b>Everything found so far is already here.</span></p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -396,7 +449,7 @@
         <p class="vx-team-lede">Unmanned is built by people who’ve worked on both sides of the attack: offensive research, detection engineering and incident response. They bring attacker thinking to the judgment your defense needs.</p>
       </div>
       <div class="vx-members">
-        <div class="vx-member"><div class="vx-member-top"><img src="static/team-david-hunt.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Founder</p><p class="vx-person">David Hunt</p><p class="vx-past">MITRE · Mandiant · USG</p></div></div></div>
+        <div class="vx-member"><div class="vx-member-top"><img src="team/static/david.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Founder</p><p class="vx-person">David Hunt</p><p class="vx-past">MITRE · Mandiant · USG</p></div></div></div>
         <div class="vx-member"><div class="vx-member-top"><img src="static/team-john-jackman.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Head of security</p><p class="vx-person">John Jackman</p><p class="vx-past">REDLattice · DoD</p></div></div></div>
         <div class="vx-member"><div class="vx-member-top"><img src="static/team-phil-urquhart.jpg" width="104" height="104" alt=""><div><p class="pulse-eyebrow vx-role">Head engineer</p><p class="vx-person">Phil Urquhart</p><p class="vx-past">Mandiant · DoD</p></div></div></div>
       </div>
@@ -454,6 +507,20 @@
   }
   const set=()=>mq.matches?compact():full();
   mq.addEventListener('change',set);set();
+  })();
+
+  // War room: people and messages arrive once, when it's first seen, and its clock ticks while it's on screen.
+  // Reduced motion and no JS show the finished room with the clock still.
+  (function(){
+  const room=document.getElementById('au-room'),clock=document.getElementById('au-room-clock');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
+  const two=n=>String(n).padStart(2,'0');let secs=14*60+32,timer=0;
+  room.querySelectorAll('.au-room-who span').forEach((e,i)=>e.style.setProperty('--d',(.2+i*.15)+'s'));
+  room.querySelectorAll('.au-room-log p').forEach((e,i)=>e.style.setProperty('--d',(.9+i*.7)+'s'));
+  room.classList.add('is-waiting');
+  new IntersectionObserver(es=>{const on=es[es.length-1].isIntersecting;clearInterval(timer);
+   if(on){room.classList.remove('is-waiting');timer=setInterval(()=>{secs++;clock.textContent=[secs/3600,secs/60%60,secs%60].map(n=>two(Math.floor(n))).join(':');},1000);}
+  },{threshold:.25}).observe(room);
   })();
 
   // Heartbeat: one wall-clock minute per sweep (as in the app), a spike for each second with events, scaled to the busiest second so far
@@ -732,7 +799,7 @@
     <div class="foot-main">
       <a class="foot-logo" href="/" aria-current="page"><img src="brand/static/unmanned-logo-white.svg" width="131" height="24" alt="Unmanned"></a>
       <nav class="flinks" aria-label="Site">
-        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/api/">Developer API</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/dots/">Dots</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/team/">About us</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs fext" href="https://gounmanned.substack.com/" target="_blank" rel="noopener noreferrer">Our research</a></div><span class="fsep" aria-hidden="true">·</span>
+        <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/api/">Developer API</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/dots/">Sensors</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/team/">About us</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs fext" href="https://gounmanned.substack.com/" target="_blank" rel="noopener noreferrer">Our research</a></div><span class="fsep" aria-hidden="true">·</span>
         <div class="fgroup"><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/privacy/">Privacy</a><span aria-hidden="true">·</span><a class="pulse-link pulse-link--quiet pulse-link--xs" href="/terms/">Terms of service</a></div>
       </nav>
     </div>

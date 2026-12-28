@@ -137,9 +137,9 @@ The API accepts calls from any web page (CORS is open). Serve the page at http:/
    from step 3 is the simplest case. For a new action, first upload the script as `<id>.sh` or `<id>.ps1` (match the
    asset's `metadata.runtime`): `POST /file/actions?name=<id>.sh` returns an upload `url`; `PUT` the file there.
 5. Show what will run and on which asset and **ask the user to confirm** before sending.
-6. `GET /asset/{key}` again: the new action appears with `status` `PENDING` until the Dot on that device picks it up.
+6. `GET /asset/{key}` again: the new action appears with `status` `PENDING` until the sensor on that device picks it up.
 
-Actions run on devices with a Dot (endpoint agent) installed.
+Actions run on devices with a sensor (endpoint agent) installed.
 
 ### 3. Watch the audit log
 

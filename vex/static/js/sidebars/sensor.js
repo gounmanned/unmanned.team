@@ -1,4 +1,5 @@
-/* The sensors sidebar: connections, and the identities they found. Picking a row opens a bar of its controls. */
+/* The sensors sidebar: connections, and the identities they found. Picking a row opens a bar of its controls.
+   Picking a connection also filters the identities to its own. */
 class SensorSidebar {
     static POLL = 60000;
     static LIVE = 15 * 60000;   // a sensor quiet for longer turns yellow
@@ -56,6 +57,7 @@ class SensorSidebar {
         this.people = [];
         this.invited = new Set();   // keys of people
         this.expanded = false;      // whether the connections left to connect are showing
+        this.filter = null;         // the pick of the connection the identities are narrowed to
         this.list.scrollTop = 0;
         this.pick(null);
     }
@@ -89,18 +91,28 @@ class SensorSidebar {
         const apps = sources
             .map(source => {
                 const [, , vendor, id] = source.split('/');
-                return { source, vendor, id };
+                return { vendor, id };
             })
             .filter(({ id }) => id !== '0' && id !== '1');
 
         return apps
-            .map(({ source, vendor, id }) => ({
+            .map(({ vendor, id }) => ({
                 key: `${vendor}/${id}`,
                 vendor,
                 name: (APPS[vendor] ?? vendor) + (apps.filter(a => a.vendor === vendor).length > 1 ? ` · ${id}` : ''),
-                found: this.people.filter(p => p.assets.some(a => a.source && `${source}/`.includes(`/${a.source.replace(/^\/|\/$/g, '')}/`))).length,
+                found: this.foundBy(vendor).length,
             }))
             .sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    // The people with an asset carrying metadata from this vendor
+    foundBy(vendor) {
+        return this.people.filter(p => p.assets.some(a => a.metadata?.[vendor] != null));
+    }
+
+    // The connection the identities are narrowed to, if any
+    filterApp() {
+        return this.apps.find(a => `app:${a.key}` === this.filter);
     }
 
     lastSeen(asset) {
@@ -112,8 +124,8 @@ class SensorSidebar {
     }
 
     // Most recently seen first, then those without a sensor by name
-    ranked() {
-        return this.people.toSorted((a, b) =>
+    ranked(people) {
+        return people.toSorted((a, b) =>
             !!b.sensors.length - !!a.sensors.length
             || this.latest(b.sensors) - this.latest(a.sensors)
             || a.name.localeCompare(b.name));
@@ -143,19 +155,24 @@ class SensorSidebar {
         return { kind, item };
     }
 
+    // The filter follows the picked connection, and outlasts opening and closing the people in it
     pick(pick) {
+        if (pick?.startsWith('app:')) this.filter = pick;
+        else if (!(pick ?? this.picked)?.startsWith('person:')) this.filter = null;
+
         this.picked = pick;
         this.draft = '';
         this.error = '';
         this.renderList();
         this.renderBar();
-        this.list.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
+        if (pick) this.list.querySelector(`[data-pick="${CSS.escape(pick)}"]`)?.scrollIntoView({ block: 'nearest' });
         this.bar.querySelector('textarea')?.focus();
     }
 
     // After new data. Leaves an open credentials form alone, since someone may be typing in it
     update() {
         if (!this.resolve().item) this.picked = null;
+        if (!this.filterApp()) this.filter = null;
         this.renderList();
         if (!this.picked?.startsWith('new:')) this.renderBar();
     }
@@ -170,26 +187,31 @@ class SensorSidebar {
         const available = Object.keys(APPS).filter(vendor => !taken.has(vendor)).sort((a, b) => APPS[a].localeCompare(APPS[b]));
 
         const connections = [
-            ...this.apps.map(a => this.row(`app:${a.key}`, this.logo(a.vendor), a.name, { info: a.found ? [this.plural(a.found, 'identity', 'identities')] : [] })),
+            ...this.apps.map(a => this.row(`app:${a.key}`, this.logo(a.vendor), a.name, { info: [this.plural(a.found, 'identity', 'identities')] })),
             this.apps.length ? `<button type="button" class="sensor-toggle" data-act="expand" aria-expanded="${this.expanded}">${this.expanded ? 'Hide' : 'Add'}</button>` : '',
             ...(this.expanded || !this.apps.length ? [
                 this.row('email:', SensorSidebar.EMAIL_LOGO, 'Email'),
                 ...available.map(vendor => this.row(`new:${vendor}`, this.logo(vendor), APPS[vendor])),
             ] : []),
         ];
+
+        const app = this.filterApp();
+        const people = app ? this.foundBy(app.vendor) : this.people;
+        const title = app ? `Identities in ${Workspace.esc(app.name)}` : 'Identities';
         this.list.innerHTML = this.section('Connections', this.apps.length, connections)
-            + this.section(`Identities (${this.people.length.toLocaleString()})`, this.people.flatMap(p => p.sensors).length, this.ranked().map(p => this.personRow(p)));
+            + this.section(`${title} (${people.length.toLocaleString()})`, people.flatMap(p => p.sensors).length, this.ranked(people).map(p => this.personRow(p)));
     }
 
-    // The sensors of both sections add up to the count in the header
+    // Unfiltered, the sensors of both sections add up to the count in the header.
+    // A filter that matches nobody keeps its heading, so the list doesn't just vanish
     section(title, sensors, rows) {
-        return rows.length ? `<section><h3>${title}<span>${this.plural(sensors, 'sensor')}</span></h3>${rows.join('')}</section>` : '';
+        return rows.length || this.filter ? `<section><h3>${title}<span>${this.plural(sensors, 'sensor')}</span></h3>${rows.join('')}</section>` : '';
     }
 
     row(pick, mark, name, { info = [], locked = false } = {}) {
         const esc = Workspace.esc;
         return `
-            <button type="button" class="sensor-row" data-pick="${esc(pick)}" aria-pressed="${pick === this.picked}">
+            <button type="button" class="sensor-row" data-pick="${esc(pick)}" aria-pressed="${pick === this.picked || pick === this.filter}">
                 <span class="sensor-mark">${mark}</span>
                 <span class="sensor-name" title="${esc(name)}">
                     ${esc(name)}${locked ? '<span class="material-symbols-outlined" role="img" aria-label="Locked" title="Locked">lock</span>' : ''}
@@ -456,7 +478,9 @@ class SensorSidebar {
             if (act) return acts[act](this.resolve().item, key);
             if (!pick) return;
 
-            this.pick(pick === this.picked ? null : pick);
+            const on = pick === this.picked || pick === this.filter;
+            if (pick === this.filter) this.filter = null;
+            this.pick(on ? null : pick);
             if (document.activeElement === document.body) this.list.querySelector(`[data-pick="${CSS.escape(pick)}"]`).focus();
         });
 

@@ -456,9 +456,12 @@ class Table {
 
         const hours = (Date.now() - Workspace.time(signal.updated)) / Table.HOUR;
         const left = Math.max(0, Math.ceil(Table.AUTOCLOSE - hours));
+        const seen = hours < 24
+            ? `<span class="row-note" title="Last detected ${when}">Seen today</span>`
+            : `<span class="row-working is-autoclose" title="Last detected ${when}">Autoclose in ${left}h</span>`;
 
         return this.row(signal, sub, `
-            <span class="row-working is-autoclose" title="Last detected ${when}">Pending autoclose in ${left} hours</span>
+            ${seen}
             <div class="row-actions">
                 ${Table.action('R2', 'medical_services', 'Patch')}
                 ${Table.action('CR', 'shield', 'Accept risk')}

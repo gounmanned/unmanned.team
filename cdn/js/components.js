@@ -386,7 +386,6 @@ class SiteSidebar extends HTMLElement {
         justify-content: center;
         flex-direction: column;
         background-color: var(--surface);
-        box-shadow: 0 0 5px color-mix(in srgb, var(--brand) 50%, transparent), 0 0 40px color-mix(in srgb, var(--brand) 20%, transparent);
         z-index: 1001;
         visibility: hidden;
         transform: translateX(100%);
@@ -452,7 +451,6 @@ class SiteRollup extends HTMLElement {
           flex-direction: column;
           background-color: var(--surface);
           border-top: 1px solid var(--line);
-          box-shadow: 0 0 5px color-mix(in srgb, var(--brand) 50%, transparent), 0 0 40px color-mix(in srgb, var(--brand) 20%, transparent);
           z-index: 1000;
           visibility: hidden;
           transform: translateY(100%);

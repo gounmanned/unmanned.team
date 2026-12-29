@@ -244,6 +244,7 @@ class SensorSidebar {
                 <span class="sensor-mark">${this.logo(vendor)}</span>
                 <span class="sensor-name">${Workspace.esc(key.split(':').pop())}</span>
                 <span>${[`Seen ${this.ago(this.lastSeen(asset))}`, this.secure([asset])].filter(Boolean).join(' · ')}</span>
+                ${this.icon('upload', 'upload', 'Run a file', '', key)}
                 ${this.icon('download', 'download', 'Download results', '', key)}
                 ${this.icon('delete', 'delete', 'Delete', '', key)}
             </li>`;
@@ -373,6 +374,33 @@ class SensorSidebar {
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     }
 
+    // Asks for a file, then runs it on the sensor
+    upload(key) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.addEventListener('change', () => this.submit(key, input.files[0]));
+        input.click();
+    }
+
+    // Uploads the file as an action named by its hash, then queues it
+    async submit(key, file) {
+        const [, name, ext = ''] = /^(.+?)(\.[^.]*)?$/s.exec(file.name);
+        const ok = await this.work(async () => {
+            const id = await this.hashId(file);
+            this.api.file.root = 'actions';
+            await this.api.file.add(new File([file], `${id}${ext}`, { type: file.type }));
+            await this.api.inventory.run(key, { id, name });
+        });
+        if (ok) this.notify(`${name} queued`);
+    }
+
+    // SHA-256 reduced to 13 digits, which a Number holds exactly
+    async hashId(file) {
+        const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+        const hash = new Uint8Array(digest).reduce((n, byte) => (n << 8n) | BigInt(byte), 0n);
+        return Number(hash % 10n ** 13n);
+    }
+
     async copy({ address }) {
         await navigator.clipboard.writeText(address);
         this.notify('Address copied');
@@ -409,6 +437,7 @@ class SensorSidebar {
         const acts = {
             invite: person => this.invite(person),
             lock: person => this.lock(person),
+            upload: (person, key) => this.upload(key),
             download: (person, key) => this.download(key),
             delete: (person, key) => this.delete(key),
             disconnect: app => this.disconnect(app),

@@ -330,6 +330,15 @@ class AuditApi extends Gateway {
     async estimate(start = new Date(Date.now() - 1 * 864e5).toISOString(), end = new Date().toISOString()) {
         return this.call("GET", `audit/estimate?start=${start}&end=${end}`);
     }
+
+    /**
+     * Return an HTML string representing a monthly activity report
+     * @param {string} [start] - RFC3339 timestamp, defaults to 1 day ago.
+     * @returns {Promise<string>}
+     */
+    async report(start = new Date(Date.now() - 1 * 864e5).toISOString()) {
+        return this.call("GET", `audit/report?month=${start}`);
+    }
 }
 
 class SettingsApi extends Gateway {

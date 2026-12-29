@@ -245,7 +245,7 @@ class SensorSidebar {
                 <span class="sensor-name">${Workspace.esc(key.split(':').pop())}</span>
                 <span>${[`Seen ${this.ago(this.lastSeen(asset))}`, this.secure([asset])].filter(Boolean).join(' · ')}</span>
                 ${this.icon('upload', 'upload', 'Run a file', '', key)}
-                ${this.icon('download', 'download', 'Download results', '', key)}
+                ${this.icon('download', 'download', 'Download logs', '', key)}
                 ${this.icon('delete', 'delete', 'Delete', '', key)}
             </li>`;
     }

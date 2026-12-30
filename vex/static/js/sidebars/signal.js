@@ -1,7 +1,7 @@
 /* The signal sidebar: one signal's thread, and the commands that act on it.
    Opens on 'signal:open' (detail: { account, id }). Status codes are listed at the top of table.js. */
 class SignalSidebar {
-    static WORKING = { R1: "investigating", R2: "patching" };   // other statuses show their code
+    static WORKING = { R1: "investigating", R2: "patching" };   // other statuses show no word
     static INCIDENT = "OR";
     static POLL = 5000;
 
@@ -124,7 +124,7 @@ class SignalSidebar {
 
         if (status === previous) return;
         this.time.textContent = this.workStarted ? `${WORKING[previous] ?? previous} took ${this.worked()}` : "";
-        this.status.textContent = WORKING[status] ?? status;
+        this.status.textContent = WORKING[status] ?? "";
         this.sidebar.dataset.status = status;
         this.workStarted = previous && working ? Date.now() : null;
     }
@@ -188,7 +188,7 @@ class SignalSidebar {
         const img = li.querySelector(".avatar");
         img.onerror = () => Workspace.agent(img);
         img.src = Workspace.avatar(source);
-        li.querySelector(".sender").textContent = source;
+        li.querySelector(".sender").textContent = source === APP.investigator ? "Investigator" : source;
         Object.assign(li.querySelector("time"), { dateTime: when ?? "", textContent: Workspace.date(when, true) });
 
         const body = li.querySelector(".body");

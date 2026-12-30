@@ -194,6 +194,8 @@
     color: color-mix(in srgb, var(--status) 60%, var(--text-body));
   }
 
+  .status-word:empty { padding-left: 6px; }   /* keeps the time in line with the text above */
+
   .status-time {
     flex: 1 1 0; min-width: 0;
     padding: 0 14px;
@@ -218,10 +220,14 @@
     &.is-danger:hover { background: var(--red); color: var(--surface); }
   }
 
-  &:not([data-status^="C"]) .command[data-status="OB"],
-  &[data-status^="C"] .command[data-status]:not([data-status="OB"]),
-  &[data-status^="R"] .commands > .command,
-  &:not([data-status^="R"]) .is-redirect { display: none; }
+  /* OR shows Investigate and Resolve, OB shows Resolve and Patch; any other status shows only More.
+     More leaves out what's already on the bar, and Reopen while the signal is open */
+  &:not([data-status="OR"]) .commands > [data-status="R1"],
+  &:not([data-status="OB"]) .commands > [data-status="R2"],
+  &:not([data-status="OR"], [data-status="OB"]) .commands > [data-status="CH"],
+  &[data-status="OR"] .more-menu [data-status="R1"],
+  &[data-status="OB"] .more-menu [data-status="R2"],
+  &:is([data-status="OR"], [data-status="OB"]) .more-menu :is([data-status="CH"], [data-status="OB"]) { display: none; }
 
   .signal-more summary {
     display: grid; place-items: center;
@@ -244,7 +250,7 @@
   }
 
   @media (max-width: 560px) {
-    &[data-status^="O"] {
+    &:is([data-status="OR"], [data-status="OB"]) {
       .status-word, .status-time { line-height: 36px; }
       .commands { flex: 1 0 100%; box-sizing: border-box; padding: 0 8px; justify-content: space-between; }
     }

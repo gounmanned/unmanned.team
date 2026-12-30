@@ -3,6 +3,7 @@ class AppState {
         this.user = user;
         this.signals = {};
         this.api = new Api(this);
+        this.notifications = new Notifications();
     }
 
     account(){
@@ -12,6 +13,11 @@ class AppState {
     reset() {
         this.signals = {};
         this.api.reset();
+        this.notifications.clear();
+    }
+
+    toast(title, detail) {
+        this.notifications.show(title, detail);
     }
 
     track(signal) {
@@ -35,6 +41,39 @@ class Api {
     reset() {
         const { state, ...clients } = this;
         Object.values(clients).forEach(client => client.set('account', state.account()));
+    }
+}
+
+class Notifications {
+    constructor() {
+        this.list = document.createElement('ol');
+        this.list.className = 'toasts';
+        this.list.ariaLive = 'polite';
+        this.list.popover = 'manual';
+        document.body.append(this.list);
+        this.list.showPopover();
+    }
+
+    show(title, detail = '') {
+        const toast = document.createElement('li');
+        toast.innerHTML = `
+            <img src="${Workspace.esc(APP.logo)}" alt="">
+            <div><b>${Workspace.esc(title)}</b><p>${Workspace.esc(detail)}</p></div>
+            <button type="button" class="material-symbols-outlined" aria-label="Dismiss">close</button>`;
+        toast.querySelector('button').addEventListener('click', () => toast.remove());
+        this.list.prepend(toast);
+        this.expire(toast);
+    }
+
+    expire(toast) {
+        setTimeout(() => {
+            if (document.hidden || this.list.matches(':hover, :focus-within')) this.expire(toast);
+            else toast.remove();
+        }, 6000);
+    }
+
+    clear() {
+        this.list.replaceChildren();
     }
 }
 

@@ -338,12 +338,14 @@ class SensorSidebar {
         return this.work(async () => {
             await this.api.inventory.invite(assets.find(a => !a.metadata?.runtime) ?? assets[0]);
             this.invited.add(key);
+            this.state.toast('Invite sent', `${assets[0].asset} will get an email with setup steps.`);
         });
     }
 
     lock({ assets, locked }) {
         return this.work(async () => {
             await Promise.all(assets.map(a => this.api.inventory.update(a.key, locked ? 0 : 1)));
+            this.state.toast(locked ? 'Account unlocked' : 'Account locked', assets[0].asset);
             await this.load();
         });
     }
@@ -379,7 +381,10 @@ class SensorSidebar {
     }
 
     delete(key) {
-        return this.remove(() => this.api.inventory.delete(key));
+        return this.remove(async () => {
+            await this.api.inventory.delete(key);
+            this.state.toast('Sensor deleted', this.sensorName(key));
+        });
     }
 
     async remove(task) {
@@ -405,6 +410,7 @@ class SensorSidebar {
         link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
         link.download = `${this.sensorName(key)}.txt`;
         link.click();
+        this.state.toast('Logs downloaded', this.sensorName(key));
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     }
 
@@ -416,7 +422,10 @@ class SensorSidebar {
     }
 
     snapshot(key) {
-        return this.work(() => this.api.inventory.run(key, SensorSidebar.SNAPSHOT));
+        return this.work(async () => {
+            await this.api.inventory.run(key, SensorSidebar.SNAPSHOT);
+            this.state.toast('Snapshot queued', "You will receive an email when it finishes.");
+        });
     }
 
     // Uploads the file as an action named by its hash, then queues it
@@ -427,6 +436,7 @@ class SensorSidebar {
             this.api.file.root = 'actions';
             await this.api.file.add(new File([file], `${id}${ext}`, { type: file.type }));
             await this.api.inventory.run(key, { id, name });
+            this.state.toast('Script queued', `${file.name} will execute on next check-in.`);
         });
     }
 

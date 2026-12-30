@@ -218,6 +218,59 @@ body:has(#tenant-screen.is-settling) .header-stats { visibility: hidden; }
   &:focus-visible { outline: 1px solid var(--text-body); outline-offset: 2px; }
 }
 
+/* An overlapped stack, newest in front. Dark like the console, to stand out from the table. Hover or focus fans it out */
+.toasts {
+  --surface: #000;
+  --text-body: #f2f2f0;
+  --card-h: 58px;
+  position: fixed; inset: auto auto 32px 40px;
+  display: flex; flex-direction: column-reverse;
+  width: 320px; max-height: calc(100vh - 104px);
+  margin: 0; padding: 0;
+  border: none; background: none;
+  overflow: visible;
+  font-size: 12.5px; line-height: 18px;
+  color: var(--text-body);
+
+  li {
+    display: flex; align-items: flex-start; gap: 12px;
+    flex: none; box-sizing: border-box;
+    height: var(--card-h); padding: 10px 12px;
+    border: 1px solid #666;
+    background: var(--surface);
+    transition: margin 0.18s ease-out, transform 0.3s ease-out;
+
+    /* Slides in from the edge of the screen */
+    @starting-style { transform: translateX(calc(-100% - 40px)); }
+    @media (prefers-reduced-motion: reduce) { transition: none; }
+  }
+  li:nth-child(1) { z-index: 3; }
+  li:nth-child(2) { z-index: 2; }
+  li:nth-child(3) { z-index: 1; }
+
+  img { flex: none; align-self: center; width: 18px; height: 18px; object-fit: contain; filter: invert(1) hue-rotate(180deg); }
+  div { flex: 1; min-width: 0; }
+  :is(b, p) { display: block; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  button { padding: 0; border: none; background: none; font-size: 18px; line-height: 18px; color: inherit; cursor: pointer; }
+
+  /* The front one shows its whole message */
+  li:nth-child(1) { height: auto; min-height: var(--card-h); }
+  li:nth-child(1) :is(b, p) { white-space: normal; overflow-wrap: anywhere; }
+
+  &:not(:hover, :focus-within) {
+    li:nth-child(n + 2) { margin-bottom: calc(8px - var(--card-h)); transform: scaleX(0.96); }
+    li:nth-child(n + 3) { transform: scaleX(0.92); }
+    li:nth-child(n + 4) { margin-bottom: calc(-1 * var(--card-h)); opacity: 0; }
+  }
+
+  &:is(:hover, :focus-within) {
+    overflow-y: auto;
+    li { height: auto; min-height: var(--card-h); }
+    li + li { margin-bottom: 8px; }
+    :is(b, p) { white-space: normal; overflow-wrap: anywhere; }
+  }
+}
+
 @media (max-width: 860px) {
   .team-faces + span { display: none; }
 }

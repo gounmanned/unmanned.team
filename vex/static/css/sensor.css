@@ -4,7 +4,7 @@
   --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
   color: var(--text-body);
 
-  > :not(.sensor-toast) { border-left: 1px solid var(--text-body); }   /* the panel's edge */
+  > * { border-left: 1px solid var(--text-body); }   /* the panel's edge */
   ul { margin: 0; padding: 0; list-style: none; }
   button {
     border: none; background: none;
@@ -147,23 +147,6 @@
     h3 { font-size: 13.5px; font-weight: 400; color: var(--text-body); }
   }
   .sensor-error { margin: 10px 0 0; color: var(--red); }
-
-  /* Centered on the sidebar, which covers the right half */
-  .sensor-toast {
-    position: fixed; top: 66px; right: 25%; z-index: 30;
-    translate: 50%;
-    visibility: hidden;
-    padding: 9px 16px;
-    background: var(--text-body);
-    font-size: 12.5px; white-space: nowrap;
-    color: var(--surface);
-
-    &.is-shown { visibility: visible; }
-  }
-
-  @media (max-width: 1024px) {
-    .sensor-toast { right: 50%; }   /* the sidebar is full width */
-  }
 
   @media (max-width: 760px) {
     .sensor-info:not(:last-child) { display: none; }

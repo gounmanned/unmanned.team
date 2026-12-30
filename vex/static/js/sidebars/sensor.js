@@ -36,7 +36,6 @@ class SensorSidebar {
         this.sidebar = document.getElementById('sensor-sidebar');
         this.list = document.getElementById('sensor-list');
         this.bar = document.getElementById('sensor-bar');
-        this.toast = document.getElementById('sensor-toast');
 
         this.run = 0;   // bumped on reset, so late replies for the last account are dropped
         this.listen();
@@ -259,16 +258,15 @@ class SensorSidebar {
     }
 
     device(asset) {
-        const { key, source } = asset;
-        const vendor = source?.split('/').find(part => part in SensorSidebar.APPS) ?? source;   // a name, or a path holding one
+        const { key } = asset;
         return `
             <li>
-                <span class="sensor-mark">${this.logo(vendor)}</span>
                 <span class="sensor-name">${Workspace.esc(key.split(':').pop())}</span>
                 <span>${[`Seen ${this.ago(this.lastSeen(asset))}`, this.secure([asset])].filter(Boolean).join(' · ')}</span>
-                ${this.icon('upload', 'upload', 'Run a file', '', key)}
-                ${this.icon('download', 'download', 'Download logs', '', key)}
-                ${this.icon('delete', 'delete', 'Delete', '', key)}
+                ${this.icon('upload', 'upload', 'Run a file', '', { key })}
+                ${this.icon('download', 'download', 'Download logs', '', { key })}
+                ${this.icon('schedule', 'photo_camera', 'Snapshot forensic data', '', { key, id: '54895247018430', name: 'Snapshot forensic data' })}
+                ${this.icon('delete', 'delete', 'Delete', '', { key })}
             </li>`;
     }
 
@@ -291,9 +289,11 @@ class SensorSidebar {
             <button type="button" class="is-primary is-wide" data-act="connect" ${disabled}>${this.busy ? 'Connecting…' : 'Connect'}</button>`;
     }
 
-    icon(act, icon, label, cls = '', key = '') {
+    // Anything in data is written to the button, and handed to its act on click
+    icon(act, icon, label, cls = '', data = {}) {
+        const attrs = Object.entries(data).map(([name, value]) => `data-${name}="${Workspace.esc(value)}"`).join(' ');
         return `
-            <button type="button" class="is-icon ${cls}" data-act="${act}" data-key="${Workspace.esc(key)}" aria-label="${label}" title="${label}">
+            <button type="button" class="is-icon ${cls}" data-act="${act}" ${attrs} aria-label="${label}" title="${label}">
                 <span class="material-symbols-outlined" aria-hidden="true">${icon}</span>
             </button>`;
     }
@@ -316,12 +316,11 @@ class SensorSidebar {
 
     // ── actions ────────────────────────────────────────────────────
 
-    async invite({ key, name, assets }) {
-        const ok = await this.work(async () => {
+    invite({ key, assets }) {
+        return this.work(async () => {
             await this.api.inventory.invite(assets.find(a => !a.metadata?.runtime) ?? assets[0]);
             this.invited.add(key);
         });
-        if (ok) this.notify(`${name} invited`);
     }
 
     lock({ assets, locked }) {
@@ -331,7 +330,7 @@ class SensorSidebar {
         });
     }
 
-    async connect({ vendor, name }) {
+    async connect({ vendor }) {
         const { run } = this;
         const value = this.draft.trim();
         const before = this.apps.map(a => a.key);
@@ -354,26 +353,23 @@ class SensorSidebar {
         const added = this.apps.find(a => !before.includes(a.key));
         this.expanded = false;
         this.pick(added ? `app:${added.key}` : null);
-        this.notify(`${name} connected`);
         document.dispatchEvent(new CustomEvent('page:reload'));
     }
 
-    disconnect({ key, name }) {
-        return this.remove(`${name} disconnected`, () => this.api.connection.disconnect(key));
+    disconnect({ key }) {
+        return this.remove(() => this.api.connection.disconnect(key));
     }
 
     delete(key) {
-        return this.remove('Sensor deleted', () => this.api.inventory.delete(key));
+        return this.remove(() => this.api.inventory.delete(key));
     }
 
-    async remove(message, task) {
+    async remove(task) {
         const ok = await this.work(async () => {
             await task();
             await this.load();
         });
-        if (!ok) return;
-        this.notify(message);
-        document.dispatchEvent(new CustomEvent('page:reload'));
+        if (ok) document.dispatchEvent(new CustomEvent('page:reload'));
     }
 
     // Everything a sensor has reported, newest first
@@ -382,8 +378,7 @@ class SensorSidebar {
         const ok = await this.work(async () => {
             actions = await this.api.inventory.get(key);
         });
-        if (!ok) return;
-        if (!actions?.length) return this.notify('No results yet');
+        if (!ok || !actions?.length) return;
 
         const text = actions
             .toSorted((a, b) => Workspace.time(b.created) - Workspace.time(a.created))
@@ -404,16 +399,20 @@ class SensorSidebar {
         input.click();
     }
 
+    // Queues an action that is already uploaded. Its id and name come from the button
+    schedule({ key, id, name }) {
+        return this.work(() => this.api.inventory.run(key, { id: Number(id), name }));
+    }
+
     // Uploads the file as an action named by its hash, then queues it
-    async submit(key, file) {
+    submit(key, file) {
         const [, name, ext = ''] = /^(.+?)(\.[^.]*)?$/s.exec(file.name);
-        const ok = await this.work(async () => {
+        return this.work(async () => {
             const id = await this.hashId(file);
             this.api.file.root = 'actions';
             await this.api.file.add(new File([file], `${id}${ext}`, { type: file.type }));
             await this.api.inventory.run(key, { id, name });
         });
-        if (ok) this.notify(`${name} queued`);
     }
 
     // SHA-256 reduced to 13 digits, which a Number holds exactly
@@ -423,9 +422,8 @@ class SensorSidebar {
         return Number(hash % 10n ** 13n);
     }
 
-    async copy({ address }) {
-        await navigator.clipboard.writeText(address);
-        this.notify('Address copied');
+    copy({ address }) {
+        return navigator.clipboard.writeText(address);
     }
 
     // Runs a task behind the spinner, then redraws. Resolves to whether it worked
@@ -441,16 +439,8 @@ class SensorSidebar {
             }
         });
         if (run !== this.run) return false;
-        if (!ok) this.notify('Failed. Try again.');
         this.update();
         return ok;
-    }
-
-    notify(message) {
-        this.toast.textContent = message;
-        this.toast.classList.add('is-shown');
-        clearTimeout(this.toastTimer);
-        this.toastTimer = setTimeout(() => this.toast.classList.remove('is-shown'), 3000);
     }
 
     // ── events ─────────────────────────────────────────────────────
@@ -459,9 +449,10 @@ class SensorSidebar {
         const acts = {
             invite: person => this.invite(person),
             lock: person => this.lock(person),
-            upload: (person, key) => this.upload(key),
-            download: (person, key) => this.download(key),
-            delete: (person, key) => this.delete(key),
+            upload: (person, { key }) => this.upload(key),
+            download: (person, { key }) => this.download(key),
+            schedule: (person, action) => this.schedule(action),
+            delete: (person, { key }) => this.delete(key),
             disconnect: app => this.disconnect(app),
             connect: app => this.connect(app),
             copy: email => this.copy(email),
@@ -474,8 +465,8 @@ class SensorSidebar {
 
         this.sidebar.addEventListener('click', ({ target }) => {
             if (this.busy) return;
-            const { pick, act, key } = target.closest('[data-pick], [data-act]')?.dataset ?? {};
-            if (act) return acts[act](this.resolve().item, key);
+            const { pick, act, ...data } = target.closest('[data-pick], [data-act]')?.dataset ?? {};
+            if (act) return acts[act](this.resolve().item, data);
             if (!pick) return;
 
             const on = pick === this.picked || pick === this.filter;

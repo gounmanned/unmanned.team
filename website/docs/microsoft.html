@@ -28,6 +28,8 @@
   code{overflow-wrap:anywhere;font:13px/1 var(--font-mono);background:var(--color-surface-subtle);border:1px solid var(--color-border-subtle);border-radius:4px;padding:1px 5px;}
   pre{margin:12px 0;padding:16px;overflow-x:auto;background:var(--color-surface-subtle);border:1px solid var(--color-border-subtle);border-radius:8px;}
   pre code{background:none;border:0;padding:0;font-size:13px;line-height:22px;}
+  details{margin-top:12px;}
+  summary{cursor:pointer;font-weight:500;}
   pre.paste{display:flex;align-items:flex-start;gap:16px;overflow:visible;}
   pre.paste > :first-child{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;}
   .copy{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:-6px -6px -6px 0;
@@ -65,20 +67,146 @@
     <li><strong>Certificates &amp; secrets</strong> → <strong>Client secrets</strong> → <strong>New client secret</strong> → Description: <code>Security monitor</code>, Expires: <strong>24 months</strong> → <strong>Add</strong>. Copy the <strong>Value</strong> (shown once).</li>
     <li><strong>API permissions</strong> → <strong>Add a permission</strong> → <strong>Microsoft Graph</strong> → <strong>Application permissions</strong>.</li>
     <li>Add each of these → <strong>Add permissions</strong>:
-<pre><code>User.Read.All
-Group.Read.All
-Device.Read.All
-ServiceMessage.Read.All
-AuditLog.Read.All
-Organization.Read.All
-SecurityAlert.ReadWrite.All
-Sites.Read.All
-Files.Read.All
-Policy.Read.All
-User.EnableDisableAccount.All
-User.RevokeSessions.All
+<details>
+<summary>Read</summary>
+<pre><code>AccessReview.Read.All
+AdministrativeUnit.Read.All
 AgentIdentity.Read.All
-MailboxSettings.Read</code></pre></li>
+AgentIdentityBlueprint.Read.All
+AgentIdentityBlueprintPrincipal.Read.All
+Agreement.Read.All
+AgreementAcceptance.Read.All
+AppCatalog.Read.All
+Application.Read.All
+AttackSimulation.Read.All
+AuditLog.Read.All
+AuditLogsQuery.Read.All
+AuthenticationContext.Read.All
+BitlockerKey.ReadBasic.All
+Calendars.Read
+CallRecords.Read.All
+Channel.ReadBasic.All
+ChannelMember.Read.All
+ChannelMessage.Read.All
+ChannelSettings.Read.All
+Chat.Read.All
+CloudApp-Discovery.Read.All
+CloudPC.Read.All
+ConsentRequest.Read.All
+Contacts.Read
+CrossTenantInformation.ReadBasic.All
+CustomDetection.Read.All
+CustomSecAttributeAuditLogs.Read.All
+DelegatedAdminRelationship.Read.All
+DelegatedPermissionGrant.Read.All
+Device.Read.All
+DeviceLocalCredential.ReadBasic.All
+DeviceManagementApps.Read.All
+DeviceManagementConfiguration.Read.All
+DeviceManagementManagedDevices.Read.All
+DeviceManagementRBAC.Read.All
+DeviceManagementScripts.Read.All
+DeviceManagementServiceConfig.Read.All
+Directory.Read.All
+DirectoryRecommendations.Read.All
+Domain.Read.All
+eDiscovery.Read.All
+EntitlementManagement.Read.All
+ExchangeMessageTrace.Read.All
+Files.Read.All
+Group.Read.All
+GroupMember.Read.All
+HealthMonitoringAlert.Read.All
+HealthMonitoringAlertConfig.Read.All
+IdentityProvider.Read.All
+IdentityRiskEvent.Read.All
+IdentityRiskyAgent.Read.All
+IdentityRiskyServicePrincipal.Read.All
+IdentityRiskyUser.Read.All
+InformationProtectionPolicy.Read.All
+LifecycleWorkflows.Read.All
+Mail.Read
+MailboxFolder.Read.All
+MailboxItem.Read.All
+MailboxSettings.Read
+Member.Read.Hidden
+MultiTenantOrganization.Read.All
+NetworkAccess-Reports.Read.All
+NetworkAccess.Read.All
+NetworkAccessPolicy.Read.All
+Notes.Read.All
+OnlineMeetings.Read.All
+OnPremDirectorySynchronization.Read.All
+Organization.Read.All
+OrgContact.Read.All
+OrgSettings-AppsAndServices.Read.All
+OrgSettings-Forms.Read.All
+Policy.Read.All
+PrivilegedAccess.Read.AzureAD
+PrivilegedAccess.Read.AzureADGroup
+PrivilegedAccess.Read.AzureResources
+PrivilegedAssignmentSchedule.Read.AzureADGroup
+PrivilegedEligibilitySchedule.Read.AzureADGroup
+ProvisioningLog.Read.All
+PublicKeyInfrastructure.Read.All
+RecordsManagement.Read.All
+Reports.Read.All
+ReportSettings.Read.All
+RoleAssignmentSchedule.Read.Directory
+RoleEligibilitySchedule.Read.Directory
+RoleManagement.Read.All
+RoleManagementAlert.Read.Directory
+RoleManagementPolicy.Read.AzureADGroup
+RoleManagementPolicy.Read.Directory
+SecurityActions.Read.All
+SecurityAlert.Read.All
+SecurityAnalyzedMessage.Read.All
+SecurityEvents.Read.All
+SecurityIdentitiesAccount.Read.All
+SecurityIdentitiesHealth.Read.All
+SecurityIdentitiesSensors.Read.All
+SecurityIdentitiesUserActions.Read.All
+SecurityIncident.Read.All
+SensitivityLabels.Read.All
+ServiceHealth.Read.All
+ServiceMessage.Read.All
+SharePointTenantSettings.Read.All
+Sites.Read.All
+Synchronization.Read.All
+Team.ReadBasic.All
+TeamMember.Read.All
+TeamsAppInstallation.Read.All
+TeamSettings.Read.All
+ThreatAssessment.Read.All
+ThreatHunting.Read.All
+ThreatIndicators.Read.All
+ThreatIntelligence.Read.All
+ThreatSubmission.Read.All
+User.Read.All
+UserAuthenticationMethod.Read.All</code></pre>
+</details>
+<details>
+<summary>Read and write (optional)</summary>
+<pre><code>CustomDetection.ReadWrite.All
+Device.ReadWrite.All
+DeviceManagementManagedDevices.PrivilegedOperations.All
+DeviceManagementManagedDevices.ReadWrite.All
+Files.ReadWrite.All
+IdentityRiskyServicePrincipal.ReadWrite.All
+IdentityRiskyUser.ReadWrite.All
+Mail.ReadWrite
+MailboxSettings.ReadWrite
+SecurityAlert.ReadWrite.All
+SecurityAnalyzedMessage.ReadWrite.All
+SecurityIdentitiesActions.ReadWrite.All
+SecurityIncident.ReadWrite.All
+Sites.ReadWrite.All
+ThreatIndicators.ReadWrite.OwnedBy
+ThreatSubmission.ReadWrite.All
+User.EnableDisableAccount.All
+User.RevokeSessions.All</code></pre>
+</details>
+    </li>
     <li><strong>Grant admin consent for</strong> <em>your organization</em> → <strong>Yes</strong>.</li>
     <li>Fill in:
 <pre class="paste"><code>{

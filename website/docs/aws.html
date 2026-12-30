@@ -56,7 +56,7 @@
 <body>
 <main class="doc">
   <h1>AWS</h1>
-  <p class="lede">Creates a read-only IAM role (SecurityAudit and S3 read-only) with CloudFormation, to monitor security findings and inventory resources.</p>
+    <p class="lede">Creates a read-only IAM role (SecurityAudit and ReadOnlyAccess) with CloudFormation, to monitor security findings and inventory resources. ReadOnlyAccess includes read access to stored data, such as S3 objects and DynamoDB items.</p>
 
   <ol class="steps">
     <li>Save this template as <code>security-audit.yml</code>:
@@ -83,11 +83,16 @@ Resources:
                 sts:ExternalId: !Sub '${AWS::AccountId}'
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/SecurityAudit
-        - arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
+        - arn:aws:iam::aws:policy/ReadOnlyAccess
 Outputs:
   RoleArn:
     Value: !GetAtt Vex.Arn</code></pre>
-      <span class="alt"><em>Optional:</em> to use a random external ID instead of your account ID, replace <code>!Sub '${AWS::AccountId}'</code> with your value in quotes, e.g. <code>sts:ExternalId: 'your-generated-uuid'</code>. Use the same value for <code>account</code> in step 8.</span></li>
+         <span class="alt"><em>Optional: full read and write access.</em> The template above is read-only. If you wish to grant Vex full access to your system, replace everything from the <code>sts:ExternalId</code> line down to the line above <code>Outputs</code> with:</span>
+<pre class="paste"><code>                sts:ExternalId: 'your-generated-uuid'
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AdministratorAccess</code></pre>
+      <span class="alt">Replace <code>your-generated-uuid</code> with a random UUID, and use the same value for <code>account</code> in step 8. Also change the template’s <code>Description</code> to <code>Full Cross-Account Access Role</code>. <strong>This lets Vex create, change and delete any resource in your AWS account, including IAM users and permissions.</strong> Only use it if you want Vex to make changes for you.</span>
+      <span class="alt"><em>Staying read-only?</em> You can still use a random external ID: change only the <code>sts:ExternalId</code> line.</span></li>
     <li><a href="https://console.aws.amazon.com/cloudformation" target="_blank" rel="noopener">CloudFormation console</a> (any region: IAM roles are global) → <strong>Create stack</strong> → <strong>With new resources (standard)</strong>.</li>
     <li><strong>Upload a template file</strong> → <strong>Choose file</strong> → <code>security-audit.yml</code> → <strong>Next</strong>.</li>
     <li>Stack name: <code>security-audit</code> → <strong>Next</strong>.</li>

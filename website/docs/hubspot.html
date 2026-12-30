@@ -48,6 +48,12 @@
   th,td{overflow-wrap:anywhere;text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--color-border-default);}
   th{font-weight:600;}
   td:first-child{white-space:nowrap;}
+  .scope-list{margin:16px 0 0;}
+  .scope-list summary{cursor:pointer;font-weight:600;}
+  .scope-list p{margin:8px 0;}
+  .scope-list .requires{margin:12px 0;}
+  .scopes code{display:inline-block;margin:0 4px 6px 0;line-height:18px;}
+  @media (max-width:700px){.scopes td:first-child{white-space:normal;width:96px;}}
   .foot{max-width:720px;margin:0 auto;padding:0 24px 32px;font-size:12px;color:var(--color-text-tertiary);}
   .foot p{margin:0;padding-top:24px;border-top:1px solid var(--color-border-default);}   /* the rule lines up with the text column */
   @media (max-width:700px){.foot{padding:0 16px 24px;}}
@@ -56,13 +62,210 @@
 <body>
 <main class="doc">
   <h1>HubSpot</h1>
-  <p class="lede">Creates a private app with read access to your HubSpot account’s security activity and security health.</p>
+  <p class="lede">Creates a private app with read access to your HubSpot account. Read and write access is optional.</p>
   <p class="requires"><strong>Requires:</strong> admin access to the HubSpot account.</p>
 
   <ol class="steps">
     <li>HubSpot → <strong>Settings</strong> → <strong>Integrations</strong> → <strong>Connected Apps</strong> → <strong>Private Apps</strong> (now under <strong>Legacy Apps</strong>) → <strong>Create a private app</strong>.</li>
     <li>App name: <code>Security monitor</code>.</li>
-    <li><strong>Scopes</strong> tab → add <code>account-info.security.read</code> and <code>settings.security.security_health.read</code> → <strong>Create app</strong>.</li>
+    <li><strong>Scopes</strong> tab → <strong>Add new scope</strong> → check every scope under <strong>Read scopes</strong> → <strong>Update</strong> → <strong>Create app</strong>.
+      <span class="alt">Skip any scope you can’t find or select. Not every HubSpot plan includes all of them.</span>
+      <details class="scope-list" open>
+        <summary>Read scopes</summary>
+        <p>Vex can view this data but can’t change it.</p>
+        <table class="scopes">
+          <thead><tr><th>Area</th><th>Scopes</th></tr></thead>
+          <tbody>
+            <tr><td>Account and users</td><td><code>account-info.security.read</code>
+              <code>settings.security.security_health.read</code>
+              <code>settings.currencies.read</code>
+              <code>settings.users.read</code>
+              <code>settings.users.teams.read</code>
+              <code>business_units.view.read</code>
+              <code>tax_rates.read</code></td></tr>
+            <tr><td>CRM records</td><td><code>crm.objects.appointments.read</code>
+              <code>crm.objects.carts.read</code>
+              <code>crm.objects.commercepayments.read</code>
+              <code>crm.objects.companies.read</code>
+              <code>crm.objects.contacts.read</code>
+              <code>crm.objects.courses.read</code>
+              <code>crm.objects.custom.read</code>
+              <code>crm.objects.deals.read</code>
+              <code>crm.objects.feedback_submission.read</code>
+              <code>crm.objects.goals.read</code>
+              <code>crm.objects.invoices.read</code>
+              <code>crm.objects.leads.read</code>
+              <code>crm.objects.line_items.read</code>
+              <code>crm.objects.listings.read</code>
+              <code>crm.objects.marketing_events.read</code>
+              <code>crm.objects.orders.read</code>
+              <code>crm.objects.owners.read</code>
+              <code>crm.objects.partner-clients.read</code>
+              <code>crm.objects.partner-services.read</code>
+              <code>crm.objects.projects.read</code>
+              <code>crm.objects.quotes.read</code>
+              <code>crm.objects.services.read</code>
+              <code>crm.objects.subscriptions.read</code>
+              <code>crm.objects.tickets.read</code>
+              <code>crm.objects.users.read</code>
+              <code>crm.lists.read</code>
+              <code>crm.export</code></td></tr>
+            <tr><td>CRM settings</td><td><code>crm.schemas.appointments.read</code>
+              <code>crm.schemas.carts.read</code>
+              <code>crm.schemas.commercepayments.read</code>
+              <code>crm.schemas.companies.read</code>
+              <code>crm.schemas.contacts.read</code>
+              <code>crm.schemas.courses.read</code>
+              <code>crm.schemas.custom.read</code>
+              <code>crm.schemas.deals.read</code>
+              <code>crm.schemas.invoices.read</code>
+              <code>crm.schemas.line_items.read</code>
+              <code>crm.schemas.listings.read</code>
+              <code>crm.schemas.orders.read</code>
+              <code>crm.schemas.projects.read</code>
+              <code>crm.schemas.quotes.read</code>
+              <code>crm.schemas.services.read</code>
+              <code>crm.schemas.subscriptions.read</code>
+              <code>crm.pipelines.orders.read</code></td></tr>
+            <tr><td>Sensitive data</td><td><code>crm.objects.appointments.sensitive.read</code>
+              <code>crm.objects.companies.sensitive.read</code>
+              <code>crm.objects.contacts.sensitive.read</code>
+              <code>crm.objects.custom.sensitive.read</code>
+              <code>crm.objects.deals.sensitive.read</code>
+              <code>crm.objects.projects.sensitive.read</code>
+              <code>crm.objects.tickets.sensitive.read</code>
+              <code>crm.objects.companies.highly_sensitive.read</code>
+              <code>crm.objects.contacts.highly_sensitive.read</code>
+              <code>crm.objects.custom.highly_sensitive.read</code>
+              <code>crm.objects.deals.highly_sensitive.read</code>
+              <code>crm.objects.projects.highly_sensitive.read</code>
+              <code>crm.objects.tickets.highly_sensitive.read</code></td></tr>
+            <tr><td>Website and files</td><td><code>cms.domains.read</code>
+              <code>cms.functions.read</code>
+              <code>cms.knowledge_base.articles.read</code>
+              <code>cms.knowledge_base.settings.read</code>
+              <code>cms.membership.access_groups.read</code>
+              <code>collector.graphql_schema.read</code>
+              <code>ctas.read</code>
+              <code>files.read</code>
+              <code>files.ui_hidden.read</code>
+              <code>hubdb.rows.read</code>
+              <code>hubdb.tables.read</code>
+              <code>media_bridge.read</code></td></tr>
+            <tr><td>Marketing, sales and service</td><td><code>automation.sequences.read</code>
+              <code>communication_preferences.read</code>
+              <code>communication_preferences.statuses.batch.read</code>
+              <code>conversations.read</code>
+              <code>conversations.custom_channels.read</code>
+              <code>marketing.campaigns.read</code>
+              <code>marketing.campaigns.revenue.read</code>
+              <code>sales-email-read</code>
+              <code>scheduler.meetings.meeting-link.read</code></td></tr>
+          </tbody>
+        </table>
+      </details>
+      <details class="scope-list">
+        <summary>Optional: Read and write scopes</summary>
+        <p class="requires"><strong>This gives Vex full read and write access.</strong> Vex will be able to create, change and delete data in your HubSpot account, including users, billing settings, CRM records and website content. Skip this section if you only want read access.</p>
+        <p>Add these as well as the read scopes, before you create the app. Write scopes don’t include read access.</p>
+        <table class="scopes">
+          <thead><tr><th>Area</th><th>Scopes</th></tr></thead>
+          <tbody>
+            <tr><td>Account and users</td><td><code>settings.billing.write</code>
+              <code>settings.currencies.write</code>
+              <code>settings.users.write</code>
+              <code>settings.users.teams.write</code></td></tr>
+            <tr><td>CRM records</td><td><code>crm.objects.appointments.write</code>
+              <code>crm.objects.carts.write</code>
+              <code>crm.objects.companies.write</code>
+              <code>crm.objects.contacts.write</code>
+              <code>crm.objects.courses.write</code>
+              <code>crm.objects.custom.write</code>
+              <code>crm.objects.deals.write</code>
+              <code>crm.objects.leads.write</code>
+              <code>crm.objects.line_items.write</code>
+              <code>crm.objects.listings.write</code>
+              <code>crm.objects.marketing_events.write</code>
+              <code>crm.objects.orders.write</code>
+              <code>crm.objects.partner-clients.write</code>
+              <code>crm.objects.partner-services.write</code>
+              <code>crm.objects.projects.write</code>
+              <code>crm.objects.quotes.write</code>
+              <code>crm.objects.services.write</code>
+              <code>crm.objects.tickets.write</code>
+              <code>crm.objects.users.write</code>
+              <code>crm.lists.write</code>
+              <code>crm.import</code>
+              <code>crm.dealsplits.read_write</code>
+              <code>tickets</code>
+              <code>timeline</code></td></tr>
+            <tr><td>CRM settings</td><td><code>crm.schemas.appointments.write</code>
+              <code>crm.schemas.carts.write</code>
+              <code>crm.schemas.companies.write</code>
+              <code>crm.schemas.contacts.write</code>
+              <code>crm.schemas.courses.write</code>
+              <code>crm.schemas.deals.write</code>
+              <code>crm.schemas.invoices.write</code>
+              <code>crm.schemas.listings.write</code>
+              <code>crm.schemas.orders.write</code>
+              <code>crm.schemas.projects.write</code>
+              <code>crm.schemas.quotes.write</code>
+              <code>crm.schemas.services.write</code>
+              <code>crm.schemas.subscriptions.write</code>
+              <code>crm.pipelines.orders.write</code></td></tr>
+            <tr><td>Sensitive data</td><td><code>crm.objects.appointments.sensitive.write</code>
+              <code>crm.objects.companies.sensitive.write</code>
+              <code>crm.objects.contacts.sensitive.write</code>
+              <code>crm.objects.custom.sensitive.write</code>
+              <code>crm.objects.deals.sensitive.write</code>
+              <code>crm.objects.projects.sensitive.write</code>
+              <code>crm.objects.tickets.sensitive.write</code>
+              <code>crm.objects.companies.highly_sensitive.write</code>
+              <code>crm.objects.contacts.highly_sensitive.write</code>
+              <code>crm.objects.custom.highly_sensitive.write</code>
+              <code>crm.objects.deals.highly_sensitive.write</code>
+              <code>crm.objects.projects.highly_sensitive.write</code>
+              <code>crm.objects.tickets.highly_sensitive.write</code>
+              <code>tickets.sensitive</code>
+              <code>tickets.highly_sensitive</code></td></tr>
+            <tr><td>Website and files</td><td><code>cms.domains.write</code>
+              <code>cms.functions.write</code>
+              <code>cms.knowledge_base.articles.write</code>
+              <code>cms.knowledge_base.articles.publish</code>
+              <code>cms.knowledge_base.settings.write</code>
+              <code>cms.membership.access_groups.write</code>
+              <code>collector.graphql_query.execute</code>
+              <code>content</code>
+              <code>files</code>
+              <code>files.write</code>
+              <code>files.delete</code>
+              <code>files.ui_hidden.write</code>
+              <code>hubdb</code>
+              <code>hubdb.rows.write</code>
+              <code>hubdb.tables.write</code>
+              <code>hubdb.tables.publish</code>
+              <code>media_bridge.write</code></td></tr>
+            <tr><td>Marketing, sales and service</td><td><code>analytics.behavioral_events.send</code>
+              <code>automation</code>
+              <code>automation.sequences.enrollments.write</code>
+              <code>behavioral_events.event_definitions.read_write</code>
+              <code>business-intelligence</code>
+              <code>communication_preferences.write</code>
+              <code>communication_preferences.read_write</code>
+              <code>communication_preferences.statuses.batch.write</code>
+              <code>conversations.write</code>
+              <code>conversations.custom_channels.write</code>
+              <code>conversations.visitor_identification.tokens.create</code>
+              <code>external_integrations.forms.access</code>
+              <code>forms</code>
+              <code>forms-uploaded-files</code>
+              <code>marketing.campaigns.write</code>
+              <code>marketing-email</code>
+              <code>transactional-email</code></td></tr>
+          </tbody>
+        </table>
+      </details>
+    </li>
     <li><strong>Auth</strong> tab → copy the <strong>Access token</strong> (starts with <code>pat-</code>).</li>
     <li>Fill in:
 <pre class="paste"><code>{

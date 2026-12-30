@@ -56,23 +56,35 @@
 <body>
 <main class="doc">
   <h1>Orca</h1>
-  <p class="lede">Creates an Orca Security API token, to read alerts, assets and cloud accounts.</p>
+  <p class="lede">Creates an Orca Security API token, with read access to everything the built-in Viewer role covers. Write access is optional.</p>
   <p class="requires"><strong>Requires:</strong> a role that can create API tokens (Admin, Security Admin, or a custom role with <code>api_tokens:create</code>). If you don’t have one, an organization admin adds it or creates the token.</p>
 
   <ol class="steps">
-    <li><a href="https://app.orcasecurity.io/" target="_blank" rel="noopener">Orca Security console</a> → <strong>Settings</strong> → <strong>API Tokens</strong> → <strong>Create New Token</strong>.</li>
+    <li><a href="https://app.orcasecurity.io/" target="_blank" rel="noopener">Orca Security console</a> → <strong>Settings</strong> → <strong>Users &amp; Permissions</strong> → <strong>API</strong> → <strong>API Tokens</strong> → <strong>Add API Token</strong>.</li>
     <li>Token name: <code>Security monitor</code>. Expiration: up to 365 days. Replace the token before it expires.</li>
-    <li>Permissions:
+    <li>Role: <strong>Viewer</strong>. Leave <strong>Scope access to specific resources</strong> off, so the token can read every account. Viewer includes:
       <table>
         <thead><tr><th>Permission</th><th>Access</th></tr></thead>
         <tbody>
           <tr><td>Alerts</td><td><strong>Read</strong></td></tr>
           <tr><td>Assets</td><td><strong>Read</strong></td></tr>
           <tr><td>Cloud Accounts</td><td><strong>Read</strong></td></tr>
-          <tr><td>Scans</td><td><strong>Trigger</strong>, only to allow on-demand scans</td></tr>
+          <tr><td>Compliance</td><td><strong>Read</strong></td></tr>
+          <tr><td>CVEs</td><td><strong>Read</strong></td></tr>
+          <tr><td>Domains</td><td><strong>Read</strong></td></tr>
+          <tr><td>Jira tickets</td><td><strong>Read</strong></td></tr>
+          <tr><td>Shift Left</td><td><strong>Read</strong></td></tr>
+        </tbody>
+      </table>
+      <span class="alt"><em>Optional: read and write.</em> Only if the token should also make changes in Orca. A token takes one role, so have an admin create a custom role with all the read permissions above plus the ones you want below, then select it instead of Viewer.</span>
+      <table>
+        <thead><tr><th>Permission</th><th>Access</th></tr></thead>
+        <tbody>
+          <tr><td>Alerts</td><td><strong>Read and write</strong>, to change status, snooze and comment</td></tr>
+          <tr><td>Scans</td><td><strong>Trigger</strong>, to start on-demand scans</td></tr>
         </tbody>
       </table></li>
-    <li><strong>Generate</strong> → copy the token (shown once).</li>
+    <li><strong>Add</strong> → copy the token (shown once) → <strong>Continue</strong>.</li>
     <li>Fill in:
 <pre class="paste"><code>{
   "api_token": "",

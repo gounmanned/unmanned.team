@@ -56,14 +56,30 @@
 <body>
 <main class="doc">
   <h1>Jira</h1>
-  <p class="lede">Creates a scoped Atlassian API token that can read and create Jira work items, to open tickets in one project.</p>
-  <p class="requires"><strong>Requires:</strong> an Atlassian account that can create work items in the project. If your organization blocks API tokens, an org admin allows them: <strong>Organization settings</strong> → <strong>Security</strong> → <strong>API token policy</strong>.</p>
+  <p class="lede">Creates a scoped Atlassian API token that can read Jira. Optionally, it can also write, to open and update tickets in one project.</p>
+  <p class="requires"><strong>Requires:</strong> an Atlassian account that can view the project (and create work items in it, if you add write access). If your organization blocks API tokens, an org admin allows them: <strong>Organization settings</strong> → <strong>Security</strong> → <strong>API token policy</strong>.</p>
 
   <ol class="steps">
     <li><a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank" rel="noopener">Atlassian API tokens</a> (signed in with the account tied to your Jira site) → <strong>Create API token with scopes</strong>.</li>
     <li>Token name: <code>Security ticket creator</code>. Expiration: the longest offered (365 days). Replace the token before it expires.</li>
     <li>App: <strong>Jira</strong>.</li>
-    <li>Scopes: <strong>Jira work items: Read</strong> and <strong>Jira work items: Write</strong> (Write is needed to create tickets).</li>
+    <li>Scopes: select both read scopes. Scopes can’t be changed after the token is created, so decide on write access now.
+      <table>
+        <thead><tr><th>Read access (required)</th><th>What it allows</th></tr></thead>
+        <tbody>
+          <tr><td><code>read:jira-work</code></td><td>Read projects and work items, and search them</td></tr>
+          <tr><td><code>read:jira-user</code></td><td>Read user profiles: names, emails and avatars</td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>Read and write access (optional)</th><th>What it allows</th></tr></thead>
+        <tbody>
+          <tr><td><code>read:jira-work</code></td><td>Same as above</td></tr>
+          <tr><td><code>read:jira-user</code></td><td>Same as above</td></tr>
+          <tr><td><code>write:jira-work</code></td><td>Create, edit and delete work items, add comments and log work. Needed to open tickets</td></tr>
+        </tbody>
+      </table>
+    </li>
     <li><strong>Generate</strong> → copy the token (shown once).</li>
     <li>Fill in:
 <pre class="paste"><code>{

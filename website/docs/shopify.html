@@ -48,6 +48,9 @@
   th,td{overflow-wrap:anywhere;text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--color-border-default);}
   th{font-weight:600;}
   td:first-child{white-space:nowrap;}
+  h2{margin:24px 0 8px;font-size:22px;line-height:30px;font-weight:600;}
+  .scopes td:first-child{white-space:normal;}
+  .scopes code{line-height:20px;}
   .foot{max-width:720px;margin:0 auto;padding:0 24px 32px;font-size:12px;color:var(--color-text-tertiary);}
   .foot p{margin:0;padding-top:24px;border-top:1px solid var(--color-border-default);}   /* the rule lines up with the text column */
   @media (max-width:700px){.foot{padding:0 16px 24px;}}
@@ -56,17 +59,18 @@
 <body>
 <main class="doc">
   <h1>Shopify</h1>
-  <p class="lede">Creates a custom app with read access to your store’s products, orders, customers and content.</p>
+  <p class="lede">Creates a custom app with read access to your store’s data. Write access is optional.</p>
   <p class="requires"><strong>Requires:</strong> admin access to the Shopify store.</p>
 
   <ol class="steps">
     <li>Shopify admin → <strong>Settings</strong> → <strong>Apps and sales channels</strong> → <strong>Develop apps</strong>. If asked, <strong>Allow custom app development</strong> and confirm.</li>
     <li><strong>Create an app</strong> → App name: <code>Security monitor</code>, App developer: you → <strong>Create app</strong>.</li>
-    <li><strong>Configuration</strong> → <strong>Admin API integration</strong> → <strong>Configure</strong> → select these scopes → <strong>Save</strong>:
-<pre><code>read_products
-read_orders
-read_customers
-read_content</code></pre></li>
+    <li><strong>Configuration</strong> → <strong>Admin API integration</strong> → <strong>Configure</strong> → select the scopes for the access you want → <strong>Save</strong>:
+      <span class="alt"><em>Read all</em> (default):</span>
+<pre class="paste"><code>read_all_channels,<wbr>read_analytics_annotations,<wbr>read_cart_transforms,<wbr>read_checkout_and_accounts_configurations,<wbr>read_checkout_branding_settings,<wbr>read_content,<wbr>read_customer_data_erasure,<wbr>read_customer_events,<wbr>read_customer_merge,<wbr>read_customers,<wbr>read_delivery_customizations,<wbr>read_discounts,<wbr>read_draft_orders,<wbr>read_files,<wbr>read_fulfillment_constraint_rules,<wbr>read_fulfillments,<wbr>read_gift_card_transactions,<wbr>read_gift_cards,<wbr>read_inventory,<wbr>read_inventory_counts,<wbr>read_inventory_shipments,<wbr>read_inventory_shipments_received_items,<wbr>read_inventory_transfers,<wbr>read_legal_policies,<wbr>read_locales,<wbr>read_locations,<wbr>read_market_metafields,<wbr>read_marketing_events,<wbr>read_markets,<wbr>read_metaobject_definitions,<wbr>read_metaobjects,<wbr>read_online_store_navigation,<wbr>read_online_store_pages,<wbr>read_order_edits,<wbr>read_orders,<wbr>read_payment_customizations,<wbr>read_payment_terms,<wbr>read_pixels,<wbr>read_privacy_settings,<wbr>read_product_listings,<wbr>read_products,<wbr>read_publications,<wbr>read_reports,<wbr>read_returns,<wbr>read_rollouts,<wbr>read_script_tags,<wbr>read_shipping,<wbr>read_shopify_payments_accounts,<wbr>read_shopify_payments_bank_accounts,<wbr>read_shopify_payments_disputes,<wbr>read_shopify_payments_payouts,<wbr>read_store_credit_account_transactions,<wbr>read_store_credit_accounts,<wbr>read_themes,<wbr>read_translations,<wbr>read_validations</code></pre>
+      <span class="alt"><em>Read and write all</em> (optional): lets the token change or delete store data, including orders, customers and themes. Use it only if you need write access.</span>
+<pre class="paste"><code>read_all_channels,<wbr>read_analytics_annotations,<wbr>read_cart_transforms,<wbr>read_checkout_and_accounts_configurations,<wbr>read_checkout_branding_settings,<wbr>read_content,<wbr>read_customer_data_erasure,<wbr>read_customer_events,<wbr>read_customer_merge,<wbr>read_customers,<wbr>read_delivery_customizations,<wbr>read_discounts,<wbr>read_draft_orders,<wbr>read_files,<wbr>read_fulfillment_constraint_rules,<wbr>read_fulfillments,<wbr>read_gift_card_transactions,<wbr>read_gift_cards,<wbr>read_inventory,<wbr>read_inventory_counts,<wbr>read_inventory_shipments,<wbr>read_inventory_shipments_received_items,<wbr>read_inventory_transfers,<wbr>read_legal_policies,<wbr>read_locales,<wbr>read_locations,<wbr>read_market_metafields,<wbr>read_marketing_events,<wbr>read_markets,<wbr>read_metaobject_definitions,<wbr>read_metaobjects,<wbr>read_online_store_navigation,<wbr>read_online_store_pages,<wbr>read_order_edits,<wbr>read_orders,<wbr>read_payment_customizations,<wbr>read_payment_terms,<wbr>read_pixels,<wbr>read_privacy_settings,<wbr>read_product_listings,<wbr>read_products,<wbr>read_publications,<wbr>read_reports,<wbr>read_returns,<wbr>read_rollouts,<wbr>read_script_tags,<wbr>read_shipping,<wbr>read_shopify_payments_accounts,<wbr>read_shopify_payments_bank_accounts,<wbr>read_shopify_payments_disputes,<wbr>read_shopify_payments_payouts,<wbr>read_store_credit_account_transactions,<wbr>read_store_credit_accounts,<wbr>read_themes,<wbr>read_translations,<wbr>read_validations,<wbr>write_all_channels,<wbr>write_analytics_annotations,<wbr>write_app_proxy,<wbr>write_cart_transforms,<wbr>write_checkout_and_accounts_configurations,<wbr>write_checkout_branding_settings,<wbr>write_content,<wbr>write_customer_data_erasure,<wbr>write_customer_merge,<wbr>write_customers,<wbr>write_delivery_customizations,<wbr>write_discounts,<wbr>write_draft_orders,<wbr>write_files,<wbr>write_fulfillment_constraint_rules,<wbr>write_fulfillments,<wbr>write_gift_card_transactions,<wbr>write_gift_cards,<wbr>write_inventory,<wbr>write_inventory_bins,<wbr>write_inventory_counts,<wbr>write_inventory_shipments,<wbr>write_inventory_shipments_received_items,<wbr>write_inventory_transfers,<wbr>write_legal_policies,<wbr>write_locales,<wbr>write_locations,<wbr>write_market_metafields,<wbr>write_marketing_events,<wbr>write_markets,<wbr>write_metaobject_definitions,<wbr>write_metaobjects,<wbr>write_online_store_navigation,<wbr>write_online_store_pages,<wbr>write_order_edits,<wbr>write_orders,<wbr>write_payment_customizations,<wbr>write_payment_terms,<wbr>write_pixels,<wbr>write_privacy_settings,<wbr>write_products,<wbr>write_publications,<wbr>write_reports,<wbr>write_returns,<wbr>write_script_tags,<wbr>write_shipping,<wbr>write_store_credit_account_transactions,<wbr>write_themes,<wbr>write_translations,<wbr>write_validations</code></pre>
+    </li>
     <li><strong>API credentials</strong> → <strong>Install app</strong> → <strong>Install</strong>.</li>
     <li><strong>Admin API access token</strong> → <strong>Reveal token once</strong> → copy it (starts with <code>shpat_</code>).</li>
     <li>Fill in:
@@ -83,8 +87,3 @@ read_content</code></pre></li>
       </table>
     </li>
   </ol>
-</main>
-<footer class="foot"><p>© 2026 Unmanned, Inc.</p></footer>
-<script src="copy.js" defer></script>
-</body>
-</html>

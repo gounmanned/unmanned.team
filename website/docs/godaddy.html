@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GoDaddy setup</title>
-<meta name="description" content="Create a GoDaddy production API key.">
+<meta name="description" content="Create a GoDaddy Personal Access Token with read access, and optional write access.">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-fonts.css">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
 <style>
@@ -20,6 +20,14 @@
   .requires strong{color:var(--color-text-primary);}
   a{color:var(--color-text-primary);text-decoration:underline;text-underline-offset:2px;}
   a:hover{text-decoration-thickness:2px;}
+  details{margin:12px 0 0;border:1px solid var(--color-border-default);border-radius:8px;}
+  summary{padding:10px 16px;font-weight:500;cursor:pointer;border-radius:8px;}
+  summary:hover{background:var(--color-surface-band);}
+  summary:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+  details > p{margin:4px 16px 0;}
+  details > table.scopes{width:calc(100% - 32px);margin:4px 16px 16px;}
+  @media (max-width:700px){.scopes thead{display:none;} .scopes tr,.scopes td{display:block;} .scopes tr{padding:8px 0;border-bottom:1px solid var(--color-border-default);}
+    .scopes td{padding:2px 0;border:0;} .scopes td:first-child{font-weight:600;}}
   ol.steps{margin:0;padding:0 0 0 24px;}
   ol.steps > li{padding:0 0 16px 4px;}
   ol.steps > li::marker{font-weight:700;}
@@ -56,23 +64,91 @@
 <body>
 <main class="doc">
   <h1>GoDaddy</h1>
-  <p class="lede">Creates an API key to monitor your domains’ expiry, transfer lock and email records (SPF, DMARC, MX). GoDaddy keys can’t be scoped: the key can manage every domain in the account.</p>
-  <p class="requires"><strong>Requires:</strong> 10 or more domains or a Discount Domain Club plan (GoDaddy’s rule for production API access). Otherwise connecting fails with “access denied (403)”: ask GoDaddy for API access, or move your DNS to <a href="cloudflare.html">Cloudflare</a>.</p>
+  <p class="lede">Creates a Personal Access Token to monitor your domains’ expiry, transfer lock and email records (SPF, DMARC, MX). The token is read-only unless you add the optional write scopes. Scopes limit what the token can do, not which domains it can reach: it covers every domain in the account.</p>
+  <p class="requires"><strong>Requires:</strong> at least one domain in the account, or a GoDaddy plan that grants management access. If connecting fails with “access denied (403)”, check that the token has <code>domains.domain:read</code>, then ask GoDaddy whether the account is eligible for API access, or move your DNS to <a href="cloudflare.html">Cloudflare</a>.</p>
 
   <ol class="steps">
-    <li><a href="https://developer.godaddy.com/keys" target="_blank" rel="noopener">GoDaddy Developer Portal: API Keys</a> → sign in with the account that owns your domains → <strong>Create New API Key</strong>.</li>
-    <li>Name: <code>Security monitor</code>. Environment: <strong>Production</strong> (not OTE, GoDaddy’s test environment) → <strong>Next</strong>.</li>
-    <li>Copy the <strong>Key</strong> and <strong>Secret</strong> (the secret is shown once).</li>
+    <li><a href="https://developer.godaddy.com/personal-access-token" target="_blank" rel="noopener">GoDaddy Developer Portal: Personal Access Token</a> → sign in with the account that owns your domains → <strong>Generate Token</strong>.</li>
+    <li>Token Name: <code>Security monitor</code>. Expires After: <strong>1 year</strong>. Monitoring stops when the token expires, so set a reminder to replace it.</li>
+    <li>Permissions: expand each category and select every scope under <strong>Read access</strong>. Don’t select a whole category: that includes its write scopes.
+      <details>
+        <summary>Read access (19 scopes)</summary>
+        <table class="scopes">
+          <thead><tr><th>Category</th><th>Scopes to select</th></tr></thead>
+          <tbody>
+            <tr><td>Domains &amp; DNS</td><td><code>domains.domain:read</code> Domains, expiry, transfer lock and DNS records</td></tr>
+            <tr><td>Email</td><td><code>email.mailbox:read</code> Mailboxes</td></tr>
+            <tr><td>Hosting</td><td><code>hosting.application:read</code> Applications<br>
+              <code>hosting.source:read</code> Source import status<br>
+              <code>hosting.secret:read</code> Secret names (never values)<br>
+              <code>hosting.log:read</code> Application logs<br>
+              <code>hosting.domain:read</code> Attached domains<br>
+              <code>hosting.subscription:read</code> Subscriptions</td></tr>
+            <tr><td>Commerce</td><td><code>commerce.store:read</code> Store details<br>
+              <code>commerce.channel:read</code> Sales channels<br>
+              <code>commerce.customer:read</code> Customers<br>
+              <code>commerce.product:read</code> Products<br>
+              <code>commerce.order:read</code> Orders<br>
+              <code>commerce.checkout-session:read</code> Checkout sessions<br>
+              <code>commerce.tax:read</code> Taxes and rates<br>
+              <code>commerce.transaction:read</code> Transactions</td></tr>
+            <tr><td>Shopping</td><td><code>shopping.catalog:read</code> GoDaddy product catalog<br>
+              <code>shopping.order:read</code> Completed GoDaddy orders</td></tr>
+            <tr><td>Agent Name Service</td><td><code>ans.agent-registration:read</code> Agents and certificates</td></tr>
+          </tbody>
+        </table>
+      </details>
+      <details>
+        <summary>Optional: read and write access (32 more scopes)</summary>
+        <p>Monitoring doesn’t need these. Keep the read scopes selected and add only the write scopes you want. They let the token change, delete or buy things in your account.</p>
+        <table class="scopes">
+          <thead><tr><th>Category</th><th>Scopes to add</th></tr></thead>
+          <tbody>
+            <tr><td>Domains &amp; DNS</td><td><code>domains.dns:update</code> Add, change and delete DNS records<br>
+              <code>domains.domain:update</code> Change domain settings<br>
+              <code>domains.nameserver:update</code> Replace nameservers<br>
+              <code>domains.host:update</code> Change host records<br>
+              <code>domains.forward:update</code> Set up forwarding<br>
+              <code>domains.contact:update</code> Change domain contacts<br>
+              <code>domains.transfer:update</code> Change a transfer in progress<br>
+              <code>domains.transfer:execute</code> Start a transfer into GoDaddy (can charge the account)<br>
+              <code>domains.domain:create</code> Register domains (can charge the account)<br>
+              <code>domains.domain:delete</code> Delete or cancel domains</td></tr>
+            <tr><td>Email</td><td><code>email.mailbox:create</code> Create mailboxes</td></tr>
+            <tr><td>Hosting</td><td><code>hosting.application:create</code> Create applications<br>
+              <code>hosting.application:update</code> Change application settings<br>
+              <code>hosting.application:delete</code> Delete applications<br>
+              <code>hosting.deployment:execute</code> Deploy and restart<br>
+              <code>hosting.source:write</code> Upload or link source code<br>
+              <code>hosting.secret:write</code> Create and change secrets<br>
+              <code>hosting.domain:write</code> Attach and remove domains<br>
+              <code>hosting.subscription:write</code> Attach subscriptions</td></tr>
+            <tr><td>Commerce</td><td><code>commerce.customer:create</code> Create customers<br>
+              <code>commerce.customer:update</code> Change customers<br>
+              <code>commerce.product:write</code> Create and change products<br>
+              <code>commerce.order:create</code> Create orders<br>
+              <code>commerce.order:update</code> Change orders<br>
+              <code>commerce.order:cancel</code> Cancel orders<br>
+              <code>commerce.order:complete</code> Complete orders<br>
+              <code>commerce.checkout-session:write</code> Create and manage checkout sessions<br>
+              <code>commerce.tax:create</code> Create taxes and rates<br>
+              <code>commerce.tax:write</code> Change taxes and rates<br>
+              <code>commerce.tax:delete</code> Delete taxes and rates</td></tr>
+            <tr><td>Shopping</td><td><code>shopping.checkout:execute</code> Complete purchases (can charge the account)</td></tr>
+            <tr><td>Agent Name Service</td><td><code>ans.agent-registration:write</code> Register, renew and revoke agents</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </li>
+    <li><strong>Create Token</strong> → <strong>Copy Token</strong> (the token is shown once).</li>
     <li>Fill in:
 <pre class="paste"><code>{
-  "api_key": "",
-  "api_secret": ""
+  "api_token": ""
 }</code></pre>
       <table>
         <thead><tr><th>Field</th><th>Where to find it</th></tr></thead>
         <tbody>
-          <tr><td><code>api_key</code></td><td>The Key from step 3</td></tr>
-          <tr><td><code>api_secret</code></td><td>The Secret from step 3</td></tr>
+          <tr><td><code>api_token</code></td><td>The token from step 4</td></tr>
         </tbody>
       </table>
     </li>

@@ -14,6 +14,8 @@
   .doc{max-width:720px;margin:0 auto;padding:56px 24px 40px;}
   @media (max-width:700px){.doc{padding:32px 16px 32px;}}
   h1{margin:0 0 8px;font-size:32px;line-height:40px;font-weight:600;letter-spacing:-0.01em;}
+  h2{margin:24px 0 8px;font-size:22px;line-height:30px;font-weight:600;}
+  .note{margin:0 0 16px;color:var(--color-text-secondary);}
   .lede{margin:0 0 24px;color:var(--color-text-secondary);}
   .requires{margin:0 0 32px;padding:12px 16px;background:var(--color-surface-band);border:1px solid var(--color-border-default);border-radius:8px;
     font-size:14px;line-height:22px;color:var(--color-text-secondary);}
@@ -56,17 +58,32 @@
 <body>
 <main class="doc">
   <h1>Cloudflare</h1>
-  <p class="lede">Creates an account API token with read and edit access to every resource in your Cloudflare account.</p>
+  <p class="lede">Creates an account API token for your Cloudflare account. Follow one option: read-only, or read and write.</p>
   <p class="requires"><strong>Requires:</strong> Admin or Super Administrator on the Cloudflare account.</p>
 
+  <h2 id="read-only">Option 1: Read-only</h2>
+  <p class="note">Every read permission, with no ability to make changes.</p>
   <ol class="steps">
     <li><a href="https://dash.cloudflare.com" target="_blank" rel="noopener">Cloudflare dashboard</a> → <strong>Manage Account</strong> → <strong>Account API tokens</strong> → <strong>Create token</strong> → <strong>Get started</strong>.</li>
     <li>Token name: <code>Security monitor</code>.</li>
-    <li>Template: <strong>Read all resources</strong>.</li>
-    <li>In every permission row, also select <strong>Edit</strong> where it’s offered (read-only groups such as Analytics and Logs have none).</li>
+    <li>Template: <strong>Read all resources</strong>. Leave every permission row on <strong>Read</strong>.</li>
     <li>Account resources: keep <strong>Entire Account</strong>. Expiration: a date, or <strong>No Expiration</strong>.</li>
     <li><strong>Review token</strong> → <strong>Create token</strong>. Copy the token (shown once).</li>
-    <li>Fill in:
+  </ol>
+
+  <h2 id="read-write">Option 2: Read and write</h2>
+  <p class="note">Every read permission, plus edit access wherever Cloudflare offers it.</p>
+  <ol class="steps">
+    <li><a href="https://dash.cloudflare.com" target="_blank" rel="noopener">Cloudflare dashboard</a> → <strong>Manage Account</strong> → <strong>Account API tokens</strong> → <strong>Create token</strong> → <strong>Get started</strong>.</li>
+    <li>Token name: <code>Security monitor (read and write)</code>.</li>
+    <li>Template: <strong>Read all resources</strong>.</li>
+    <li>Permissions: <strong>Bulk Select</strong> → all <strong>Read &amp; Write</strong>.
+      <span class="alt"><em>No Bulk Select?</em> In every permission row, also select <strong>Edit</strong> where it’s offered. Read-only groups such as Analytics have none.</span></li>
+    <li>Account resources: keep <strong>Entire Account</strong>. Expiration: a date, or <strong>No Expiration</strong>.</li>
+    <li><strong>Review token</strong> → <strong>Create token</strong>. Copy the token (shown once).</li>
+  </ol>
+
+  <h2 id="credentials">Fill in the credentials</h2>
 <pre class="paste"><code>{
   "account_id": "",
   "api_token": ""
@@ -75,11 +92,9 @@
         <thead><tr><th>Field</th><th>Where to find it</th></tr></thead>
         <tbody>
           <tr><td><code>account_id</code></td><td>Any domain’s <strong>Overview</strong> → <strong>API</strong> → <strong>Account ID</strong></td></tr>
-          <tr><td><code>api_token</code></td><td>The token from step 6</td></tr>
+          <tr><td><code>api_token</code></td><td>The token you created in option 1 or 2</td></tr>
         </tbody>
       </table>
-    </li>
-  </ol>
 </main>
 <footer class="foot"><p>© 2026 Unmanned, Inc.</p></footer>
 <script src="copy.js" defer></script>

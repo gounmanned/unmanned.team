@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JumpCloud setup</title>
-<meta name="description" content="Connect JumpCloud to VEX using a dedicated read-only service account.">
+<meta name="description" content="Connect JumpCloud to VEX using a dedicated service account, read-only by default.">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-fonts.css">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
 <style>
@@ -48,6 +48,9 @@
   th,td{overflow-wrap:anywhere;text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--color-border-default);}
   th{font-weight:600;}
   td:first-child{white-space:nowrap;}
+  .scopes-title{margin:24px 0 0;font-weight:600;}
+  .scopes-title + p{margin:4px 0 0;color:var(--color-text-secondary);}
+  .scopes td:first-child{width:42%;white-space:normal;}
   .foot{max-width:720px;margin:0 auto;padding:0 24px 32px;font-size:12px;color:var(--color-text-tertiary);}
   .foot p{margin:0;padding-top:24px;border-top:1px solid var(--color-border-default);}
   @media (max-width:700px){.foot{padding:0 16px 24px;}}
@@ -74,11 +77,53 @@
       <table>
         <tbody>
           <tr><td>Name</td><td><code>VEX Security Monitor</code></td></tr>
-          <tr><td>Role</td><td><strong>Read Only</strong></td></tr>
+          <tr><td>Role</td><td><strong>Read Only</strong>, or <strong>Manager</strong> for optional read and write access. The role sets the scopes listed below.</td></tr>
           <tr><td>Key Type</td><td><strong>API keys</strong></td></tr>
           <tr><td>Secret Lifetime</td><td>Select an expiration date consistent with your security policy.</td></tr>
         </tbody>
       </table>
+
+      <p class="scopes-title">Read access scopes (required)</p>
+      <p>Select the <strong>Read Only</strong> role to grant all of these scopes.</p>
+      <table class="scopes">
+        <thead><tr><th>Scope</th><th>Read access</th></tr></thead>
+        <tbody>
+          <tr><td>Users</td><td>User accounts, status, and MFA enrollment</td></tr>
+          <tr><td>Groups</td><td>User and device groups</td></tr>
+          <tr><td>Devices</td><td>Managed devices and their configuration</td></tr>
+          <tr><td>Insights</td><td>Directory Insights and System Insights events and data</td></tr>
+          <tr><td>Authentication</td><td>Authentication policies and organization-level MFA settings</td></tr>
+          <tr><td>Administrators</td><td>Administrator accounts and assigned roles</td></tr>
+          <tr><td>Organization and User Portal</td><td>Organization details and User Portal settings</td></tr>
+          <tr><td>Directory and App User Management</td><td>Directory integrations and app user management</td></tr>
+          <tr><td>SSO Applications</td><td>SAML application configuration</td></tr>
+          <tr><td>RADIUS</td><td>RADIUS server configuration</td></tr>
+          <tr><td>Commands</td><td>Command configuration</td></tr>
+          <tr><td>Bulk User Imports</td><td>User import information</td></tr>
+          <tr><td>Notifications</td><td>Admin Portal notifications</td></tr>
+          <tr><td>AI and SaaS Management</td><td>AI and SaaS application information</td></tr>
+          <tr><td>Asset Management</td><td>Asset inventory</td></tr>
+          <tr><td>Privileged Access Management</td><td>Overview and Session History</td></tr>
+        </tbody>
+      </table>
+
+      <p class="scopes-title">Read and write access scopes (optional)</p>
+      <p>To allow changes in JumpCloud, select the <strong>Manager</strong> role instead of <strong>Read Only</strong>. It adds write access to the scopes below. Other scopes stay read-only, except that Privileged Access Management Overview and Session History are not included.</p>
+      <table class="scopes">
+        <thead><tr><th>Scope</th><th>Write access</th></tr></thead>
+        <tbody>
+          <tr><td>Users</td><td>Create and update user accounts</td></tr>
+          <tr><td>Groups</td><td>Create and update groups</td></tr>
+          <tr><td>Devices</td><td>Update managed devices</td></tr>
+          <tr><td>Commands</td><td>Create, update, and run commands on devices</td></tr>
+          <tr><td>Bulk User Imports</td><td>Import users</td></tr>
+          <tr><td>Remote Assist</td><td>Use Remote Assist</td></tr>
+          <tr><td>AI and SaaS Management</td><td>Update AI and SaaS management</td></tr>
+          <tr><td>Asset Management</td><td>Update asset records</td></tr>
+          <tr><td>Privileged Access Management</td><td>Update privileged websites, servers, databases, credentials, and resource managers</td></tr>
+        </tbody>
+      </table>
+      <span class="alt"><em>Not needed for monitoring.</em> A key with this role can change users and run commands on devices.</span>
     </li>
 
     <li>Click <strong>Activate</strong>. Copy the API key, then click <strong>Close</strong>.

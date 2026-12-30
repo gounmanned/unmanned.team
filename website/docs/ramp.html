@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ramp setup</title>
-<meta name="description" content="Create a Ramp app with read access to cards.">
+<meta name="description" content="Create a Ramp app with read access, and optional write access.">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-fonts.css">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
 <style>
@@ -25,6 +25,8 @@
   ol.steps > li::marker{font-weight:700;}
   .alt{display:block;margin-top:6px;color:var(--color-text-secondary);}
   .alt em{font-style:normal;font-weight:500;color:var(--color-text-primary);}
+  ul.scopes{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px;padding:0;list-style:none;}
+  ul.scopes code{display:inline-block;padding:4px 6px;}
   code{overflow-wrap:anywhere;font:13px/1 var(--font-mono);background:var(--color-surface-subtle);border:1px solid var(--color-border-subtle);border-radius:4px;padding:1px 5px;}
   pre{margin:12px 0;padding:16px;overflow-x:auto;background:var(--color-surface-subtle);border:1px solid var(--color-border-subtle);border-radius:8px;}
   pre code{background:none;border:0;padding:0;font-size:13px;line-height:22px;}
@@ -56,14 +58,93 @@
 <body>
 <main class="doc">
   <h1>Ramp</h1>
-  <p class="lede">Creates a Ramp app with read access to cards, to watch for new or changed cards.</p>
+  <p class="lede">Creates a Ramp app with read access to your Ramp account, to watch for new or changed cards. Write access is optional.</p>
   <p class="requires"><strong>Requires:</strong> Admin or Business Owner on the Ramp account. Each card is named after a customer domain, such as <code>example.com</code>.</p>
 
   <ol class="steps">
     <li><a href="https://app.ramp.com" target="_blank" rel="noopener">Ramp</a> → <strong>Settings</strong> → <strong>Developer</strong> → <strong>My apps</strong> → <strong>Create new app</strong>.</li>
     <li>App name: <code>Security monitor</code> → <strong>Create app</strong>.</li>
     <li><strong>Grant types</strong> → <strong>Add new grant type</strong> → <strong>Client Credentials</strong>.</li>
-    <li><strong>Scopes</strong> → <strong>Configure allowed scopes</strong> → <code>cards:read</code> → <strong>Save</strong>.</li>
+    <li><strong>Scopes</strong> → <strong>Configure allowed scopes</strong> → select the scopes below → <strong>Save</strong>. Skip any scope your account does not list.
+      <span class="alt"><em>Required:</em> read access.</span>
+      <ul class="scopes">
+        <li><code>accounting:read</code></li>
+        <li><code>ai_spend:read</code></li>
+        <li><code>approvals:read</code></li>
+        <li><code>attendee_types:read</code></li>
+        <li><code>audit_logs:read</code></li>
+        <li><code>bank_accounts:read</code></li>
+        <li><code>bank_feeds:read</code></li>
+        <li><code>billing_statements:read</code></li>
+        <li><code>bills:read</code></li>
+        <li><code>budgets:read</code></li>
+        <li><code>business:read</code></li>
+        <li><code>cards:read</code></li>
+        <li><code>cashbacks:read</code></li>
+        <li><code>custom_forms:read</code></li>
+        <li><code>custom_records:read</code></li>
+        <li><code>departments:read</code></li>
+        <li><code>entities:read</code></li>
+        <li><code>external_attendees:read</code></li>
+        <li><code>funds:read</code></li>
+        <li><code>item_receipts:read</code></li>
+        <li><code>itineraries:read</code></li>
+        <li><code>limits:read</code></li>
+        <li><code>locations:read</code></li>
+        <li><code>memos:read</code></li>
+        <li><code>merchants:read</code></li>
+        <li><code>payments:read</code></li>
+        <li><code>purchase_orders:read</code></li>
+        <li><code>receipt_integrations:read</code></li>
+        <li><code>receipts:read</code></li>
+        <li><code>reimbursements:read</code></li>
+        <li><code>repayments:read</code></li>
+        <li><code>spend_programs:read</code></li>
+        <li><code>spend_requests:read</code></li>
+        <li><code>statements:read</code></li>
+        <li><code>tasks:read</code></li>
+        <li><code>transactions:read</code></li>
+        <li><code>transfers:read</code></li>
+        <li><code>treasury:read</code></li>
+        <li><code>trips:read</code></li>
+        <li><code>unified_requests:read</code></li>
+        <li><code>users:read</code></li>
+        <li><code>vendor_documents:read</code></li>
+        <li><code>vendors:read</code></li>
+      </ul>
+      <span class="alt"><em>Optional:</em> read and write access. Select these as well as the read scopes above. They let the app make changes in Ramp, including creating cards, paying bills and managing users.</span>
+      <ul class="scopes">
+        <li><code>accounting:write</code></li>
+        <li><code>ai_spend:write</code></li>
+        <li><code>ai_usage:write</code></li>
+        <li><code>approval_chains:write</code></li>
+        <li><code>approvals:write</code></li>
+        <li><code>attendee_types:write</code></li>
+        <li><code>bills:write</code></li>
+        <li><code>blank_canvas:write</code></li>
+        <li><code>cards:write</code></li>
+        <li><code>comments:write</code></li>
+        <li><code>custom_records:write</code></li>
+        <li><code>departments:write</code></li>
+        <li><code>external_attendees:write</code></li>
+        <li><code>funds:write</code></li>
+        <li><code>item_receipts:write</code></li>
+        <li><code>limits:write</code></li>
+        <li><code>locations:write</code></li>
+        <li><code>memos:write</code></li>
+        <li><code>payments:write</code></li>
+        <li><code>purchase_orders:write</code></li>
+        <li><code>receipt_integrations:write</code></li>
+        <li><code>receipts:write</code></li>
+        <li><code>reimbursements:write</code></li>
+        <li><code>spend_programs:write</code></li>
+        <li><code>spend_requests:write</code></li>
+        <li><code>transactions:write</code></li>
+        <li><code>unified_requests:write</code></li>
+        <li><code>users:write</code></li>
+        <li><code>vendors:write</code></li>
+      </ul>
+    </li>
     <li>Copy the <strong>Client ID</strong> and <strong>Client Secret</strong> (the secret is shown once).</li>
     <li>Fill in:
 <pre class="paste"><code>{

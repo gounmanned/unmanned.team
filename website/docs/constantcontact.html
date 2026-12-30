@@ -65,7 +65,19 @@
     <li><strong>Edit</strong> next to the app → copy the <strong>API Key</strong>.</li>
     <li><strong>Generate Client Secret</strong> → copy it (shown once). Keep the Redirect URI <code>https://localhost</code> → <strong>Save</strong>.</li>
     <li>Open this URL in a browser, with your API key in place of <code>{client_id}</code> and any random text in place of <code>{state}</code>. Sign in and allow access.
-<pre class="paste"><code>https://authz.constantcontact.com/oauth2/default/v1/authorize?client_id={client_id}&amp;redirect_uri=https://localhost&amp;response_type=code&amp;scope=account_read contact_data campaign_data offline_access&amp;state={state}</code></pre></li>
+<pre class="paste"><code>https://authz.constantcontact.com/oauth2/default/v1/authorize?client_id={client_id}&amp;redirect_uri=https://localhost&amp;response_type=code&amp;scope=account_read contact_data campaign_data offline_access&amp;state={state}</code></pre>
+      <table>
+        <thead><tr><th>Scope</th><th>Access</th></tr></thead>
+        <tbody>
+          <tr><td><code>account_read</code></td><td>Read account details</td></tr>
+          <tr><td><code>contact_data</code></td><td>Read and write contacts, lists and segments; read contact reports</td></tr>
+          <tr><td><code>campaign_data</code></td><td>Read and write email campaigns; read campaign reports</td></tr>
+          <tr><td><code>offline_access</code></td><td>Issues the refresh token</td></tr>
+        </tbody>
+      </table>
+      <span class="alt">Constant Contact has no read-only scope for contacts or campaigns, so reading them requires <code>contact_data</code> and <code>campaign_data</code>.</span>
+      <span class="alt"><em>Optional: full read and write access.</em> To also allow changes to account details, use this URL instead. It adds <code>account_update</code>. Sign in as the account owner; account changes require that role.</span>
+<pre class="paste"><code>https://authz.constantcontact.com/oauth2/default/v1/authorize?client_id={client_id}&amp;redirect_uri=https://localhost&amp;response_type=code&amp;scope=account_read account_update contact_data campaign_data offline_access&amp;state={state}</code></pre></li>
     <li>The browser goes to <code>https://localhost/?code=…</code> (the page won’t load). Copy the <code>code</code> value. It expires in 5 minutes and works once.</li>
     <li>Run in Terminal, with your values in place of the braces:
 <pre class="paste"><code>curl -X POST https://authz.constantcontact.com/oauth2/default/v1/token \

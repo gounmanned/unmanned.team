@@ -61,7 +61,23 @@
 
   <ol class="steps">
     <li><a href="https://app.level.io" target="_blank" rel="noopener">Level dashboard</a> → <strong>Settings</strong> → <strong>API Keys</strong> → <strong>Create API Key</strong>.</li>
-    <li>Name: <code>Security monitor</code>. Copy the key.</li>
+    <li>Description: <code>Security monitor</code>. Access level: <strong>Read-only</strong>. Click <strong>Create key</strong>, then copy the key.
+      <table>
+        <thead><tr><th>Access level</th><th>What it allows</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Read-only</strong></td><td>View all devices, groups, alerts, updates, automations, tags, custom fields and activities. No changes.</td></tr>
+          <tr><td><strong>Read and write</strong><br>(optional)</td><td>Everything in Read-only, plus:
+            <span class="alt"><em>Alerts:</em> resolve</span>
+            <span class="alt"><em>Devices:</em> update, delete</span>
+            <span class="alt"><em>Groups:</em> create, update, delete, assign and remove devices</span>
+            <span class="alt"><em>Automations:</em> trigger by webhook</span>
+            <span class="alt"><em>Tags:</em> create, update, delete, add to and remove from devices</span>
+            <span class="alt"><em>Custom fields:</em> create, update, delete, and edit or clear values</span>
+          </td></tr>
+        </tbody>
+      </table>
+      <span class="alt"><em>Optional:</em> choose <strong>Read and write</strong> instead only if you want us to make changes in Level. It turns on every write action above; Level can’t limit it to some of them.</span>
+    </li>
     <li>Fill in:
 <pre class="paste"><code>{
   "token": ""

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Azure setup</title>
-<meta name="description" content="Grant read-only access to your Azure subscriptions.">
+<meta name="description" content="Grant read-only, or read and write, access to your Azure subscriptions.">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-fonts.css">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
 <style>
@@ -14,6 +14,8 @@
   .doc{max-width:720px;margin:0 auto;padding:56px 24px 40px;}
   @media (max-width:700px){.doc{padding:32px 16px 32px;}}
   h1{margin:0 0 8px;font-size:32px;line-height:40px;font-weight:600;letter-spacing:-0.01em;}
+  h2{margin:32px 0 8px;font-size:22px;line-height:30px;font-weight:600;}
+  h2 + p{margin:0 0 16px;color:var(--color-text-secondary);}
   .lede{margin:0 0 24px;color:var(--color-text-secondary);}
   .requires{margin:0 0 32px;padding:12px 16px;background:var(--color-surface-band);border:1px solid var(--color-border-default);border-radius:8px;
     font-size:14px;line-height:22px;color:var(--color-text-secondary);}
@@ -43,11 +45,22 @@
   .copy--inline{width:24px;height:24px;margin:0 0 0 4px;vertical-align:middle;}
   .copy--inline::before{width:16px;height:16px;}
   .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
-  @media (prefers-reduced-motion:reduce){.copy::after{transition:none;}}
+  @media (prefers-reduced-motion:reduce){.copy::after,.roles-toggle > summary::before{transition:none !important;}}
   table{width:100%;margin:12px 0 0;border-collapse:collapse;font-size:15px;}
   th,td{overflow-wrap:anywhere;text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--color-border-default);}
   th{font-weight:600;}
   td:first-child{white-space:nowrap;}
+  .roles td:first-child{width:50%;white-space:normal;}
+  .roles code{line-height:1.6;}
+  .roles-toggle{margin:12px 0 0;border:1px solid var(--color-border-default);border-radius:8px;}
+  .roles-toggle > summary{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:15px;font-weight:500;border-radius:8px;cursor:pointer;list-style:none;}
+  .roles-toggle > summary::-webkit-details-marker{display:none;}
+  .roles-toggle > summary::before{content:"";flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s;}
+  .roles-toggle[open] > summary::before{transform:rotate(45deg);}
+  .roles-toggle > summary:hover{background:var(--color-surface-band);}
+  .roles-toggle > summary:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+  .roles-toggle > .roles{width:calc(100% - 32px);margin:0 16px 8px;}
+  .roles-toggle tbody tr:last-child td{border-bottom:0;}
   .foot{max-width:720px;margin:0 auto;padding:0 24px 32px;font-size:12px;color:var(--color-text-tertiary);}
   .foot p{margin:0;padding-top:24px;border-top:1px solid var(--color-border-default);}   /* the rule lines up with the text column */
   @media (max-width:700px){.foot{padding:0 16px 24px;}}
@@ -56,16 +69,39 @@
 <body>
 <main class="doc">
   <h1>Azure</h1>
-  <p class="lede">Grants read-only access to your Azure subscriptions, to inventory cloud resources.</p>
+  <p class="lede">Grants read-only access to your Azure subscriptions, to inventory cloud resources. Read and write access is optional.</p>
   <p class="requires"><strong>Requires:</strong> the app registration from the <a href="microsoft.html">Microsoft 365 setup</a>.</p>
 
+  <h2>Read-only access</h2>
   <ol class="steps">
     <li>Azure Portal → <strong>App registrations</strong> → open the app registration from the Microsoft 365 setup.
       <span class="alt"><em>If there isn’t one:</em> <strong>New registration</strong> → enter a name → <strong>Single tenant only</strong> → leave <strong>Redirect URI</strong> blank → <strong>Register</strong>. Then create a client secret under <strong>Certificates &amp; secrets</strong>.</span></li>
     <li>Open your management group → <strong>Access control (IAM)</strong> → <strong>Add</strong> → <strong>Add role assignment</strong>.</li>
-    <li>Role: <code>Reader</code> → <strong>Next</strong>.</li>
+    <li>Role: select one role from this table → <strong>Next</strong>.
+      <details class="roles-toggle">
+        <summary>Read-only roles (11)</summary>
+        <table class="roles">
+          <thead><tr><th>Role</th><th>What it adds</th></tr></thead>
+          <tbody>
+            <tr><td><code>Reader</code></td><td>Every resource and its configuration</td></tr>
+            <tr><td><code>Log Analytics Reader</code></td><td>Log and monitoring data searches</td></tr>
+            <tr><td><code>Key Vault Reader</code></td><td>Names and metadata of keys, secrets, and certificates, not their values</td></tr>
+            <tr><td><code>Storage Blob Data Reader</code></td><td>Blob contents</td></tr>
+            <tr><td><code>Storage File Data Privileged Reader</code></td><td>Azure Files contents</td></tr>
+            <tr><td><code>Storage Queue Data Reader</code></td><td>Queue messages</td></tr>
+            <tr><td><code>Storage Table Data Reader</code></td><td>Table entities</td></tr>
+            <tr><td><code>Cosmos DB Account Reader Role</code></td><td>Cosmos DB account data</td></tr>
+            <tr><td><code>App Configuration Data Reader</code></td><td>App Configuration values</td></tr>
+            <tr><td><code>Azure Kubernetes Service Cluster User Role</code></td><td>Sign-in to AKS clusters</td></tr>
+            <tr><td><code>Azure Kubernetes Service RBAC Reader</code></td><td>Objects inside AKS clusters, except Kubernetes secrets</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </li>
     <li>Assign access to: <strong>User, group, or service principal</strong> → <strong>+ Select members</strong> → select the app registration → <strong>Select</strong>.</li>
-    <li>Click <strong>Review + assign</strong> twice.</li>
+    <li>Click <strong>Review + assign</strong> twice.
+      <span class="alt"><em>If there’s an Assignment type tab:</em> open it first and select <strong>Active</strong> and <strong>Permanent</strong>.</span></li>
+    <li>Repeat steps 2–5 for each remaining role in the table.</li>
     <li>Fill in:
 <pre class="paste"><code>{
   "tenant_id": "",
@@ -81,6 +117,30 @@
         </tbody>
       </table>
     </li>
+  </ol>
+
+  <h2>Read and write access (optional)</h2>
+  <p>Lets the app registration create, change, and delete resources and data. It can also retrieve access keys, such as storage account keys. It can’t assign roles.</p>
+  <ol class="steps">
+    <li>Complete the read-only setup above and keep those roles assigned.</li>
+    <li>Repeat steps 2–5 above for each role in this table.
+      <details class="roles-toggle">
+        <summary>Read and write roles (7)</summary>
+        <table class="roles">
+          <thead><tr><th>Role</th><th>What it adds</th></tr></thead>
+          <tbody>
+            <tr><td><code>Contributor</code></td><td>Create, change, and delete every resource. Listed under <strong>Privileged administrator roles</strong></td></tr>
+            <tr><td><code>Storage Blob Data Contributor</code></td><td>Write and delete blobs</td></tr>
+            <tr><td><code>Storage File Data Privileged Contributor</code></td><td>Write and delete files, and change their permissions</td></tr>
+            <tr><td><code>Storage Queue Data Contributor</code></td><td>Write and delete queue messages</td></tr>
+            <tr><td><code>Storage Table Data Contributor</code></td><td>Write and delete table entities</td></tr>
+            <tr><td><code>App Configuration Data Owner</code></td><td>Write and delete App Configuration values</td></tr>
+            <tr><td><code>Azure Kubernetes Service RBAC Writer</code></td><td>Change objects inside AKS clusters, and read Kubernetes secrets</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </li>
+    <li>Keep the same <code>tenant_id</code>, <code>client_id</code>, and <code>client_secret</code>. Nothing changes there.</li>
   </ol>
 </main>
 <footer class="foot"><p>© 2026 Unmanned, Inc.</p></footer>

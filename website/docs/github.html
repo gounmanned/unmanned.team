@@ -48,6 +48,16 @@
   th,td{overflow-wrap:anywhere;text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--color-border-default);}
   th{font-weight:600;}
   td:first-child{white-space:nowrap;}
+  .perms-group{margin:12px 0 0;border:1px solid var(--color-border-default);border-radius:8px;}
+  .perms-group > :last-child{margin-bottom:12px;}
+  .perms-group > summary{margin:0;padding:10px 16px;font-weight:600;cursor:pointer;border-radius:8px;}
+  .perms-group > summary:hover{background:var(--color-surface-band);}
+  .perms-group > summary:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+  .perms-body{padding:4px 16px 0;}
+  .perms-note{margin:0;color:var(--color-text-secondary);}
+  .perms{margin:0;padding:0 0 0 20px;columns:2;column-gap:32px;font-size:15px;}
+  .perms li{break-inside:avoid;}
+  @media (max-width:480px){.perms{columns:1;}}
   .foot{max-width:720px;margin:0 auto;padding:0 24px 32px;font-size:12px;color:var(--color-text-tertiary);}
   .foot p{margin:0;padding-top:24px;border-top:1px solid var(--color-border-default);}   /* the rule lines up with the text column */
   @media (max-width:700px){.foot{padding:0 16px 24px;}}
@@ -56,7 +66,7 @@
 <body>
 <main class="doc">
   <h1>GitHub</h1>
-  <p class="lede">Creates a fine-grained personal access token with read access to your organization’s repositories, to scan them for security flaws.</p>
+  <p class="lede">Creates a fine-grained personal access token with read access to your organization and its repositories, to scan them for security flaws.</p>
   <p class="requires"><strong>Requires:</strong> a GitHub organization. If you aren’t an owner, an owner approves the token (step 8).</p>
 
   <ol class="steps">
@@ -65,15 +75,93 @@
     <li>Expiration: the longest offered (1 year). Replace the token before it expires.</li>
     <li>Resource owner: your organization (if it isn’t listed, the organization hasn’t allowed fine-grained tokens).</li>
     <li>Repository access: <strong>All repositories</strong> (covers new ones) or <strong>Only select repositories</strong>.</li>
-    <li>Permissions:
+    <li>Permissions: add each one below and set it to <strong>Read-only</strong>. Skip any GitHub doesn’t show for your organization.
+      <details class="perms-group">
+        <summary>Repository permissions</summary>
+        <div class="perms-body">
+      <ul class="perms">
+        <li>Actions</li>
+        <li>Administration</li>
+        <li>Agent secrets</li>
+        <li>Agent variables</li>
+        <li>Artifact metadata</li>
+        <li>Attestations</li>
+        <li>Code quality</li>
+        <li>Code scanning alerts</li>
+        <li>Codespaces</li>
+        <li>Codespaces lifecycle admin</li>
+        <li>Codespaces metadata</li>
+        <li>Commit statuses</li>
+        <li>Contents</li>
+        <li>Copilot agent settings</li>
+        <li>Dependabot alerts</li>
+        <li>Dependabot secrets</li>
+        <li>Deployments</li>
+        <li>Environments</li>
+        <li>Issues</li>
+        <li>Metadata</li>
+        <li>Pages</li>
+        <li>Pull requests</li>
+        <li>Repository security advisories</li>
+        <li>Secret scanning alerts</li>
+        <li>Secrets</li>
+        <li>Variables</li>
+        <li>Webhooks</li>
+      </ul>
+        </div>
+      </details>
+      <details class="perms-group">
+        <summary>Organization permissions</summary>
+        <div class="perms-body">
+      <ul class="perms">
+        <li>Administration</li>
+        <li>Agent secrets</li>
+        <li>Agent variables</li>
+        <li>API Insights</li>
+        <li>Blocking users</li>
+        <li>Campaigns</li>
+        <li>Copilot agent settings</li>
+        <li>Copilot content exclusion</li>
+        <li>Copilot Spaces</li>
+        <li>Custom organization roles</li>
+        <li>Custom properties</li>
+        <li>Events</li>
+        <li>GitHub Copilot Business</li>
+        <li>Hosted runner custom images</li>
+        <li>Issue Fields</li>
+        <li>Issue Types</li>
+        <li>Members</li>
+        <li>Network configurations</li>
+        <li>Organization codespaces</li>
+        <li>Organization codespaces secrets</li>
+        <li>Organization Copilot metrics</li>
+        <li>Organization dependabot secrets</li>
+        <li>Organization private registries</li>
+        <li>Projects</li>
+        <li>Secrets</li>
+        <li>Self-hosted runners</li>
+        <li>Variables</li>
+        <li>Webhooks</li>
+      </ul>
+        </div>
+      </details>
+      <details class="perms-group">
+        <summary>Optional: read and write</summary>
+        <div class="perms-body">
+      <p class="perms-note">Scanning works without these. To allow an action, change that repository permission from Read-only to <strong>Read and write</strong>.</p>
       <table>
-        <thead><tr><th>Permission</th><th>Access</th></tr></thead>
+        <thead><tr><th>Permission</th><th>What write access allows</th></tr></thead>
         <tbody>
-          <tr><td>Contents</td><td><strong>Read-only</strong></td></tr>
-          <tr><td>Metadata</td><td><strong>Read-only</strong></td></tr>
-          <tr><td>Security events</td><td><strong>Read and write</strong> to post findings as code scanning alerts, else <strong>Read-only</strong></td></tr>
+          <tr><td>Code scanning alerts</td><td>Post findings as code scanning alerts</td></tr>
+          <tr><td>Dependabot alerts</td><td>Dismiss or reopen Dependabot alerts</td></tr>
+          <tr><td>Secret scanning alerts</td><td>Resolve or reopen secret scanning alerts</td></tr>
+          <tr><td>Issues</td><td>Open and update issues for findings</td></tr>
+          <tr><td>Contents</td><td>Push branches with fixes (needed with Pull requests)</td></tr>
+          <tr><td>Pull requests</td><td>Open pull requests with fixes</td></tr>
         </tbody>
-      </table></li>
+      </table>
+        </div>
+      </details></li>
     <li><strong>Generate token</strong> → copy it (shown once).</li>
     <li>If the organization requires approval, an owner approves it: organization <strong>Settings</strong> → <strong>Personal access tokens</strong> → <strong>Pending requests</strong>. It won’t work until then.</li>
     <li>Fill in:

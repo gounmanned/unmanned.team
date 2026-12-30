@@ -56,14 +56,14 @@
 <body>
 <main class="doc">
   <h1>Cloudflare</h1>
-  <p class="lede">Creates an account API token with read and edit access to every resource in your Cloudflare account.</p>
+  <p class="lede">Creates an account API token with read access to every resource in your Cloudflare account. Write access is optional.</p>
   <p class="requires"><strong>Requires:</strong> Admin or Super Administrator on the Cloudflare account.</p>
 
   <ol class="steps">
     <li><a href="https://dash.cloudflare.com" target="_blank" rel="noopener">Cloudflare dashboard</a> → <strong>Manage Account</strong> → <strong>Account API tokens</strong> → <strong>Create token</strong> → <strong>Get started</strong>.</li>
     <li>Token name: <code>Security monitor</code>.</li>
-    <li>Template: <strong>Read all resources</strong>.</li>
-    <li>In every permission row, also select <strong>Edit</strong> where it’s offered (read-only groups such as Analytics and Logs have none).</li>
+    <li>Add all Read scopes: select the <strong>Read all resources</strong> template.
+      <span class="alt"><em>Optional:</em> add all Read and Write scopes: also select <strong>Edit</strong> in every permission row that offers it (Analytics and Logs are read-only).</span></li>
     <li>Account resources: keep <strong>Entire Account</strong>. Expiration: a date, or <strong>No Expiration</strong>.</li>
     <li><strong>Review token</strong> → <strong>Create token</strong>. Copy the token (shown once).</li>
     <li>Fill in:
@@ -75,7 +75,7 @@
         <thead><tr><th>Field</th><th>Where to find it</th></tr></thead>
         <tbody>
           <tr><td><code>account_id</code></td><td>Any domain’s <strong>Overview</strong> → <strong>API</strong> → <strong>Account ID</strong></td></tr>
-          <tr><td><code>api_token</code></td><td>The token from step 6</td></tr>
+          <tr><td><code>api_token</code></td><td>The token from step 5</td></tr>
         </tbody>
       </table>
     </li>

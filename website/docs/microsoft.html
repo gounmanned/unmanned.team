@@ -64,21 +64,23 @@
     <li>Name: <code>Security monitor</code>. Supported account types: <strong>Single tenant only</strong>. Leave <strong>Redirect URI</strong> blank → <strong>Register</strong>.</li>
     <li><strong>Certificates &amp; secrets</strong> → <strong>Client secrets</strong> → <strong>New client secret</strong> → Description: <code>Security monitor</code>, Expires: <strong>24 months</strong> → <strong>Add</strong>. Copy the <strong>Value</strong> (shown once).</li>
     <li><strong>API permissions</strong> → <strong>Add a permission</strong> → <strong>Microsoft Graph</strong> → <strong>Application permissions</strong>.</li>
-    <li>Add each of these → <strong>Add permissions</strong>:
+    <li>Add all scopes, including:
 <pre><code>User.Read.All
 Group.Read.All
 Device.Read.All
 ServiceMessage.Read.All
 AuditLog.Read.All
 Organization.Read.All
-SecurityAlert.ReadWrite.All
 Sites.Read.All
 Files.Read.All
 Policy.Read.All
-User.EnableDisableAccount.All
-User.RevokeSessions.All
 AgentIdentity.Read.All
-MailboxSettings.Read</code></pre></li>
+MailboxSettings.Read
+SecurityAlert.ReadWrite.All
+User.EnableDisableAccount.All
+User.RevokeSessions.All</code></pre>
+      <span class="alt"><em>Optional:</em> add all read and write scopes (<code>ReadWrite.All</code>)</span>
+      Then <strong>Add permissions</strong>.</li>
     <li><strong>Grant admin consent for</strong> <em>your organization</em> → <strong>Yes</strong>.</li>
     <li>Fill in:
 <pre class="paste"><code>{

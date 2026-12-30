@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GoDaddy setup</title>
-<meta name="description" content="Create a GoDaddy production API key.">
+<meta name="description" content="Create a GoDaddy Personal Access Token.">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-fonts.css">
 <link rel="stylesheet" href="https://cdn.unmanned.team/pulse/v1/pulse-tokens.css">
 <style>
@@ -56,23 +56,23 @@
 <body>
 <main class="doc">
   <h1>GoDaddy</h1>
-  <p class="lede">Creates an API key to monitor your domains’ expiry, transfer lock and email records (SPF, DMARC, MX). GoDaddy keys can’t be scoped: the key can manage every domain in the account.</p>
-  <p class="requires"><strong>Requires:</strong> 10 or more domains or a Discount Domain Club plan (GoDaddy’s rule for production API access). Otherwise connecting fails with “access denied (403)”: ask GoDaddy for API access, or move your DNS to <a href="cloudflare.html">Cloudflare</a>.</p>
+  <p class="lede">Creates a Personal Access Token to monitor your domains’ expiry, transfer lock and email records (SPF, DMARC, MX).</p>
+  <p class="requires"><strong>Requires:</strong> at least one domain in the GoDaddy account. If connecting fails with “access denied (403)”, check the token’s scopes, or move your DNS to <a href="cloudflare.html">Cloudflare</a>.</p>
 
   <ol class="steps">
-    <li><a href="https://developer.godaddy.com/keys" target="_blank" rel="noopener">GoDaddy Developer Portal: API Keys</a> → sign in with the account that owns your domains → <strong>Create New API Key</strong>.</li>
-    <li>Name: <code>Security monitor</code>. Environment: <strong>Production</strong> (not OTE, GoDaddy’s test environment) → <strong>Next</strong>.</li>
-    <li>Copy the <strong>Key</strong> and <strong>Secret</strong> (the secret is shown once).</li>
+    <li><a href="https://developer.godaddy.com/personal-access-token" target="_blank" rel="noopener">GoDaddy Developer Portal: Personal Access Token</a> → sign in with the account that owns your domains → <strong>Generate Token</strong>.</li>
+    <li>Token Name: <code>Security monitor</code>. Expires After: <strong>1 year</strong> (the longest option; replace the token before then).</li>
+    <li>Permissions → <strong>Domains &amp; DNS</strong> → add all Read scopes.
+      <span class="alt"><em>Optional:</em> add all Read and Write scopes.</span></li>
+    <li><strong>Create Token</strong> → <strong>Copy Token</strong> (shown once).</li>
     <li>Fill in:
 <pre class="paste"><code>{
-  "api_key": "",
-  "api_secret": ""
+  "api_token": ""
 }</code></pre>
       <table>
         <thead><tr><th>Field</th><th>Where to find it</th></tr></thead>
         <tbody>
-          <tr><td><code>api_key</code></td><td>The Key from step 3</td></tr>
-          <tr><td><code>api_secret</code></td><td>The Secret from step 3</td></tr>
+          <tr><td><code>api_token</code></td><td>The token from step 4</td></tr>
         </tbody>
       </table>
     </li>

@@ -280,7 +280,7 @@ class SensorSidebar {
                 <span class="sensor-mark">${this.dot(seen)}</span>
                 <span class="sensor-name">${Workspace.esc(this.sensorName(key))}</span>
                 <span>${[this.seen(seen, 'Seen '), this.secure([asset])].filter(Boolean).join(' · ')}</span>
-                ${this.icon('upload', 'upload', 'Run a file', key)}
+                ${this.icon('upload', 'upload', 'Execute script', key)}
                 ${this.icon('download', 'download', 'Download logs', key)}
                 ${this.icon('snapshot', 'photo_camera', SensorSidebar.SNAPSHOT.name, key)}
                 ${this.icon('delete', 'delete', 'Delete', key)}

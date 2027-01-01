@@ -1,7 +1,5 @@
-/* The signal sidebar: one signal's thread, and the commands that act on it.
-   Opens on 'signal:open' (detail: { account, id }). Status codes are listed at the top of table.js. */
 class SignalSidebar {
-    static WORKING = { R1: "investigating", R2: "patching" };   // other statuses show no word
+    static WORKING = { R1: "Investigating", R2: "Patching" };
     static INCIDENT = "OR";
     static POLL = 5000;
 
@@ -12,25 +10,24 @@ class SignalSidebar {
     constructor(state) {
         this.state = state;
         this.api = state.api;
+        this.version = 0;
 
         const find = (id) => document.getElementById(id);
         this.sidebar = find("signal-sidebar");
         this.label = find("signal-label");
         this.calc = find("signal-calc");
-        this.factors = { impact: find("signal-impact"), probability: find("signal-probability"), risk: find("signal-risk") };
         this.elapsed = find("war-elapsed");
-        this.thread = this.sidebar.querySelector(".thread");
-        this.updates = find("updates");
-        this.commands = find("commands");
-        this.more = find("commands-more");
+        this.thread = find("signal-thread");
+        this.list = find("updates");
         this.status = find("signal-status");
-        this.time = find("signal-time");
         this.form = find("reply-form");
         this.response = find("response");
-        this.version = 0;   // goes up with every local change, so older responses can be dropped
+        this.commands = find("commands");
+        this.more = find("commands-more");
 
         document.addEventListener("signal:open", ({ detail }) => this.open(detail));
         document.addEventListener("signal:latest", ({ signal }) => this.sync(signal));
+
         this.form.addEventListener("submit", (e) => {
             e.preventDefault();
             this.note();
@@ -40,13 +37,13 @@ class SignalSidebar {
             e.preventDefault();
             this.note();
         });
-        this.sidebar.addEventListener("click", ({ target }) => {
-            if (!target.closest("summary")) this.more.open = false;
-        });
         this.commands.addEventListener("click", ({ target }) => {
             const { status, delete: remove } = target.closest("button")?.dataset ?? {};
             if (status) this.decide(status);
             if (remove) this.delete();
+        });
+        this.sidebar.addEventListener("click", ({ target }) => {
+            if (!target.closest("summary")) this.more.open = false;
         });
         setInterval(() => this.tick(), 1000);
     }
@@ -57,14 +54,12 @@ class SignalSidebar {
 
             this.version++;
             this.signal = this.state.signals[account][id];
-            this.log = log;
+            this.log = [];
             this.incident = false;
-            this.workStarted = null;
-            delete this.sidebar.dataset.status;
             this.more.open = false;
             this.form.reset();
             this.render();
-            this.renderThread();
+            this.renderThread(log);
 
             this.sidebar.show();
             this.showLatest();
@@ -81,7 +76,7 @@ class SignalSidebar {
     poll() {
         clearTimeout(this.timer);
         this.timer = setTimeout(async () => {
-            if (!this.form.checkVisibility({ visibilityProperty: true })) return;   // closed
+            if (!this.form.checkVisibility({ visibilityProperty: true })) return;
             try {
                 await this.refresh();
             } finally {
@@ -90,18 +85,33 @@ class SignalSidebar {
         }, SignalSidebar.POLL);
     }
 
+    // Every local change raises this.version, so a response requested before the change is dropped.
+    // Mid-save the server may still have the old status, so sync() is given no version to match.
     async refresh() {
         const { id } = this.signal;
-        const version = (this.polled = this.saving ? null : this.version);   // mid-save, the server may have the old status
+        const { version } = this;
+        this.polled = this.saving ? null : version;
 
-        // Today's list includes any signal being worked on; signal:latest hands each one to sync()
         const today = new Date().toISOString().slice(0, 10);
         await this.api.signals.list(`date=${today}`, new CustomEvent("signal:latest"));
         const log = await this.fetch(id);
 
-        if (version !== this.version || JSON.stringify(log) === JSON.stringify(this.log)) return;
-        this.log = log;
-        this.renderThread();
+        if (version === this.version) this.renderThread(log);
+    }
+
+    sync(signal) {
+        const current = signal.id === this.signal?.id;
+        if (current && this.polled !== this.version) return;
+
+        if (current && signal.status !== this.signal.status) this.apply(signal);
+        else this.state.track(signal);
+    }
+
+    apply(signal) {
+        this.state.track(signal);
+        this.signal = signal;
+        this.render();
+        SignalSidebar.emit("page:reload");
     }
 
     render() {
@@ -111,39 +121,19 @@ class SignalSidebar {
         this.tick();
     }
 
-    // signal.css styles the dock from data-status. Work is timed only if it started while the sidebar was open
     renderStatus() {
         const { WORKING, INCIDENT } = SignalSidebar;
         const { status } = this.signal;
-        const previous = this.sidebar.dataset.status;
-        const working = status.startsWith("R");
 
-        // An incident stays one while it's being worked on
-        this.incident = status === INCIDENT || (this.incident && working);
+        this.incident = status === INCIDENT || (this.incident && status.startsWith("R"));
         this.sidebar.classList.toggle("is-incident", this.incident);
-
-        if (status === previous) return;
-        this.time.textContent = this.workStarted ? `${WORKING[previous] ?? previous} took ${this.worked()}` : "";
-        this.status.textContent = WORKING[status] ?? "";
         this.sidebar.dataset.status = status;
-        this.workStarted = previous && working ? Date.now() : null;
-    }
+        this.status.textContent = WORKING[status] ?? "";
 
-    tick() {
-        if (this.incident) this.elapsed.textContent = SignalSidebar.duration(this.signal.created);
-        if (this.workStarted) this.time.textContent = this.worked();
-        this.time.title = this.time.textContent;
-    }
-
-    worked() {
-        return SignalSidebar.duration(this.workStarted).replace(/^00:/, "");
-    }
-
-    static duration(since) {
-        const elapsed = Math.max(0, Date.now() - new Date(since)) || 0;
-        const days = Math.floor(elapsed / 86400000);
-        const clock = new Date(elapsed).toISOString().slice(11, 19);
-        return days ? `${days}d ${clock}` : clock;
+        for (const button of this.commands.querySelectorAll("[data-on], [data-off]")) {
+            const { on, off } = button.dataset;
+            button.hidden = on ? !on.includes(status) : off.includes(status);
+        }
     }
 
     renderRisk() {
@@ -151,59 +141,70 @@ class SignalSidebar {
         this.calc.hidden = !calc;
 
         for (const name in calc) {
-            const factor = this.factors[name];
+            const factor = document.getElementById(`signal-${name}`);
             factor.querySelector(".calc-value").textContent = calc[name].text;
             factor.dataset.level = calc[name].level;
         }
     }
 
-    // Follows new messages unless the reader has scrolled away
-    renderThread() {
+    // Appends only what's new, so polling never disturbs the reader's selection or place
+    renderThread(log) {
         const { scrollHeight, scrollTop, clientHeight } = this.thread;
         const following = scrollTop === this.shownAt || scrollHeight - scrollTop - clientHeight < 40;
 
-        const count = this.log.length;
-        const divider = Object.assign(document.createElement("li"), { className: "replies", textContent: count === 1 ? "1 reply" : `${count} replies` });
-        this.updates.replaceChildren(this.message(this.signal, this.signal.created));
-        if (count) this.updates.append(divider, ...this.log.map((update) => this.message(update)));
+        const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+        const kept = this.log.every((update, i) => same(update, log[i])) ? this.log.length : 0;
+        if (kept && kept === log.length) return;
+        if (!kept) this.list.replaceChildren();
+
+        this.log = log;
+        this.list.append(...log.slice(kept).map((update) => this.renderUpdate(update)));
         if (following) this.showLatest();
     }
 
-    // A long message shows from its start; a short one lands at the end of the thread
-    showLatest() {
-        const top = (el) => el.getBoundingClientRect().top;
-        this.thread.scrollTop += top(this.updates.lastElementChild) - top(this.thread);
-        this.shownAt = this.thread.scrollTop;
-    }
-
-    message({ source, value, updated }, when = updated) {
+    renderUpdate({ source, value, updated }) {
         const li = document.createElement("li");
         li.innerHTML = `
             <img class="avatar" alt="">
-            <div class="message">
-                <div class="meta"><span class="sender"></span><time class="timestamp"></time></div>
-                <div class="body markdown"></div>
-            </div>`;
+            <div class="meta"><span class="sender"></span><time class="timestamp"></time></div>
+            <div class="body markdown"></div>`;
 
-        const img = li.querySelector(".avatar");
-        img.onerror = () => Workspace.agent(img);
-        img.src = Workspace.avatar(source);
-        li.querySelector(".sender").textContent = source === APP.investigator ? "Investigator" : source;
-        Object.assign(li.querySelector("time"), { dateTime: when ?? "", textContent: Workspace.date(when, true) });
+        const [avatar, sender, time, body] = li.querySelectorAll(".avatar, .sender, .timestamp, .body");
+        avatar.onerror = () => Workspace.agent(avatar);
+        avatar.src = Workspace.avatar(source);
+        sender.textContent = source === APP.investigator ? "Investigator" : source;
+        time.dateTime = updated ?? "";
+        time.textContent = Workspace.date(updated, true);
 
-        const body = li.querySelector(".body");
-        const data = SignalSidebar.json(value);
-        if (data) body.append(SignalSidebar.data(data));
+        const data = SignalSidebar.parse(value);
+        if (data) body.append(SignalSidebar.renderData(data));
         else body.innerHTML = Markdown.parse(value ?? "");
 
         for (const pre of body.querySelectorAll("pre")) {
-            const quoted = SignalSidebar.json(pre.textContent);
-            if (quoted) pre.replaceWith(SignalSidebar.data(quoted));
+            const quoted = SignalSidebar.parse(pre.textContent);
+            if (quoted) pre.replaceWith(SignalSidebar.renderData(quoted));
         }
         return li;
     }
 
-    static json(text) {
+    static renderData(data) {
+        const list = document.createElement("dl");
+        list.className = "signal-data";
+
+        for (const [key, value] of Object.entries(data)) {
+            const nested = SignalSidebar.isData(value);
+            const dt = list.appendChild(document.createElement("dt"));
+            const dd = list.appendChild(document.createElement("dd"));
+
+            dt.textContent = key;
+            dd.classList.toggle("is-nested", nested);
+            if (nested) dd.append(SignalSidebar.renderData(value));
+            else dd.textContent = typeof value === "string" && value ? value : JSON.stringify(value);
+        }
+        return list;
+    }
+
+    static parse(text) {
         try {
             const value = JSON.parse(text);
             return SignalSidebar.isData(value) ? value : null;
@@ -212,20 +213,24 @@ class SignalSidebar {
         }
     }
 
-    // JSON as rows of key and value, with nested data indented under its key
-    static data(object) {
-        const list = Object.assign(document.createElement("dl"), { className: "signal-data" });
+    showLatest() {
+        const latest = this.list.lastElementChild;
+        if (!latest) return;
 
-        for (const [key, value] of Object.entries(object)) {
-            const nested = SignalSidebar.isData(value);
-            const dt = Object.assign(document.createElement("dt"), { textContent: key });
-            const dd = Object.assign(document.createElement("dd"), { className: nested ? "is-nested" : `is-${typeof value}` });
+        const top = (el) => el.getBoundingClientRect().top;
+        this.thread.scrollTop += top(latest) - top(this.thread);
+        this.shownAt = this.thread.scrollTop;
+    }
 
-            if (nested) dd.append(SignalSidebar.data(value));
-            else dd.textContent = typeof value === "string" && value ? value : JSON.stringify(value);
-            list.append(dt, dd);
-        }
-        return list;
+    tick() {
+        if (this.incident) this.elapsed.textContent = SignalSidebar.duration(this.signal.created);
+    }
+
+    static duration(since) {
+        const elapsed = Math.max(0, Date.now() - new Date(since)) || 0;
+        const days = Math.floor(elapsed / 86400000);
+        const clock = new Date(elapsed).toISOString().slice(11, 19);
+        return days ? `${days}d ${clock}` : clock;
     }
 
     async note() {
@@ -241,17 +246,15 @@ class SignalSidebar {
         } catch (error) {
             if (this.signal.id === id) {
                 this.response.value ||= value;
-                this.time.textContent = "not saved";
+                this.status.textContent = "Not saved";
             }
             throw error;
         }
-
-        if (this.signal.id !== id) return;   // another signal was opened meanwhile
+        if (this.signal.id !== id) return;
 
         this.version++;
-        this.time.textContent = "";
-        this.log = [...this.log, update];
-        this.renderThread();
+        this.renderStatus();
+        this.renderThread([...this.log, update]);
         this.showLatest();
     }
 
@@ -260,10 +263,11 @@ class SignalSidebar {
         if (saved && status.startsWith("C")) SignalSidebar.close();
     }
 
-    // Shows the new status at once, and reverts if it can't be saved. False if something newer replaced it meanwhile
+    // Shows the new status at once and reverts if it fails. Returns false if a newer change replaced it
     async save(status) {
         const previous = this.signal;
-        const next = (this.signal = this.saving = { ...previous, status });
+        const next = { ...previous, status };
+        this.signal = this.saving = next;
         this.version++;
         this.render();
 
@@ -280,29 +284,13 @@ class SignalSidebar {
             if (this.signal === next) {
                 this.version++;
                 this.signal = previous;
-                this.workStarted = null;
                 this.render();
-                this.time.textContent = "not saved";
+                this.status.textContent = "Not saved";
             }
             throw error;
         } finally {
             if (this.saving === next) this.saving = null;
         }
-    }
-
-    apply(signal) {
-        this.state.track(signal);
-        this.signal = signal;
-        this.render();
-        SignalSidebar.emit("page:reload");
-    }
-
-    sync(signal) {
-        const current = signal.id === this.signal?.id;
-        if (current && this.polled !== this.version) return;   // older than what's on screen
-
-        if (current && signal.status !== this.signal.status) this.apply(signal);
-        else this.state.track(signal);
     }
 
     async delete() {

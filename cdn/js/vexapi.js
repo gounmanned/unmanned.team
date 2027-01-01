@@ -39,7 +39,6 @@
  * @property {number} id
  * @property {string} name
  * @property {string} source
- * @property {string} value
  * @property {string} asset
  * @property {string} status
  * @property {string} created
@@ -119,8 +118,8 @@ class SignalApi extends Gateway {
     }
 
     /**
-     * Create a new signal and queue it for processing.
-     * @param {{source: string, status: string, value: string, asset: string, metadata?: Object<string, string>}} signal
+     * Create a new signal.
+     * @param {{source: string, status: string, asset: string, metadata?: Object<string, string>}} signal
      * @returns {Promise<Signal>}
      */
     async create(signal) {

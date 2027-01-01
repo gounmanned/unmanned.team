@@ -1,18 +1,18 @@
 #signal-sidebar {
-  display: flex; flex-direction: column;
-  height: 100%;
   --red: var(--risk-high, #d7261e);
   --amber: var(--risk-medium, #b45309);
   --green: var(--risk-low, #15803d);
   --text-faint: color-mix(in srgb, var(--text-body) 64%, var(--surface));
+  --edge: color-mix(in srgb, var(--text-body) 40%, var(--surface));
+  --rule: color-mix(in srgb, var(--text-body) 14%, var(--surface));
+  --tint: color-mix(in srgb, var(--text-body) 5%, var(--surface));
+  --gutter: 24px;
   --mono: ui-monospace, monospace;
-  --data-string: #0b5c8a;
-  --data-number: #8a4b00;
-  --data-literal: #7a3e9d;
 
-  /* War room */
+  display: flex; flex-direction: column;
+  height: 100%;
+
   &.is-incident {
-    color-scheme: dark;
     --surface: #0d1013;
     --surface-alt: #171b20;
     --text-body: #e6e9ec;
@@ -20,35 +20,31 @@
     --red: #ff5a4f;
     --amber: #f0a83a;
     --green: #4ac26b;
-    --data-string: #7cc4f0;
-    --data-number: #e5b567;
-    --data-literal: #c9a0e8;
+    color-scheme: dark;
   }
 
   > * { border-left: 1px solid var(--text-body); }
   [hidden] { display: none !important; }
   :focus-visible { outline: 1px solid var(--text-body); outline-offset: 2px; }
 
-  /* ── Banner ── */
-
   .signal-banner {
     flex-shrink: 0;
     display: flex; align-items: center; gap: 20px;
-    height: 52px; padding: 0 20px;
-    border-bottom: 1px solid var(--line);
+    height: 60px; padding: 0 var(--gutter);
+    border-bottom: 1px solid var(--text-body);
     white-space: nowrap;
     color: var(--text-body);
   }
 
-  .banner-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
-
-  .banner-calc {
-    display: flex; gap: 10px;
-    font-size: 12px;
-    color: var(--text-faint);
+  .banner-label {
+    flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis;
+    font-size: 17px; font-weight: 600;
   }
 
-  .calc-value { font-weight: 400; color: var(--text-body); }
+  .banner-calc { display: flex; gap: 8px; font-size: 12px; color: var(--text-faint); }
+
+  .calc-value { font-weight: 600; color: var(--text-body); }
 
   .is-risk {
     &[data-level="low"] .calc-value    { color: var(--green); }
@@ -59,45 +55,79 @@
   .war-clock { font: 14px/1 var(--mono); }
   &:not(.is-incident) .war-clock { display: none; }
 
-  /* ── Thread ── */
-
   .thread { flex: 1; min-height: 0; overflow-y: auto; }
 
-  .updates { margin: 0; padding: 8px 0; list-style: none; }
+  .updates {
+    margin: 0; padding: 0 0 12px; list-style: none;
 
-  .updates > li {
-    display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 14px;
-    padding: 10px 20px;
+    &:empty::before {
+      content: 'No updates yet. Add context below to start the thread.';
+      display: block; padding: 28px var(--gutter);
+      font-size: 13.5px; color: var(--text-faint);
+    }
+
+    > li {
+      position: relative;
+      display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 4px 14px;
+      margin: 0; padding: 12px var(--gutter);
+    }
+
+    > li:not(:first-child, :last-child)::before {
+      content: ''; position: absolute;
+      top: 42px; bottom: -6px; left: calc(var(--gutter) + 12px);
+      border-left: 1px solid var(--rule);
+    }
   }
 
-  .updates > .replies {
-    display: flex; align-items: center; gap: 14px;
-    font: 12px/1 var(--mono);
-    color: var(--text-faint);
-
-    &::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
-  }
-
-  .avatar { width: 24px; height: 24px; object-fit: contain; filter: saturate(0.75); }
-
-  .message { min-width: 0; }
+  .avatar { width: 24px; height: 24px; object-fit: contain; }
 
   .meta {
     display: flex; align-items: center; gap: 10px;
-    height: 24px; margin-bottom: 4px;
+    min-width: 0;
     font-size: 12px;
     color: var(--text-faint);
   }
 
-  .sender { font-size: 13px; color: var(--text-body); }
-  .updates .is-agent + .message .sender::after { content: 'AI agent'; margin-left: 10px; font-size: 12px; color: var(--text-faint); }
+  .sender { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; color: var(--text-body); }
+
+  .is-agent + .meta .sender::after {
+    content: 'AI agent';
+    margin-left: 8px;
+    font-size: 12px; font-weight: 400;
+    color: var(--text-faint);
+  }
+
   .timestamp { margin-left: auto; white-space: nowrap; }
 
-  .body { font-size: 13.5px; line-height: 1.65; overflow-wrap: anywhere; color: var(--text-body); }
+  .body {
+    grid-column: 2; min-width: 0;
+    font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere;
+    color: var(--text-body);
+
+    > :first-child { margin-top: 0; }
+    > :last-child { margin-bottom: 0; }
+    li + li { margin-top: 6px; }
+  }
+
+  .updates > li:first-child {
+    grid-template-columns: 32px minmax(0, 1fr); row-gap: 18px;
+    margin-bottom: 12px; padding-block: 22px 26px;
+    border-bottom: 1px solid var(--text-body);
+
+    .avatar { width: 32px; height: 32px; }
+    .sender { font-size: 15px; }
+    .body { grid-column: 1 / -1; font-size: 15px; }
+
+    .body > .signal-data {
+      > dt, > dd { padding-block: 6px; }
+      > dt, > dt + dd:not(.is-nested) { border-top: 1px solid var(--rule); }
+      > .is-nested { padding-top: 0; }
+    }
+  }
 
   pre {
     max-height: 420px;
-    margin: 4px 0 0; padding: 12px 14px;
+    margin: 8px 0 0; padding: 12px 14px;
     border: 1px solid var(--line);
     background: none;
     overflow: auto;
@@ -106,38 +136,70 @@
   }
 
   .signal-data {
-    display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 0 24px;
+    display: grid; grid-template-columns: fit-content(50%) minmax(0, 1fr);
     margin: 4px 0 0; padding: 0;
-    font: 12px/1.9 var(--mono);
+    font: 12px/1.6 var(--mono);
 
-    dt, dd { margin: 0; padding: 0; font: inherit; overflow-wrap: anywhere; }
-    dt { color: var(--text-faint); }
+    dt, dd { margin: 0; padding: 2px 0; font: inherit; overflow-wrap: anywhere; }
+    dt { padding-right: 24px; color: var(--text-faint); }
+    dd { white-space: pre-wrap; color: var(--text-body); }
 
     .is-nested, dt:has(+ .is-nested) { grid-column: 1 / -1; }
-    .signal-data { margin: 0 0 0 3px; padding-left: 14px; border-left: 1px solid var(--line); }
-
-    .is-string { color: var(--data-string); white-space: pre-wrap; }
-    .is-number { color: var(--data-number); }
-    .is-boolean, .is-object { color: var(--data-literal); }
+    .signal-data { margin: 0 0 0 3px; padding-left: 14px; border-left: 1px solid var(--rule); }
   }
 
-  /* ── Composer ── */
+  .signal-dock {
+    position: relative; z-index: 1;
+    flex-shrink: 0;
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 8px;
+    padding: 16px var(--gutter);
+    border-top: 1px solid var(--text-body);
+    background: var(--tint);
+  }
+
+  &[data-status^="R"] .signal-dock { padding-top: 30px; }
+
+  .signal-ruler {
+    position: absolute; inset: 0 0 auto; overflow: hidden;
+    height: 14px;
+    background: var(--rule);
+    mask: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 7px);
+
+    &::after {
+      content: ''; position: absolute; inset: 0 auto 0 0;
+      width: 60%;
+      background: linear-gradient(90deg, transparent, var(--text-body));
+      animation: status-sweep 2s linear infinite;
+    }
+  }
+
+  &:not([data-status^="R"]) .signal-ruler { display: none; }
+
+  .signal-status {
+    flex: 0 0 100%;
+    font-size: 14px; font-weight: 600; line-height: 20px;
+    color: var(--text-body);
+
+    &:not(:empty) { margin-bottom: 10px; }
+  }
 
   .composer {
-    flex-shrink: 0;
+    flex: 1; min-width: 0;
     display: flex; align-items: flex-end;
     margin: 0;
-    border-top: 1px solid var(--text-body);
+    border: 1px solid var(--edge);
+    background: var(--surface);
 
-    &:invalid .send-btn { color: color-mix(in srgb, var(--text-body) 50%, var(--surface)); }
+    &:focus-within { border-color: var(--text-body); }
+    &:invalid .send-btn { color: var(--text-faint); }
   }
 
   .composer-input {
     flex: 1; min-width: 0;
-    field-sizing: content; min-height: 52px; max-height: 200px;
-    padding: 15px 20px; box-sizing: border-box;
+    field-sizing: content; min-height: 38px; max-height: 200px;
+    margin: 0; padding: 8px 0 8px 12px; box-sizing: border-box;
     border: none; outline: none; background: none;
-    font: inherit; font-size: 13.5px; line-height: 1.6;
+    font: inherit; font-size: 13.5px; line-height: 22px;
     color: var(--text-body);
     resize: none;
 
@@ -145,12 +207,13 @@
   }
 
   @supports not (field-sizing: content) {
-    .composer-input { height: 84px; }
+    .composer-input { height: 60px; }
   }
 
   .send-btn {
+    flex-shrink: 0;
     display: grid; place-items: center;
-    width: 36px; height: 36px; margin: 0 12px 8px 0; padding: 0;
+    width: 38px; height: 38px; margin: 0; padding: 0;
     border: none; background: none;
     color: var(--text-body);
     cursor: pointer;
@@ -158,123 +221,66 @@
     .material-symbols-outlined { font-size: 20px; }
   }
 
-  /* ── Dock: styled by status. O* is open, R* is being worked on, C* is closed ── */
-
-  --status: var(--text-body);
-  &[data-status="R1"] { --status: #eab308; }
-  &[data-status="R2"] { --status: #16a34a; }
-
-  .signal-dock {
-    position: relative; z-index: 1;
-    flex-shrink: 0;
-    display: flex; flex-wrap: wrap; align-items: center;
-    background: color-mix(in srgb, var(--line) 30%, var(--surface));
-    transition: background 0.4s;
-  }
-  &[data-status^="R"] .signal-dock { background: color-mix(in srgb, var(--status) 14%, var(--surface)); }
-
-  /* The mask cuts it into ticks */
-  .signal-ruler {
-    flex: 0 0 100%;
-    position: relative; overflow: hidden;
-    height: 8px;
-    background: color-mix(in srgb, var(--text-body) 18%, var(--surface));
-    mask: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 6px);
-  }
-  &[data-status^="R"] .signal-ruler::after {
-    content: ''; position: absolute; inset: 0 auto 0 0;
-    width: 40%;
-    background: linear-gradient(90deg, transparent, var(--status));
-    animation: status-sweep 2.4s linear infinite;
-  }
-
-  .status-word {
-    padding-left: 20px;
-    font: 13px/44px var(--mono); white-space: nowrap;
-    color: color-mix(in srgb, var(--status) 60%, var(--text-body));
-  }
-
-  .status-word:empty { padding-left: 6px; }   /* keeps the time in line with the text above */
-
-  .status-time {
-    flex: 1 1 0; min-width: 0;
-    padding: 0 14px;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    font: 12px/44px var(--mono);
-    color: var(--text-faint);
-  }
-
-  .commands { display: flex; height: 44px; margin-left: auto; padding-right: 8px; }
+  .commands { display: flex; gap: 8px; }
 
   .command {
-    padding: 0 12px;
-    border: none; border-radius: 0;
+    height: 40px; padding: 0 14px; box-sizing: border-box;
+    border: 1px solid transparent; border-radius: 0;
     background: none;
     font: inherit; font-size: 13px; white-space: nowrap;
     color: var(--text-body);
     cursor: pointer;
-    animation: command-in 0.3s;
 
-    &:hover { background: var(--line); }
-    &:focus-visible { outline-offset: -3px; }
-    &.is-danger:hover { background: var(--red); color: var(--surface); }
+    &:hover { background: var(--rule); }
+    &.is-primary { background: var(--text-body); color: var(--surface); }
   }
 
-  /* OR shows Investigate and Resolve, OB shows Resolve and Patch; any other status shows only More.
-     More leaves out what's already on the bar, and Reopen while the signal is open */
-  &:not([data-status="OR"]) .commands > [data-status="R1"],
-  &:not([data-status="OB"]) .commands > [data-status="R2"],
-  &:not([data-status="OR"], [data-status="OB"]) .commands > [data-status="CH"],
-  &[data-status="OR"] .more-menu [data-status="R1"],
-  &[data-status="OB"] .more-menu [data-status="R2"],
-  &:is([data-status="OR"], [data-status="OB"]) .more-menu :is([data-status="CH"], [data-status="OB"]) { display: none; }
+  .commands > .command:not(.is-primary) { border-color: var(--edge); background: var(--surface); }
+  .commands > .command:hover { border-color: var(--text-body); }
 
-  .signal-more summary {
-    display: grid; place-items: center;
-    height: 100%; box-sizing: border-box;
-    list-style: none;
-    color: var(--text-faint);
+  .signal-more {
+    position: relative;
+    margin-right: -14px;
 
-    &::-webkit-details-marker { display: none; }
+    summary { display: grid; place-items: center; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    &[open] summary { background: var(--rule); }
   }
-  .signal-more[open] summary { background: var(--line); color: var(--text-body); }
 
   .more-menu {
-    position: absolute; right: 0; bottom: 100%;
+    position: absolute; right: 14px; bottom: calc(100% + 8px);
     display: grid;
-    min-width: 160px;
-    border: 1px solid var(--text-body); border-right: none;
+    min-width: 180px; padding: 6px 0;
+    border: 1px solid var(--text-body);
     background: var(--surface);
 
-    .command { height: 40px; padding: 0 20px; border-top: 1px solid var(--line); margin-top: -1px; text-align: left; }
-  }
+    .command { height: 36px; padding: 0 16px; text-align: left; }
+    .is-danger { color: var(--red); }
+    .is-danger:hover { background: var(--red); color: var(--surface); }
 
-  @media (max-width: 560px) {
-    &:is([data-status="OR"], [data-status="OB"]) {
-      .status-word, .status-time { line-height: 36px; }
-      .commands { flex: 1 0 100%; box-sizing: border-box; padding: 0 8px; justify-content: space-between; }
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &[data-status^="R"] .signal-ruler::after { width: 100%; background: var(--status); animation: status-pulse 4s ease-in-out infinite; }
-    .command { animation: none; }
+    hr { width: 100%; margin: 6px 0; border: none; border-top: 1px solid var(--rule); }
   }
 
   @media (max-width: 1100px) {
     .calc-item:not(.is-risk), .calc-op { display: none; }
   }
+
+  @media (max-width: 560px) {
+    --gutter: 16px;
+
+    &:is([data-status="OR"], [data-status="OB"]) {
+      .composer, .commands { flex: 1 0 100%; box-sizing: border-box; }
+      .commands { margin-top: 8px; }
+      .commands > .command { flex: 1; }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .signal-ruler::after { width: 100%; animation: none; }
+  }
 }
 
 @keyframes status-sweep {
   from { transform: translateX(-100%); }
-  to { transform: translateX(250%); }
-}
-
-@keyframes command-in {
-  from { opacity: 0; }
-}
-
-@keyframes status-pulse {
-  50% { opacity: 0.25; }
+  to { transform: translateX(167%); }
 }

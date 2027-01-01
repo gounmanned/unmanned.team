@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emergency Response Team</title>
   <style id="auth-gate">
     html { visibility: hidden; }
   </style>
   <link rel="apple-touch-icon" href="https://cdn.unmanned.team/img/unmanned-mark-white.png">
   <link rel="icon" type="image/png" href="https://cdn.unmanned.team/img/unmanned-mark-white.png">
-  <link href="https://cdn.unmanned.team/css/global.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.unmanned.team/css/global.css">
   <script>const v = Date.now();</script>
   <script>
     document.write(`
@@ -22,7 +23,6 @@
       <link rel="stylesheet" href="static/css/signal.css?v=${v}">
     `);
   </script>
-  <title>Emergency Response Team</title>
 </head>
 <body>
 
@@ -129,48 +129,48 @@
     <header class="signal-banner">
       <span class="banner-label" id="signal-label"></span>
       <div class="banner-calc" id="signal-calc" role="group" aria-label="Risk calculation" title="Impact × probability = risk" hidden>
-        <span class="calc-item" id="signal-impact"><span class="calc-name">Impact</span> <b class="calc-value"></b></span>
+        <span class="calc-item" id="signal-impact"><span>Impact</span> <b class="calc-value"></b></span>
         <span class="calc-op">×</span>
-        <span class="calc-item" id="signal-probability"><span class="calc-name">Probability</span> <b class="calc-value"></b></span>
+        <span class="calc-item" id="signal-probability"><span>Probability</span> <b class="calc-value"></b></span>
         <span class="calc-op">=</span>
-        <span class="calc-item is-risk" id="signal-risk"><span class="calc-name">Risk</span> <b class="calc-value"></b></span>
+        <span class="calc-item is-risk" id="signal-risk"><span>Risk</span> <b class="calc-value"></b></span>
       </div>
       <b class="war-clock" id="war-elapsed" role="timer" aria-label="Incident open for" title="Incident open for"></b>
     </header>
 
-    <div class="thread">
+    <div class="thread" id="signal-thread">
       <ol class="updates" id="updates"></ol>
     </div>
 
-    <form class="composer" id="reply-form">
-      <textarea class="composer-input" id="response" placeholder="Add context" aria-label="Add context" required></textarea>
-      <button class="send-btn" aria-label="Send">
-        <span class="material-symbols-outlined">arrow_upward</span>
-      </button>
-    </form>
-
-    <div class="signal-dock">
+    <footer class="signal-dock">
       <div class="signal-ruler" aria-hidden="true"></div>
-      <span class="status-word" id="signal-status" role="status"></span>
-      <span class="status-time" id="signal-time"></span>
+      <div class="signal-status" id="signal-status" role="status"></div>
+
+      <form class="composer" id="reply-form">
+        <textarea class="composer-input" id="response" rows="1" placeholder="Add context" aria-label="Add context" required></textarea>
+        <button class="send-btn" aria-label="Send">
+          <span class="material-symbols-outlined">arrow_upward</span>
+        </button>
+      </form>
 
       <div class="commands" id="commands" role="group" aria-label="Signal actions">
-        <button type="button" class="command" data-status="R1">Investigate</button>
-        <button type="button" class="command" data-status="CH">Resolve</button>
-        <button type="button" class="command" data-status="R2">Patch</button>
+        <button type="button" class="command" data-status="CH" data-on="OR OB">Resolve</button>
+        <button type="button" class="command is-primary" data-status="R1" data-on="OR">Investigate</button>
+        <button type="button" class="command is-primary" data-status="R2" data-on="OB">Patch</button>
         <details class="signal-more" id="commands-more">
           <summary class="command">More</summary>
           <div class="more-menu">
             <button type="button" class="command" data-status="CR">Accept risk</button>
-            <button type="button" class="command" data-status="R1">Investigate</button>
-            <button type="button" class="command" data-status="R2">Patch</button>
-            <button type="button" class="command" data-status="CH">Resolve</button>
-            <button type="button" class="command" data-status="OB">Reopen</button>
+            <button type="button" class="command" data-status="R1" data-off="OR">Investigate</button>
+            <button type="button" class="command" data-status="R2" data-off="OB">Patch</button>
+            <button type="button" class="command" data-status="CH" data-off="OR OB">Resolve</button>
+            <button type="button" class="command" data-status="OB" data-off="OR OB">Reopen</button>
+            <hr>
             <button type="button" class="command is-danger" data-delete="true">Delete</button>
           </div>
         </details>
       </div>
-    </div>
+    </footer>
   </site-sidebar>
 
   <site-sidebar id="sensor-sidebar">
@@ -200,10 +200,10 @@
   </script>
 
   <script>
-    window.onload = async() => {
+    window.onload = async () => {
       const workspace = new Workspace();
       await workspace.render(Cognito.code());
-    }
+    };
   </script>
 </body>
 </html>

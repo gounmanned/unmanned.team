@@ -1,8 +1,7 @@
 // Connections, and the identities they found. Picking a row opens a bar of its controls
 class SensorSidebar {
     static POLL = 30000;
-    static LIVE = 15 * 60000;   // a sensor quiet for longer turns yellow
-    static ONLINE = 5 * 60000;
+    static LIVE = 15 * 60000;   // green if seen within this, yellow after
     static SNAPSHOT = { id: 54895247018430, name: 'Snapshot forensic data' };
 
     static APPS = {
@@ -143,19 +142,13 @@ class SensorSidebar {
         return scores.length ? `${Math.round(scores.reduce((sum, s) => sum + s, 0) / scores.length)}% secure` : '';
     }
 
-    // An asset is status 2 while it runs an action. One running sensor is enough
-    running(sensors) {
-        return sensors.some(a => Number(a.status) === 2);
-    }
-
     live(seen) {
         return Date.now() - seen < SensorSidebar.LIVE;
     }
 
     dot(sensors) {
         const seen = this.latest(sensors);
-        const [color, label] = this.running(sensors) ? ['running', 'Running an action']
-            : !seen ? ['none', 'No sensor']
+        const [color, label] = !seen ? ['none', 'No sensor']
             : this.live(seen) ? ['green', 'Online'] : ['yellow', 'Quiet'];
         return `<i class="sensor-dot is-${color}" role="img" aria-label="${label}" title="${label}"></i>`;
     }
@@ -247,7 +240,7 @@ class SensorSidebar {
     }
 
     personRow({ key, name, sensors, locked }) {
-        const info = sensors.length ? [this.plural(sensors.length, 'sensor'), this.seen(sensors), this.secure(sensors)]
+        const info = sensors.length ? [this.plural(sensors.length, 'sensor'), this.ago(this.latest(sensors)), this.secure(sensors)]
             : this.invited.has(key) ? ['Invited'] : [];
         return this.row(`person:${key}`, this.dot(sensors), name, info, locked);
     }
@@ -289,7 +282,7 @@ class SensorSidebar {
             <li>
                 <span class="sensor-mark">${this.dot([asset])}</span>
                 <span class="sensor-name">${Workspace.esc(this.sensorName(key))}</span>
-                <span>${[this.seen([asset], 'Seen '), this.secure([asset])].filter(Boolean).join(' · ')}</span>
+                <span>${[`Seen ${this.ago(this.lastSeen(asset))}`, this.secure([asset])].filter(Boolean).join(' · ')}</span>
                 ${this.icon('upload', 'upload', 'Execute script', key)}
                 ${this.icon('download', 'download', 'Download logs', key)}
                 ${this.icon('snapshot', 'photo_camera', SensorSidebar.SNAPSHOT.name, key)}
@@ -331,16 +324,9 @@ class SensorSidebar {
         return `<img src="${Workspace.esc(Workspace.avatar(vendor))}" alt="" onerror="Workspace.agent(this)">`;
     }
 
-    // Running is status 2, idle is a green sensor at status 0. Any other goes by when it was last seen
-    seen(sensors, prefix = '') {
-        if (this.running(sensors)) return 'Running';
-        if (sensors.some(a => Number(a.status) === 0 && this.live(this.lastSeen(a)))) return 'Idle';
-        const time = this.latest(sensors);
-        return Date.now() - time <= SensorSidebar.ONLINE ? 'Online' : prefix + this.ago(time);
-    }
-
+    // Rounds minutes down, so a green sensor never reads 15m. A clock running behind reads 0m
     ago(time) {
-        const minutes = Math.round((Date.now() - time) / 60000);
+        const minutes = Math.max(0, Math.floor((Date.now() - time) / 60000));
         if (minutes < 60) return `${minutes}m ago`;
         if (minutes < 1440) return `${Math.round(minutes / 60)}h ago`;
         return `${Math.round(minutes / 1440)}d ago`;

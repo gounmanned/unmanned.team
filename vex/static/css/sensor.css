@@ -89,7 +89,8 @@
 
     &.is-none { box-shadow: inset 0 0 0 1px var(--text-faint); }
     &.is-yellow { background: var(--amber); }
-    &.is-green { background: var(--risk-low, #15803d); }
+    &:is(.is-green, .is-running) { background: var(--risk-low, #15803d); }
+    &.is-running { animation: sensor-pulse 1.6s ease-in-out infinite; }
   }
 
   /* ── Bar ── */
@@ -157,4 +158,12 @@
   @media (max-width: 760px) {
     .sensor-info:not(:last-child) { display: none; }
   }
+}
+
+@keyframes sensor-pulse {
+  50% { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #sensor-sidebar .sensor-dot.is-running { animation: none; }
 }

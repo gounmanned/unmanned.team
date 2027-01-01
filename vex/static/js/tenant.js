@@ -4,7 +4,7 @@ class TenantScreen {
     constructor(state) {
         this.state = state;
         this.api = state.api;
-        this.run = 0;   // bumped on reset, so late replies for the last account are dropped
+        this.run = 0;
 
         this.screen = document.getElementById('tenant-screen');
         this.overview = document.getElementById('overview');
@@ -24,7 +24,7 @@ class TenantScreen {
         const run = this.run;
         const loaded = Promise.all([this.reload(), this.team.load(account)]);
 
-        await SiteSpinner.withLoading(() => Promise.allSettled([this.sources, this.inventory]));
+        await SiteSpinner.withLoading(() => this.inventory.catch(() => null));
         if (run === this.run) this.screen.classList.remove('is-settling');
 
         await loaded;
@@ -52,16 +52,15 @@ class TenantScreen {
         const midnight = new Date();
         midnight.setHours(0, 0, 0, 0);
         const today = this.estimate(midnight);
-        this.sources = this.api.connection.list().catch(() => null);
         this.inventory = this.api.inventory.list();
 
         await Promise.all([
             this.table.reload(),
             this.count('#month-count', this.month(midnight, today)),
             this.count('#day-count', today),
-            this.count('#sensor-count', Promise.all([this.sources, this.inventory]), ([sources, assets]) => {
+            this.count('#sensor-count', this.inventory, assets => {
                 this.onboarding.update(assets);
-                return sources && assets && this.sensors(sources, assets);
+                return assets ? this.sensors(assets) : null;
             }),
         ]);
     }
@@ -74,12 +73,10 @@ class TenantScreen {
         this.screen.dataset.mode = Workspace.mode(incident);
     }
 
-    // Connected applications, except ids 0 and 1, which aren't the customer's, plus devices with a sensor installed
-    sensors(sources, assets) {
-        return sources.filter(source => !/\/[01]$/.test(source)).length + assets.filter(a => a.metadata?.runtime).length;
+    sensors(assets) {
+        return assets.filter(asset => asset.metadata?.runtime).length;
     }
 
-    // A null tally keeps the count pending
     async count(selector, request, tally = total => total ?? null) {
         const run = this.run;
         const result = await request;
@@ -88,10 +85,9 @@ class TenantScreen {
         const value = tally(result);
         const el = document.querySelector(selector);
         el.classList.toggle('is-pending', value === null);
-        if (value != null) el.textContent = value.toLocaleString();
+        if (value !== null) el.textContent = value.toLocaleString();
     }
 
-    // The days before today are fetched once a day: too big a range to estimate every minute
     async month(midnight, today) {
         if (this.pastUntil !== midnight.getTime()) {
             const first = new Date(midnight);
@@ -155,9 +151,7 @@ class ResponseTeam {
     }
 }
 
-/* Plays back behind real time, so each poll's results arrive before their beats are due. */
 class Ekg {
-    // All in seconds
     static WINDOW = 60;
     static POLL = 60;
     static DELAY = 65;                      // more than POLL, with time to spare for the request
@@ -165,7 +159,7 @@ class Ekg {
     static POP = 0.9;                       // over the CSS animations, under the 1s between beats
 
     static PEAK = 3;
-    static PAD = { t: 4, b: 14, r: 8 };     // r: the dot. b: half the height of the text beside it, in tenant.css
+    static PAD = { t: 4, b: 14, r: 8 };     // b: half the height of the text beside it, in tenant.css
     static LEAD = 11;
     static CLOCK = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
@@ -283,7 +277,7 @@ class Ekg {
 
         for (let t = Math.floor(start); t < cursor; t++) {
             const events = this.perSecond.get(t);
-            const age = cursor - (t + .75);   // a beat ends three quarters into its second, and is drawn from then on
+            const age = cursor - (t + .75);
             if (!events || age < 0 || age >= Ekg.WINDOW) continue;
 
             count += events;

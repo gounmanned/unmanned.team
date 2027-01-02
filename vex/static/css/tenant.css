@@ -42,21 +42,10 @@ body:has(#tenant-screen[data-mode="warroom"]) {
 
 .header-stats {
   position: fixed; top: 0; right: 40px; z-index: 11;
-  display: flex; align-items: center; gap: 36px;
+  display: flex; align-items: center;
   height: var(--header-h);
-  font-size: 12px;
-  color: var(--text-faint);
 
   :focus-visible { outline: 1px solid var(--text-body); outline-offset: 4px; }
-
-  > * { position: relative; }
-  > * + *::before {
-    content: '';
-    position: absolute; top: calc(50% - 9px); left: -18px;
-    width: 1px; height: 18px;
-    background: color-mix(in srgb, var(--text-faint) 55%, transparent);
-    pointer-events: none;
-  }
 }
 
 :is(.setup-link, .console-link) {
@@ -72,51 +61,6 @@ body:has(#tenant-screen[data-mode="warroom"]) {
   .material-symbols-outlined { margin: 0 -5px 0 -6px; font-size: 18px; }
 
   &:hover { color: var(--text-body); }
-}
-
-.response-team {
-  display: flex; align-items: center; gap: 10px;
-  height: 32px;
-
-  img { background: #ededed; filter: saturate(0.75); }
-
-  .team-faces {
-    display: flex; gap: 2px;
-
-    > * { width: 22px; height: 22px; }
-    b { display: grid; place-content: center; font-size: 11px; color: var(--text-body); }
-  }
-
-  /* Bridges the gap to the card, so it stays open as the pointer crosses */
-  &::after { content: ''; position: absolute; inset: 100% 0 -10px; }
-
-  .team-card {
-    position: absolute; top: calc(100% + 10px); right: 0; z-index: 1;
-    visibility: hidden;
-    min-width: 260px; max-height: calc(100vh - 80px);
-    border: 1px solid #0b0c0d;
-    background: #fff;
-    color: #636464;
-    overflow-y: auto;
-
-    h3 { margin: 14px 16px 4px; font-size: 12px; font-weight: 400; }
-    ul { margin: 0 16px 12px; padding: 0; list-style: none; }
-    li { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 12.5px; white-space: nowrap; color: #0b0c0d; }
-    img { width: 22px; height: 22px; }
-
-    > a {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px;
-      border-top: 1px solid #d4d4d4;
-      font-size: 12.5px; text-decoration: none;
-      color: #0b0c0d;
-
-      &:hover { background: #f2f2f2; }
-    }
-    .material-symbols-outlined { font-size: 16px; }
-  }
-
-  &:is(:hover, :focus-within) .team-card { visibility: visible; }
 }
 
 /* Starts at the top of the screen, to be site-header's background too */
@@ -271,12 +215,8 @@ body:has(#tenant-screen.is-settling) .header-stats { visibility: hidden; }
   }
 }
 
-@media (max-width: 860px) {
-  .team-faces + span { display: none; }
-}
-
 @media (max-width: 760px) {
   .header-stats { right: 20px; }
-  .response-team, .setup-link::before, .setup-link span:not(.setup-go) { display: none; }
+  .setup-link span:not(.setup-go) { display: none; }
   .console { padding-inline: 20px; }
 }

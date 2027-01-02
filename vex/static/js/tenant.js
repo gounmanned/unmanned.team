@@ -9,7 +9,6 @@ class TenantScreen {
         this.screen = document.getElementById('tenant-screen');
         this.overview = document.getElementById('overview');
 
-        this.team = new ResponseTeam(this.api);
         this.onboarding = new Onboarding();
         this.table = new Table(state, document.getElementById('signal-section'), incident => this.alarm(incident));
         this.ekg = new Ekg(this.api, () => this.reload(), status => this.health(status));
@@ -22,7 +21,7 @@ class TenantScreen {
         if (!account) return;
 
         const run = this.run;
-        const loaded = Promise.all([this.reload(), this.team.load(account)]);
+        const loaded = this.reload();
 
         await SiteSpinner.withLoading(() => this.inventory.catch(() => null));
         if (run === this.run) this.screen.classList.remove('is-settling');
@@ -36,7 +35,6 @@ class TenantScreen {
         this.api.reset();
 
         this.ekg.stop();
-        this.team.reset();
         this.table.reset();
         this.onboarding.reset();
 
@@ -103,51 +101,6 @@ class TenantScreen {
 
     estimate(...dates) {
         return this.api.audit.estimate(...dates.map(date => date.toISOString())).catch(() => null);
-    }
-}
-
-class ResponseTeam {
-    static DOMAIN = '@unmanned.team';
-    static FACES = 5;
-
-    constructor(api) {
-        this.api = api;
-        this.run = 0;
-
-        this.faces = document.getElementById('team-faces');
-        this.list = document.getElementById('team-list');
-    }
-
-    reset() {
-        this.run++;
-        this.render([]);
-    }
-
-    async load(account) {
-        const run = this.run;
-        const grants = await this.api.managed.grants().catch(() => null);
-        if (run === this.run) this.render(grants?.[account] ?? []);
-    }
-
-    render(admins) {
-        const sorted = [...admins].sort();
-        const responders = sorted.filter(email => email.endsWith(ResponseTeam.DOMAIN));
-        const customers = sorted.filter(email => !email.endsWith(ResponseTeam.DOMAIN));
-        const shown = [...responders, ...customers].slice(0, ResponseTeam.FACES);
-        const more = sorted.length - shown.length;
-
-        this.faces.innerHTML = shown.map(ResponseTeam.face).join('') + (more ? `<b>+${more}</b>` : '');
-        this.list.innerHTML = ResponseTeam.group('Response team', responders) + ResponseTeam.group('Operations team', customers);
-    }
-
-    static face(email) {
-        return `<img src="${Workspace.esc(Workspace.avatar(email))}" alt="">`;
-    }
-
-    static group(title, emails) {
-        if (!emails.length) return '';
-        const rows = emails.map(email => `<li>${ResponseTeam.face(email)}${Workspace.esc(email)}</li>`);
-        return `<h3>${title}</h3><ul>${rows.join('')}</ul>`;
     }
 }
 

@@ -1,4 +1,5 @@
-/* The account switcher: every account the user administers. Opens on login and from the account name in the header.
+/* The landing screen after login, and the account switcher behind the account name in the header.
+   Every account appears once, grouped by what it needs, most urgent first.
    Signal statuses used here: OR incident, OB advisory. */
 class ManagedRollup {
     static ROWS = '[data-domain], [data-create]';
@@ -18,6 +19,10 @@ class ManagedRollup {
 
         this.members = new Map();     // domain -> admin emails
         this.assets = new Map();      // domain -> identity names
+        this.incoming = new Map();    // the same, for the load in progress
+        this.elements = new Map();    // domain -> row
+        this.stats = new Map();       // domain -> counts
+        this.last = null;             // counts from the last complete load, and its time
         this.managing = null;         // domain whose admins are open in the panel
         this.rejected = null;         // last name the backend refused to create
 
@@ -25,6 +30,10 @@ class ManagedRollup {
         this.loading = true;
         this.scanning = true;
         this.counting = true;
+
+        const group = name => `<section class="acct-group" data-group="${name}" hidden><h2></h2><ol></ol></section>`;
+        this.list.innerHTML = `<div></div>${['incident', 'review', 'setup', 'clear'].map(group).join('')}`;
+        [this.notice, this.incident, this.review, this.setup, this.clear] = this.list.children;
 
         this.listen();
     }
@@ -46,18 +55,18 @@ class ManagedRollup {
             this.state.track(signal);
             if (!this.scanning) return this.schedule();
 
-            // Signals stream in during a scan; batched so each reordering's slide can finish
+            // Batched, so the list isn't reordered for every signal in a scan
             this.batch ??= setTimeout(() => {
                 this.batch = null;
                 this.schedule();
-            }, 600);
+            }, 300);
         });
 
         // An identity can have several assets, and is counted once
         document.addEventListener('managed:asset', ({ asset: { account, asset } }) => {
-            const names = this.assets.get(account) ?? new Set();
+            const names = this.incoming.get(account) ?? new Set();
             names.add(asset.toLowerCase());
-            this.assets.set(account, names);
+            this.incoming.set(account, names);
         });
 
         document.addEventListener('keydown', (e) => {
@@ -109,8 +118,10 @@ class ManagedRollup {
 
         const { query } = this;
         if (e.key === 'Enter' && query) {
-            const match = this.members.has(query) ? query : this.list.querySelector('[data-domain]')?.dataset.domain;
-            match ? this.enter(match) : this.create(query);
+            const found = this.find(query);
+            const match = found.find(domain => domain.startsWith(query)) ?? found[0];
+            if (match) this.enter(match);
+            else if (!this.loading) this.create(query);
         }
     }
 
@@ -118,33 +129,53 @@ class ManagedRollup {
         const row = e.target.closest(ManagedRollup.ROWS);
         if (!row) return;
 
-        const columns = getComputedStyle(row.parentElement).gridTemplateColumns.split(' ').length;
-        const step = { ArrowRight: 1, j: 1, ArrowLeft: -1, k: -1, ArrowDown: columns, ArrowUp: -columns }[e.key];
+        const { rows } = this;
+        const step = { ArrowRight: 1, j: 1, ArrowLeft: -1, k: -1 }[e.key];
+        const line = { ArrowDown: 1, ArrowUp: -1 }[e.key];
 
-        if (step) {
+        if (step || line) {
             e.preventDefault();
-            const next = this.rows[this.rows.indexOf(row) + step] ?? (step < 0 ? this.search : null);
-            next?.focus();
+            const next = step ? rows[rows.indexOf(row) + step] : this.neighbour(row, line);
+            (next ?? ((step ?? line) < 0 ? this.search : null))?.focus();
         }
         if (e.key === 'Enter' && e.target === row) row.click();
     }
 
+    neighbour(row, direction) {
+        const from = row.getBoundingClientRect();
+        const [next] = this.rows
+            .map(other => {
+                const to = other.getBoundingClientRect();
+                return { other, down: (to.top - from.top) * direction, across: Math.abs(to.left - from.left) };
+            })
+            .filter(({ down }) => down > 0)
+            .sort((a, b) => a.down - b.down || a.across - b.across);
+        return next?.other;
+    }
+
+    find(query) {
+        return [...this.members.keys()].filter(domain => domain.includes(query)).sort((a, b) => a.localeCompare(b));
+    }
+
     reset() {
-        this.scanning = true;
-        this.counting = true;
+        this.scanning = this.counting = true;
         this.list.scrollTop = 0;
         this.schedule();
     }
 
     async reload() {
-        this.members = new Map(Object.entries(await this.api.managed.grants()));
-        this.loading = false;
-        if (!this.members.has(this.managing)) this.managing = null;
+        this.scanning = this.counting = true;
+        this.restore();
         this.render();
 
         // Not awaited: the list is usable while these stream in
         this.loadSignals().catch(console.error);
         this.loadAssets().catch(console.error);
+
+        this.members = new Map(Object.entries(await this.api.managed.grants()));
+        this.loading = false;
+        if (!this.members.has(this.managing)) this.managing = null;
+        this.render();
     }
 
     async loadSignals() {
@@ -154,10 +185,32 @@ class ManagedRollup {
     }
 
     async loadAssets() {
-        this.assets = new Map();
+        this.incoming = new Map();
         await this.api.managed.assets(new CustomEvent('managed:asset'));
+        this.assets = this.incoming;
         this.counting = false;
         this.schedule();
+    }
+
+    save() {
+        this.last = { at: Date.now(), stats: this.stats };
+        try {
+            sessionStorage.setItem(`managed:${this.me}`, JSON.stringify({
+                at: this.last.at, stats: [...this.stats], members: [...this.members],
+            }));
+        } catch (error) {
+            console.warn(error);
+        }
+    }
+
+    restore() {
+        if (this.members.size || !this.state.user) return;
+        const saved = sessionStorage.getItem(`managed:${this.me}`);
+        if (!saved) return;
+
+        const { at, stats, members } = JSON.parse(saved);
+        this.last = { at, stats: new Map(stats) };
+        this.members = new Map(members);
     }
 
     async create(domain) {
@@ -197,8 +250,7 @@ class ManagedRollup {
 
     manage(domain) {
         this.managing = domain;
-        this.list.querySelectorAll('[data-domain]').forEach(row => row.setAttribute('aria-selected', row.dataset.domain === domain));
-        this.renderPanel();
+        this.render();
     }
 
     enter(domain) {
@@ -207,118 +259,135 @@ class ManagedRollup {
         document.querySelector('site-overlay').click();
     }
 
-    stats(domain) {
+    // During a scan the higher of the old and new counts wins, so it never understates. Identities are null until known
+    count(domain) {
+        const last = this.last?.stats.get(domain);
         const signals = Object.values(this.state.signals[domain] ?? {});
+        const open = status => signals.filter(s => s.status === status).length;
+        const atLeast = (n, before) => this.scanning ? Math.max(n, before ?? 0) : n;
 
         return {
-            incidents: signals.filter(s => s.status === 'OR').length,
-            advisories: signals.filter(s => s.status === 'OB').length,
-            identities: this.assets.get(domain)?.size ?? 0,
+            incidents: atLeast(open('OR'), last?.incidents),
+            advisories: atLeast(open('OB'), last?.advisories),
+            identities: this.counting ? last?.identities ?? null : this.assets.get(domain)?.size ?? 0,
         };
     }
 
     schedule() {
         this.frame ??= requestAnimationFrame(() => {
             this.frame = null;
-            this.renderHead();
-            this.renderList();
+            this.render();
         });
     }
 
     render() {
+        this.stats = new Map([...this.members.keys()].map(domain => [domain, this.count(domain)]));
+        if (!this.loading && !this.scanning && !this.counting) this.save();
+
         this.renderHead();
         this.renderList();
         this.renderPanel();
     }
 
+    draw(element, html) {
+        if (element.drawn !== html) element.innerHTML = element.drawn = html;
+    }
+
     renderHead() {
-        const { blank } = ManagedRollup;
-        const stats = [...this.members.keys()].map(domain => this.stats(domain));
+        const { last, loading, scanning, counting } = this;
+        const stats = [...this.stats.values()];
         const sum = key => stats.reduce((n, s) => n + s[key], 0);
         const total = (n, busy, label) =>
-            `<span><b>${busy ? blank(18) : n.toLocaleString()}</b>${label}</span>`;
+            `<span><b>${busy && !last ? ManagedRollup.blank(18) : n.toLocaleString()}</b>${label}</span>`;
+
+        const asOf = last && (loading || scanning || counting)
+            ? `<span>As of ${new Date(last.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</span>` : '';
 
         this.head.dataset.mode = Workspace.mode(sum('incidents') > 0);
-        this.totals.innerHTML = [
-            total(this.members.size, this.loading, 'accounts'),
-            total(sum('identities'), this.counting, 'identities'),
-            total(sum('advisories'), this.scanning, 'advisories'),
-        ].join('');
+        this.draw(this.totals, [
+            asOf,
+            total(this.members.size, loading, 'accounts'),
+            total(sum('identities'), counting, 'identities'),
+            total(sum('advisories'), scanning, 'advisories'),
+        ].join(''));
     }
 
     renderList() {
-        const { query } = this;
-        this.search.closest('.managed-search').hidden = !this.loading && !this.members.size;
+        const { query, members, stats } = this;
+        this.search.closest('.managed-search').hidden = !this.loading && !members.size;
 
-        if (this.loading) return this.draw(this.skeleton());
-        if (!this.members.size) return this.draw(this.empty());
+        const found = this.find(query);
+        const { incident = [], review = [], setup = [], clear = [] } = Object.groupBy(found, domain => this.need(domain));
+        const worst = (a, b) => stats.get(b).advisories - stats.get(a).advisories;
 
-        const accounts = [...this.members.keys()]
-            .filter(domain => domain.includes(query))
-            .map(domain => [domain, this.stats(domain)])
-            .sort(([a, x], [b, y]) => !!y.incidents - !!x.incidents || y.advisories - x.advisories || a.localeCompare(b));
-        const create = query && !this.members.has(query) ? this.createRow(query, !accounts.length) : '';
+        this.draw(this.notice, this.noticeHtml(query, !found.length));
+        found.forEach(domain => this.update(domain));
 
-        this.draw(`<ol class="acct-list">${create}${accounts.map(([domain, stats]) => this.row(domain, stats)).join('')}</ol>`);
+        this.fill(this.incident, 'War room open', incident.sort(worst));
+        this.fill(this.review, 'Needs review', review.sort(worst));
+        this.fill(this.setup, 'Finish setup', setup);
+        this.fill(this.clear, this.scanning ? 'Checking' : 'Clear', clear);
     }
 
-    // Replaces the list only when its HTML changed, keeps focus, and slides rows to their new places
-    draw(html) {
-        if (html === this.drawn) return;
-        this.drawn = html;
+    // An account with no identities was provisioned but never set up
+    need(domain) {
+        const { incidents, advisories, identities } = this.stats.get(domain);
+        return incidents ? 'incident' : advisories ? 'review' : identities === 0 ? 'setup' : 'clear';
+    }
 
-        const key = row => row?.dataset.domain ?? row?.dataset.create;
-        const focused = this.list.contains(document.activeElement) && key(document.activeElement.closest(ManagedRollup.ROWS));
-        const before = new Map(this.rows.map(row => [key(row), row.getBoundingClientRect()]));
+    noticeHtml(query, solo) {
+        if (this.loading) return this.members.size ? '' : this.skeleton();
+        if (!this.members.size) return this.empty();
+        return query && !this.members.has(query) ? `<ol class="acct-new">${this.createRow(query, solo)}</ol>` : '';
+    }
 
-        this.list.innerHTML = html;
-        if (focused) this.rows.find(row => key(row) === focused)?.focus({ preventScroll: true });
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    fill(group, title, domains) {
+        const [head, list] = group.children;
+        this.draw(head, `${title} <b>${domains.length.toLocaleString()}</b>`);
+        group.hidden = !domains.length;
 
-        this.rows.forEach(row => {
-            const from = before.get(key(row));
-            if (!from) return;
+        const order = domains.join(' ');
+        if (group.order === order) return;
+        group.order = order;
 
-            const to = row.getBoundingClientRect();
-            if (from.top === to.top && from.left === to.left) return;
-            row.animate(
-                [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: 'none' }],
-                { duration: 240, easing: 'ease-out' },
-            );
-        });
+        const focused = this.list.contains(document.activeElement) ? document.activeElement : null;
+        list.replaceChildren(...domains.map(domain => this.elements.get(domain)));
+        focused?.focus({ preventScroll: true });
     }
 
     renderPanel() {
         this.panel.hidden = !this.managing;
-        this.panel.innerHTML = this.managing ? this.adminPanel(this.managing) : '';
+        this.draw(this.panel, this.managing ? this.adminPanel(this.managing) : '');
     }
 
-    row(domain, { incidents, advisories, identities }) {
-        const esc = Workspace.esc;
-        const { blank } = ManagedRollup;
+    update(domain) {
+        if (!this.elements.has(domain)) this.elements.set(domain, this.row(domain));
+        const row = this.elements.get(domain);
+        const { incidents, advisories, identities } = this.stats.get(domain);
 
-        const sub = [
-            incidents && 'War room open',
-            this.counting ? blank(80) : `${identities.toLocaleString()} identities`,
-        ].filter(Boolean).join(' · ');
+        row.classList.toggle('is-incident', incidents > 0);
+        row.classList.toggle('is-current', domain === this.state.delegate);
+        row.setAttribute('aria-selected', domain === this.managing);
+        row.title = identities === null ? domain : `${domain}, ${identities.toLocaleString()} ${identities === 1 ? 'identity' : 'identities'}`;
+        this.draw(row.querySelector('.acct-status'), advisories
+            ? `<b>${advisories.toLocaleString()}</b> ${advisories === 1 ? 'advisory' : 'advisories'}`
+            : this.need(domain) === 'setup' ? 'Set up' : '');
+    }
 
-        const status = advisories ? `<b>${advisories.toLocaleString()}</b>${advisories === 1 ? 'advisory' : 'advisories'}`
-            : incidents ? ''
-            : this.scanning ? blank(20)
-            : 'Clear';
-
-        return `
-            <li class="acct ${incidents ? 'is-incident' : ''}" data-domain="${esc(domain)}" tabindex="0" aria-selected="${domain === this.managing}">
-                ${this.mark(domain)}
-                <div class="acct-main">
-                    <span class="acct-name" title="${esc(domain)}">${esc(domain)}</span>
-                    <span class="acct-sub">${sub}</span>
-                </div>
-                <span class="acct-status">${status}</span>
-                <button type="button" class="icon-button" data-manage title="Manage admins" aria-label="Manage admins for ${esc(domain)}">
-                    <span class="material-symbols-outlined">group</span>
-                </button>
-            </li>`;
+    row(domain) {
+        const name = Workspace.esc(domain);
+        const row = document.createElement('li');
+        row.className = 'acct';
+        row.tabIndex = 0;
+        row.dataset.domain = domain;
+        row.innerHTML = `
+            ${this.mark(domain)}
+            <span class="acct-name">${name}</span>
+            <span class="acct-status"></span>
+            <button type="button" class="icon-button" data-manage title="Manage admins" aria-label="Manage admins for ${name}">
+                <span class="material-symbols-outlined">group</span>
+            </button>`;
+        return row;
     }
 
     createRow(domain, solo) {
@@ -342,39 +411,32 @@ class ManagedRollup {
         return `Sorry, <b>${Workspace.esc(domain)}</b> isn't available. Try a different name.`;
     }
 
-    ghost(width, opacity) {
-        return `
-            <li class="acct acct-ghost" style="opacity:${opacity}" aria-hidden="true">
-                <span class="mark"></span>
-                <span class="acct-main">${ManagedRollup.blank(width)}</span>
-            </li>`;
-    }
-
     skeleton() {
-        return `
-            <ol class="acct-list" aria-busy="true" aria-label="Loading accounts">
-                ${Array.from({ length: 12 }, (_, i) => this.ghost(100 + i * 37 % 70, 1 - i * 0.07)).join('')}
-            </ol>`;
+        const ghosts = Array.from({ length: 24 }, (_, i) => `
+            <li class="acct acct-ghost" style="opacity:${1 - i * 0.035}" aria-hidden="true">
+                <span class="mark"></span>
+                <span class="acct-name">${ManagedRollup.blank(90 + i * 37 % 60)}</span>
+            </li>`).join('');
+
+        return `<section class="acct-group" aria-busy="true" aria-label="Loading accounts"><h2></h2><ol>${ghosts}</ol></section>`;
     }
 
     empty() {
         const { rejected } = this;
 
         return `
-            <ol class="acct-list">
-                <li class="managed-empty">
-                    <h3>Create your workspace</h3>
-                    <p>Your workspace brings together the devices, identities, and services you want to protect.</p>
+            <div class="managed-empty">
+                <h3>Create your workspace</h3>
+                <p>Your workspace brings together the devices, identities, and services you want to protect.</p>
 
-                    <form class="managed-start ${rejected ? 'is-rejected' : ''}">
-                        <input name="workspace" value="${Workspace.esc(rejected ?? '')}" placeholder="acme.com" aria-label="Workspace name"
-                               required pattern="\\S+" autocomplete="off" spellcheck="false">
-                        <button type="submit">Create</button>
-                    </form>
+                <form class="managed-start ${rejected ? 'is-rejected' : ''}">
+                    <input name="workspace" value="${Workspace.esc(rejected ?? '')}" placeholder="acme.com" aria-label="Workspace name"
+                           required pattern="\\S+" autocomplete="off" spellcheck="false">
+                    <button type="submit">Create</button>
+                </form>
 
-                    <p>${rejected ? this.taken(rejected) : "One word, no spaces. Your company's domain works well."}</p>
-                </li>
-            </ol>`;
+                <p>${rejected ? this.taken(rejected) : "One word, no spaces. Your company's domain works well."}</p>
+            </div>`;
     }
 
     // The initials show through until the logo loads. Google answers with a 16px globe when a site has none

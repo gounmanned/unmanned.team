@@ -1,5 +1,5 @@
 class TenantScreen {
-    static COUNTS = '#sensor-count, #month-count, #day-count';
+    static COUNTS = '#sensor-count, #month-count, #day-count, #hour-count';
 
     constructor(state) {
         this.state = state;
@@ -50,12 +50,14 @@ class TenantScreen {
         const midnight = new Date();
         midnight.setHours(0, 0, 0, 0);
         const today = this.estimate(midnight);
+        const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
         this.inventory = this.api.inventory.list();
 
         await Promise.all([
             this.table.reload(),
             this.count('#month-count', this.month(midnight, today)),
             this.count('#day-count', today),
+            this.count('#hour-count', this.estimate(hourAgo)),
             this.count('#sensor-count', this.inventory, assets => {
                 this.onboarding.update(assets);
                 return assets ? this.sensors(assets) : null;

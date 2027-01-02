@@ -30,7 +30,6 @@ class Table {
         this.onIncident = onIncident;   // told on every render, once loaded, whether an incident is open
 
         this.run = 0;               // bumped by reset(), so loads for the previous account are dropped
-        this.pending = new Set();   // lanes
         this.signals = new Map();
         this.findings = new Map();
         this.moves = new Map();
@@ -167,6 +166,7 @@ class Table {
     // Called from outside: reset() when the account changes, reload() after that and every minute
     reset() {
         this.run++;
+        this.loading = true;
         this.findings.clear();
         this.drawn = {};
 
@@ -176,32 +176,23 @@ class Table {
             </li>`).join('');
 
         for (const lane in this.lists) {
-            this.pending.add(lane);
             this.lists[lane].innerHTML = lane === 'incidents' ? '' : ghosts;
+            this.tabs[lane]?.lastElementChild.classList.add('is-pending');
         }
 
+        this.calm.hidden = true;
         this.meter.hidden = true;
         this.say('');
         this.show('advisories');
         this.scroller.scrollTop = 0;
-        this.schedule();
     }
 
     async reload() {
-        const now = new Date();
-        const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-
-        await Promise.all([
-            this.load(`date=${month}`, ['incidents', 'advisories', 'accepted', 'resolved']),
-        ]);
-    }
-
-    async load(filter, lanes) {
         const run = this.run;
-        await this.api.signals.list(filter, new CustomEvent('signal:account'));   // fires once per signal
+        await this.api.signals.list(`date=${Table.month(Date.now())}`, new CustomEvent('signal:account'));   // fires once per signal
         if (run !== this.run) return;
 
-        lanes.forEach(lane => this.pending.delete(lane));
+        this.loading = false;
         this.schedule();
     }
 
@@ -246,10 +237,14 @@ class Table {
         }
     }
 
+    // Local YYYY-MM
+    static month(time) {
+        const date = new Date(time);
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    }
+
     static isThisMonth(iso) {
-        const now = new Date();
-        const date = new Date(Workspace.time(iso));
-        return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+        return Table.month(Workspace.time(iso)) === Table.month(Date.now());
     }
 
     schedule() {
@@ -260,32 +255,30 @@ class Table {
     }
 
     render() {
-        const lanes = this.sort(Object.values(this.state.signals[this.state.account()] ?? {}));
-        this.signals = new Map(Object.values(lanes).flat().map(s => [String(s.id), s]));
+        if (this.loading) return;
+
+        const signals = Object.values(this.state.signals[this.state.account()] ?? {});
+        const lanes = this.sort(signals);
+        this.signals = new Map(signals.map(s => [String(s.id), s]));
 
         for (const lane in lanes) {
-            const loading = this.pending.has(lane);
-            const count = this.tabs[lane]?.lastElementChild;
-
-            count?.classList.toggle('is-pending', loading);
-            if (loading) continue;
-            if (count) count.textContent = lanes[lane].length.toLocaleString();
             this.draw(lane, this.rows(lane, lanes[lane]));
+
+            const count = this.tabs[lane]?.lastElementChild;
+            if (!count) continue;
+            count.classList.remove('is-pending');
+            count.textContent = lanes[lane].length.toLocaleString();
         }
 
-        if (!this.pending.size) this.measure();
-
-        const loading = this.pending.has('incidents');
-        this.calm.hidden = loading || lanes.incidents.length > 0;
-        if (loading) return;
-
+        this.measure(signals);
+        this.calm.hidden = lanes.incidents.length > 0;
         this.onIncident(lanes.incidents.length > 0);
         lanes.incidents.forEach(s => this.loadFinding(s));
     }
 
     // The share of this month's signals. Rounded, but never to 0% or 100% unless it's exact
-    measure() {
-        const signals = Object.values(this.state.signals[this.state.account()] ?? {}).filter(s => Table.isThisMonth(s.created));
+    measure(all) {
+        const signals = all.filter(s => Table.isThisMonth(s.created));
         const closed = signals.filter(s => s.status === 'CV').length;
         const exact = closed / signals.length * 100;
         const share = `${exact > 0 && exact < 100 ? Math.min(99, Math.max(1, Math.round(exact))) : exact}%`;
